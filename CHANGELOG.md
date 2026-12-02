@@ -10,6 +10,13 @@ la numérotation des versions et la liste des rubriques sont décrites dans
 
 ### 🔄 Modifications
 
+- `audit-outil` : un mode multi-outils audite des outils liés entre eux, comme
+  un agent et les skills qu'il invoque. Outre la grille appliquée à chacun, il
+  vérifie que chaque fichier partagé n'est écrit que par un seul outil, puis
+  juge le point d'entrée et la consigne de renvoi des autres outils,
+  l'enchaînement des outils, le moindre privilège de chacun et la déclaration
+  des dépendances. Ses constats figurent dans une rubrique « Cohérence de
+  l'ensemble » du rapport.
 - `pull-request` : une case de vérification sans objet est retirée de la
   description de la PR quand le template ou les conventions du projet le
   prévoient.
