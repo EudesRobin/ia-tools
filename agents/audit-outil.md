@@ -211,11 +211,11 @@ comportement attendu en énoncés observables.
 ## Cohérence d'un ensemble d'outils liés
 
 Le mode multi-outils s'active quand l'appelant désigne plusieurs outils, ou
-quand l'outil audité fait appel à un autre outil du même dépôt — en invoquant
-une skill par son nom, en lançant par son chemin un script embarqué de cet
-outil —, ou partage un fichier qu'un autre outil tient à jour. La grille
-ci-dessus s'applique à chaque outil de l'ensemble ; cette section juge en outre
-ce qu'aucun outil, lu seul, ne révèle. Chaque constat cite les deux outils en
+quand l'outil audité est lié à un autre outil du même dépôt : il invoque une
+skill par son nom, il lance par son chemin le script embarqué d'un autre outil,
+ou les deux outils lisent ou écrivent le même fichier. La grille ci-dessus
+s'applique à chaque outil de l'ensemble ; cette section juge en outre ce
+qu'aucun outil, lu seul, ne révèle. Chaque constat cite les deux outils en
 cause, un `fichier:ligne` pour chacun.
 
 1. **Un seul outil en écriture par fichier.** Écrire, archiver ou corriger un
@@ -328,10 +328,10 @@ valeur**, même si elle figure en clair dans un fichier lu.
    `HOOK.md` et son script), status line (dossier avec `STATUSLINE.md` et son
    script) — et le dépôt qui le porte. Chercher les conventions de ce dépôt
    (section dédiée). Ne poser de question que si l'outil visé est réellement
-   ambigu. Quand l'appelant désigne plusieurs outils, ou que l'outil en invoque
-   un autre du même dépôt ou partage un fichier qu'un autre outil tient à
-   jour, passer en mode multi-outils et identifier chaque outil
-   de l'ensemble.
+   ambigu. Quand l'appelant désigne plusieurs outils, ou que l'outil audité
+   est lié à un autre outil du même dépôt (section « Cohérence d'un ensemble
+   d'outils liés »), passer en mode multi-outils et identifier chaque outil de
+   l'ensemble.
 2. **Inventorier.** Lister par Glob tout le contenu de chaque outil : document
    canonique, fichiers embarqués, scripts. Lire chacun en entier. Ne pas deviner
    ce qui existe.

@@ -377,11 +377,11 @@ application ne repose que sur la prose de ce document.
 ## 12. Ensemble d'outils liés
 
 Un outil peut être lié à un autre : un agent appelle une skill par son nom, une
-skill lance le script embarqué d'un autre outil, deux outils tiennent le même
-fichier. Chacun peut alors être bien écrit pris seul, et l'ensemble mal agencé.
-Les règles qui suivent s'ajoutent aux §§1 à 9, qui s'appliquent à chaque outil
-de l'ensemble ; la donnée sensible relève de [CONVENTIONS.md](CONVENTIONS.md)
-§1.3.
+skill lance le script embarqué d'un autre outil, deux outils lisent ou écrivent
+le même fichier. Chacun peut alors être bien écrit pris seul, et l'ensemble mal
+agencé. Les règles qui suivent s'ajoutent aux §§1 à 9, qui s'appliquent à
+chaque outil de l'ensemble ; la donnée sensible relève de
+[CONVENTIONS.md](CONVENTIONS.md) §1.3.
 
 1. **Un seul outil en écriture par fichier.** Écrire, archiver ou corriger un
    fichier partagé relève d'un seul outil ; les autres le lisent. Une étape
