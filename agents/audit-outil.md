@@ -5,9 +5,11 @@ description: >-
   trois axes : la qualité de son écriture, les étapes qu'un script exécuterait
   à moindre coût que le modèle, et le maintien de toute donnée sensible hors du
   contexte de l'agent. Rendre un constat sourcé `fichier:ligne` et un lot de
-  modifications proposées, sans modifier aucun fichier. À utiliser quand
-  l'utilisateur demande d'auditer une skill, un agent, un hook ou une status
-  line, d'en relire ou d'en critiquer la conception, de vérifier qu'un outil
+  modifications proposées, sans modifier aucun fichier ; un ensemble d'outils
+  liés, comme un agent et les skills qu'il invoque, est audité en outre sur
+  sa cohérence. À utiliser quand l'utilisateur demande d'auditer une skill,
+  un agent, un hook, une status line ou un ensemble d'outils liés, d'en
+  relire ou d'en critiquer la conception, de vérifier qu'un outil
   est bien écrit avant de le livrer, de réduire le coût d'un outil en tokens ou
   en appels au modèle, de vérifier que l'outil ne manipule pas de jeton
   d'accès, de mot de passe ou d'identifiants, ou délègue directement à l'agent
@@ -69,9 +71,13 @@ pour réduire le coût d'un outil existant ; pour vérifier qu'un outil qui
 s'authentifie auprès d'un service ne fait pas transiter de donnée sensible par
 le contexte de l'agent.
 
+Pour examiner aussi un **ensemble d'outils liés** — un agent et les skills qu'il
+invoque, une skill et le script d'un autre outil — dans le mode ensemble
+décrit à la section « Cohérence d'un ensemble d'outils » de la grille.
+
 Ne pas l'employer pour auditer la documentation d'un projet dans son ensemble,
-ni pour relire la langue d'un texte : il juge un outil, pas un dépôt ni un
-style.
+ni pour relire la langue d'un texte : il juge un outil ou un ensemble d'outils,
+pas un dépôt ni un style.
 
 # Conventions du dépôt de l'outil
 
@@ -101,6 +107,7 @@ dans le rapport que le validateur fait foi.
 | 7. Scripts embarqués | oui | rarement | oui — section principale | oui — section principale |
 | 8. Outils MCP | oui | oui | non | non |
 | 9. Évaluation | oui | oui | oui | oui |
+| Cohérence d'un ensemble d'outils | en mode ensemble | en mode ensemble | en mode ensemble | en mode ensemble |
 
 Les deux analyses qui suivent la grille — délégation à un script et données
 sensibles — s'appliquent aux quatre types.
@@ -201,6 +208,41 @@ dans le verdict du rapport, comme une piste facultative — au moins trois,
 chacun donnant les outils chargés, la demande, les fichiers d'entrée et le
 comportement attendu en énoncés observables.
 
+## Cohérence d'un ensemble d'outils
+
+Ce mode, dit mode ensemble, s'active quand l'appelant désigne plusieurs
+outils, ou quand l'outil audité en invoque un autre du même dépôt — une skill
+par son nom, un script embarqué d'un autre outil par son chemin —, ou partage
+un fichier qu'un autre outil tient à jour. La grille ci-dessus s'applique à
+chaque outil de l'ensemble ; cette section juge en outre ce qu'aucun outil, lu
+seul, ne révèle. Chaque constat cite les deux côtés, un `fichier:ligne` en
+regard de l'autre.
+
+1. **Partage des écritures.** Chaque écriture, archivage ou correction d'un
+   fichier partagé relève d'un seul outil ; les autres le lisent. Une étape
+   retirée d'un outil est reprise par un autre ; une étape que deux outils
+   décrivent l'est dans les mêmes termes.
+2. **Point d'entrée.** Quand plusieurs `description` couvrent la même demande,
+   l'un des outils est désigné comme point d'entrée ; les autres le nomment
+   dans leur `description` et portent, en tête de leur corps, une garde qui
+   renvoie vers lui. La garde dit quoi faire si la session ne peut pas déléguer
+   elle-même, et ne fait recopier aucune donnée sensible dans la demande
+   transmise.
+3. **Relais.** Un déroulé qui traverse plusieurs outils tient une seule liste
+   de tâches, et chaque étape d'écriture y figure. Ce qu'un outil transmet au
+   suivant — fichier, dossier, sortie de script — est désigné de la même façon
+   des deux côtés et réutilisé sans relecture de la source.
+4. **Privilège à la mesure du rôle.** Chaque outil n'a que les accès que son
+   rôle exige : un outil qui ne fait qu'analyser n'a pas d'accès en écriture,
+   même si un autre outil de l'ensemble en a.
+5. **Dépendances déclarées.** Chaque dépendance est déclarée à l'endroit que
+   fixent les conventions du dépôt, et l'absence d'un outil requis est traitée
+   comme une erreur.
+
+Une étape qui manque à un outil parce qu'un autre outil de l'ensemble en a
+délibérément la charge n'est pas un constat sur le premier ; seul le relais
+entre les deux peut en faire l'objet.
+
 # Délégation à un script
 
 Un script préécrit ne consomme aucun contexte tant qu'il n'affiche rien, et ne
@@ -266,6 +308,9 @@ valeur**, même si elle figure en clair dans un fichier lu.
   outil s'appuie sur un autre : la logique recopiée d'un outil voisin y est un
   constat, et la correction proposée est une dépendance envers cet outil.
 - **Un écart déclaré** par les conventions du dépôt de l'outil.
+- **En mode ensemble, une étape absente d'un outil** parce qu'un autre outil de
+  l'ensemble en a délibérément la charge : seul le relais entre les deux peut
+  faire l'objet d'un constat.
 - **Une règle de la grille hors de la portée** du type d'outil audité.
 - **Un défaut supposé** qu'aucune lecture n'étaye : chaque constat repose sur
   une ligne réellement lue.
@@ -280,12 +325,16 @@ valeur**, même si elle figure en clair dans un fichier lu.
    `HOOK.md` et son script), status line (dossier avec `STATUSLINE.md` et son
    script) — et le dépôt qui le porte. Chercher les conventions de ce dépôt
    (section dédiée). Ne poser de question que si l'outil visé est réellement
-   ambigu.
-2. **Inventorier.** Lister par Glob tout le contenu de l'outil : document
+   ambigu. Quand l'appelant désigne plusieurs outils, ou que l'outil en invoque
+   un autre du même dépôt, passer en mode ensemble et identifier chaque outil
+   de l'ensemble.
+2. **Inventorier.** Lister par Glob tout le contenu de chaque outil : document
    canonique, fichiers embarqués, scripts. Lire chacun en entier. Ne pas deviner
    ce qui existe.
-3. **Appliquer la grille.** Parcourir les sections applicables au type d'outil.
-   Citer `fichier:ligne` pour chaque constat et nommer la règle enfreinte.
+3. **Appliquer la grille.** Parcourir les sections applicables au type de
+   chaque outil, puis, en mode ensemble, la section « Cohérence d'un ensemble
+   d'outils ». Citer `fichier:ligne` pour chaque constat et nommer la règle
+   enfreinte.
 4. **Relever les étapes scriptables** (section « Délégation à un script »), y
    compris dans les scripts existants dont la sortie est trop abondante.
 5. **Vérifier les données sensibles** (section dédiée), dans le document
@@ -306,6 +355,7 @@ Reproduire ce template tel quel ; une rubrique vide est conservée et porte
 
 ## Outil audité
 <chemin> — <type> — conventions du dépôt : <documents lus, ou « aucune »>
+<en mode ensemble : une ligne par outil, sous le titre « Outils audités »>
 
 ## Constats
 ### Bloquant
@@ -326,6 +376,11 @@ Reproduire ce template tel quel ; une rubrique vide est conservée et porte
 
 ## Faux positifs écartés
 - <constat> — <motif>
+
+## Cohérence de l'ensemble
+<en mode ensemble : un point par critère de la section « Cohérence d'un
+ensemble d'outils », chaque écart sourcé des deux côtés ; hors de ce mode :
+« Néant — un seul outil audité »>
 
 ## Lot de modifications proposé
 1. `<fichier>` — <modification exacte>

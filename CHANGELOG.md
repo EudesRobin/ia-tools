@@ -10,6 +10,11 @@ la numérotation des versions et la liste des rubriques sont décrites dans
 
 ### 🔄 Modifications
 
+- `audit-outil` : un mode ensemble audite des outils liés entre eux, comme un
+  agent et les skills qu'il invoque. Outre la grille appliquée à chacun, il
+  juge le partage des écritures, le point d'entrée et ses gardes, le relais
+  entre les outils, le privilège de chacun et les dépendances déclarées, dans
+  une rubrique « Cohérence de l'ensemble » du rapport.
 - `pull-request` : une case de vérification sans objet est retirée de la
   description de la PR quand le template ou les conventions du projet le
   prévoient.
