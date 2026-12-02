@@ -355,13 +355,14 @@ application ne repose que sur la prose de ce document.
 
 **Ensemble d'outils liés** (§12, quand l'outil est lié à un autre)
 
-- [ ] Chaque écriture d'un fichier partagé relève d'un seul outil, et aucune
+- [ ] Chaque fichier partagé n'est écrit que par un seul outil, et aucune
       étape n'est orpheline ni décrite des deux côtés de façon divergente.
-- [ ] Le point d'entrée est désigné : les autres outils le nomment dans leur
-      `description` et portent une garde qui renvoie vers lui.
-- [ ] Un déroulé qui traverse plusieurs outils tient une seule liste de
-      tâches, et ce qu'un outil transmet au suivant est désigné de la même
-      façon des deux côtés.
+- [ ] Quand plusieurs `description` couvrent la même demande, le point
+      d'entrée est désigné : les autres outils le nomment dans leur
+      `description` et portent une consigne de renvoi vers lui.
+- [ ] Quand un déroulé fait intervenir plusieurs outils, il est suivi dans
+      une seule liste de tâches, et ce qu'un outil transmet au suivant est
+      désigné de la même façon dans les deux outils.
 - [ ] Chaque outil n'a que les accès que son rôle exige.
 - [ ] Chaque dépendance est déclarée à l'endroit que fixent les conventions
       du dépôt.
@@ -375,33 +376,37 @@ application ne repose que sur la prose de ce document.
 
 ## 12. Ensemble d'outils liés
 
-Un outil peut être lié à un autre : un agent appelle une skill par son nom,
-une skill lance le script embarqué d'un autre outil, deux outils tiennent le
-même fichier. Chacun peut alors être bien écrit pris seul, et l'ensemble mal
-agencé. Ces règles s'ajoutent aux §§1 à 9, pour chaque outil de l'ensemble ;
-la donnée sensible relève de [CONVENTIONS.md](CONVENTIONS.md) §1.3.
+Un outil peut être lié à un autre : un agent appelle une skill par son nom, une
+skill lance le script embarqué d'un autre outil, deux outils tiennent le même
+fichier. Chacun peut alors être bien écrit pris seul, et l'ensemble mal agencé.
+Les règles qui suivent s'ajoutent aux §§1 à 9, qui s'appliquent à chaque outil
+de l'ensemble ; la donnée sensible relève de [CONVENTIONS.md](CONVENTIONS.md)
+§1.3.
 
-1. **Partage des écritures.** Chaque écriture, archivage ou correction d'un
+1. **Un seul outil en écriture par fichier.** Écrire, archiver ou corriger un
    fichier partagé relève d'un seul outil ; les autres le lisent. Une étape
-   retirée d'un outil est reprise par un autre ; une étape que deux outils
-   décrivent l'est dans les mêmes termes.
+   retirée d'un outil est reprise par un autre ; deux outils qui décrivent la
+   même étape la décrivent dans les mêmes termes.
 2. **Point d'entrée.** Quand plusieurs `description` couvrent la même demande,
    l'un des outils est désigné comme point d'entrée ; les autres le nomment
-   dans leur `description` et portent, en tête de leur corps, une garde qui
-   renvoie vers lui. La garde dit quoi faire si la session ne peut pas déléguer
-   elle-même, et ne fait recopier aucune donnée sensible dans la demande
+   dans leur `description` et portent, en tête de leur corps, une consigne
+   de renvoi vers lui. Cette consigne indique la conduite à tenir
+   si la session ne peut pas transmettre elle-même la demande au point
+   d'entrée, et ne fait recopier aucune donnée sensible dans la demande
    transmise.
-3. **Relais.** Un déroulé qui traverse plusieurs outils tient une seule liste
-   de tâches, et chaque étape d'écriture y figure. Ce qu'un outil transmet au
-   suivant — fichier, dossier, sortie de script — est désigné de la même façon
-   des deux côtés et réutilisé sans relecture de la source.
-4. **Privilège à la mesure du rôle.** Chaque outil n'a que les accès que son
-   rôle exige : un outil qui ne fait qu'analyser n'a pas d'accès en écriture,
-   même si un autre outil de l'ensemble en a.
+3. **Enchaînement des outils.** Quand un déroulé fait intervenir plusieurs
+   outils, il est suivi dans une seule liste de tâches, où figure chaque étape
+   qui écrit un fichier. Ce qu'un outil transmet au suivant — fichier,
+   dossier, sortie de script — est désigné de la même façon dans les deux
+   outils, et l'outil suivant le réutilise sans relire la source dont il est
+   tiré.
+4. **Moindre privilège.** Chaque outil n'a que les accès que son rôle exige :
+   un outil qui ne fait qu'analyser n'a pas d'accès en écriture, même si un
+   autre outil de l'ensemble en a.
 5. **Dépendances déclarées.** Chaque dépendance est déclarée à l'endroit que
    fixent les conventions du dépôt, et l'absence d'un outil requis est traitée
    comme une erreur.
 
-L'agent `audit-outil` applique ces règles dans son mode ensemble, qui s'active
-quand plusieurs outils lui sont désignés ou que l'outil audité est lié à un
-autre.
+L'agent `audit-outil` applique ces règles dans son mode multi-outils, qui
+s'active quand plusieurs outils lui sont désignés ou que l'outil audité est
+lié à un autre outil du même dépôt.
