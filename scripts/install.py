@@ -52,9 +52,18 @@ Le rendu est la source apres substitution des placeholders {NOM_VARIABLE}
 (docs/SETUP.md section 1). La comparaison normalise les fins de ligne ; l'ecriture
 recopie les octets du rendu, ce qui preserve celles de l'arbre de travail.
 
-Garde-fou non negociable : les fichiers d'enregistrement de hooks ne sont
-jamais ecrits, et settings.json ne l'est que pour sa seule cle statusLine, sur
-identifiant confirme par l'utilisateur ; --all ne l'ecrit jamais. L'audit lit
+Un hook distribue (DISTRIBUTED_HOOKS) s'installe en deux temps : copie de son
+dossier, puis enregistrement, action distincte que --all inclut. Pour Claude
+Code, l'entree du hook est mergee dans la cle hooks de settings.json ; pour
+Copilot CLI, dans le fichier dedie {AGENT_DIR}/hooks/<nom>.json. Le fichier est
+sauvegarde, les entrees qui designent deja le hook sont remplacees, toute autre
+cle ou entree est conservee dans son ordre, puis le fichier est relu. Un
+fichier illisible n'est jamais ecrit. Les sources de LOCAL_SOURCES, dont le
+hook validate-tool, ne sont jamais distribuees.
+
+Garde-fou non negociable : hors de la cle hooks, settings.json n'est ecrit que
+pour sa seule cle statusLine, sur identifiant confirme par l'utilisateur ;
+--all ne l'ecrit jamais. L'audit lit
 settings.json et propose, quand la cle est absente ou designe un autre script,
 une action distincte par status line du depot. 'apply --confirm <id>' installe
 alors la status line, sauvegarde settings.json, pose la cle en conservant les
@@ -117,10 +126,32 @@ DEFAULT_AGENTS = ["claude", "copilot"]
 SCOPES = {
     "skills": [("skills", "skills")],
     "agents": [("agents", "agents")],
-    "hooks": [],  # aucun hook distribue : validate-tool est local au depot
+    "hooks": [("hooks", "hooks")],
     "statusline": [("statuslines/{agent}", "statuslines")],
 }
 DEFAULT_SCOPES = ["skills", "agents", "hooks", "statusline"]
+
+# Sources jamais distribuees, ni examinees : document du dossier hooks/ et hook
+# local au depot (hooks/validate-tool/HOOK.md).
+LOCAL_SOURCES = ("hooks/README.md", "hooks/validate-tool")
+
+# Hooks distribues et leur enregistrement (docs/SETUP.md section 5). Tout
+# dossier hooks/<nom>/ hors LOCAL_SOURCES y est declare (scripts/validate.py).
+#   script   script PowerShell du dossier, appele avec -Agent <agent hote> ;
+#   event    evenement, au format de Claude Code (PascalCase), que Copilot CLI
+#            accepte aussi ;
+#   matcher  nom d'outil au format de Claude Code, alias compris de Copilot CLI ;
+#   if       filtre sur les arguments, regle de permission : Claude Code seul ;
+#   timeout  delai maximal en secondes.
+DISTRIBUTED_HOOKS = {
+    "read-anchor": {
+        "script": "read-anchor.ps1",
+        "event": "PreToolUse",
+        "matcher": "Read",
+        "if": "Read(//**/*.md#*)",
+        "timeout": 10,
+    },
+}
 
 # Carte des dependances entre outils (CONVENTIONS.md 1.7) : tableau place
 # sous ce titre dans README.md, colonnes Outil | Depend de | Pour.
@@ -134,8 +165,9 @@ TOOL_NAME_RE = re.compile(r"`([a-z0-9][a-z0-9-]*)`")
 # entre backticks dans la seconde.
 PREREQUISITES_HEADING = "## Prérequis"
 # Commandes reconnues, et celles dont une suffit : PowerShell 5.1 (powershell)
-# tient lieu de pwsh pour la status line usage-session. Le hook validate-tool,
-# qui exige pwsh, n'est pas distribue, donc jamais examine.
+# tient lieu de pwsh pour la status line usage-session et le hook read-anchor.
+# Le hook validate-tool, qui exige pwsh, n'est pas distribue, donc jamais
+# examine.
 PREREQUISITE_COMMANDS = {
     "git": ("git",),
     "gh": ("gh",),
@@ -151,10 +183,11 @@ SCOPE_AGENTS = {"statusline": {"claude"}}
 # enregistre par la cle statusLine de settings.json (docs/SETUP.md section 6).
 STATUSLINE_SCRIPT = "statusline.ps1"
 
-# Enregistrement des hooks, jamais ecrit par ce script (docs/SETUP.md section 5).
+# Fichier d'enregistrement d'un hook distribue, relatif a {AGENT_DIR} : cle
+# hooks de settings.json pour Claude Code, fichier dedie pour Copilot CLI.
 HOOK_REGISTRATION = {
-    "claude": "settings.json (cle hooks)",
-    "copilot": "hooks/<nom>.json",
+    "claude": "settings.json",
+    "copilot": "hooks/{name}.json",
 }
 
 COMMANDS = ("audit", "apply")
@@ -324,6 +357,11 @@ def tool_of(rel: str) -> str:
     return parts[1] if len(parts) > 1 else parts[0]
 
 
+def is_local_source(source: str) -> bool:
+    """Vrai pour une source du depot jamais distribuee (LOCAL_SOURCES)."""
+    return any(source == s or source.startswith(s + "/") for s in LOCAL_SOURCES)
+
+
 def excluded(rel: Path) -> bool:
     if any(part in EXCLUDED_DIRS for part in rel.parts):
         return True
@@ -414,7 +452,7 @@ def pairs(agent: str, scopes: list[str], target_root: Path) -> list[tuple[str, P
                 if not path.is_file():
                     continue
                 rel = path.relative_to(src)
-                if excluded(rel):
+                if excluded(rel) or is_local_source(f"{src_rel}/{rel.as_posix()}"):
                     continue
                 out.append(
                     (f"{src_rel}/{rel.as_posix()}", path, dst / dest_rel(agent, src_rel, rel))
@@ -612,14 +650,15 @@ def scopes_of(agent: str, scopes: list[str]) -> list[str]:
     return [s for s in scopes if agent in SCOPE_AGENTS.get(s, AGENTS)]
 
 
-def statusline_command(script: Path) -> str:
-    """Commande attendue dans la cle statusLine. Barres obliques : Claude Code
-    passe la commande a Git Bash quand il est installe. -ExecutionPolicy Bypass :
-    la strategie par defaut de PowerShell 5.1 refuse les scripts."""
+def powershell_command(script: Path, extra: str = "") -> str:
+    """Commande qui lance un script PowerShell installe : cle statusLine,
+    enregistrement d'un hook. Barres obliques : Claude Code passe la commande a
+    Git Bash quand il est installe. -ExecutionPolicy Bypass : la strategie par
+    defaut de PowerShell 5.1 refuse les scripts."""
     interpreter = "pwsh" if shutil.which("pwsh") else "powershell"
     return (
         f'{interpreter} -NoProfile -NonInteractive -ExecutionPolicy Bypass '
-        f'-File "{script.as_posix()}"'
+        f'-File "{script.as_posix()}"' + (f" {extra}" if extra else "")
     )
 
 
@@ -647,7 +686,7 @@ def statusline_state(agent: str, scopes: list[str], target_root: Path, tools: se
     fragments = {
         name: {
             "type": "command",
-            "command": statusline_command(target_root / "statuslines" / name / STATUSLINE_SCRIPT),
+            "command": powershell_command(target_root / "statuslines" / name / STATUSLINE_SCRIPT),
         }
         for name in names
     }
@@ -662,14 +701,96 @@ def statusline_state(agent: str, scopes: list[str], target_root: Path, tools: se
     }
 
 
-def hooks_notice(agent: str, scopes: list[str], target_root: Path) -> str | None:
-    """L'enregistrement des hooks n'est jamais ecrit : afficher ce qui resterait a faire."""
-    if "hooks" not in scopes or SCOPES["hooks"]:
-        return None
-    return (
-        "hooks : aucun hook distribue par ce depot (validate-tool est local au "
-        f"depot) ; {target_root / HOOK_REGISTRATION[agent]} n'est pas touche."
-    )
+def hook_fragment(agent: str, name: str, target_root: Path) -> dict:
+    """Entree d'enregistrement attendue pour ce hook chez cet agent hote : groupe
+    a matcher pour Claude Code, entree a plat pour Copilot CLI, dont la seule
+    cle powershell lance le script, par son chemin natif, dans la session
+    PowerShell de l'agent hote."""
+    spec = DISTRIBUTED_HOOKS[name]
+    script = target_root / "hooks" / name / spec["script"]
+    extra = f"-Agent {agent}"
+    if agent == "claude":
+        return {
+            "matcher": spec["matcher"],
+            "hooks": [{
+                "type": "command",
+                "if": spec["if"],
+                "command": powershell_command(script, extra),
+                "timeout": spec["timeout"],
+            }],
+        }
+    return {
+        "type": "command",
+        "matcher": spec["matcher"],
+        "powershell": f'& "{script}" {extra}',
+        "timeoutSec": spec["timeout"],
+    }
+
+
+def designates_hook(entry, name: str) -> bool:
+    """Vrai si une entree d'enregistrement designe le script de ce hook."""
+    text = json.dumps(entry, ensure_ascii=False).replace("\\\\", "/").replace("\\", "/").lower()
+    return f"hooks/{name}/{DISTRIBUTED_HOOKS[name]['script']}".lower() in text
+
+
+def read_registration(path: Path) -> tuple[dict | None, bool]:
+    """(contenu, lisible) d'un fichier d'enregistrement ; un fichier absent est
+    lisible et vide. Illisible : JSON invalide, ou cle hooks mal formee."""
+    raw = read_bytes(path)
+    if raw is None:
+        return ({} if not path.exists() else None), not path.exists()
+    try:
+        data = json.loads(raw.decode("utf-8-sig"))
+    except (ValueError, UnicodeDecodeError):
+        return None, False
+    if not isinstance(data, dict) or not isinstance(data.get("hooks", {}), dict):
+        return None, False
+    if not all(isinstance(v, list) for v in data.get("hooks", {}).values()):
+        return None, False
+    return data, True
+
+
+def without_hook(entries: list, agent: str, name: str) -> list:
+    """Entrees d'un evenement, privees de celles qui designent ce hook ; pour
+    Claude Code, un groupe vide de ses hooks est retire."""
+    if agent != "claude":
+        return [e for e in entries if not designates_hook(e, name)]
+    kept = []
+    for group in entries:
+        if isinstance(group, dict) and isinstance(group.get("hooks"), list) and designates_hook(group, name):
+            group = {**group, "hooks": [h for h in group["hooks"] if not designates_hook(h, name)]}
+            if not group["hooks"]:
+                continue
+        kept.append(group)
+    return kept
+
+
+def hooks_state(agent: str, scopes: list[str], target_root: Path, tools: set[str] | None) -> list[dict]:
+    """Etat de l'enregistrement de chaque hook distribue, en lecture seule :
+    'enregistre' (entree attendue presente, seule a designer le hook), 'absent',
+    'perime' (une entree designe le hook mais differe) ou 'illisible'."""
+    if "hooks" not in scopes:
+        return []
+    states = []
+    for name in sorted(DISTRIBUTED_HOOKS):
+        if tools is not None and name not in tools:
+            continue
+        path = target_root / HOOK_REGISTRATION[agent].format(name=name)
+        data, readable = read_registration(path)
+        fragment = hook_fragment(agent, name, target_root)
+        state = {"outil": name, "fichier": str(path), "evenement": DISTRIBUTED_HOOKS[name]["event"],
+                 "entree": fragment}
+        if not readable:
+            states.append({**state, "etat": "illisible"})
+            continue
+        entries = data.get("hooks", {}).get(DISTRIBUTED_HOOKS[name]["event"], [])
+        ours = [e for e in entries if designates_hook(e, name)]
+        if ours == [fragment] and (agent == "claude" or data.get("version") == 1):
+            etat = "enregistre"
+        else:
+            etat = "perime" if ours else "absent"
+        states.append({**state, "etat": etat})
+    return states
 
 
 def parse_list(value: str) -> list[str]:
@@ -786,7 +907,8 @@ def examine(agent: str, args: argparse.Namespace, scopes: list[str]) -> dict:
         "sauvegarde": None,
         "outils": tool_states(per_file, [], set(), set()),
         "examines": len(file_pairs),
-        "notice": hooks_notice(agent, scopes, target_root),
+        "hooks": hooks_state(agent, scopes, target_root, wanted),
+        "hooks_enregistres": [],
         "ignores": ignores,
         "statusline": statusline_state(agent, scopes, target_root, wanted),
         "per_file": per_file,
@@ -804,8 +926,10 @@ def digest(raw: bytes | None) -> str:
 
 
 def build_actions(reports: dict[str, dict]) -> list[dict]:
-    """Une action par outil a ecrire et, quand la cle statusLine est absente ou
-    designe un autre script, une par status line a enregistrer. Chacune porte
+    """Une action par outil a ecrire, une par hook distribue dont
+    l'enregistrement est absent ou perime et, quand la cle statusLine est
+    absente ou designe un autre script, une par status line a enregistrer.
+    Chacune porte
     un identifiant court tire de l'etat examine : il change des que la cible
     change, si bien qu'un identifiant perime est refuse sans qu'aucun etat soit
     stocke."""
@@ -830,6 +954,14 @@ def build_actions(reports: dict[str, dict]) -> list[dict]:
                 "suppressions": [f["source"] for f in changing if f["status"] in DELETED],
                 "key": key,
             })
+        for hook in r["hooks"]:
+            if hook["etat"] in ("absent", "perime"):
+                current = digest(read_bytes(Path(hook["fichier"])))
+                actions.append({
+                    "type": "hook", "agent": agent, "outil": hook["outil"], "etat": hook["etat"],
+                    "fichier": hook["fichier"], "evenement": hook["evenement"],
+                    "key": f"{agent}|hook|{hook['outil']}|{current}",
+                })
         sl = r["statusline"]
         if sl and sl["etat"] in ("absente", "autre"):
             current = digest(read_bytes(Path(sl["fichier"])))
@@ -887,22 +1019,54 @@ def register_statusline(r: dict, action: dict, stamp: str) -> bool:
         return False
 
 
+def register_hook(r: dict, action: dict, stamp: str) -> bool:
+    """Enregistre un hook distribue : sauvegarde du fichier d'enregistrement,
+    retrait des entrees qui designent deja le hook, ajout de l'entree attendue,
+    les autres cles et entrees etant conservees dans leur ordre, puis relecture
+    : vrai seulement si l'enregistrement relu est celui attendu."""
+    agent, name = action["agent"], action["outil"]
+    path = Path(action["fichier"])
+    data, readable = read_registration(path)
+    if not readable:
+        return False
+    raw = read_bytes(path)
+    if raw is not None:
+        if backup(r["target_root"], stamp, path, raw) is None:
+            return False
+        r["sauvegarde"] = str(r["target_root"] / BACKUP_DIR / stamp)
+    if agent != "claude":
+        data = {"version": 1, **{k: v for k, v in data.items() if k != "version"}}
+    hooks = data.setdefault("hooks", {})
+    event = action["evenement"]
+    hooks[event] = without_hook(hooks.get(event, []), agent, name) + [
+        hook_fragment(agent, name, r["target_root"])
+    ]
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    except OSError:
+        return False
+    after = hooks_state(agent, ["hooks"], r["target_root"], {name})
+    return bool(after) and after[0]["etat"] == "enregistre"
+
+
 def apply_agent(agent: str, r: dict, actions: list[dict], chosen: set[str],
                 write_all: bool, stamp: str) -> None:
     """Ecrit, chez un agent hote, les outils confirmes, et supprime leurs
     fichiers en local seul et les fichiers des outils retires. La version
     locale d'un conflit ou d'un fichier supprime est d'abord sauvegardee ; une
     sauvegarde impossible laisse la cible intacte et compte comme un echec.
-    Une status line dont la cle est confirmee est installee,
-    puis enregistree."""
+    Un hook dont l'enregistrement est confirme, ou inclus par --all, et une
+    status line dont la cle est confirmee sont installes, puis enregistres."""
     mine = [a for a in actions if a["agent"] == agent]
     keys = [a for a in mine if a["type"] == "statusline" and a["id"] in chosen]
+    regs = [a for a in mine if a["type"] == "hook" and (a["id"] in chosen or write_all)]
     tools = {
         a["outil"] for a in mine
         if a["type"] == "outil" and (
             a["id"] in chosen or write_all
         )
-    } | {a["outil"] for a in keys}
+    } | {a["outil"] for a in keys + regs}
     written, removed, failed, resolved = [], [], [], []
     for f in r["per_file"]:
         source, dst, status = f["source"], f["dst"], f["status"]
@@ -926,6 +1090,18 @@ def apply_agent(agent: str, r: dict, actions: list[dict], chosen: set[str],
     r["outils"] = tool_states(r["per_file"], failed, touched, set(resolved))
     unresolved = [s for s in r["classes"]["conflit"] if s not in resolved]
     r["outils_bloques"] = sorted({tool_of(s) for s in unresolved})
+
+    for action in regs:
+        if any(tool_of(s) == action["outil"] for s in failed):
+            continue
+        if register_hook(r, action, stamp):
+            r["hooks_enregistres"].append(action["outil"])
+        else:
+            r["echecs"].append(f"{action['fichier']} (enregistrement du hook {action['outil']})")
+    r["hooks"] = [
+        {**h, "etat": "enregistre"} if h["outil"] in r["hooks_enregistres"] else h
+        for h in r["hooks"]
+    ]
 
     for action in keys:
         if any(tool_of(s) == action["outil"] for s in failed):
@@ -978,6 +1154,7 @@ def print_summary(reports: dict[str, dict], actions: list[dict], args: argparse.
         print(f"{agent:<8} {r['cible']} : {len(r['outils'])} outil(s) ; {detail or 'rien a examiner'}")
 
     tool_actions = [a for a in actions if a["type"] == "outil"]
+    regs = [a for a in actions if a["type"] == "hook"]
     keys = [a for a in actions if a["type"] == "statusline"]
     if tool_actions:
         print("\na faire (--all, ou --confirm <id>,...) :")
@@ -988,6 +1165,15 @@ def print_summary(reports: dict[str, dict], actions: list[dict], args: argparse.
                 print(f"        edition locale, sauvegardee puis remplacee : {source}")
             for source in shown_deletions(a):
                 print(f"        supprime apres sauvegarde : {source}")
+    if regs:
+        print("\nenregistrement des hooks (--all, ou --confirm <id>,...) :")
+        for a in regs:
+            label = "absent" if a["etat"] == "absent" else "entree perimee, remplacee"
+            print(f"  {a['id']}  {a['agent']:<8} {a['outil']}  {label}")
+            if Path(a["fichier"]).exists():
+                print(f"        entree {a['evenement']} ecrite dans {a['fichier']}, sauvegarde au prealable")
+            else:
+                print(f"        {a['fichier']} cree")
     if keys:
         print("\ncle statusLine, sur accord explicite de l'utilisateur, jamais incluse dans --all :")
         for a in keys:
@@ -1007,9 +1193,12 @@ def print_summary(reports: dict[str, dict], actions: list[dict], args: argparse.
             for name in r["retires_modifies"]
         ]
         if args.scope is not None:
-            if r["notice"]:
-                notes.append(f"{agent} : {r['notice']}")
             notes += [f"{agent} : {s} non pris en charge, rien d'examine" for s in r["ignores"]]
+        notes += [
+            f"{agent} : enregistrement du hook {h['outil']} illisible, {h['fichier']} n'est pas "
+            "un JSON d'enregistrement valide ; rien n'y sera ecrit"
+            for h in r["hooks"] if h["etat"] == "illisible"
+        ]
         sl = r["statusline"]
         if sl and sl["etat"] == "illisible":
             notes.append(
@@ -1034,7 +1223,7 @@ def print_summary(reports: dict[str, dict], actions: list[dict], args: argparse.
 
     command = f"python scripts/install.py apply{command_options(args)}"
     ident = keys[0]["id"] if len(keys) == 1 else "<id>"
-    if tool_actions:
+    if tool_actions or regs:
         print(f"\ncommande : {command} --all")
         if keys:
             print(f"cle statusLine, sur accord explicite : ajouter --confirm {ident}")
@@ -1131,7 +1320,7 @@ def main() -> int:
         keys = (
             "cible", "outils", "classes", "local_seul", "retires", "retires_modifies",
             "outils_bloques", "ecrits", "supprimes", "echecs", "resolus", "sauvegarde",
-            "statusline", "cle_enregistree",
+            "statusline", "cle_enregistree", "hooks", "hooks_enregistres",
         )
         print(
             json.dumps(
@@ -1167,6 +1356,8 @@ def main() -> int:
                 line += f", dont {len(r['resolus'])} edition(s) locale(s) remplacee(s)"
             if r["supprimes"]:
                 line += f" ; {len(r['supprimes'])} fichier(s) supprime(s)"
+            if r["hooks_enregistres"]:
+                line += f" ; hook(s) enregistre(s) : {', '.join(r['hooks_enregistres'])}"
             if r["cle_enregistree"]:
                 line += f" ; cle statusLine enregistree : {r['cle_enregistree']}"
             if r["sauvegarde"]:

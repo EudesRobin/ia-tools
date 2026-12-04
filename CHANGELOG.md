@@ -8,8 +8,24 @@ la numérotation des versions et la liste des rubriques sont décrites dans
 
 ## [Non publié]
 
+### 🚀 Nouveautés
+
+- Hook `read-anchor`, pour Claude Code et Copilot CLI : la lecture d'un lien à
+  ancre (`fichier.md#section`) est restreinte à la section visée,
+  sous-sections comprises ; une ancre introuvable laisse lire le fichier
+  entier. Il suppose que l'agent transmette l'ancre à l'outil de lecture,
+  consigne donnée dans son `HOOK.md`.
+- `examples/instructions-globales.md` : modèle indicatif d'instructions
+  globales, qui porte cette consigne et d'autres règles d'usage général ; il
+  n'est ni installé ni mis à jour par `scripts/install.py`.
+
 ### 🔄 Modifications
 
+- `scripts/install.py` installe et enregistre les hooks distribués, y compris
+  par `apply --all` : l'entrée du hook est mergée dans la clé `hooks` de
+  `~/.claude/settings.json` ou dans `~/.copilot/hooks/<nom>.json`, après
+  sauvegarde, sans toucher aux autres clés ni aux autres entrées. Une entrée
+  périmée est remplacée ; un fichier illisible n'est jamais écrit.
 - `audit-outil` : un mode multi-outils audite des outils liés entre eux, comme
   un agent et les skills qu'il invoque. Outre la grille appliquée à chacun, il
   vérifie que chaque fichier partagé n'est écrit que par un seul outil, puis

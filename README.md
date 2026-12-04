@@ -33,6 +33,7 @@ chaque version sont décrits dans le [journal des modifications](./CHANGELOG.md)
 
 | Hook | Ce qu'il fait |
 |---|---|
+| [`read-anchor`](./hooks/read-anchor/HOOK.md) | Restreint la lecture d'un document Markdown à la section que désigne l'ancre d'un lien (`fichier.md#section`), sous-sections comprises, sous Claude Code comme sous Copilot CLI ; une ancre introuvable laisse lire le fichier entier. Script PowerShell sans appel au modèle, déclenché avant chaque lecture. Suppose que l'agent transmette l'ancre : consigne à ajouter aux instructions globales, donnée dans `HOOK.md`. |
 | [`validate-tool`](./hooks/validate-tool/HOOK.md) | Lance `scripts/validate.py` en fin de tour et empêche l'agent de rendre la main tant que le validateur est en échec, sous Claude Code comme sous Copilot CLI. **Local au dépôt**, non distribué. |
 
 ### Status lines
@@ -72,6 +73,7 @@ ia-tools/
 ├── agents/              un agent par fichier ; agents/docs/<nom>/ pour ses références
 ├── hooks/               un hook par sous-dossier ; hooks/README.md décrit leur enregistrement
 ├── statuslines/claude/  une status line par sous-dossier, propre à Claude Code
+├── examples/           modèle indicatif d'instructions globales, non installé
 ├── scripts/             outillage du dépôt (réservé au développement, non installé)
 │   ├── validate.py      validateur des sources
 │   ├── install.py       installation des outils pour chaque agent hôte
@@ -94,7 +96,7 @@ ia-tools/
 | Git (`git`), et le dépôt obtenu par `git clone` | reconnaître une installation obsolète ou un outil retiré, que `scripts/install.py` ne distingue pas d'une édition locale sans l'historique git ; les skills `pull-request` et `release` |
 | `adb` (platform-tools) | la skill `clean-android-tv` |
 | GitHub CLI (`gh`), authentifié | la skill `pull-request`, pour pousser la branche et ouvrir une PR, puis nettoyer le dépôt local en post-merge ; la skill `release`, pour vérifier l'intégration continue, puis créer et vérifier la Release |
-| PowerShell 5.1 (intégré à Windows) ou 7 (`pwsh`) | la status line `usage-session` |
+| PowerShell 5.1 (intégré à Windows) ou 7 (`pwsh`) | la status line `usage-session` et le hook `read-anchor` |
 | `pyyaml` et PowerShell 7 (`pwsh`) | contribuer au dépôt : `scripts/validate.py` et hook `validate-tool` |
 
 Ce tableau sert aussi de carte à `scripts/install.py` : chaque commande qu'il
@@ -133,17 +135,24 @@ dépôt l'emporte aussi sur un fichier modifié à la main, signalé en conflit 
 la version du dépôt. Un fichier ajouté à la main dans le dossier d'un outil du
 dépôt, ou un outil retiré du dépôt resté intact, est sauvegardé de la même
 façon, puis supprimé ; un outil retiré modifié localement est laissé en place.
-Le script n'écrit dans `~/.claude/settings.json` que la clé `statusLine`, et
-seulement après confirmation par l'utilisateur de l'identifiant proposé : une
-status line copiée par `apply --all` reste inactive tant que cette clé n'est
-pas enregistrée ([ci-dessous](#activer-une-status-line)).
+Un hook distribué est copié, puis enregistré par `apply --all` : son entrée est
+mergée dans la clé `hooks` de `~/.claude/settings.json` pour Claude Code, dans
+le fichier dédié `~/.copilot/hooks/<nom>.json` pour Copilot CLI, après
+sauvegarde du fichier et sans toucher aux autres clés ni aux autres entrées.
+Hors de la clé `hooks`, le script n'écrit dans `~/.claude/settings.json` que la
+clé `statusLine`, et seulement après confirmation par l'utilisateur de
+l'identifiant proposé : une status line copiée par `apply --all` reste inactive
+tant que cette clé n'est pas enregistrée
+([ci-dessous](#activer-une-status-line)).
 Procédure détaillée : [SETUP.md](./docs/SETUP.md).
 
 Sans le script, un outil s'installe par simple copie, avec les outils dont il
 dépend ([carte](#dépendances-entre-outils)) : le dossier
 `skills/<nom>/` sous `{AGENT_DIR}/skills/`, le fichier `agents/<nom>.md` sous
 `{AGENT_DIR}/agents/` — renommé `<nom>.agent.md` pour Copilot CLI —, le dossier
-`statuslines/claude/<nom>/` sous `~/.claude/statuslines/`. `{AGENT_DIR}` vaut
+`statuslines/claude/<nom>/` sous `~/.claude/statuslines/`, le dossier
+`hooks/<nom>/` sous `{AGENT_DIR}/hooks/`, suivi de l'enregistrement du hook
+décrit dans son `HOOK.md`. `{AGENT_DIR}` vaut
 `~/.claude` pour Claude Code et `~/.copilot` pour Copilot CLI. Une copie
 manuelle ne remplace pas les placeholders `{…}` qu'un outil pourrait contenir :
 le script reste la méthode de référence. Une skill ou un agent apparaît à la
@@ -176,6 +185,17 @@ jamais cette clé.
 Retirer la clé `statusLine` désactive la status line. Ce qu'elle affiche et ses
 paramètres sont décrits dans son
 [STATUSLINE.md](./statuslines/claude/usage-session/STATUSLINE.md).
+
+### Instructions globales
+
+Certains outils supposent une consigne dans les instructions globales de l'agent
+hôte : le hook `read-anchor`, par exemple, n'agit que si l'agent transmet à
+l'outil de lecture l'ancre d'un lien. Le modèle
+[instructions-globales.md](./examples/instructions-globales.md) réunit ces
+consignes et d'autres règles d'usage général. Il est indicatif : il se reprend
+en tout ou partie dans `~/.claude/CLAUDE.md` ou
+`~/.copilot/copilot-instructions.md`, car il n'est ni installé ni mis à jour par
+`scripts/install.py`.
 
 ### Par un prompt
 

@@ -36,7 +36,7 @@ Sous Windows, `~` désigne `C:\Users\<utilisateur>`.
 | Skill       | `skills/<nom>/`         | `{AGENT_DIR}/skills/<nom>/`                               |
 | Agent       | `agents/<nom>.md`       | `{AGENT_DIR}/agents/<nom>.md`, ou `<nom>.agent.md` pour Copilot CLI |
 | Documents d'agent | `agents/docs/<nom>/` | `{AGENT_DIR}/agents/docs/<nom>/`                          |
-| Hook        | `hooks/<nom>/`          | `{AGENT_DIR}/hooks/<nom>/` + enregistrement propre à l'agent hôte (§5) |
+| Hook        | `hooks/<nom>/`          | `{AGENT_DIR}/hooks/<nom>/` + entrée mergée dans `~/.claude/settings.json` ou dans `~/.copilot/hooks/<nom>.json` (§5) |
 | Status line | `statuslines/claude/<nom>/` | `~/.claude/statuslines/<nom>/` + clé `statusLine` de `~/.claude/settings.json` (§6) ; Claude Code seul |
 
 Le front-matter des skills et des agents est commun aux deux agents hôtes :
@@ -44,10 +44,14 @@ Copilot CLI fait correspondre les noms d'outils de Claude Code aux siens et
 ignore `allowed-tools`. Seul le nom du fichier d'agent diffère.
 
 **Non distribué.** `docs/`, `README.md`, `AGENTS.md`, `CLAUDE.md`, `scripts/`,
-`.claude/`, `.github/` et `hooks/validate-tool/` régissent le dépôt lui-même et
-ne sont jamais copiés vers `{AGENT_DIR}`. Le hook `validate-tool` est délibérément
-**local au dépôt** — voir
-[hooks/validate-tool/HOOK.md](../hooks/validate-tool/HOOK.md).
+`tests/`, `examples/`, `.claude/`, `.github/`, `hooks/README.md` et
+`hooks/validate-tool/` régissent le dépôt lui-même ou s'adressent à son lecteur,
+et ne sont jamais copiés vers `{AGENT_DIR}`. Le hook `validate-tool` est
+délibérément **local au dépôt** — voir
+[hooks/validate-tool/HOOK.md](../hooks/validate-tool/HOOK.md). Le modèle
+[examples/instructions-globales.md](../examples/instructions-globales.md) est
+indicatif : il se reprend à la main dans les instructions globales de l'agent
+hôte (§7).
 
 ### Placeholders substitués à l'installation
 
@@ -150,9 +154,12 @@ n'examine aucun outil retiré.
   `conflit` y est nommé, sur une ligne qui annonce sa sauvegarde et son
   remplacement ; chaque fichier à supprimer, ou le dossier d'un outil
   `retire`, sur une ligne qui annonce sa sauvegarde et sa suppression. Une
-  section distincte propose l'enregistrement de la clé `statusLine`, sous un
-  identifiant par status line (§6). Suivent, pour information, les fichiers
-  illisibles, les outils retirés laissés en place, les échecs d'écriture,
+  section propose l'enregistrement de chaque hook distribué absent ou périmé,
+  sous son propre identifiant, inclus dans `--all` (§5) ; une autre,
+  l'enregistrement de la clé `statusLine`, sous un identifiant par status line
+  (§6). Suivent, pour information, les fichiers
+  illisibles, les fichiers d'enregistrement de hook illisibles, les outils
+  retirés laissés en place, les échecs d'écriture,
   l'indisponibilité de l'historique git et les prérequis système absents du
   PATH pour les outils examinés, puis la commande `apply` à lancer.
 - **Identifiants sans état stocké.** Un identifiant est tiré de l'état examiné :
@@ -178,8 +185,9 @@ sur ce code.
 2. **Recueillir l'accord de l'utilisateur** sur `apply --all`, ou sur les seuls
    identifiants qu'il retient. Une demande qui prescrit déjà `apply --all` vaut
    accord. Le résumé nomme chaque fichier en conflit, dont la version locale
-   sera sauvegardée, puis remplacée, et chaque fichier qui sera sauvegardé,
-   puis supprimé.
+   sera sauvegardée, puis remplacée, chaque fichier qui sera sauvegardé, puis
+   supprimé, et chaque fichier d'enregistrement de hook qui sera sauvegardé,
+   puis complété.
 3. **Lancer `apply`** — `--all`, ou `--confirm` avec les identifiants retenus —,
    sans relancer l'audit : `apply` le refait lui-même.
 4. **Récapituler**, par agent hôte, en reprenant le résumé affiché par `apply`.
@@ -210,10 +218,10 @@ autre par la version du dépôt (§2) ; elle reste lisible dans la sauvegarde.
 
 ## 5. Hooks
 
-Un hook s'installe en deux temps : la copie du script, puis l'enregistrement du
-hook.
+Un hook distribué s'installe en deux temps : la copie du script, puis
+l'enregistrement du hook. `scripts/install.py` mène les deux.
 
-- Scripts → `{AGENT_DIR}/hooks/<nom>/`, par `scripts/install.py` (§2).
+- Scripts → `{AGENT_DIR}/hooks/<nom>/` (§2).
 - Enregistrement, propre à chaque agent hôte :
   - Claude Code : clé `hooks` du fichier de paramètres
     `~/.claude/settings.json`. **Ne jamais écraser `~/.claude/settings.json` en
@@ -225,12 +233,37 @@ hook.
     présent n'est pas écrasé non plus : n'y merger que les entrées de hook
     concernées.
 
-  `scripts/install.py` **n'écrit jamais** ni la clé `hooks` du fichier de
-  paramètres ni le fichier d'enregistrement : il affiche ce qui reste à faire ;
-  l'enregistrement se fait à la main.
+L'entrée de chaque hook est déclarée dans `DISTRIBUTED_HOOKS` de
+`scripts/install.py` : événement, nom d'outil filtré, filtre `if` propre à
+Claude Code, délai. `install.py` lit le fichier d'enregistrement et attribue à
+chaque hook l'un des états `enregistre` (l'entrée attendue est présente et seule
+à désigner le hook), `absent`, `perime` (une entrée désigne le script du hook
+mais diffère de l'entrée attendue) ou `illisible` (JSON invalide ou clé `hooks`
+mal formée). Pour les états `absent` et `perime`, l'audit propose une action
+sous son propre identifiant, **incluse dans `--all`**. `apply` installe alors le
+hook, sauvegarde le fichier d'enregistrement dans
+`{AGENT_DIR}/.ia-tools-backup/<horodatage>/`, retire les entrées qui désignent
+déjà le script du hook, ajoute l'entrée attendue à la fin de son événement, puis
+relit le fichier. Les autres clés et les autres entrées sont conservées dans
+leur ordre ; le reformatage du fichier, indenté de deux espaces, est la seule
+autre modification. Un fichier `illisible` n'est jamais écrit : il est signalé
+pour information. Un fichier absent est créé.
 
-Aucun hook de ce dépôt n'est distribué aujourd'hui : `validate-tool` est local
-(§1). `--scope hooks` constate cette absence et ne touche à rien.
+Le hook est enregistré chez les deux agents hôtes sous le même événement et le
+même matcher, au format de Claude Code (`PreToolUse`, `Read`). Pour Claude
+Code, la commande enregistrée lance le script par son chemin absolu, en barres
+obliques, avec l'interpréteur `pwsh` s'il est présent, sinon `powershell`, et
+les options `-NoProfile -NonInteractive -ExecutionPolicy Bypass -File` (§6).
+Pour Copilot CLI, qui lance ses hooks par PowerShell, l'entrée ne porte que la
+clé `powershell` : elle lance le script par l'opérateur `&`, dans la session
+PowerShell de l'agent hôte, sans démarrer d'interpréteur supplémentaire, et
+désigne le script par son chemin absolu en contre-obliques.
+
+Un hook retiré du dépôt voit ses fichiers supprimés comme ceux de tout outil
+retiré (§2), mais pas son enregistrement, à retirer à la main.
+
+Le hook `validate-tool` est local au dépôt (§1) : il n'est ni copié ni
+enregistré par `scripts/install.py`.
 
 ## 6. Status lines
 
@@ -275,8 +308,15 @@ clé.
   **prochaine session** de l'agent hôte, pas immédiatement. Vérifier sa présence
   dans chaque agent hôte : liste des skills et des agents d'une session Claude
   Code ; commandes `/skills` et `/agent` de Copilot CLI.
-- Hooks : tester le déclenchement réel. La présence du script et de son
-  enregistrement ne prouve pas que le hook fonctionne.
+- Hooks : tester le déclenchement réel dans une nouvelle session. La présence
+  du script et de son enregistrement ne prouve pas que le hook fonctionne.
+- Instructions globales : un outil peut supposer une consigne dans les
+  instructions globales de l'agent hôte, comme le hook `read-anchor`, qui n'agit
+  que si l'agent transmet l'ancre d'un lien à l'outil de lecture. Le `HOOK.md`
+  ou le `SKILL.md` de l'outil donne cette consigne ; le modèle indicatif
+  [examples/instructions-globales.md](../examples/instructions-globales.md) la
+  réunit avec d'autres règles d'usage général, à reprendre à la main dans
+  `~/.claude/CLAUDE.md` ou `~/.copilot/copilot-instructions.md`.
 - Status line : elle s'affiche au rafraîchissement suivant de la barre d'état,
   sans redémarrage. Vérifier qu'elle apparaît et que ses valeurs sont
   renseignées.

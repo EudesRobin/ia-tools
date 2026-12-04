@@ -41,6 +41,10 @@ Verifie, avant une installation (docs/SETUP.md) ou un commit :
   - une status line vit sous statuslines/<agent hote>/<nom>/, pour un agent
     hote dote de status lines dans scripts/install.py (SCOPE_AGENTS), et
     contient STATUSLINE.md et statusline.ps1 ;
+  - un hook vit sous hooks/<nom>/ et contient HOOK.md ; il est soit local au
+    depot (LOCAL_SOURCES de scripts/install.py), soit declare dans
+    DISTRIBUTED_HOOKS avec un script existant, et toute declaration a son
+    dossier ;
   - tout placeholder {NOM} d'un outil distribue est declare dans
     scripts/install.py, faute de quoi il serait installe tel quel ;
   - les tests test_*.py vivent sous tests/, jamais sous scripts/ ;
@@ -394,6 +398,33 @@ def check_statuslines(errors: list[str]) -> None:
                     errors.append(f"statuslines/{d.name}/{tool.name}/{name} manquant")
 
 
+def check_hooks(errors: list[str]) -> None:
+    """Un hook vit sous hooks/<nom>/ et porte HOOK.md. Un hook distribue est
+    declare dans DISTRIBUTED_HOOKS de scripts/install.py, qui l'enregistre, et
+    son script existe ; un hook local au depot figure dans LOCAL_SOURCES."""
+    try:
+        install = load_install()
+        declared, local = install.DISTRIBUTED_HOOKS, install.LOCAL_SOURCES
+    except Exception as exc:
+        errors.append(f"scripts/install.py : DISTRIBUTED_HOOKS inutilisable ({exc})")
+        return
+    for d in sorted(p for p in (ROOT / "hooks").glob("*/") if p.is_dir()):
+        rel = f"hooks/{d.name}"
+        if not (d / "HOOK.md").is_file():
+            errors.append(f"{rel}/HOOK.md manquant")
+        if rel in local:
+            continue
+        if d.name not in declared:
+            errors.append(
+                f"{rel} : hook ni declare dans DISTRIBUTED_HOOKS ni local (LOCAL_SOURCES) "
+                "de scripts/install.py ; il ne serait jamais enregistre"
+            )
+        elif not (d / declared[d.name]["script"]).is_file():
+            errors.append(f"{rel}/{declared[d.name]['script']} manquant (DISTRIBUTED_HOOKS)")
+    for name in sorted(set(declared) - {p.name for p in (ROOT / "hooks").glob("*/")}):
+        errors.append(f"scripts/install.py : hook declare sans dossier hooks/{name}/")
+
+
 def check_placeholders(errors: list[str]) -> None:
     """Un placeholder non declare dans install.py serait installe tel quel."""
     try:
@@ -648,7 +679,7 @@ def check_tool_links(errors: list[str]) -> None:
             continue
         rel = path.relative_to(ROOT).as_posix()
         allowed = tool_scope(rel, sources)
-        if allowed is None:
+        if allowed is None or install.is_local_source(rel):
             continue
         text = read(path)
         if text is None:
@@ -874,6 +905,7 @@ def main() -> int:
     check_inventory(errors)
     check_tool_dependencies(errors)
     check_statuslines(errors)
+    check_hooks(errors)
     check_changelog(errors)
     check_placeholders(errors)
     check_scripts_and_config(errors)
