@@ -8,8 +8,24 @@ la numérotation des versions et la liste des rubriques sont décrites dans
 
 ## [Non publié]
 
+### 🚀 Nouveautés
+
+- Hook `read-anchor`, pour Claude Code et Copilot CLI : la lecture d'un document
+  par un lien vers une section (`fichier.md#section`) est restreinte à cette
+  section, sous-sections comprises ; une ancre introuvable laisse lire le
+  fichier entier. Le hook suppose que l'agent transmette l'ancre à l'outil de
+  lecture, consigne donnée dans son `HOOK.md`.
+- `examples/instructions-globales.md` : modèle indicatif d'instructions
+  globales, qui porte cette consigne et d'autres règles d'usage général ; il
+  n'est ni installé ni mis à jour par `scripts/install.py`.
+
 ### 🔄 Modifications
 
+- `scripts/install.py` installe et enregistre les hooks distribués, y compris
+  par `apply --all` : l'entrée du hook est mergée dans la clé `hooks` de
+  `~/.claude/settings.json` ou dans `~/.copilot/hooks/<nom>.json`, après
+  sauvegarde, sans toucher aux autres clés ni aux autres entrées. Une entrée
+  périmée est remplacée ; un fichier illisible n'est jamais écrit.
 - `audit-outil` : un mode multi-outils audite des outils liés entre eux, comme
   un agent et les skills qu'il invoque. Outre la grille appliquée à chacun, il
   vérifie que chaque fichier partagé n'est écrit que par un seul outil, puis
@@ -26,6 +42,10 @@ la numérotation des versions et la liste des rubriques sont décrites dans
 - Intégration continue lancée au push sur `main`, et non plus sur `develop` :
   une PR vers `develop`, à jour avec `develop` avant son merge, est déjà
   contrôlée.
+- `scripts/validate.py` reconnaît comme cibles d'un lien vers une section les
+  titres soulignés et les ancres `<a id="…">`, ignore les titres des blocs de
+  code et du front-matter, et calcule comme GitHub l'ancre d'un titre qui
+  contient un lien, selon les mêmes règles que le hook `read-anchor`.
 
 ## [2.3.0] - 2026-11-22
 

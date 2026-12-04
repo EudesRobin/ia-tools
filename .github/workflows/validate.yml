@@ -56,6 +56,8 @@ jobs:
       - if: ${{ !cancelled() }}
         run: python tests/test_statusline.py
       - if: ${{ !cancelled() }}
+        run: python tests/test_read_anchor.py
+      - if: ${{ !cancelled() }}
         run: python tests/test_adb_tv.py
       - if: ${{ !cancelled() }}
         run: python tests/test_etat_depot.py

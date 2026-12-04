@@ -23,7 +23,7 @@ qu'elle décrit, pas ici (voir [CONVENTIONS.md](CONVENTIONS.md) §6).
 | Rédiger un document, quel qu'il soit — niveau de langue, forme des énoncés        | [CONVENTIONS.md](CONVENTIONS.md) §1.9 — **à suivre obligatoirement** |
 | Ajouter ou reprendre un document de fond sous `docs/`                             | [CONVENTIONS.md](CONVENTIONS.md) §6 — **checklist à dérouler** |
 | Ajouter ou modifier un script d'outillage sous `scripts/` ou un test sous `tests/` | [CONVENTIONS.md](CONVENTIONS.md) §7 — **à suivre obligatoirement** |
-| Comprendre le hook du dépôt, son enregistrement pour chaque agent hôte et pourquoi il n'est pas distribué | [hooks/README.md](../hooks/README.md) |
+| Comprendre les hooks du dépôt, leur enregistrement pour chaque agent hôte, et distinguer un hook distribué d'un hook local au dépôt | [hooks/README.md](../hooks/README.md) |
 | Installer ou mettre à jour les outils vers `{AGENT_DIR}` (Claude Code, Copilot CLI) | [SETUP.md](SETUP.md) — **procédure à suivre** |
 | Committer, ouvrir ou mettre à jour une *pull request*, activer les hooks git      | [CONTRIBUTING.md](CONTRIBUTING.md) — **à suivre obligatoirement** |
 | Savoir ce que contrôlent le validateur, les hooks git et l'intégration continue  | [CONTRIBUTING.md](CONTRIBUTING.md) §3 |

@@ -143,7 +143,8 @@ est modifiée, **mettre à jour toutes ses copies dans le même changement** :
 | Activation des hooks git (`git config core.hooksPath .githooks`) | [CONTRIBUTING.md](CONTRIBUTING.md), [README.md](../README.md) et `.githooks/pre-commit`, `.githooks/commit-msg` |
 | Registre de rédaction — français formel et impersonnel, sans familiarité ni commentaire sur la démarche | ce document [§1.9](#19-registre-de-rédaction) et [agents/relecture-fr.md](../agents/relecture-fr.md) |
 | Principe sur les termes anglais — garder l'anglais courant, ne pas imposer une traduction rare, poser la question dans le doute, ne pas employer d'anglicisme quand le mot français est courant | [docs/VOCABULARY.md](VOCABULARY.md) §1 et [agents/relecture-fr.md](../agents/relecture-fr.md) |
-| Commande d'enregistrement d'une status line — interpréteur, options `-NoProfile -NonInteractive -ExecutionPolicy Bypass -File`, chemin en barres obliques | `statusline_command()` de `scripts/install.py`, [SETUP.md](SETUP.md) §6 et chaque `statuslines/claude/<nom>/STATUSLINE.md` |
+| Commande d'enregistrement d'une status line ou d'un hook distribué — interpréteur, options `-NoProfile -NonInteractive -ExecutionPolicy Bypass -File`, chemin en barres obliques ; pour Copilot CLI, seule clé `powershell`, appel par `&` et chemin en contre-obliques | `powershell_command()` et `hook_fragment()` de `scripts/install.py`, [SETUP.md](SETUP.md) §5 et §6, chaque `statuslines/claude/<nom>/STATUSLINE.md` et chaque `HOOK.md` d'un hook distribué |
+| Consigne de transmettre l'ancre d'un lien à l'outil de lecture | [hooks/read-anchor/HOOK.md](../hooks/read-anchor/HOOK.md) et [examples/instructions-globales.md](../examples/instructions-globales.md) |
 | Grille de qualité d'un outil — règles de [qualite-outils.md](qualite-outils.md) §§1 à 9 et §12, dont la délégation à un script et la cohérence d'un ensemble d'outils liés, et checklist du §11 | [docs/qualite-outils.md](qualite-outils.md) et [agents/audit-outil.md](../agents/audit-outil.md) |
 | Donnée sensible tenue hors du contexte de l'agent | ce document [§1.3](#13-aucun-secret-dans-le-dépôt), [agents/audit-outil.md](../agents/audit-outil.md) et [agents/audit-github.md](../agents/audit-github.md) |
 | Duplication entre outils exclue des constats, sauf dans un dépôt qui admet la dépendance entre outils | [agents/audit-outil.md](../agents/audit-outil.md) et [agents/audit-docs.md](../agents/audit-docs.md) |
@@ -163,7 +164,9 @@ qualité et de la donnée sensible relèvent du
 distribués, et aucun outil ne peut y renvoyer. La ligne de la duplication entre
 outils en relève aussi : un outil ne s'appuie sur un autre outil que par une
 dépendance déclarée, jamais par un lien relatif ; sans dépendance, chacun porte
-sa copie.
+sa copie. La consigne de transmettre l'ancre d'un lien figure dans le
+`HOOK.md` distribué, qui se suffit à lui-même, et dans le modèle d'instructions
+globales, que l'utilisateur reprend sans lire le hook.
 
 ### 1.9 Registre de rédaction
 
@@ -315,7 +318,9 @@ Pas de front-matter. Sections attendues :
   délibérément pas.
 - **`## Installation`** — un renvoi vers [SETUP.md](SETUP.md) plutôt qu'une
   procédure recopiée. Signaler qu'un hook s'installe en deux temps : copie du
-  script, puis enregistrement.
+  script, puis enregistrement. Un hook distribué recopie l'entrée enregistrée
+  pour chaque agent hôte, pour qui l'installe sans le script
+  ([§1.7](#17-auto-suffisance-des-outils)).
 - **`## Configuration`** — les paramètres modifiables en tête de script.
 - **`## Limites`** — modes de défaillance connus.
 
@@ -346,6 +351,18 @@ Pas de front-matter. Sections attendues :
   projet se lit dans le champ `cwd` du payload, présent chez les deux
   agents, plutôt que dans une variable d'environnement propre à l'un d'eux.
 - **Paramètres en tête de script**, pas dispersés dans le corps.
+- **Déclaration d'un hook distribué.** Tout dossier `hooks/<nom>/` est soit
+  déclaré dans `DISTRIBUTED_HOOKS` de `scripts/install.py`, qui fixe son
+  enregistrement — événement, nom d'outil filtré, filtre `if` propre à Claude
+  Code, délai —, soit local au dépôt et inscrit dans `LOCAL_SOURCES`.
+  `scripts/validate.py` contrôle cette règle. L'événement et le nom d'outil
+  s'écrivent au format de Claude Code (`PreToolUse`, `Read`), que Copilot CLI
+  accepte aussi ; le script reçoit le nom de l'agent hôte par un paramètre
+  `-Agent` et produit la sortie propre à chacun.
+- **Distribué : PowerShell 5.1 et 7.** Le script d'un hook distribué suit les
+  règles de compatibilité d'une status line
+  ([§3.3](#33-status-lines-statuslinesclaudenom)) : pas d'opérateur propre à
+  PowerShell 7, fichier en ASCII.
 
 ### 3.3 Status lines (`statuslines/claude/<nom>/`)
 
@@ -592,4 +609,4 @@ reconstituer : il le signale et laisse l'utilisateur trancher.
 | Déclenchement | `description` / `/nom` | `description` ou délégation explicite | événement de session | rafraîchissement de la barre d'état |
 | Restriction d'outils | `allowed-tools` (règles restreintes à un préfixe ; Claude Code seul) | `tools` (noms simples, forme Claude Code) | garde-fous dans le script | sans objet : aucun appel au modèle |
 | Fichiers embarqués | scripts, styles, références | `agents/docs/<nom>/` | le script | `statusline.ps1` |
-| Installation | copie du dossier sous `{AGENT_DIR}/skills/` | copie du fichier sous `{AGENT_DIR}/agents/`, renommé en `<nom>.agent.md` pour Copilot CLI | copie **et** enregistrement, propre à chaque agent hôte | copie sous `~/.claude/statuslines/` **et** clé `statusLine`, enregistrée par `install.py` sur identifiant confirmé ou mergée à la main ; Claude Code seul |
+| Installation | copie du dossier sous `{AGENT_DIR}/skills/` | copie du fichier sous `{AGENT_DIR}/agents/`, renommé en `<nom>.agent.md` pour Copilot CLI | copie **et** enregistrement, propre à chaque agent hôte, menés par `install.py` et inclus dans `--all` ; hook local au dépôt jamais installé | copie sous `~/.claude/statuslines/` **et** clé `statusLine`, enregistrée par `install.py` sur identifiant confirmé ou mergée à la main ; Claude Code seul |

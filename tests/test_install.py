@@ -36,6 +36,11 @@ TOOL = "skills/clean-android-tv"
 EDITED = f"{TOOL}/SKILL.md"
 DELETED = f"{TOOL}/paquets.md"
 
+# Fichiers d'enregistrement des hooks, ecrits par apply --all hors des dossiers
+# d'outils, et dossier des sauvegardes.
+REGISTRATIONS = {"settings.json", "read-anchor.json"}
+BACKUP = ".ia-tools-backup"
+
 
 def run_install(agent: str, target: Path, *options: str) -> tuple[int, dict]:
     r = subprocess.run(
@@ -74,8 +79,11 @@ class TestInstall(unittest.TestCase):
                 self.assertEqual(set(r["outils"].values()), {"installe"}, r["outils"])
                 # Le chemin cible depend de l'agent hote (agent .md ou .agent.md) :
                 # seul le nombre de fichiers presents est compare.
-                present = [p for p in target.rglob("*") if p.is_file()]
+                # L'enregistrement des hooks s'ajoute aux fichiers des outils.
+                present = [p for p in target.rglob("*") if p.is_file()
+                           and BACKUP not in p.parts and p.name not in REGISTRATIONS]
                 self.assertEqual(len(present), len(r["ecrits"]), f"{agent} : {present}")
+                self.assertEqual(r["hooks_enregistres"], ["read-anchor"])
                 code, r = run_install(agent, target)
                 self.assertEqual(code, 0, r)
                 n = counts(r)
@@ -97,7 +105,9 @@ class TestInstall(unittest.TestCase):
                 others = [s for s in r["ecrits"] if not s.startswith(TOOL + "/")]
                 self.assertTrue(others, f"{agent} : les autres outils n'ont pas ete ecrits")
 
-    def test_settings_json_never_written(self):
+    def test_settings_json_only_hooks_key(self):
+        """--all n'ajoute a settings.json que la cle hooks pour Claude Code, et
+        n'y touche pas pour Copilot CLI."""
         for agent in AGENTS:
             with self.subTest(agent):
                 target = self.tmp / agent
@@ -107,7 +117,12 @@ class TestInstall(unittest.TestCase):
                 settings.write_bytes(content)
                 code, r = run_install(agent, target, "apply", "--all")
                 self.assertEqual(code, 0, r)
-                self.assertEqual(settings.read_bytes(), content, f"{agent} : settings.json modifie")
+                if agent == "copilot":
+                    self.assertEqual(settings.read_bytes(), content, "settings.json modifie")
+                    continue
+                data = json.loads(settings.read_text(encoding="utf-8"))
+                self.assertEqual(list(data), ["model", "hooks"])
+                self.assertEqual(data["model"], "local")
 
 
     def test_tool_option(self):
@@ -422,6 +437,132 @@ class TestRetired(unittest.TestCase):
 
 SCRIPT = "statuslines/usage-session/statusline.ps1"
 
+HOOK_SCRIPT = "hooks/read-anchor/read-anchor.ps1"
+
+
+class TestHookRegistration(unittest.TestCase):
+    """Enregistrement d'un hook distribue : inclus dans --all, merge dans la cle
+    hooks de settings.json (Claude Code) ou dans hooks/<nom>.json (Copilot
+    CLI) apres sauvegarde, autres cles et entrees conservees, entree perimee
+    remplacee, fichier illisible jamais ecrit, hook local jamais installe."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def registration(self, agent: str, target: Path) -> Path:
+        return target / ("settings.json" if agent == "claude" else "hooks/read-anchor.json")
+
+    def ours(self, entries: list) -> list:
+        # Chemin en barres obliques (Claude Code) ou contre-obliques (Copilot CLI).
+        return [e for e in entries if HOOK_SCRIPT in json.dumps(e).replace("\\\\", "/")]
+
+    def test_all_merges_registration(self):
+        others = {
+            "claude": {"model": "x", "hooks": {
+                "PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "a"}]}],
+                "Stop": [{"hooks": [{"type": "command", "command": "b"}]}]}},
+            "copilot": {"version": 1, "hooks": {
+                "PreToolUse": [{"type": "command", "bash": "a"}], "sessionStart": [{"type": "command", "bash": "b"}]}},
+        }
+        for agent in AGENTS:
+            with self.subTest(agent):
+                target = self.tmp / agent
+                reg = self.registration(agent, target)
+                reg.parent.mkdir(parents=True)
+                before = json.dumps(others[agent], indent=2)
+                reg.write_text(before, encoding="utf-8")
+                hooks = actions_of(target, agent, kind="hook")
+                self.assertEqual([(a["outil"], a["etat"]) for a in hooks], [("read-anchor", "absent")])
+                code, r = run_install(agent, target, "apply", "--all")
+                self.assertEqual(code, 0, r)
+                self.assertTrue((target / HOOK_SCRIPT).is_file(), "script du hook non installe")
+                self.assertFalse((target / "hooks/validate-tool").exists(), "hook local installe")
+                self.assertFalse((target / "hooks/README.md").exists(), "README de hooks/ installe")
+                data = json.loads(reg.read_text(encoding="utf-8"))
+                self.assertEqual(list(data), list(others[agent]))
+                events = data["hooks"]
+                self.assertEqual(list(events), list(others[agent]["hooks"]))
+                self.assertEqual(events["PreToolUse"][0], others[agent]["hooks"]["PreToolUse"][0])
+                self.assertEqual(len(self.ours(events["PreToolUse"])), 1)
+                expected_cmd = "-Agent claude" if agent == "claude" else "-Agent copilot"
+                self.assertIn(expected_cmd, json.dumps(events["PreToolUse"][-1]))
+                saved = (Path(r["sauvegarde"]) / reg.relative_to(target)).read_text(encoding="utf-8")
+                self.assertEqual(saved, before)
+                self.assertEqual(r["hooks"][0]["etat"], "enregistre")
+                self.assertEqual(actions_of(target, agent, kind="hook"), [])
+
+    def test_absent_file_created(self):
+        for agent in AGENTS:
+            with self.subTest(agent):
+                target = self.tmp / agent
+                code, r = run_install(agent, target, "apply", "--all", "--tool", "read-anchor")
+                self.assertEqual(code, 0, r)
+                data = json.loads(self.registration(agent, target).read_text(encoding="utf-8"))
+                self.assertEqual(len(self.ours(data["hooks"]["PreToolUse"])), 1)
+                if agent == "copilot":
+                    self.assertEqual(data["version"], 1)
+                    self.assertEqual(data["hooks"]["PreToolUse"][0]["matcher"], "Read")
+                    entry = data["hooks"]["PreToolUse"][0]
+                    self.assertEqual(entry["powershell"], f'& "{(target / HOOK_SCRIPT).resolve()}" -Agent copilot')
+                    self.assertNotIn("bash", entry)
+                else:
+                    self.assertEqual([h["if"] for h in data["hooks"]["PreToolUse"][0]["hooks"]],
+                                     ["Read(//**/*.md#*)", "Read(//**/*.markdown#*)"])
+
+    def test_stale_entry_replaced(self):
+        target = self.tmp / "claude"
+        target.mkdir()
+        stale = {"matcher": "Read", "hooks": [
+            {"type": "command", "command": f"powershell -File {target.as_posix()}/{HOOK_SCRIPT}"},
+            {"type": "command", "command": "autre"}]}
+        (target / "settings.json").write_text(json.dumps({"hooks": {"PreToolUse": [stale]}}), encoding="utf-8")
+        self.assertEqual([a["etat"] for a in actions_of(target, kind="hook")], ["perime"])
+        code, r = run_install("claude", target, "apply", "--all")
+        self.assertEqual(code, 0, r)
+        entries = json.loads((target / "settings.json").read_text(encoding="utf-8"))["hooks"]["PreToolUse"]
+        self.assertEqual(entries[0], {"matcher": "Read", "hooks": [{"type": "command", "command": "autre"}]})
+        self.assertEqual(len(self.ours(entries)), 1)
+        self.assertEqual(actions_of(target, kind="hook"), [])
+
+    def test_stale_copilot_entry_replaced(self):
+        target = self.tmp / "copilot"
+        reg = self.registration("copilot", target)
+        reg.parent.mkdir(parents=True)
+        stale = {"type": "command", "bash": f"pwsh -File {target.as_posix()}/{HOOK_SCRIPT}"}
+        reg.write_text(json.dumps({"version": 1, "hooks": {"PreToolUse": [stale]}}), encoding="utf-8")
+        self.assertEqual([a["etat"] for a in actions_of(target, "copilot", kind="hook")], ["perime"])
+        code, r = run_install("copilot", target, "apply", "--all")
+        self.assertEqual(code, 0, r)
+        entries = json.loads(reg.read_text(encoding="utf-8"))["hooks"]["PreToolUse"]
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0]["matcher"], "Read")
+
+    def test_confirm_hook_id_installs_script(self):
+        target = self.tmp / "claude"
+        (hook,) = actions_of(target, kind="hook")
+        code, r = run_install("claude", target, "apply", "--confirm", hook["id"])
+        self.assertEqual(code, 0, r)
+        self.assertTrue((target / HOOK_SCRIPT).is_file(), "script du hook non installe")
+        self.assertEqual(r["hooks_enregistres"], ["read-anchor"])
+        self.assertFalse((target / "skills").exists(), "autre outil ecrit")
+
+    def test_unreadable_registration_never_written(self):
+        for agent in AGENTS:
+            with self.subTest(agent):
+                target = self.tmp / agent
+                reg = self.registration(agent, target)
+                reg.parent.mkdir(parents=True)
+                reg.write_text("{ pas du json", encoding="utf-8")
+                self.assertEqual(actions_of(target, agent, kind="hook"), [])
+                code, r = run_install(agent, target, "apply", "--all")
+                self.assertEqual(reg.read_text(encoding="utf-8"), "{ pas du json")
+                self.assertEqual(r["hooks"][0]["etat"], "illisible")
+                self.assertIn("read-anchor illisible", run_text(agent, target).stdout)
+
 
 class TestStatusLine(unittest.TestCase):
     """Cle statusLine de settings.json : action distincte, jamais incluse dans
@@ -446,10 +587,10 @@ class TestStatusLine(unittest.TestCase):
         return found[0]
 
     def test_all_never_writes_key_then_confirm_registers(self):
-        content = '{\n  "model": "local",\n  "theme": "dark"\n}\n'
-        self.settings.write_text(content, encoding="utf-8")
+        self.settings.write_text('{\n  "model": "local",\n  "theme": "dark"\n}\n', encoding="utf-8")
         run_install("claude", self.target, "apply", "--all")
-        self.assertEqual(self.settings.read_text(encoding="utf-8"), content)
+        self.assertNotIn("statusLine", json.loads(self.settings.read_text(encoding="utf-8")))
+        content = self.settings.read_text(encoding="utf-8")
         action = self.key_action()
         self.assertEqual(action["etat"], "absente")
         r = run_text("claude", self.target)
@@ -457,7 +598,7 @@ class TestStatusLine(unittest.TestCase):
         code, r = run_install("claude", self.target, "apply", "--confirm", action["id"])
         self.assertEqual(code, 0, r)
         data = json.loads(self.settings.read_text(encoding="utf-8"))
-        self.assertEqual(list(data), ["model", "theme", "statusLine"])
+        self.assertEqual(list(data), ["model", "theme", "hooks", "statusLine"])
         self.assertIn(SCRIPT, data["statusLine"]["command"])
         saved = (Path(r["sauvegarde"]) / "settings.json").read_text(encoding="utf-8")
         self.assertEqual(saved, content)
@@ -565,9 +706,10 @@ class TestPrerequisites(unittest.TestCase):
         self.assertEqual(absent["adb"], ["clean-android-tv"])
         self.assertEqual(absent["gh"], ["pull-request", "release"])
         self.assertEqual(absent["git"], ["pull-request", "release"])
-        self.assertEqual(absent["pwsh"], ["usage-session"])
-        # Pas de status line pour Copilot CLI : PowerShell n'y est pas requis.
-        self.assertNotIn("pwsh", self.missing("copilot")["prerequis_absents"])
+        self.assertEqual(absent["pwsh"], ["read-anchor", "usage-session"])
+        # Pas de status line pour Copilot CLI : PowerShell n'y est requis que
+        # par le hook.
+        self.assertEqual(self.missing("copilot")["prerequis_absents"]["pwsh"], ["read-anchor"])
         report = self.missing("claude", "--tool", "clean-android-tv")
         self.assertEqual(report["prerequis_absents"], {"adb": ["clean-android-tv"]})
 
