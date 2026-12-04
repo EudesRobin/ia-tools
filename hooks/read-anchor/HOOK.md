@@ -5,8 +5,9 @@ d'un lien (`docs/SETUP.md#5-hooks`), sous Claude Code comme sous Copilot CLI.
 Il se déclenche sur l'événement **`PreToolUse`** de l'outil de lecture, désigné
 par son alias `Read` chez les deux agents hôtes.
 
-Sans ce hook, l'agent qui suit un lien à ancre lit le fichier entier. Avec lui,
-il ne lit que la section visée, sous-sections comprises, en un seul appel.
+Sans ce hook, l'agent qui suit un lien vers une section lit le fichier entier.
+Avec lui, il ne lit que la section visée, sous-sections comprises, en un seul
+appel.
 
 ## Ce qu'il fait
 
@@ -18,11 +19,11 @@ il ne lit que la section visée, sous-sections comprises, en un seul appel.
 - Reconnaît les titres ATX (`#` à `######`) et les titres soulignés, dits
   setext : `===` pour le niveau 1, `---` pour le niveau 2, sous un paragraphe.
   Un `---` précédé d'une ligne vide reste un séparateur.
-- Calcule l'ancre d'un titre à la manière de GitHub : balises HTML retirées,
-  texte des liens conservé, ponctuation retirée, lettres accentuées conservées,
-  chaque espace remplacée par un tiret ; un titre en double reçoit le suffixe
-  `-1`, `-2`, etc. Une ancre encodée dans l'URL (`d%C3%A9pendances`) est
-  décodée.
+- Calcule l'ancre d'un titre à la manière de GitHub : balises HTML retirées
+  hors des extraits de code entre accents graves, texte des liens conservé,
+  ponctuation retirée, lettres accentuées conservées, chaque espace remplacée
+  par un tiret ; un titre en double reçoit le suffixe `-1`, `-2`, etc. Une
+  ancre encodée dans l'URL (`d%C3%A9pendances`) est décodée.
 - Reconnaît aussi les ancres explicites `<a id="…">` et `<a name="…">`. Placée
   sur la ligne d'un titre, ou suivie seulement de lignes vides avant lui, une
   telle ancre désigne la section de ce titre, à partir de la ligne de l'ancre ;
@@ -74,7 +75,7 @@ retire d'ordinaire. Ajouter aux instructions globales de chaque agent hôte
 cette forme :
 
 ```markdown
-Pour lire la section d'un document Markdown désignée par un lien à ancre
+Pour lire la section d'un document Markdown désignée par l'ancre d'un lien
 (`fichier.md#section`), passer à l'outil de lecture le chemin avec son ancre,
 tel quel, sans `offset` ni `limit` : le hook `read-anchor` restreint alors la
 lecture à cette section.
@@ -108,14 +109,22 @@ hook. L'entrée attendue pour Claude Code a la forme suivante :
       "if": "Read(//**/*.md#*)",
       "command": "pwsh -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"<chemin absolu du script, en barres obliques>\" -Agent claude",
       "timeout": 10
+    },
+    {
+      "type": "command",
+      "if": "Read(//**/*.markdown#*)",
+      "command": "pwsh -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"<chemin absolu du script, en barres obliques>\" -Agent claude",
+      "timeout": 10
     }
   ]
 }
 ```
 
-Le filtre `if` ne déclenche le hook que pour un fichier Markdown suivi d'une
-ancre. Pour Copilot CLI, l'entrée attendue, placée dans le fichier dédié de
-version `1` sous l'événement `PreToolUse`, a la forme suivante :
+Une entrée de hook par extension traitée (`.md`, `.markdown`) : le filtre
+`if`, qui n'admet qu'une règle, ne déclenche chaque entrée que pour un fichier
+de son extension suivi d'une ancre. Pour Copilot CLI, l'entrée attendue,
+placée dans le fichier dédié de version `1` sous l'événement `PreToolUse`, a la
+forme suivante :
 
 ```json
 {
@@ -138,15 +147,18 @@ séparateur natif de Windows.
 ## Configuration
 
 Un seul réglage, en tête de script : `$Extensions`, extensions des fichiers
-traités (`.md` et `.markdown` par défaut). Le paramètre `-Agent`, `claude` ou
-`copilot`, est fixé par l'enregistrement et choisit la forme de la sortie.
+traités (`.md` et `.markdown` par défaut). Sous Claude Code, une extension
+ajoutée exige aussi son filtre `if`, déclaré dans `DISTRIBUTED_HOOKS` de
+`scripts/install.py`. Le paramètre `-Agent`, `claude` ou `copilot`, est fixé
+par l'enregistrement et choisit la forme de la sortie.
 
 ## Limites
 
 - **Copilot CLI ne filtre que par nom d'outil.** Le script y est lancé à chaque
-  lecture et se termine aussitôt quand la lecture ne vise pas un fichier
-  Markdown à ancre ; le démarrage du script reste un coût, réduit par l'appel
-  dans la session PowerShell de l'agent hôte, qui évite un nouvel interpréteur.
+  lecture et se termine aussitôt quand la lecture ne vise pas une section
+  d'un fichier Markdown ; le démarrage du script reste un coût, réduit par
+  l'appel dans la session PowerShell de l'agent hôte, qui évite un nouvel
+  interpréteur.
 - **La clé `powershell` de Copilot CLI** suppose une stratégie d'exécution qui
   admet les scripts locaux, comme `RemoteSigned`, défaut de PowerShell 7 sous
   Windows.

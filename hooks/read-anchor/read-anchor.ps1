@@ -39,10 +39,12 @@ function Get-Field($obj, [string] $name) {
 }
 
 # Ancre a la maniere de GitHub (comme slugify de scripts/validate.py) : balises
-# HTML retirees, texte des liens conserve, ponctuation retiree, chaque espace
-# devient un tiret.
+# HTML retirees hors du code entre accents graves, texte des liens conserve,
+# ponctuation retiree, chaque espace devient un tiret.
 function Get-Slug([string] $heading) {
-    $s = [regex]::Replace($heading, '<[^>]*>', '')
+    $parts = [regex]::Split($heading, '(`+[^`]*`+)')
+    for ($k = 0; $k -lt $parts.Count; $k += 2) { $parts[$k] = [regex]::Replace($parts[$k], '<[^>]*>', '') }
+    $s = $parts -join ''
     $s = [regex]::Replace($s, '!?\[([^\]]*)\]\([^)]*\)', '$1')
     $s = $s.Trim().ToLowerInvariant()
     $s = [regex]::Replace($s, '[^\w\s-]', '')

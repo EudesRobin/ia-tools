@@ -141,14 +141,15 @@ LOCAL_SOURCES = ("hooks/README.md", "hooks/validate-tool")
 #   event    evenement, au format de Claude Code (PascalCase), que Copilot CLI
 #            accepte aussi ;
 #   matcher  nom d'outil au format de Claude Code, alias compris de Copilot CLI ;
-#   if       filtre sur les arguments, regle de permission : Claude Code seul ;
+#   if       filtres sur les arguments, regles de permission : Claude Code seul,
+#            un hook du groupe par filtre ;
 #   timeout  delai maximal en secondes.
 DISTRIBUTED_HOOKS = {
     "read-anchor": {
         "script": "read-anchor.ps1",
         "event": "PreToolUse",
         "matcher": "Read",
-        "if": "Read(//**/*.md#*)",
+        "if": ["Read(//**/*.md#*)", "Read(//**/*.markdown#*)"],
         "timeout": 10,
     },
 }
@@ -714,10 +715,10 @@ def hook_fragment(agent: str, name: str, target_root: Path) -> dict:
             "matcher": spec["matcher"],
             "hooks": [{
                 "type": "command",
-                "if": spec["if"],
+                "if": rule,
                 "command": powershell_command(script, extra),
                 "timeout": spec["timeout"],
-            }],
+            } for rule in spec["if"]],
         }
     return {
         "type": "command",

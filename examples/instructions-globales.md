@@ -39,13 +39,13 @@ de ce fichier.
 Données chiffrées ou sensibles : toujours les recouper depuis le fichier source,
 jamais de mémoire.
 
-## Lecture d'un lien à ancre — hook `read-anchor`
+## Lien vers une section d'un document — hook `read-anchor`
 
-Pour lire la section d'un document Markdown désignée par un lien à ancre
+Pour lire la section d'un document Markdown désignée par l'ancre d'un lien
 (`fichier.md#section`), passer à l'outil de lecture le chemin avec son ancre,
 tel quel, sans `offset` ni `limit` : le hook `read-anchor` restreint alors la
 lecture à cette section, sous-sections comprises. Sans ce hook, l'ancre peut
-faire échouer la lecture : ne garder cette section que si le hook est installé.
+faire échouer la lecture : ne garder cette consigne que si le hook est installé.
 
 ## Suivi des tâches
 

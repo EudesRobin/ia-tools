@@ -52,6 +52,12 @@ DEPS_HEADER = "| Outil | Dépend de | Pour |\n|---|---|---|\n"
 CASES = [
     ("ancre interne morte", append_to("docs/SETUP.md", "\n[x](#nulle-part)\n"), "ancre interne introuvable"),
     ("ancre externe morte", append_to("README.md", "\n[x](docs/SETUP.md#nulle-part)\n"), "ancre introuvable"),
+    ("ancre d'un titre en bloc de code",
+     append_to("docs/SETUP.md", "\n```\n## Dans un bloc\n```\n\n[x](#dans-un-bloc)\n"), "ancre interne introuvable"),
+    ("ancre d'un separateur pris pour un titre",
+     append_to("docs/SETUP.md", "\nPas un titre\n\n---\n\n[x](#pas-un-titre)\n"), "ancre interne introuvable"),
+    ("ancre d'un element de liste pris pour un titre",
+     append_to("docs/SETUP.md", "\n- Pas un titre\n---\n\n[x](#--pas-un-titre)\n"), "ancre interne introuvable"),
     ("lien relatif mort", append_to("README.md", "\n[x](./absent.md)\n"), "lien relatif mort"),
     ("lien de reference mort", append_to("README.md", "\n[r]: ./absent.md\n"), "lien relatif mort"),
     ("lien de skill hors de son dossier", append_to("skills/setup-harness/SKILL.md", "\n[x](../../docs/SETUP.md)\n"), "hors du dossier de l'outil"),
@@ -149,6 +155,19 @@ class TestValidate(unittest.TestCase):
             replace_once("README.md", DEPS_HEADER,
                          DEPS_HEADER + "| [`setup-harness`](./skills/setup-harness/SKILL.md) | `pull-request` | x |\n")(d)
         r = self.run_validate(declared)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_anchor_targets_pass(self):
+        """Titre setext, ancre explicite, titre avec code et lien, ancre
+        encodee dans l'URL : cibles admises, comme par le hook read-anchor."""
+        def targets(d: Path) -> None:
+            append_to("docs/SETUP.md",
+                      "\nTitre souligné de test\n----------------------\n\n"
+                      "<a id=\"ancre-de-test\"></a>\n\n"
+                      "## Titre `a/<nom>/` [lien](../README.md)\n\n"
+                      "[a](#titre-souligné-de-test) [b](#ancre-de-test) [c](#titre-anom-lien)\n")(d)
+            append_to("README.md", "\n[d](docs/SETUP.md#titre-soulign%C3%A9-de-test)\n")(d)
+        r = self.run_validate(targets)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_annotations(self):

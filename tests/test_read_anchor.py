@@ -75,6 +75,13 @@ suite
 ---
 
 après la ligne
+
+#### Chemin `a/<nom>/` et <em>balise</em>
+
+texte
+
+- élément
+---
 """
 LINES = DOC.splitlines()
 
@@ -155,6 +162,8 @@ class TestReadAnchor(unittest.TestCase):
             ("ancre-en-ligne", span("contenu <a name=\"ancre-en-ligne\"></a> ici", None)),
             # --- apres une ligne vide : separateur, pas titre ; ### Fin court jusqu'a la fin.
             ("fin", span("### Fin", None)),
+            # Balise HTML retiree du slug, sauf dans le code entre accents graves.
+            ("chemin-anom-et-balise", span("#### Chemin `a/<nom>/` et <em>balise</em>", None)),
         ]
         for interpreter in INTERPRETERS:
             for anchor, (first, last) in cases:
@@ -171,9 +180,9 @@ class TestReadAnchor(unittest.TestCase):
 
     def test_unknown_anchor_reads_whole_file(self):
         """Ancre introuvable, titre du front-matter ou d'un bloc de code, ligne
-        suivie d'un separateur --- : ancre retiree, fichier lu en entier."""
+        ou element de liste suivi d'un separateur --- : ancre retiree, fichier lu en entier."""
         for interpreter in INTERPRETERS:
-            for anchor in ("absente", "commentaire-yaml", "faux-titre-dans-un-bloc", "suite", ""):
+            for anchor in ("absente", "commentaire-yaml", "faux-titre-dans-un-bloc", "suite", "--élément", ""):
                 with self.subTest(interpreter=interpreter, anchor=anchor):
                     out = self.claude(interpreter, f"{self.doc}#{anchor}")
                     hso = out["hookSpecificOutput"]

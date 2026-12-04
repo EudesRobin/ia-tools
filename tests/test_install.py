@@ -510,7 +510,8 @@ class TestHookRegistration(unittest.TestCase):
                     self.assertEqual(entry["powershell"], f'& "{(target / HOOK_SCRIPT).resolve()}" -Agent copilot')
                     self.assertNotIn("bash", entry)
                 else:
-                    self.assertEqual(data["hooks"]["PreToolUse"][0]["hooks"][0]["if"], "Read(//**/*.md#*)")
+                    self.assertEqual([h["if"] for h in data["hooks"]["PreToolUse"][0]["hooks"]],
+                                     ["Read(//**/*.md#*)", "Read(//**/*.markdown#*)"])
 
     def test_stale_entry_replaced(self):
         target = self.tmp / "claude"

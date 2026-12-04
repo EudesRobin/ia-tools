@@ -15,6 +15,8 @@ Verifie, avant une installation (docs/SETUP.md) ou un commit :
   - tout lien Markdown relatif, en ligne ou de reference, mene a un fichier
     existant, et vers une ancre de section existante quand le lien en porte
     une ; une ancre seule (#section) doit exister dans le fichier lui-meme ;
+    ancres reconnues comme par le hook read-anchor : titres ATX et setext,
+    ancres explicites <a id|name>, hors blocs de code et front-matter ;
   - tout lien relatif d'un outil distribue (skill, agent, status line) reste
     dans le dossier de l'outil — pour un agent, son fichier et
     agents/docs/<nom>/ —, faute de quoi il ne mene nulle part une fois l'outil
@@ -80,6 +82,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 try:
     import yaml
@@ -150,8 +153,20 @@ UTF8_REQUIRED = {".md", ".py", ".ps1", ".json"}
 # Chemins relatifs a la racine, pas des noms de base.
 PATH_SCAN_EXCLUDE = {"scripts/validate.py", "tests/test_validate.py"}
 
-# Titre Markdown : "#{1,6} texte".
-HEADING_RE = re.compile(r"^(#{1,6})\s+(.*)$", re.MULTILINE)
+# Cibles d'ancre d'un document Markdown, comme hooks/read-anchor/read-anchor.ps1 :
+# titres ATX et setext, ancres explicites <a id="..."> ou <a name="...">, hors
+# front-matter YAML de tete et blocs de code delimites.
+FRONT_MATTER_END_RE = re.compile(r"^(---|\.\.\.)\s*$")
+FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+ATX_RE = re.compile(r"^ {0,3}(#{1,6})\s+(.*?)(?:\s+#+)?\s*$")
+SETEXT_RE = re.compile(r"^ {0,3}(=+|-+)\s*$")
+# Debut de bloc qui n'est pas un paragraphe : son soulignement n'en fait pas un titre.
+NOT_PARAGRAPH_RE = re.compile(r"^ {0,3}([-*+]|\d+[.)])(\s|$)|^ {0,3}>|^ {0,3}\||^ {4}")
+HTML_ANCHOR_RE = re.compile(r"""<a\s[^>]*?\b(?:id|name)\s*=\s*["']([^"']+)["']""")
+HTML_TAG_RE = re.compile(r"<[^>]*>")
+# Code entre accents graves : ses balises apparentes sont du texte, gardees dans le slug.
+CODE_SPAN_RE = re.compile(r"(`+[^`]*`+)")
+LINK_TEXT_RE = re.compile(r"!?\[([^\]]*)\]\([^)]*\)")
 
 # Fichiers Markdown exemptes du controle "aucun document orphelin" :
 # points d'entree lus automatiquement (jamais navigues depuis un autre .md),
@@ -593,23 +608,66 @@ def markdown_links_with_lines(text: str) -> list[tuple[int, str]]:
 
 
 def slugify(heading: str) -> str:
-    """Reproduit l'algorithme d'ancres de GitHub : retire la ponctuation,
-    remplace chaque espace par un trait d'union sans fusionner les espaces
-    consecutifs (un tiret cadratin entoure d'espaces produit un double
-    tiret)."""
-    s = heading.strip().lower()
+    """Reproduit l'algorithme d'ancres de GitHub : retire les balises HTML
+    hors du code entre accents graves,
+    garde le texte des liens, retire la ponctuation, remplace chaque espace par
+    un trait d'union sans fusionner les espaces consecutifs (un tiret cadratin
+    entoure d'espaces produit un double tiret)."""
+    s = "".join(part if i % 2 else HTML_TAG_RE.sub("", part)
+                for i, part in enumerate(CODE_SPAN_RE.split(heading)))
+    s = LINK_TEXT_RE.sub(r"\1", s)
+    s = s.strip().lower()
     s = re.sub(r"[^\w\s-]", "", s, flags=re.UNICODE)
     return s.replace(" ", "-")
 
 
 def heading_anchors(text: str) -> set[str]:
+    """Ancres d'un document : slug de chaque titre, ATX ou setext, suffixe -1,
+    -2... en cas de doublon, et nom de chaque ancre explicite <a id|name>."""
+    lines = text.splitlines()
     slugs: dict[str, int] = {}
     anchors: set[str] = set()
-    for _, heading in HEADING_RE.findall(text):
-        base = slugify(heading)
-        n = slugs.get(base, 0)
-        anchors.add(base if n == 0 else f"{base}-{n}")
-        slugs[base] = n + 1
+    start = 0
+    if lines and FRONT_MATTER_END_RE.match(lines[0]) and lines[0].startswith("-"):
+        start = next((j + 1 for j in range(1, len(lines)) if FRONT_MATTER_END_RE.match(lines[j])), 0)
+    fence = ""
+    para: list[str] | None = None  # paragraphe en cours, seul a pouvoir devenir un titre setext
+    in_block = False  # autre bloc (liste, citation, tableau, code indente) jusqu'a la ligne vide
+    for line in lines[start:]:
+        m = FENCE_RE.match(line)
+        if m:
+            mark = m.group(1)
+            if not fence:
+                fence = mark
+            elif mark[0] == fence[0] and len(mark) >= len(fence):
+                fence = ""
+            para, in_block = None, False
+            continue
+        if fence:
+            continue
+        if not line.strip():
+            para, in_block = None, False
+            continue
+        anchors.update(HTML_ANCHOR_RE.findall(line))
+        heading = None
+        if (h := ATX_RE.match(line)):
+            heading = h.group(2)
+        elif SETEXT_RE.match(line) and para:
+            heading = " ".join(s.strip() for s in para)
+        if heading is not None:
+            base = slugify(heading)
+            n = slugs.get(base, 0)
+            anchors.add(base if n == 0 else f"{base}-{n}")
+            slugs[base] = n + 1
+            para = None
+            continue
+        if para is None and not in_block:
+            if NOT_PARAGRAPH_RE.match(line):
+                in_block = True
+            else:
+                para = []
+        if para is not None:
+            para.append(line)
     return anchors
 
 
@@ -626,6 +684,7 @@ def check_relative_links(errors: list[str]) -> None:
                 continue
             # Separer une ancre eventuelle : chemin.md#section
             link_path, _, anchor = target.partition("#")
+            anchor = unquote(anchor)
             if not link_path:
                 if anchor not in heading_anchors(text):
                     errors.append(f"{rel}:{line} : ancre interne introuvable '{target}'")

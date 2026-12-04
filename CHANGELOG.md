@@ -10,11 +10,11 @@ la numérotation des versions et la liste des rubriques sont décrites dans
 
 ### 🚀 Nouveautés
 
-- Hook `read-anchor`, pour Claude Code et Copilot CLI : la lecture d'un lien à
-  ancre (`fichier.md#section`) est restreinte à la section visée,
-  sous-sections comprises ; une ancre introuvable laisse lire le fichier
-  entier. Il suppose que l'agent transmette l'ancre à l'outil de lecture,
-  consigne donnée dans son `HOOK.md`.
+- Hook `read-anchor`, pour Claude Code et Copilot CLI : la lecture d'un document
+  par un lien vers une section (`fichier.md#section`) est restreinte à cette
+  section, sous-sections comprises ; une ancre introuvable laisse lire le
+  fichier entier. Le hook suppose que l'agent transmette l'ancre à l'outil de
+  lecture, consigne donnée dans son `HOOK.md`.
 - `examples/instructions-globales.md` : modèle indicatif d'instructions
   globales, qui porte cette consigne et d'autres règles d'usage général ; il
   n'est ni installé ni mis à jour par `scripts/install.py`.
@@ -42,6 +42,10 @@ la numérotation des versions et la liste des rubriques sont décrites dans
 - Intégration continue lancée au push sur `main`, et non plus sur `develop` :
   une PR vers `develop`, à jour avec `develop` avant son merge, est déjà
   contrôlée.
+- `scripts/validate.py` reconnaît comme cibles d'un lien vers une section les
+  titres soulignés et les ancres `<a id="…">`, ignore les titres des blocs de
+  code et du front-matter, et calcule comme GitHub l'ancre d'un titre qui
+  contient un lien, selon les mêmes règles que le hook `read-anchor`.
 
 ## [2.3.0] - 2026-11-22
 
