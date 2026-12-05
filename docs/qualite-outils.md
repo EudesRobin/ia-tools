@@ -120,10 +120,10 @@ ce qui suit.
    lorsqu'elles sont réellement menées en parallèle — le marqueur décrit ce qui
    est en cours, pas une intention.
 
-2. **Ré-afficher la liste entière à chaque changement d'état** : une étape
+2. **Réafficher la liste entière à chaque changement d'état** : une étape
    démarre, une étape se termine, une étape est ajoutée après avoir été
    découverte en cours de route, une étape est abandonnée. Plusieurs changements
-   survenant dans une même réponse donnent lieu à un seul ré-affichage de la
+   survenant dans une même réponse donnent lieu à un seul réaffichage de la
    liste à jour, pas à un par changement. La forme affichée est toujours :
 
    ```markdown
@@ -154,32 +154,62 @@ exposé, le bloc s'écrit dans la réponse. Les deux suivis satisfont le protoco
 d'en préférer un. Un outil qui nomme le suivi applicable le déduit de ce que la
 session expose réellement, et non d'une hypothèse sur la session.
 
-**Quand l'appliquer.** Le suivi s'impose dès que le travail compte trois étapes
-distinctes ou plus, touche plusieurs fichiers ou modules, ou se déroule en
-phases. En deçà — une modification en une seule étape, une commande unique, une
-question directe — le formalisme coûterait plus qu'il ne rapporterait (§2). Pour
-un outil qui couvre **plusieurs cas d'usage d'ampleur inégale** — certains en
-plusieurs étapes, d'autres réduits à une lecture ou à un appel unique — trancher
-dans l'outil : énumérer les cas qui demandent le suivi et ceux qui s'en passent,
-une fois pour toutes, plutôt que de laisser l'agent rejuger la question à chaque
-exécution.
+**Champ d'application.** Le suivi s'impose dès que le travail compte trois
+étapes distinctes ou plus, touche plusieurs fichiers ou modules, ou se déroule
+en phases. En deçà — une modification en une seule étape, une commande unique,
+une question directe — le formalisme coûterait plus qu'il ne rapporterait (§2).
+Pour un outil qui couvre **plusieurs cas d'usage d'ampleur inégale** — certains
+en plusieurs étapes, d'autres réduits à une lecture ou à un appel unique —
+trancher dans l'outil : énumérer les cas qui demandent le suivi et ceux qui s'en
+passent, une fois pour toutes, plutôt que de laisser l'agent rejuger la question
+à chaque exécution.
 
-**Où l'énoncer.** Le protocole occupe une **section dédiée**, intitulée « Suivi
+**Emplacement.** Le protocole occupe une **section dédiée**, intitulée « Suivi
 de progression — impératif » ou « — indicatif », placée **en tête de l'outil** :
 après l'introduction, avant la procédure. Elle se lit donc avant la première
-action au lieu d'être découverte au milieu des étapes. Elle porte, dans cet
+action au lieu d'être découverte au milieu des étapes. Elle comporte, dans cet
 ordre : la déclaration du nombre de phases, les marqueurs et l'obligation de
-ré-affichage, le suivi applicable, la liste `**Tâches**`, puis la phase de
-vérification et ce à quoi elle s'adosse.
+réaffichage, le suivi applicable, la liste `**Tâches**`, puis la phase de
+vérification et ce à quoi elle s'adosse. Le paragraphe d'ouverture suit ce
+template, adapté au nombre de phases et au titre de la section qui les décrit
+(« Procédure » pour un agent, « Instructions » pour une skill) :
 
-**Comment l'énoncer.** Dire dans l'outil si le suivi est **impératif** («
-toujours suivre cette procédure ») ou **indicatif** (§6). L'outil ne réénonce
-pas la règle : il déclare conduire une tâche en plusieurs phases, recopie les
-marqueurs et l'obligation de ré-affichage, et fournit sa propre liste de phases
-sous l'en-tête `**Tâches**`. Ne pas nommer l'outil de liste de tâches — écrire «
-la liste de tâches de la session », car le nom change d'un environnement à
-l'autre. Si la session conditionne l'accès à sa liste de tâches au champ `tools`
-d'un agent, inscrire l'outil de liste de tâches dans ce champ
+```markdown
+Cet audit se déroule en sept phases, décrites dans la section « Procédure ».
+Avant toute action, ouvrir la liste ci-dessous, puis la réafficher en entier à
+chaque changement d'état. Les marqueurs sont `[ ]` non commencée, `[~]` en
+cours, `[x]` terminée et `[-]` abandonnée ; une phase abandonnée porte une
+raison courte sur la même ligne. Plusieurs phases ne portent `[~]` en même temps
+que si elles sont réellement menées en parallèle. Quand la session expose un
+outil de liste de tâches, la liste y est tenue et cet outil l'affiche ; sinon,
+elle est écrite dans la réponse. Les deux formes se valent.
+```
+
+Un agent, dont le champ `tools` déclare l'outil de liste de tâches, remplace la
+phrase sur la session par celle-ci : « Cet agent déclare un outil de liste de
+tâches dans son champ `tools` : quand la session le lui accorde, la liste y est
+tenue et cet outil l'affiche ; sinon, elle est écrite dans la réponse. »
+
+**Liste et procédure.** Chaque ligne de la liste reprend le titre de la phase de
+même numéro dans la procédure, au besoin précisé : « Phase 1 : établir l'état du
+dépôt et de la PR » pour une phase intitulée « Établir l'état ». Le lecteur
+retrouve ainsi chaque ligne dans la procédure, qui suit. Les entrées numérotées
+de la procédure s'appellent « phases », dans la liste comme dans le corps de
+l'outil. Un outil qui couvre plusieurs cas d'usage fournit une liste par cas
+suivi ; chaque liste numérote ses lignes « Phase 1 », « Phase 2 »… d'après la
+procédure de son cas, et un renvoi à la phase d'un autre cas nomme ce cas
+(« comme à la phase 2 de l'intervention »). Une ligne cochée, y compris dans un
+exemple, reprend le libellé entier de sa ligne de liste, suivi de sa
+preuve.
+
+**Formulation.** Dire dans l'outil si le suivi est **impératif** (« toujours
+suivre cette procédure ») ou **indicatif** (§6). L'outil ne réénonce pas la
+règle : il déclare conduire une tâche en plusieurs phases, recopie les marqueurs
+et l'obligation de réaffichage, et fournit sa propre liste de phases sous
+l'en-tête `**Tâches**`. Ne pas nommer l'outil de liste de tâches — écrire « la
+liste de tâches de la session », car le nom change d'un environnement à l'autre.
+Si la session conditionne l'accès à sa liste de tâches au champ `tools` d'un
+agent, inscrire l'outil de liste de tâches dans ce champ
 ([CONVENTIONS.md](CONVENTIONS.md) §4.1).
 
 **Auto-suffisance.** Une skill ou un agent est distribué sans `docs/` et ne peut

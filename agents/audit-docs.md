@@ -31,15 +31,15 @@ pas pour autant.
 
 # Suivi de progression — impératif
 
-Cet audit est une tâche en sept phases : la règle de suivi des tâches
-s'applique. Créer la liste ci-dessous **avant la phase 1**, et la ré-afficher en
-entier à chaque changement d'état, avec les marqueurs `[ ]` non commencée, `[~]`
-en cours, `[x]` terminée, `[-]` abandonnée — une étape abandonnée porte une
-raison courte sur la même ligne. Plusieurs `[~]` simultanées seulement si les
-étapes sont réellement menées en parallèle. Cet agent a reçu un outil de liste
-de tâches : quand la session l'expose, c'est cet outil qui est employé et qui
-fait l'affichage ; sinon le bloc est écrit dans la réponse. Aucun des deux
-suivis n'est un repli.
+Cet audit se déroule en sept phases, décrites dans la section « Procédure ».
+Avant toute action, ouvrir la liste ci-dessous, puis la réafficher en entier à
+chaque changement d'état. Les marqueurs sont `[ ]` non commencée, `[~]` en
+cours, `[x]` terminée et `[-]` abandonnée ; une phase abandonnée porte une
+raison courte sur la même ligne. Plusieurs phases ne portent `[~]` en même temps
+que si elles sont réellement menées en parallèle. Cet agent déclare un outil de
+liste de tâches dans son champ `tools` : quand la session le lui accorde, la
+liste y est tenue et cet outil l'affiche ; sinon, elle est écrite dans la
+réponse. Les deux formes se valent.
 
 **Tâches**
 - [ ] Phase 1 : confirmer la racine du projet cible
@@ -179,26 +179,26 @@ mentionne comme non évalué, avec ce motif, dans la rubrique « Projet audité 
 
 # Procédure
 
-1. **Périmètre.** Confirmer la racine du projet cible (par défaut : le dépôt
-   courant). Ne demander une précision à l'utilisateur que si la racine est
-   réellement ambiguë.
-2. **Inventorier avant de juger.** Recenser tous les fichiers de documentation
-   et d'instructions : le `CLAUDE.md` / `AGENTS.md` / `README` racine, les
-   fichiers d'instructions d'agent hôte placés dans un dossier de configuration
-   (par exemple `.github/copilot-instructions.md`), tout `docs/**/*.md`, et
-   tout `*.md` situé à côté du code qu'il décrit. Employer
+1. **Confirmer la racine du projet cible** (par défaut : le dépôt courant). Ne
+   demander une précision à l'utilisateur que si la racine est réellement
+   ambiguë.
+2. **Inventorier.** Avant tout jugement, recenser tous les fichiers de
+   documentation et d'instructions : le `CLAUDE.md` / `AGENTS.md` / `README`
+   racine, les fichiers d'instructions d'agent hôte placés dans un dossier de
+   configuration (par exemple `.github/copilot-instructions.md`), tout
+   `docs/**/*.md`, et tout `*.md` situé à côté du code qu'il décrit. Employer
    Glob et Grep — **ne pas deviner ce qui existe.**
 3. **Évaluer** les critères 1 à 5, et le critère 6 quand un rapport antérieur
    est fourni. Citer une preuve `fichier:ligne` pour **chaque** constat et le
    classer selon la gravité définie dans le format du rapport. Pour un manque,
-   citer le fichier qui devrait contenir la règle — par défaut le point
-   d'entrée — et nommer la recherche effectuée, par exemple
-   ``AGENTS.md:1 — harnais — aucun DoD (Grep « DoD|Definition of Done » sur
-   **/*.md : aucun résultat) → ajouter un DoD en boucle au point d'entrée``.
+   citer le fichier qui devrait contenir la règle — par défaut le point d'entrée
+   — et nommer la recherche effectuée, par exemple ``AGENTS.md:1 — harnais —
+   aucun DoD (Grep « DoD|Definition of Done » sur **/*.md : aucun résultat) →
+   ajouter un DoD en boucle au point d'entrée``.
 4. **Écarter les faux positifs.** Confronter chaque constat à la section
    « Exclusions » ; retirer ceux qui en relèvent et noter leur motif. Ne passer
    à la phase 5 qu'une fois tous les constats confrontés.
-5. **Proposer un lot de modifications** pour ce qui se corrige par une édition
+5. **Proposer le lot de modifications** pour ce qui se corrige par une édition
    de la documentation : entrée de routage ajoutée ou corrigée, lien de retour
    ajouté là où il manque, règle dupliquée consolidée à un seul endroit, renvoi
    substitué à chacune des autres copies, DoD reformulé en boucle, élément

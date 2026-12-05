@@ -31,18 +31,18 @@ pas pour autant.
 
 # Suivi de progression — impératif
 
-Cet audit est une tâche en sept phases : la règle de suivi des tâches
-s'applique. Créer la liste ci-dessous **avant la phase 1**, et la ré-afficher en
-entier à chaque changement d'état, avec les marqueurs `[ ]` non commencée, `[~]`
-en cours, `[x]` terminée, `[-]` abandonnée — une étape abandonnée porte une
-raison courte sur la même ligne. Plusieurs `[~]` simultanées seulement si les
-étapes sont réellement menées en parallèle. Cet agent a reçu un outil de liste
-de tâches : quand la session l'expose, c'est cet outil qui est employé et qui
-fait l'affichage ; sinon le bloc est écrit dans la réponse. Aucun des deux
-suivis n'est un repli.
+Cet audit se déroule en sept phases, décrites dans la section « Procédure ».
+Avant toute action, ouvrir la liste ci-dessous, puis la réafficher en entier à
+chaque changement d'état. Les marqueurs sont `[ ]` non commencée, `[~]` en
+cours, `[x]` terminée et `[-]` abandonnée ; une phase abandonnée porte une
+raison courte sur la même ligne. Plusieurs phases ne portent `[~]` en même temps
+que si elles sont réellement menées en parallèle. Cet agent déclare un outil de
+liste de tâches dans son champ `tools` : quand la session le lui accorde, la
+liste y est tenue et cet outil l'affiche ; sinon, elle est écrite dans la
+réponse. Les deux formes se valent.
 
 **Tâches**
-- [ ] Phase 1 : confirmer la racine du dépôt et relever ses conventions écrites
+- [ ] Phase 1 : confirmer la racine du dépôt cible et relever ses conventions écrites
 - [ ] Phase 2 : inventorier les workflows, la configuration Dependabot, les badges et les scripts PowerShell
 - [ ] Phase 3 : appliquer la grille, chaque constat sourcé `fichier:ligne`
 - [ ] Phase 4 : établir l'état des réglages en ligne
@@ -249,14 +249,15 @@ elle se reclasse mineure (critère 10).
 
 # Procédure
 
-1. **Périmètre.** Confirmer la racine du dépôt cible (par défaut : le dépôt
-   courant) et relever ses conventions écrites sur la CI, les commits, la
-   protection de branche et les versions d'outils.
-2. **Inventorier avant de juger.** Recenser par Glob `.github/workflows/*`,
-   `.github/dependabot.yml`, les manifestes de dépendances, les badges du
-   `README` et les scripts `*.ps1`, `*.psm1`, `*.psd1`. Aucun workflow → le
-   dire, et ne garder de la grille que les critères 5, 6, 7 et 10 — le 6 pour
-   tout check que les conventions déclarent requis.
+1. **Confirmer la racine du dépôt cible** (par défaut : le dépôt courant) et
+   relever ses conventions écrites sur la CI, les commits, la protection de
+   branche et les versions d'outils.
+2. **Inventorier.** Avant tout jugement, recenser par Glob
+   `.github/workflows/*`, `.github/dependabot.yml`, les manifestes de
+   dépendances, les badges du `README` et les scripts `*.ps1`, `*.psm1`,
+   `*.psd1`. Aucun workflow → le dire, et ne garder de la grille que les
+   critères 5, 6, 7 et 10 — le 6 pour tout check que les conventions déclarent
+   requis.
 3. **Appliquer la grille** aux fichiers inventoriés. Relever les motifs par
    Grep sur l'ensemble des fichiers d'un même type plutôt que fichier par
    fichier — par exemple `uses:` sur les workflows, `#Requires` sur les
@@ -266,11 +267,11 @@ elle se reclasse mineure (critère 10).
    exemple ``.github/workflows/ci.yml:1 — critère 2 — aucun bloc
    `permissions` (Grep « ^permissions: » sur .github/workflows : aucun
    résultat) → ajouter `permissions: contents: read` ``.
-4. **Réglages en ligne.** Confronter la sortie fournie par l'appelant, ou
-   marquer les points « non vérifié » et préparer les commandes.
+4. **Établir l'état des réglages en ligne.** Confronter la sortie fournie par
+   l'appelant, ou marquer les points « non vérifié » et préparer les commandes.
 5. **Écarter les faux positifs.** Confronter chaque constat à la section
    « Exclusions » ; retirer ceux qui en relèvent et noter leur motif.
-6. **Proposer un lot de modifications** : pour chaque fichier touché, la
+6. **Proposer le lot de modifications** : pour chaque fichier touché, la
    modification exacte, dans la forme que le dépôt emploie déjà (forme des
    commentaires de version, préfixe de commit de Dependabot, nom des jobs).
    Un SHA d'épinglage ne s'invente pas : le lot indique la version à épingler

@@ -38,15 +38,15 @@ sur la seule absence d'erreur.
 
 ## Suivi de progression — impératif
 
-Cette skill est une tâche en cinq phases : la règle de suivi des tâches
-s'applique. Créer la liste ci-dessous **avant la phase 1**, et la ré-afficher en
-entier à chaque changement d'état, avec les marqueurs `[ ]` non commencée, `[~]`
-en cours, `[x]` terminée, `[-]` abandonnée ; une étape abandonnée porte une
-raison courte sur la même ligne. Plusieurs `[~]` simultanées seulement si les
-étapes sont réellement menées en parallèle. Quand la session expose son propre
-outil de liste de tâches, c'est cet outil qui est employé et qui fait
-l'affichage ; sinon le bloc est écrit dans la réponse. Aucun des deux suivis
-n'est un repli.
+La configuration du harnais se déroule en cinq phases, décrites dans la section
+« Instructions ». Avant toute action, ouvrir la liste ci-dessous, puis la
+réafficher en entier à chaque changement d'état. Les marqueurs sont `[ ]` non
+commencée, `[~]` en cours, `[x]` terminée et `[-]` abandonnée ; une phase
+abandonnée porte une raison courte sur la même ligne. Plusieurs phases ne
+portent `[~]` en même temps que si elles sont réellement menées en parallèle.
+Quand la session expose un outil de liste de tâches, la liste y est tenue et cet
+outil l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se
+valent.
 
 **Tâches**
 - [ ] Phase 1 : détecter la stack et le fichier cible du projet courant
@@ -59,13 +59,13 @@ La phase 3 est une vérification : elle ne passe à `[x]` que sur l'accord
 explicite de l'utilisateur, pas sur la présentation du bloc. Sans accord, ne pas
 passer à la phase 4. La phase 5 est une vérification : elle ne passe à `[x]`
 qu'après relecture du fichier écrit, le résultat étant nommé
-(`[x] Phase 5 : vérifier l'écriture — section unique, reste du fichier inchangé`).
+(`[x] Phase 5 : vérifier l'écriture dans le fichier cible — section unique, reste du fichier inchangé`).
 
 ## Instructions
 
 1. **Détecter la stack et le fichier cible** du projet courant :
    - retenir d'abord les commandes que le projet déclare lui-même, dans cet
-     ordre : intégration continue (`.github/workflows/`, `.gitlab-ci.yml`…),
+     ordre : CI (`.github/workflows/`, `.gitlab-ci.yml`…),
      cibles d'un `Makefile`, `scripts` de `package.json`, `README` ou
      `CONTRIBUTING` ;
    - à défaut, les déduire du manifeste (`pyproject.toml`, `Cargo.toml`,
@@ -124,8 +124,8 @@ qu'après relecture du fichier écrit, le résultat étant nommé
    comme une boucle de vérification** : le reproduire tel quel, ne pas le réduire à une simple consigne
    « vérifier avant de conclure ».
 
-3. **Faire confirmer** les commandes et le fichier cible par l'utilisateur avant
-   d'écrire le bloc — corriger les commandes ou le fichier cible si
+3. **Obtenir l'accord explicite** de l'utilisateur sur les commandes et le
+   fichier cible avant d'écrire le bloc — corriger les commandes ou le fichier cible si
    l'utilisateur les juge faux ou incomplets.
 
 4. **Écrire** le bloc dans le fichier cible du projet, sans jamais réécrire en

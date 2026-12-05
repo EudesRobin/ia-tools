@@ -51,7 +51,7 @@ Cas d'usage et suivi :
 - **Commit seul** — « committe », « fais un commit » :
   [phases 1](#1-établir-létat) à [4](#4-committer), sans liste de tâches.
 - **Livraison complète** — branche, commits, push et PR, ou mise à jour d'une PR
-  existante : tâche en sept phases ; la règle de suivi des tâches s'applique.
+  existante : tâche en sept phases, suivie dans une liste de tâches.
   La livraison se termine à la [phase 7](#7-vérifier-la-pr-publiée), sans
   attendre le merge.
 - **Livraison locale** — dans un dépôt sans dépôt distant (`distants : aucun`),
@@ -65,20 +65,20 @@ Cas d'usage et suivi :
   [phase 2](#2-déterminer-les-conventions).
 - **Post-merge** — « la PR est mergée », « supprime la branche locale »,
   « nettoie le worktree » : lire et suivre [post-merge.md](post-merge.md),
-  qui porte ses cinq phases et sa propre liste de tâches. Les phases 1 à 8
+  qui décrit ses cinq phases et fournit sa propre liste de tâches. Les phases 1 à 8
   ci-dessous ne s'appliquent pas. Dans un dépôt sans dépôt distant, le
   post-merge est sans objet : la [phase 8](#8-merger-localement) supprime déjà
   la branche de travail, et une autre branche se supprime par
   `git branch -d <branche>` sur demande.
 
-Pour la livraison complète, créer la liste ci-dessous **avant la
-[phase 1](#1-établir-létat)**, et la ré-afficher en entier à chaque changement
-d'état, avec les marqueurs `[ ]` non commencée, `[~]` en cours, `[x]` terminée,
-`[-]` abandonnée ; une étape abandonnée porte une raison courte sur la même
-ligne. Plusieurs `[~]` simultanées seulement si les étapes sont réellement
-menées en parallèle. Quand la session expose son propre outil de liste de
-tâches, c'est cet outil qui est employé et qui fait l'affichage ; sinon le bloc
-est écrit dans la réponse. Aucun des deux suivis n'est un repli.
+Pour la livraison complète, ouvrir la liste ci-dessous avant toute action, puis
+la réafficher en entier à chaque changement d'état. Les marqueurs sont `[ ]` non
+commencée, `[~]` en cours, `[x]` terminée et `[-]` abandonnée ; une phase
+abandonnée porte une raison courte sur la même ligne. Plusieurs phases ne
+portent `[~]` en même temps que si elles sont réellement menées en parallèle.
+Quand la session expose un outil de liste de tâches, la liste y est tenue et cet
+outil l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se
+valent.
 
 **Tâches**
 - [ ] Phase 1 : établir l'état du dépôt et de la PR
@@ -404,7 +404,7 @@ Phase de la livraison locale seulement, dans un dépôt sans dépôt distant.
   le fast-forward ou le squash pour ce merge n'est pas couvert.
 - Les PR depuis un fork, les PR empilées et la signature des commits ne sont
   pas traitées.
-- Le merge de la PR, la revue et le suivi de l'intégration continue sont hors du
+- Le merge de la PR, la revue et le suivi de la CI sont hors du
   périmètre de la skill. En post-merge, les autres branches de travail ne font
   pas l'objet d'un rebase sur la base mise à jour.
 - Le post-merge n'examine que les 100 PR mergées les plus récentes : une

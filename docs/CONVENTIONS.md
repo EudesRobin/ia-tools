@@ -138,7 +138,7 @@ est modifiée, **mettre à jour toutes ses copies dans le même changement** :
 |---|---|
 | Ne jamais écraser en bloc un fichier de paramètres (`settings.json`) ni le fichier d'enregistrement d'un hook pour Copilot CLI : n'y merger que les entrées concernées | [SETUP.md](SETUP.md) et [hooks/README.md](../hooks/README.md) ; pour le seul `~/.claude/settings.json`, chaque `statuslines/claude/<nom>/STATUSLINE.md` |
 | Consigne de lire `AGENTS.md` avant toute action | [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md) et [.github/copilot-instructions.md](../.github/copilot-instructions.md) |
-| Règle de suivi des tâches — déclencheur, marqueurs `[ ]` `[~]` `[x]` `[-]`, ré-affichage intégral, équivalence des deux suivis | [docs/qualite-outils.md](qualite-outils.md) §5 et chaque outil multi-étapes de `skills/` et `agents/` |
+| Règle de suivi des tâches — déclencheur, marqueurs `[ ]` `[~]` `[x]` `[-]`, réaffichage intégral, équivalence des deux suivis | [docs/qualite-outils.md](qualite-outils.md) §5 et chaque outil multi-étapes de `skills/` et `agents/` |
 | Conventions de commit — préfixes admis, 50 mots au plus, sujet sans point final, absence d'attribution d'IA | `scripts/check_commit_msg.py` et [skills/pull-request/conventions-defaut.md](../skills/pull-request/conventions-defaut.md), qui ajoute la langue, la forme du sujet et le rôle du corps, que le script ne contrôle pas |
 | Activation des hooks git (`git config core.hooksPath .githooks`) | [CONTRIBUTING.md](CONTRIBUTING.md), [README.md](../README.md) et `.githooks/pre-commit`, `.githooks/commit-msg` |
 | Registre de rédaction — français formel et impersonnel, sans familiarité ni commentaire sur la démarche | ce document [§1.9](#19-registre-de-rédaction) et [agents/relecture-fr.md](../agents/relecture-fr.md) |
@@ -558,7 +558,7 @@ Un script de `scripts/` n'est **pas un outil** : il n'est jamais distribué vers
 d'or 1.2, 1.3, 1.5 et le registre de rédaction. Il sert à l'entretien du dépôt
 lui-même. `validate.py` contrôle les sources ; `install.py` mène
 l'installation ([SETUP.md](SETUP.md)) ; `check_commit_msg.py` contrôle les
-messages de commit pour le hook git `commit-msg` et pour l'intégration continue,
+messages de commit pour le hook git `commit-msg` et pour la CI,
 qui lui soumet en outre le titre et la description d'une PR
 ([CONTRIBUTING.md](CONTRIBUTING.md) §3) ; `changelog.py` contrôle le journal des
 modifications et en extrait la section d'une version

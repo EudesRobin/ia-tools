@@ -29,25 +29,35 @@ la numérotation des versions et la liste des rubriques sont décrites dans
 - Agents d'audit et `relecture-fr` : sections renommées (« Cas d'utilisation »,
   « Exclusions », « Procédure ») ; phase « rédiger le rapport » des agents
   d'audit et « rédiger le constat » de `relecture-fr`.
+- `pull-request`, `release`, `setup-harness` et `audit-docs` écrivent « CI »
+  au lieu d'« intégration continue » ; les preuves de phase de `release`
+  deviennent « la CI passe » et « sans CI ».
+- Section « Suivi de progression » des agents et des skills réécrite sur un
+  template commun : phases rattachées à la section qui les décrit, forme du suivi
+  déduite de ce que la session expose ; chaque ligne de la liste reprend le
+  titre de sa phase, et chaque exemple de ligne cochée le libellé entier de la
+  ligne de liste correspondante. La liste du cas « vérification d'une
+  intervention antérieure » de `clean-android-tv` numérote ses lignes
+  « Phase 1 », « Phase 2 »…
 - `scripts/install.py` installe et enregistre les hooks distribués, y compris
   par `apply --all` : l'entrée du hook est mergée dans la clé `hooks` de
   `~/.claude/settings.json` ou dans `~/.copilot/hooks/<nom>.json`, après
   sauvegarde, sans toucher aux autres clés ni aux autres entrées. Une entrée
   périmée est remplacée ; un fichier illisible n'est jamais écrit.
 - `audit-outil` : un mode multi-outils audite des outils liés entre eux, comme
-  un agent et les skills qu'il invoque. Outre la grille appliquée à chacun, il
-  vérifie que chaque fichier partagé n'est écrit que par un seul outil, puis
+  un agent et les skills qu'il invoque. Outre la grille appliquée à chacun, ce
+  mode vérifie que chaque fichier partagé n'est écrit que par un seul outil, puis
   juge le point d'entrée et la consigne de renvoi des autres outils,
   l'enchaînement des outils, le moindre privilège de chacun et la déclaration
   des dépendances. Ses constats figurent dans une rubrique « Cohérence de
   l'ensemble » du rapport.
 - `pull-request` : une case de vérification sans objet est retirée de la
-  description de la PR quand le template ou les conventions du projet le
-  prévoient.
+  description de la PR quand le template ou les conventions du projet
+  prévoient ce retrait.
 
 ### 🧹 Maintenance
 
-- Intégration continue lancée au push sur `main`, et non plus sur `develop` :
+- CI lancée au push sur `main`, et non plus sur `develop` :
   une PR vers `develop`, à jour avec `develop` avant son merge, est déjà
   contrôlée.
 - `scripts/validate.py` reconnaît comme cibles d'un lien vers une section les

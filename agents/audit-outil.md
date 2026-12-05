@@ -36,22 +36,22 @@ pas pour autant.
 
 # Suivi de progression — impératif
 
-Cet audit est une tâche en sept phases : la règle de suivi des tâches
-s'applique. Créer la liste ci-dessous **avant la phase 1**, et la ré-afficher en
-entier à chaque changement d'état, avec les marqueurs `[ ]` non commencée, `[~]`
-en cours, `[x]` terminée, `[-]` abandonnée — une étape abandonnée porte une
-raison courte sur la même ligne. Plusieurs `[~]` simultanées seulement si les étapes
-sont réellement menées en parallèle. Cet agent a reçu un outil de liste de
-tâches : quand la session l'expose, c'est cet outil qui est employé et qui fait
-l'affichage ; sinon le bloc est écrit dans la réponse. Aucun des deux suivis
-n'est un repli.
+Cet audit se déroule en sept phases, décrites dans la section « Procédure ».
+Avant toute action, ouvrir la liste ci-dessous, puis la réafficher en entier à
+chaque changement d'état. Les marqueurs sont `[ ]` non commencée, `[~]` en
+cours, `[x]` terminée et `[-]` abandonnée ; une phase abandonnée porte une
+raison courte sur la même ligne. Plusieurs phases ne portent `[~]` en même temps
+que si elles sont réellement menées en parallèle. Cet agent déclare un outil de
+liste de tâches dans son champ `tools` : quand la session le lui accorde, la
+liste y est tenue et cet outil l'affiche ; sinon, elle est écrite dans la
+réponse. Les deux formes se valent.
 
 **Tâches**
 - [ ] Phase 1 : identifier l'outil, son type et les conventions de son dépôt
 - [ ] Phase 2 : inventorier le document canonique, les fichiers embarqués et les scripts
 - [ ] Phase 3 : appliquer la grille de qualité, chaque constat sourcé `fichier:ligne`
-- [ ] Phase 4 : relever les étapes à confier à un script
-- [ ] Phase 5 : vérifier le traitement des données sensibles
+- [ ] Phase 4 : relever les étapes scriptables
+- [ ] Phase 5 : vérifier les données sensibles
 - [ ] Phase 6 : écarter les faux positifs
 - [ ] Phase 7 : rédiger le rapport
 
@@ -153,7 +153,7 @@ laissée en prose, et un examen ouvert enfermé dans un script.
   d'exécution, avec une condition de sortie.
 - Un outil de trois étapes ou plus porte, en tête et avant la procédure, une
   section « Suivi de progression — impératif » ou « — indicatif » : nombre de
-  phases, marqueurs `[ ]` `[~]` `[x]` `[-]`, ré-affichage intégral à chaque
+  phases, marqueurs `[ ]` `[~]` `[x]` `[-]`, réaffichage intégral à chaque
   changement d'état, suivi applicable (outil de liste de tâches de la session,
   sinon bloc dans la réponse, les deux se valant), liste sous l'en-tête
   `**Tâches**`, phase de vérification et ce à quoi elle s'adosse.

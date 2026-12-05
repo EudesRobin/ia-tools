@@ -46,23 +46,21 @@ les § 2, § 4 et § 13 de reference-adb.md.
 Cette skill couvre trois cas d'usage. Deux demandent le suivi :
 l'**intervention**, en huit phases, et la **vérification d'une intervention
 antérieure**, en cinq phases. La **connexion seule** — phases 1 et 2, quand
-l'utilisateur demande seulement de connecter son téléviseur en adb — s'en
-passe. Créer la liste du cas traité **avant sa première phase**, et la
-ré-afficher en
-entier à chaque changement d'état, avec les marqueurs `[ ]` non commencée, `[~]`
-en cours, `[x]` terminée, `[-]` abandonnée ; une étape abandonnée porte une
-raison courte sur la même ligne. Plusieurs `[~]` simultanées
-seulement si les étapes sont réellement menées en parallèle. Quand la session
-expose son propre outil de liste de tâches, c'est cet outil qui est employé et
-qui fait l'affichage ; sinon le bloc est écrit dans la réponse. Aucun des deux
-suivis n'est un repli.
+l'utilisateur demande seulement de connecter son téléviseur en adb — s'en passe.
+Avant toute action, ouvrir la liste du cas traité, puis la réafficher en entier
+à chaque changement d'état. Les marqueurs sont `[ ]` non commencée, `[~]` en
+cours, `[x]` terminée et `[-]` abandonnée ; une phase abandonnée porte une
+raison courte sur la même ligne. Plusieurs phases ne portent `[~]` en même temps
+que si elles sont réellement menées en parallèle. Quand la session expose un
+outil de liste de tâches, la liste y est tenue et cet outil l'affiche ; sinon,
+elle est écrite dans la réponse. Les deux formes se valent.
 
 **Tâches**
-- [ ] Phase 1 : vérifier adb sur le poste et le débogage sur le téléviseur
+- [ ] Phase 1 : vérifier les prérequis — adb sur le poste, débogage sur le téléviseur
 - [ ] Phase 2 : connecter le téléviseur et confirmer l'autorisation
 - [ ] Phase 3 : relever l'état initial — modèle, stockage, mémoire, paquets
 - [ ] Phase 4 : consigner l'inventaire restaurable dans un journal daté
-- [ ] Phase 5 : classer les paquets et soumettre le lot de désactivations
+- [ ] Phase 5 : classer les paquets et proposer le lot de désactivations
 - [ ] Phase 6 : appliquer le lot par groupes de risque homogène, après accord
 - [ ] Phase 7 : redémarrer et vérifier que le téléviseur reste pilotable
 - [ ] Phase 8 : appliquer les derniers leviers, puis refermer l'accès
@@ -70,21 +68,21 @@ suivis n'est un repli.
 La phase 7 est une vérification : elle ne passe à `[x]` qu'après un
 redémarrage réel suivi d'une reconnexion adb et d'un essai du lanceur, le
 résultat étant alors nommé
-(`[x] Phase 7 : redémarrer — lanceur et télécommande opérationnels`).
+(`[x] Phase 7 : redémarrer et vérifier que le téléviseur reste pilotable — lanceur et télécommande opérationnels`).
 
 Pour le second cas d'usage, la vérification d'une intervention antérieure :
 
 **Tâches**
-- [ ] Vérification 1 : lire le journal de l'intervention
-- [ ] Vérification 2 : reconnecter le téléviseur et confirmer l'autorisation
-- [ ] Vérification 3 : comparer paquets, accueil et réglages au journal
-- [ ] Vérification 4 : mesurer la mémoire sur une journée d'usage
-- [ ] Vérification 5 : consigner la vérification dans le journal
+- [ ] Phase 1 : lire le journal de l'intervention
+- [ ] Phase 2 : reconnecter le téléviseur et confirmer l'autorisation
+- [ ] Phase 3 : comparer paquets, accueil et réglages au journal
+- [ ] Phase 4 : mesurer la mémoire sur une journée d'usage
+- [ ] Phase 5 : consigner la vérification dans le journal
 
-Dans ce cas d'usage, la phase de vérification est la troisième : elle ne passe
-à `[x]` qu'une fois chaque élément du journal confronté à l'appareil, chaque
+Dans ce cas d'usage, la phase 3 est la vérification : elle ne passe à `[x]`
+qu'une fois chaque élément du journal confronté à l'appareil, chaque
 écart constaté — ou l'absence d'écart — étant alors nommé
-(`[x] Vérification 3 : comparer au journal — aucun écart`).
+(`[x] Phase 3 : comparer paquets, accueil et réglages au journal — aucun écart`).
 
 ## Prérequis (à vérifier, ne rien installer sans accord)
 
@@ -214,7 +212,7 @@ non autorisé, fichier illisible —, à corriger avant de relancer le script.
    anomalie → réactiver le dernier groupe depuis le journal et reprendre à la
    phase 5 avec un lot plus étroit. Ne pas enchaîner sur la phase 8 tant que ce
    contrôle n'est pas concluant ([reference-adb.md, § 12](reference-adb.md#12-redémarrage-et-contrôle)).
-8. **Finir.** Réglages de fluidité, vidage des caches, puis les leviers qui ne
+8. **Appliquer les derniers leviers, puis refermer l'accès.** Réglages de fluidité, vidage des caches, puis les leviers qui ne
    passent pas par la désactivation — activité en background des applications
    conservées, démarrage automatique du lanceur tiers, mise à jour
    automatique du magasin, services de localisation
@@ -294,8 +292,8 @@ Les commandes et les repères de lecture sont dans
 1. **Lire le journal.** En demander l'emplacement à l'utilisateur, et en lire
    les rubriques « Actions » et « État final » : `compare` relit lui-même
    l'inventaire initial, qu'il est inutile de charger.
-2. **Reconnecter.** Comme à la phase 2. Un appareil `unauthorized` a perdu son
-   autorisation, ou ne l'a jamais reçue ; une expiration du délai de connexion
+2. **Reconnecter.** Comme à la phase 2 de l'intervention. Un appareil
+   `unauthorized` a perdu son autorisation, ou ne l'a jamais reçue ; une expiration du délai de connexion
    peut signaler un changement d'adresse ([reference-adb.md, § 2](reference-adb.md#2-diagnostiquer-un-échec-de-connexion) et
    [§ 4](reference-adb.md#4-connexion)).
 3. **Comparer au journal.** Lancer `adb_tv.py compare <journal>`, qui confronte
