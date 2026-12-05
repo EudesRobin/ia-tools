@@ -69,8 +69,9 @@ EN = """# Changelog
 [0.3.0]: https://github.com/org/depot/compare/v0.2.0...v0.3.0
 """
 
-# Entrees repliees : lignes de suite, sous-liste, saut de ligne force, liste
-# numerotee, bloc de code ; puis leur forme jointe, celle des notes publiees.
+# Entrees a largeur fixe : lignes coupees, sous-liste, retour a la ligne force,
+# liste numerotee, bloc de code ; puis leur forme recollee, celle des notes
+# publiees.
 WRAPPED = """- Entree longue
   sur deux lignes.
   - Sous-entree
@@ -463,7 +464,7 @@ class JournalVersionTest(unittest.TestCase):
         self.assertEqual(self.run_script("--output", str(target))[0], 1)
 
     def test_notes_wrapped_lines_joined(self):
-        # GitHub affiche chaque saut de ligne d'une Release ou d'une PR : une ligne de suite est jointe.
+        # GitHub affiche chaque retour a la ligne d'une Release ou d'une PR : une ligne coupee est recollee.
         self.set_repo(FR.replace("- Correction C.\n", WRAPPED), tags=["1.4.1", "1.4.0"])
         code, out = self.run_script("--notes", "1.4.1")
         self.assertEqual(code, 0, out)
@@ -602,7 +603,8 @@ class JournalVersionTest(unittest.TestCase):
         self.assertTrue(self.field(self.run_script("--release", "1.4.1")[1], "sur_base").startswith("non"))
 
     def test_local_release_accepts_joined_or_wrapped_notes(self):
-        # Un tag pose avant la jonction des lignes porte les notes repliees : il reste conforme.
+        # Un tag pose avant que les lignes soient recollees contient des notes non recollees : il reste
+        # conforme.
         wrapped = FR.replace("- Correction C.\n", "- Correction\n  C.\n")
         for contents in ("### 🐛 Corrections\n\n- Correction C.\n",
                          "1.4.1\n\n### 🐛 Corrections\n\n- Correction\n  C.\n"):

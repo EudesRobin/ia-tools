@@ -5,8 +5,7 @@ Outillage du depot, jamais installe.
 Trois modes :
   (sans option)            controle la structure de CHANGELOG.md ;
   --version X.Y.Z          affiche la section de cette version (notes de la
-                           Release GitHub), chaque ligne de suite jointe a la
-                           precedente ;
+                           Release GitHub), lignes coupees recollees ;
   --require-entry BASE..HEAD refuse une plage qui modifie skills/, agents/,
                            hooks/, statuslines/ ou scripts/install.py sans
                            modifier CHANGELOG.md
@@ -52,7 +51,7 @@ UNRELEASED = "Non publié"
 VERSION_RE = re.compile(r"^## \[(?P<name>[^\]]+)\](?: - (?P<date>\S+))?\s*$")
 NUMBER_RE = re.compile(r"^\d+\.\d+\.\d+$")
 
-# Notes d'une version : debut de bloc Markdown, jamais joint a la ligne
+# Notes d'une version : debut de bloc Markdown, jamais recolle a la ligne
 # precedente, et delimiteur de bloc de code.
 BLOCK_START_RE = re.compile(r"^(?:[-*+] |\d+[.)] |#|>|\||```|~~~)")
 FENCE_RE = re.compile(r"^\s*(?:```|~~~)")
@@ -133,10 +132,10 @@ def heading_issues(s: dict) -> list[str]:
 
 
 def unwrap(text: str) -> str:
-    """Joint chaque ligne de suite d'un texte Markdown replie a la precedente :
-    GitHub affiche chaque saut de ligne d'une Release. Une ligne vide, un debut
-    de bloc (entree de liste, titre, citation, ligne de tableau, bloc de code),
-    le contenu d'un bloc de code et la ligne qui suit un saut de ligne force
+    """Recolle chaque ligne coupee d'un texte Markdown a la precedente : GitHub
+    affiche chaque retour a la ligne d'une Release. Une ligne vide, un debut de
+    bloc (entree de liste, titre, citation, ligne de tableau, bloc de code), le
+    contenu d'un bloc de code et la ligne qui suit un retour a la ligne force
     restent a leur place. Meme regle que skills/release/journal_version.py."""
     out: list[str] = []
     fence = False
@@ -155,8 +154,8 @@ def unwrap(text: str) -> str:
 
 
 def version_notes(text: str, version: str) -> str | None:
-    """Corps de la section d'une version, sans lignes vides de bord, chaque
-    ligne de suite jointe a la precedente."""
+    """Corps de la section d'une version, sans lignes vides de bord et avec ses
+    lignes coupees recollees."""
     for s in parse_sections(text):
         if s["name"] == version:
             return unwrap("\n".join(l for _, l in s["body"]).strip())

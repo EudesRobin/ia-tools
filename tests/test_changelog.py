@@ -48,8 +48,8 @@ VALID = """# Journal des modifications
 """
 
 
-# Entrees repliees : lignes de suite, sous-liste, saut de ligne force, liste
-# numerotee, bloc de code ; puis leur forme jointe.
+# Entrees a largeur fixe : lignes coupees, sous-liste, retour a la ligne force,
+# liste numerotee, bloc de code ; puis leur forme recollee.
 WRAPPED = """- Entree longue
   sur deux lignes.
   - Sous-entree
@@ -131,7 +131,7 @@ class TestVersionNotes(unittest.TestCase):
         self.assertIsNone(version_notes(VALID, "9.9.9"))
 
     def test_notes_wrapped_lines_joined(self):
-        # GitHub affiche chaque saut de ligne des notes : une ligne de suite est jointe a la precedente.
+        # GitHub affiche chaque retour a la ligne des notes : une ligne coupee est recollee a la precedente.
         text = replace_once("- Outil ajoute.\n", WRAPPED)
         self.assertEqual(version_notes(text, "1.1.0"),
                          "### 🚀 Nouveautés\n\n" + JOINED + "\n\n### 📝 Documentation\n\n- Precision.")

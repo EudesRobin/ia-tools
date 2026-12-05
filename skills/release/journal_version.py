@@ -8,9 +8,9 @@ locaux et distants, et GitHub par gh, puis, selon le mode :
   --close X.Y.Z        clot la section non publiee sous la version X.Y.Z, ouvre
                        une section non publiee vide, met a jour les liens de
                        comparaison et verifie la section close ;
-  --notes X.Y.Z        affiche le corps de la section X.Y.Z, chaque ligne de
-                       suite jointe a la precedente, ou l'ecrit en UTF-8 dans
-                       le fichier --output ;
+  --notes X.Y.Z        affiche le corps de la section X.Y.Z avec ses lignes
+                       coupees recollees, ou l'ecrit en UTF-8 dans le fichier
+                       --output ;
   --check X.Y.Z        verifie, avant le tag, la branche de publication, la
                        presence de la version, l'absence du tag et
                        l'integration continue du commit ;
@@ -27,8 +27,8 @@ Sans aucun depot distant, la reference est la branche par defaut locale (main,
 a defaut master) et les tags locaux : --check ne compare pas HEAD a origin et
 ne lit pas l'integration continue, et --release verifie le tag local (annote,
 present sur la branche de publication, message egal aux notes de la version,
-jointes ou repliees, precedees ou non du tag en titre). Des depots distants sans origin sont
-refuses (code 1). Dans les deux cas, --check bloque sur une modification non
+recollees ou non, precedees ou non du tag en titre). Des depots distants sans
+origin sont refuses (code 1). Dans les deux cas, --check bloque sur une modification non
 committee d'un fichier suivi : le journal lu doit etre celui de HEAD.
 
 Usage :
@@ -90,8 +90,8 @@ TAG_RE = re.compile(r"^(?P<prefix>v?)(?P<num>\d+\.\d+\.\d+)$")
 LINK_RE = re.compile(r"^\[(?P<name>[^\]]+)\]:\s*(?P<url>\S+)\s*$")
 COMPARE_RE = re.compile(r"^(?P<head>\S+/compare/)(?P<prev>\S+?)\.\.\.HEAD$")
 ENTRY_RE = re.compile(r"^[-*] +\S")
-# Notes publiees : debut de bloc Markdown, jamais joint a la ligne precedente,
-# et delimiteur de bloc de code.
+# Notes publiees : debut de bloc Markdown, jamais recolle a la ligne
+# precedente, et delimiteur de bloc de code.
 BLOCK_START_RE = re.compile(r"^(?:[-*+] |\d+[.)] |#|>|\||```|~~~)")
 FENCE_RE = re.compile(r"^\s*(?:```|~~~)")
 
@@ -170,11 +170,11 @@ def heading_level(title: str) -> str | None:
 
 
 def unwrap(text: str) -> str:
-    """Joint chaque ligne de suite d'un texte Markdown replie a la precedente :
-    GitHub affiche chaque saut de ligne d'une Release ou d'une description de
-    PR. Une ligne vide, un debut de bloc (entree de liste, titre, citation,
-    ligne de tableau, bloc de code), le contenu d'un bloc de code et la ligne
-    qui suit un saut de ligne force restent a leur place."""
+    """Recolle chaque ligne coupee d'un texte Markdown a la precedente : GitHub
+    affiche chaque retour a la ligne d'une Release ou d'une description de PR.
+    Une ligne vide, un debut de bloc (entree de liste, titre, citation, ligne
+    de tableau, bloc de code), le contenu d'un bloc de code et la ligne qui
+    suit un retour a la ligne force restent a leur place."""
     out: list[str] = []
     fence = False
     for line in text.split("\n"):
@@ -262,7 +262,7 @@ class Journal:
         return next((l for l in self.links if l[1].casefold() == name.casefold()), None)
 
     def notes(self, num: str, joined: bool = True) -> str:
-        """Corps de la section d'une version, lignes de suite jointes sauf
+        """Corps de la section d'une version, lignes coupees recollees sauf
         demande contraire."""
         s = self.find(num)
         body = "\n".join(s["body"]).strip() if s else ""
@@ -697,15 +697,14 @@ def local_tag(repo: Repo, tag: str, sha: str) -> tuple[list[tuple[str, str]], bo
     lines.append(("sur_base", "oui" if on_base else f"non (absent de {target or 'base indeterminee'})"))
     m = TAG_RE.match(tag)
     try:
-        # Un tag pose avant la jonction des lignes de suite porte les notes repliees.
+        # Un tag pose avant que les lignes coupees soient recollees contient des notes non recollees.
         variants = {repo.journal.notes(m["num"], joined) for joined in (True, False)} if m else set()
     except Refused:
         variants = set()
-    notes = bool(variants)
     message = (repo.git.value("tag", "-l", "--format=%(contents)", tag) or "").strip()
     conform = any(message in (v, f"{tag}\n\n{v}") for v in variants)
     lines.append(("notes", "conformes" if conform else
-                  "differentes du journal" if notes else f"version {tag} absente du journal"))
+                  "differentes du journal" if variants else f"version {tag} absente du journal"))
     ok = annotated and on_base and conform
     lines.append(("verdict", "conforme" if ok else "ecart"))
     return lines, ok

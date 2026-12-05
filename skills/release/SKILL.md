@@ -109,9 +109,9 @@ livraison.
 [journal_version.py](journal_version.py) est un script à **lancer**, jamais à
 lire. Il n'affiche qu'une ligne `clé : valeur` par information ; seul
 `--notes` sans `--output` affiche le corps de la section. Ce corps reprend la
-section du journal, chaque ligne de suite jointe à la précédente : GitHub
-affiche chaque saut de ligne d'une Release ou d'une description de PR, et un
-journal replié y couperait ses entrées.
+section du journal avec ses lignes coupées recollées : GitHub affiche chaque
+retour à la ligne d'une Release ou d'une description de PR, et un journal à
+largeur fixe y apparaîtrait avec des entrées coupées en cours de phrase.
 
 ```text
 python {AGENT_DIR}/skills/release/journal_version.py                       # état et étape
@@ -234,9 +234,8 @@ la convention du sujet de commit — `chore: version X.Y.Z` à défaut d'une rè
 du projet — ; la description suit les règles de la phase 5 de la skill
 `pull-request` (template du projet, sections conservées, cases cochées
 seulement si le point a été vérifié) et se rédige à partir des notes de la
-version que produit `--notes X.Y.Z`, jamais à partir d'une copie du journal.
-Écrire
-le titre dans `<git_dir>/PR_TITLE.txt` et la description dans
+version que produit `--notes X.Y.Z`, jamais d'une copie du journal. Écrire le
+titre dans `<git_dir>/PR_TITLE.txt` et la description dans
 `<git_dir>/PR_BODY.md`, puis :
 
 ```text
