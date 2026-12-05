@@ -126,7 +126,9 @@ def git(cwd: Path, *args: str) -> str:
 class TestIdeaSaveActions(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
-        self.tmp = Path(self._tmp.name)
+        # resolve() developpe un nom court 8.3 (RUNNER~1 sur la CI), que git
+        # renvoie en nom long.
+        self.tmp = Path(self._tmp.name).resolve()
         self.servers: list[subprocess.Popen] = []
         self.log = self.tmp / "calls.jsonl"
         self.server_py = self.tmp / "fake_ide.py"
