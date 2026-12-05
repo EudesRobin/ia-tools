@@ -175,7 +175,7 @@ instructions globales, puis, à défaut,
 [conventions-defaut.md](conventions-defaut.md). Annoncer en une ligne la source
 retenue pour chaque point (commit, branche, PR ou merge).
 
-`base` porte la mention « à confirmer par les règles du projet » → la branche
+`base` contient la mention « à confirmer par les règles du projet » → la branche
 par défaut est celle que désignent ces règles, à défaut celle que donne le
 script. `base : indeterminee` → celle que désignent ces règles, à défaut la
 demander à l'utilisateur.

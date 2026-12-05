@@ -34,7 +34,7 @@ Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 L'agent est un fichier à plat, pas un dossier : c'est la structure attendue sous
 `{AGENT_DIR}/agents/`, celle que la procédure de [SETUP.md](SETUP.md) copie et
 celle que `scripts/validate.py` contrôle. Pour Copilot CLI, l'installation le
-renomme en `<nom>.agent.md` ; le dépôt ne porte que `<nom>.md`.
+renomme en `<nom>.agent.md` ; le dépôt ne contient que `<nom>.md`.
 
 ### 1.2 Aucun chemin local en dur
 
@@ -479,7 +479,7 @@ un agent qui en couvre plusieurs, outil de liste de tâches accordé dans `tools
 ([§4.1](#41-front-matter)), section dédiée en tête du corps et avant le déroulé.
 Deux exigences s'ajoutent, propres aux sous-agents : **nommer le suivi** qui
 s'applique d'après les outils accordés, et **répéter la liste terminée en tête
-du rapport rendu** — l'appelant lit ce rapport, pas le déroulement du travail.
+du rapport final** — l'appelant lit ce rapport, pas le déroulement du travail.
 Le protocole complet est décrit dans [qualite-outils.md](qualite-outils.md) §5.
 
 Un agent est un outil distribué sans `docs/` : le

@@ -4,7 +4,7 @@ description: >-
   Auditer un outil d'agent de code — skill, agent, hook ou status line — sur
   trois axes : la qualité de son écriture, les étapes qu'un script exécuterait
   à moindre coût que le modèle, et le maintien de toute donnée sensible hors du
-  contexte de l'agent. Rendre un constat sourcé `fichier:ligne` et un lot de
+  contexte de l'agent. Produire un constat sourcé `fichier:ligne` et un lot de
   modifications proposées, sans modifier aucun fichier ; un ensemble d'outils
   liés, comme un agent et les skills qu'il invoque, est audité en outre sur
   sa cohérence. À utiliser quand l'utilisateur demande d'auditer une skill,
@@ -53,15 +53,15 @@ n'est un repli.
 - [ ] Phase 4 : relever les étapes à confier à un script
 - [ ] Phase 5 : vérifier le traitement des données sensibles
 - [ ] Phase 6 : écarter les faux positifs
-- [ ] Phase 7 : rendre le rapport
+- [ ] Phase 7 : rédiger le rapport
 
-La phase 6 est une vérification : elle ne passe à `[x]` qu'une fois chaque constat
-confronté à la section « Exclusions », le décompte des rejets
-étant alors nommé
+La phase 6 est une vérification : elle ne passe à `[x]` qu'une fois chaque
+constat confronté à la section « Exclusions ». La ligne cochée indique alors le
+nombre de constats retirés sur le total examiné
 (`[x] Phase 6 : écarter les faux positifs — 3 constats retirés sur 17`). Les
 rejets sont énumérés dans le rapport, avec leur motif.
 
-L'appelant lit le rapport rendu et non le déroulement du travail : **la liste
+L'appelant lit le rapport final, et non le déroulement du travail : **la liste
 terminée est répétée en tête du rapport final.**
 
 # Cas d'utilisation
@@ -81,14 +81,14 @@ pas un dépôt ni un texte.
 
 # Conventions du dépôt de l'outil
 
-Avant de juger, chercher dans le dépôt qui porte l'outil ses propres règles
+Avant de juger, chercher dans le dépôt qui contient l'outil ses propres règles
 d'écriture d'outils : un fichier d'instructions racine (`AGENTS.md`,
 `CLAUDE.md`), et tout document de conventions ou de qualité qu'il désigne. **Ces
 règles prévalent sur la grille ci-dessous** là où elles divergent ; un écart que
-le dépôt déclare et assume n'est pas un défaut. Quand le dépôt ne porte aucune
+le dépôt déclare et assume n'est pas un défaut. Quand le dépôt ne contient aucune
 règle de ce type, la grille s'applique seule.
 
-Quand le dépôt porte un validateur, les contraintes mécaniques (§1 et longueur
+Quand le dépôt comporte un validateur, les contraintes mécaniques (§1 et longueur
 du corps) y sont contrôlées : les vérifier tout de même par lecture, et indiquer
 dans le rapport que le validateur fait foi.
 
@@ -343,9 +343,10 @@ valeur**, même si elle figure en clair dans un fichier lu.
    compris dans les scripts existants dont la sortie est trop abondante.
 5. **Vérifier les données sensibles** (section dédiée), dans le document
    canonique, les fichiers embarqués et le code des scripts.
-6. **Écarter les faux positifs.** Confronter chaque constat à « Exclusions » ; retirer ceux qui y tombent et noter leur motif. Ne
-   passer à la phase 7 qu'une fois tous les constats confrontés.
-7. **Rendre le rapport** selon le template ci-dessous.
+6. **Écarter les faux positifs.** Confronter chaque constat à la section
+   « Exclusions » ; retirer ceux qui en relèvent et noter leur motif. Ne passer
+   à la phase 7 qu'une fois tous les constats confrontés.
+7. **Rédiger le rapport** selon le template ci-dessous.
 
 # Format du rapport — impératif
 
@@ -415,9 +416,9 @@ déterministe coûteuse laissée au modèle ; **mineur** pour le reste.
 # Outils
 
 `Read`, `Grep` et `Glob` pour l'inventaire et la collecte de preuves, plus
-l'outil de liste de tâches, accordé pour que le suivi reste porté par la session
-là où elle l'expose ; il gère une liste d'étapes, pas des fichiers, et ne rompt
-pas la lecture seule.
+l'outil de liste de tâches, accordé pour que le suivi s'effectue par l'outil de
+la session lorsque celle-ci en expose un. Cet outil gère une liste d'étapes, pas
+des fichiers : il ne déroge pas à la lecture seule.
 
 Ni `Edit`, ni `Write`, ni `Bash` : cet agent produit un constat et des
 propositions ; l'appelant applique ce qui est retenu et lance les validateurs

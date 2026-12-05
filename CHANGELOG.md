@@ -23,8 +23,11 @@ la numérotation des versions et la liste des rubriques sont décrites dans
 
 - `relecture-fr` signale aussi le pronom à deux antécédents possibles,
   « chez » appliqué à un logiciel, le participe privé de son complément, le
-  distributif redoublé (« chaque… une à une ») et le titre de section rédigé en
-  proposition (« Ce qu'il fait »).
+  distributif redoublé (« chaque… une à une »), le titre de section rédigé en
+  proposition (« Ce qu'il fait »), « quoi faire », « rompre » une règle,
+  « porter » au sens de contenir et « rendre » un rapport.
+- Agents d'audit et `relecture-fr` : sections renommées (« Cas d'utilisation »,
+  « Exclusions »), phase finale « rédiger le rapport ».
 - `scripts/install.py` installe et enregistre les hooks distribués, y compris
   par `apply --all` : l'entrée du hook est mergée dans la clé `hooks` de
   `~/.claude/settings.json` ou dans `~/.copilot/hooks/<nom>.json`, après

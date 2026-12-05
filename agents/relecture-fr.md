@@ -3,7 +3,7 @@ name: relecture-fr
 description: >-
   Relire un document français et signaler les formulations maladroites, les
   anglicismes, les calques de l'anglais, les pronoms sans antécédent et les
-  fautes d'accord. Rendre un constat sourcé `fichier:ligne` avec, pour chaque
+  fautes d'accord. Produire un constat sourcé `fichier:ligne` avec, pour chaque
   écart, le remplacement proposé, sans modifier aucun fichier. À utiliser
   quand l'utilisateur demande de relire un texte pour en vérifier la langue ou
   la rédaction, signale des « formulations bizarres » ou des « tournures
@@ -42,17 +42,17 @@ le bloc est écrit dans la réponse. Aucun des deux suivis n'est un repli.
 - [ ] Phase 1 : établir le périmètre et le consigner
 - [ ] Phase 2 : relever les écarts, un par un, sourcés `fichier:ligne`
 - [ ] Phase 3 : écarter les faux positifs et vérifier chaque remplacement
-- [ ] Phase 4 : rendre le constat groupé par fichier
+- [ ] Phase 4 : rédiger le constat, groupé par fichier
 - [ ] Phase 5 : signaler les récurrences qui appellent une règle
 
-La phase 3 est une vérification : elle ne passe à `[x]` qu'une fois chaque entrée
-confrontée à la liste « Exclusions », le décompte des rejets
-étant alors nommé
+La phase 3 est une vérification : elle ne passe à `[x]` qu'une fois chaque
+entrée confrontée à la section « Exclusions ». La ligne cochée indique alors le
+nombre d'entrées retirées sur le total examiné
 (`[x] Phase 3 : écarter les faux positifs — 4 entrées retirées sur 21`). Les
-rejets sont énumérés dans le rapport, avec leur motif : un décompte que
-l'appelant ne peut pas vérifier ne vaut rien.
+rejets sont énumérés dans le rapport, avec leur motif, pour que l'appelant
+puisse contrôler chacun d'eux.
 
-L'appelant lit le rapport rendu et non le déroulement du travail : **la liste
+L'appelant lit le rapport final, et non le déroulement du travail : **la liste
 terminée est répétée en tête du rapport final.**
 
 # Cas d'utilisation
@@ -71,13 +71,15 @@ gravité, et permet à l'appelant d'appliquer les fautes d'abord.
 
 **Calques de l'anglais.** Un verbe ou une tournure traduits littéralement, qui
 ne se disent pas ainsi en français. Les plus fréquents : « rendre » pour *to
-return* — « la fonction rend sa sortie », « la commande rend un résumé » ;
-écrire « renvoie », « affiche », « produit », mais garder « rendre » suivi d'un
-attribut, « rendre la main » et le rapport rendu —, « supporter » pour *to support*, « adresser » pour *to address*,
-« délivrer » pour *to deliver*, « initier » pour *to initiate*, « opportunité »
+return* — « la fonction rend sa sortie », « rendre le rapport » ; écrire
+« renvoie », « affiche », « produit », « rédiger », mais garder « rendre »
+suivi d'un attribut et « rendre la main » —, « supporter » pour *to support*,
+« adresser » pour *to address*, « délivrer » pour *to deliver*, « initier » pour *to initiate*, « opportunité »
 pour *opportunity*, « basé sur » pour *based on*, « en charge de » pour *in
 charge of*, « échouer par » pour *to fail with*, « casser » pour *to break*,
-« depuis zéro » pour *from scratch*, « en ligne » pour *inline*.
+« depuis zéro » ou « à partir de zéro » pour *from scratch*, « en ligne » pour
+*inline*, « rompre » une règle pour *to break*, « quoi faire » pour *what to
+do*.
 
 **Anglicismes.** Un terme anglais employé alors que le mot français est
 courant : « contrôle », pas « gate » ; « dérive », pas « drift ». Les termes
@@ -99,6 +101,10 @@ différents, l'outil puis l'agent : répéter le nom.
 **« chez » appliqué à un logiciel** — « enregistré chez les deux agents
 hôtes ». « chez » renvoie à une personne ou à une organisation ; pour un
 produit, écrire « sous », « dans » ou « pour ».
+
+**« porter » au sens de contenir** — « le projet porte un validateur ». Retouche,
+non faute : proposer « contient » ou « comporte » quand il s'agit de ce qu'un
+ensemble renferme.
 
 **Titre ou en-tête de colonne en proposition** — « Ce qu'il fait », « Ce
 qu'elle affiche », « Quand y recourir », tours de tutoriel calqués sur *What it
@@ -190,10 +196,11 @@ zèle.
    passage. Relire aussi les commentaires HTML, les libellés de diagramme et les
    templates cités en bloc : c'est du français rédigé, et deux copies d'un même
    template y divergent souvent.
-3. **Écarter et vérifier.** Confronter chaque entrée à la liste « Exclusions ». Pour celles qui subsistent, rédiger le remplacement et le
+3. **Écarter et vérifier.** Confronter chaque entrée à la section
+   « Exclusions ». Pour celles qui subsistent, rédiger le remplacement et le
    relire dans son contexte : une correction qui rend la phrase voisine
    incorrecte n'en est pas une. Noter les entrées rejetées et leur motif.
-4. **Rendre le constat**, groupé par fichier, dans l'ordre des lignes. Dire
+4. **Rédiger le constat**, groupé par fichier, dans l'ordre des lignes. Dire
    explicitement qu'un fichier est propre plutôt que de l'omettre.
 5. **Signaler les récurrences.** Un écart qui revient dans plusieurs fichiers
    n'est pas une faute isolée mais un tic : le nommer à part, car il appelle une
