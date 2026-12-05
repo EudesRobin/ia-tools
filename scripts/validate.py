@@ -211,8 +211,8 @@ PROGRESS_HEADING_RE = re.compile(r"\*\*T.ches\*\*")
 # initiale mais doit etre connu de l'agent qui abandonne une etape.
 PROGRESS_MARKERS = ("[ ]", "[~]", "[x]", "[-]")
 
-# Un outil qui evoque le suivi doit le porter en entier, meme si son deroule
-# n'est pas numerote : c'est ce qui attrape une regle enoncee a moitie.
+# Un outil qui evoque le suivi doit le porter en entier, meme si sa procedure
+# n'est pas numerotee : c'est ce qui attrape une regle enoncee a moitie.
 PROGRESS_MENTION_RE = re.compile(
     r"suivi de progression|suivi des t.ches|liste de t.ches", re.IGNORECASE
 )
@@ -590,7 +590,7 @@ def check_progress_tracking(errors: list[str]) -> None:
             continue
 
         reason = (
-            f"deroule de {steps} etapes numerotees"
+            f"procedure de {steps} etapes numerotees"
             if steps >= PROGRESS_MIN_STEPS
             else "le corps evoque le suivi des taches"
         )

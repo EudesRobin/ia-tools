@@ -7,14 +7,15 @@ l'utilisateur.
 
 ## Suivi de progression — impératif
 
-Tâche en cinq phases ; la règle de suivi des tâches s'applique. Créer la liste
-ci-dessous avant la [phase 1](#1-établir-létat), et la ré-afficher en entier à
-chaque changement d'état, avec les marqueurs `[ ]` non commencée, `[~]` en
-cours, `[x]` terminée, `[-]` abandonnée ; une étape abandonnée porte une raison
-courte sur la même ligne. Plusieurs `[~]` simultanées seulement si les étapes
-sont réellement menées en parallèle. Quand la session expose son propre outil de
-liste de tâches, c'est cet outil qui est employé et qui fait l'affichage ; sinon
-le bloc est écrit dans la réponse. Aucun des deux suivis n'est un repli.
+Le nettoyage post-merge se déroule en cinq phases, décrites dans les sections
+numérotées qui suivent. Avant toute action, ouvrir la liste ci-dessous, puis la
+réafficher en entier à chaque changement d'état. Les marqueurs sont `[ ]` non
+commencée, `[~]` en cours, `[x]` terminée et `[-]` abandonnée ; une phase
+abandonnée porte une raison courte sur la même ligne. Plusieurs phases ne
+portent `[~]` en même temps que si elles sont réellement menées en parallèle.
+Quand la session expose un outil de liste de tâches, la liste y est tenue et cet
+outil l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se
+valent.
 
 **Tâches**
 - [ ] Phase 1 : établir l'état des branches mergées et des worktrees

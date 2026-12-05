@@ -52,39 +52,40 @@ Release, que vérifie la [phase 7](#7-vérifier-la-release).
 
 ## Suivi de progression — impératif
 
-La publication est une tâche en sept phases, interrompue le temps que
-l'utilisateur merge chaque PR. Créer la liste ci-dessous **avant la
-[phase 1](#1-établir-létat-et-létape)**, et la ré-afficher en entier à chaque
-changement d'état, avec les marqueurs `[ ]` non commencée, `[~]` en cours, `[x]`
-terminée, `[-]` abandonnée ; une étape abandonnée porte une raison courte sur la
-même ligne. Plusieurs `[~]` simultanées seulement si les étapes sont réellement
-menées en parallèle. Quand la session expose son propre outil de liste de
-tâches, c'est cet outil qui est employé et qui fait l'affichage ; sinon le bloc
-est écrit dans la réponse. Aucun des deux suivis n'est un repli.
+La publication se déroule en sept phases, décrites dans la
+section « Instructions », et s'interrompt le temps que l'utilisateur merge chaque PR.
+Avant toute action, ouvrir la liste ci-dessous, puis la réafficher en entier à
+chaque changement d'état. Les marqueurs sont `[ ]` non commencée, `[~]` en
+cours, `[x]` terminée et `[-]` abandonnée ; une phase abandonnée porte une
+raison courte sur la même ligne. Plusieurs phases ne portent `[~]` en même temps
+que si elles sont réellement menées en parallèle. Quand la session expose un
+outil de liste de tâches, la liste y est tenue et cet outil l'affiche ; sinon,
+elle est écrite dans la réponse. Les deux formes se valent.
 
 **Tâches**
 - [ ] Phase 1 : établir l'état du journal, des tags et l'étape de la publication
 - [ ] Phase 2 : proposer le numéro de version et obtenir l'accord
 - [ ] Phase 3 : clore la version et la livrer (PR, ou merge local)
-- [ ] Phase 4 : après le merge, ouvrir la PR de publication
-- [ ] Phase 5 : après le merge, vérifier la branche de publication
-- [ ] Phase 6 : obtenir l'accord, puis poser le tag et le pousser s'il existe un dépôt distant
+- [ ] Phase 4 : ouvrir la PR de publication, après le merge
+- [ ] Phase 5 : vérifier la branche de publication après le merge
+- [ ] Phase 6 : poser le tag après accord, et le pousser s'il existe un dépôt distant
 - [ ] Phase 7 : vérifier la Release, ou le tag sans dépôt distant
 
 Les phases 5 et 7 sont des vérifications : chacune n'est marquée `[x]` qu'avec
-sa preuve nommée — `[x] Phase 5 : … — l'intégration continue passe, <sha>`
+sa preuve nommée — `[x] Phase 5 : … — la CI passe, <sha>`
 d'après `--check`,
 `[x] Phase 7 : vérifier la Release — publiée, <URL>` d'après `--release`.
 Sans dépôt distant, ces preuves deviennent
-`— sans intégration continue (dépôt sans dépôt distant), <sha>` et
+`— sans CI (dépôt sans dépôt distant), <sha>` et
 `— tag annoté, notes conformes, <sha>`, et la publication n'est pas
 interrompue : la phase 3 s'achève par le merge local. Quand la branche de
 publication est la branche par défaut, la phase 4 passe à
 `[-] sans objet (branche unique)`.
 
-Pendant la [phase 3](#3-clore-la-version-et-la-livrer), la liste de la skill
-`pull-request`, quand elle en tient une, s'affiche sous la ligne de la phase 3,
-restée `[~]` ; le suivi de la liste ci-dessus reprend à la fin de la livraison.
+Pendant la [phase 3](#3-clore-la-version-et-la-livrer), la liste que tient la
+skill `pull-request`, quand cette skill en tient une, s'affiche sous la ligne de
+la phase 3, restée `[~]` ; le suivi de la liste ci-dessus reprend à la fin de la
+livraison.
 
 ## Prérequis (à vérifier, ne rien installer sans accord)
 
@@ -269,10 +270,10 @@ HEAD à `origin` et affiche `ci : sans objet (depot local)`.
 
 - `ci : aucune execution`, ou `ci` avec un nombre non nul d'exécutions
   `en cours` → attendre la demande de l'utilisateur pour relancer `--check`.
-  Pour un projet sans intégration continue sur la branche de publication, la
+  Pour un projet sans CI sur la branche de publication, la
   publication ne passe à la phase 6 qu'avec l'accord explicite de
   l'utilisateur, la preuve de la phase 5 devenant
-  `— sans intégration continue, accord de l'utilisateur, <sha>` ;
+  `— sans CI, accord de l'utilisateur, <sha>` ;
 - branche courante différente de la branche de publication, ou HEAD différent
   de `origin/<publication>` → reprendre `git switch <publication>`, puis
   `git pull --ff-only` s'il existe un dépôt distant ;

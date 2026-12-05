@@ -75,12 +75,12 @@ La liste des contrôles de `scripts/validate.py` figure dans son docstring, qui
 fait autorité. Ils sont lancés par trois mécanismes : le hook `validate-tool` en
 fin de tour d'une session ouverte dans le dépôt
 ([HOOK.md](../hooks/validate-tool/HOOK.md)), le hook git `pre-commit` à chaque
-commit, et l'intégration continue à chaque push sur `main`, à chaque PR et à la
+commit, et la CI à chaque push sur `main`, à chaque PR et à la
 demande (`workflow_dispatch`). Un push sur `develop` ne la relance pas : une PR
-vers `develop` doit être à jour avec `develop` avant le merge, et l'intégration
-continue lancée sur cette PR a déjà contrôlé le code mergé.
+vers `develop` doit être à jour avec `develop` avant le merge, et la CI
+lancée sur cette PR a déjà contrôlé le code mergé.
 
-L'intégration continue (`.github/workflows/validate.yml`) lance en outre :
+La CI (`.github/workflows/validate.yml`) lance en outre :
 
 - les tests `tests/test_*.py` des scripts et des status lines ;
 - l'analyse de sécurité des workflows par `zizmor` ;
@@ -92,7 +92,7 @@ L'intégration continue (`.github/workflows/validate.yml`) lance en outre :
   qui doit être `develop` de ce dépôt, et non d'un fork
   ([§2](#2-commits-et-pull-requests)).
 
-Dans l'intégration continue, chaque écart relevé par `scripts/validate.py` est
+Dans la CI, chaque écart relevé par `scripts/validate.py` est
 aussi émis en annotation GitHub, affichée sur le diff de la PR quand l'écart
 cite un fichier ; ceux de `scripts/check_commit_msg.py` le sont dans le résumé
 de l'exécution.
@@ -112,7 +112,7 @@ Rien ne contrôle :
 - la cohérence sémantique entre documents ;
 - le respect du DoD des scripts et des workflows : qu'un script modifié a été
   lancé, qu'un contrôle ajouté a été observé en échec, qu'il a été
-  constaté que l'intégration continue passe.
+  constaté que la CI passe.
 
 Ces exigences s'appliquent délibérément.
 
@@ -161,7 +161,7 @@ les rubriques suivantes, dans cet ordre :
 | `### 🐛 Corrections` | comportement corrigé | `fix` |
 | `### 🔒 Sécurité` | correctif de sécurité | — |
 | `### 📝 Documentation` | documentation seule | `docs` |
-| `### 🧹 Maintenance` | intégration continue, tests, scripts du dépôt, entretien | `build`, `test`, `chore`, `refactor` |
+| `### 🧹 Maintenance` | CI, tests, scripts du dépôt, entretien | `build`, `test`, `chore`, `refactor` |
 
 - **Entrée obligatoire.** Une PR qui modifie `skills/`, `agents/`, `hooks/`,
   `statuslines/` ou `scripts/install.py` ajoute une entrée sous `[Non publié]`.
@@ -181,7 +181,7 @@ les rubriques suivantes, dans cet ordre :
    est conservée.
 3. **Poser le tag après le merge, sur `main`**, jamais sur `develop` ni sur une
    branche de travail : le tag désigne l'état de `main` que les utilisateurs
-   installent. Vérifier au préalable que l'intégration continue passe sur le
+   installent. Vérifier au préalable que la CI passe sur le
    commit à taguer, dans l'onglet *Actions* du dépôt GitHub.
 
    ```powershell
@@ -192,7 +192,7 @@ les rubriques suivantes, dans cet ordre :
    ```
 
 4. **Vérifier la Release.** Le workflow `release` s'assure que le commit du tag
-   est sur `main` et que l'intégration continue passe sur ce commit, puis crée
+   est sur `main` et que la CI passe sur ce commit, puis crée
    la Release avec la section du journal consacrée à cette version. S'il
    échoue, en corriger la cause, puis le relancer depuis l'onglet *Actions*,
    sans toucher au tag.

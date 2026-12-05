@@ -29,14 +29,15 @@ pas pour autant.
 
 # Suivi de progression — impératif
 
-Cette relecture est une tâche en cinq phases : la règle de suivi des tâches
-s'applique. Créer la liste ci-dessous **avant la phase 1**, et la ré-afficher en
-entier à chaque changement d'état, avec les marqueurs `[ ]` non commencée, `[~]`
-en cours, `[x]` terminée, `[-]` abandonnée — une étape abandonnée porte une
-raison courte sur la même ligne. Plusieurs `[~]` simultanées seulement si les
-étapes sont réellement menées en parallèle. Quand la session expose un outil de
-liste de tâches, c'est cet outil qui est employé et qui fait l'affichage ; sinon
-le bloc est écrit dans la réponse. Aucun des deux suivis n'est un repli.
+Cette relecture se déroule en cinq phases, décrites dans la section
+« Procédure ». Avant toute action, ouvrir la liste ci-dessous, puis la réafficher en entier
+à chaque changement d'état. Les marqueurs sont `[ ]` non commencée, `[~]` en
+cours, `[x]` terminée et `[-]` abandonnée ; une phase abandonnée porte une
+raison courte sur la même ligne. Plusieurs phases ne portent `[~]` en même temps
+que si elles sont réellement menées en parallèle. Cet agent déclare un outil de
+liste de tâches dans son champ `tools` : quand la session le lui accorde, la
+liste y est tenue et cet outil l'affiche ; sinon, elle est écrite dans la
+réponse. Les deux formes se valent.
 
 **Tâches**
 - [ ] Phase 1 : établir le périmètre et le consigner
@@ -196,9 +197,9 @@ zèle.
    passage. Relire aussi les commentaires HTML, les libellés de diagramme et les
    templates cités en bloc : c'est du français rédigé, et deux copies d'un même
    template y divergent souvent.
-3. **Écarter et vérifier.** Confronter chaque entrée à la section
-   « Exclusions ». Pour celles qui subsistent, rédiger le remplacement et le
-   relire dans son contexte : une correction qui rend la phrase voisine
+3. **Écarter les faux positifs et vérifier.** Confronter chaque entrée à la
+   section « Exclusions ». Pour celles qui subsistent, rédiger le remplacement
+   et le relire dans son contexte : une correction qui rend la phrase voisine
    incorrecte n'en est pas une. Noter les entrées rejetées et leur motif.
 4. **Rédiger le constat**, groupé par fichier, dans l'ordre des lignes. Dire
    explicitement qu'un fichier est propre plutôt que de l'omettre.

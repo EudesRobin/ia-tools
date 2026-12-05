@@ -49,7 +49,7 @@ fichiers comparés.
 
 Une modification n'est terminée que lorsque toutes les conditions propres à son
 type de fichier, énumérées ci-dessous, sont remplies. Chaque contrôle —
-validateur, test, `zizmor`, intégration continue — se mène en boucle : le
+validateur, test, `zizmor`, CI — se mène en boucle : le
 lancer, lire le résultat obtenu, corriger les défauts relevés, puis le relancer
 jusqu'à ce qu'il passe.
 
@@ -76,10 +76,10 @@ contourner l'échec d'un contrôle en supprimant ou en affaiblissant ce contrôl
   dans le test.
 - **Workflow** (`.github/workflows/*.yml`) — `zizmor --offline
   .github/workflows` passe, et il a été constaté sur la *pull request* que
-  l'intégration continue passe.
+  la CI passe.
 
 [CONTRIBUTING.md](./docs/CONTRIBUTING.md) §3 précise ce que contrôlent le
-validateur, les hooks git et l'intégration continue, et ce qu'aucun mécanisme
+validateur, les hooks git et la CI, et ce qu'aucun mécanisme
 ne contrôle.
 
 ## Git
