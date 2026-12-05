@@ -5,7 +5,8 @@ Outillage du depot, jamais installe.
 Trois modes :
   (sans option)            controle la structure de CHANGELOG.md ;
   --version X.Y.Z          affiche la section de cette version (notes de la
-                           Release GitHub) ;
+                           Release GitHub), chaque ligne de suite jointe a la
+                           precedente ;
   --require-entry BASE..HEAD refuse une plage qui modifie skills/, agents/,
                            hooks/, statuslines/ ou scripts/install.py sans
                            modifier CHANGELOG.md
@@ -50,6 +51,11 @@ UNRELEASED = "Non publié"
 
 VERSION_RE = re.compile(r"^## \[(?P<name>[^\]]+)\](?: - (?P<date>\S+))?\s*$")
 NUMBER_RE = re.compile(r"^\d+\.\d+\.\d+$")
+
+# Notes d'une version : debut de bloc Markdown, jamais joint a la ligne
+# precedente, et delimiteur de bloc de code.
+BLOCK_START_RE = re.compile(r"^(?:[-*+] |\d+[.)] |#|>|\||```|~~~)")
+FENCE_RE = re.compile(r"^\s*(?:```|~~~)")
 
 # Chemins dont la modification exige une entree du journal.
 WATCHED_PATHS = ("skills/", "agents/", "hooks/", "statuslines/", "scripts/install.py")
@@ -126,11 +132,34 @@ def heading_issues(s: dict) -> list[str]:
     return out
 
 
+def unwrap(text: str) -> str:
+    """Joint chaque ligne de suite d'un texte Markdown replie a la precedente :
+    GitHub affiche chaque saut de ligne d'une Release. Une ligne vide, un debut
+    de bloc (entree de liste, titre, citation, ligne de tableau, bloc de code),
+    le contenu d'un bloc de code et la ligne qui suit un saut de ligne force
+    restent a leur place. Meme regle que skills/release/journal_version.py."""
+    out: list[str] = []
+    fence = False
+    for line in text.split("\n"):
+        stripped = line.strip()
+        if FENCE_RE.match(line):
+            fence = not fence
+        elif not fence and stripped and out:
+            prev = out[-1]
+            if (prev.strip() and not prev.lstrip().startswith(("#", "|")) and not FENCE_RE.match(prev)
+                    and not prev.endswith(("  ", "\\")) and not BLOCK_START_RE.match(stripped)):
+                out[-1] = f"{prev.rstrip()} {stripped}"
+                continue
+        out.append(line)
+    return "\n".join(out)
+
+
 def version_notes(text: str, version: str) -> str | None:
-    """Corps de la section d'une version, sans lignes vides de bord."""
+    """Corps de la section d'une version, sans lignes vides de bord, chaque
+    ligne de suite jointe a la precedente."""
     for s in parse_sections(text):
         if s["name"] == version:
-            return "\n".join(l for _, l in s["body"]).strip()
+            return unwrap("\n".join(l for _, l in s["body"]).strip())
     return None
 
 

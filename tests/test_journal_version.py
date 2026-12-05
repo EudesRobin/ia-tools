@@ -69,6 +69,33 @@ EN = """# Changelog
 [0.3.0]: https://github.com/org/depot/compare/v0.2.0...v0.3.0
 """
 
+# Entrees repliees : lignes de suite, sous-liste, saut de ligne force, liste
+# numerotee, bloc de code ; puis leur forme jointe, celle des notes publiees.
+WRAPPED = """- Entree longue
+  sur deux lignes.
+  - Sous-entree
+    continuee.
+- Ligne avec saut force\\
+  conserve.
+1. Etape
+   suite.
+
+```text
+code
+  indente
+```
+"""
+JOINED = """- Entree longue sur deux lignes.
+  - Sous-entree continuee.
+- Ligne avec saut force\\
+  conserve.
+1. Etape suite.
+
+```text
+code
+  indente
+```"""
+
 CLOSED = FR.replace("## [Non publié]\n\n", "## [Non publié]\n\n## [1.5.0] - 2026-10-12\n\n")
 
 RELEASE_WF = "name: release\non:\n  push:\n    tags: ['*']\njobs:\n  r:\n    steps:\n      - run: gh release create x\n"
@@ -435,6 +462,17 @@ class JournalVersionTest(unittest.TestCase):
         self.assertEqual(self.run_script("--notes", "9.9.9")[0], 1)
         self.assertEqual(self.run_script("--output", str(target))[0], 1)
 
+    def test_notes_wrapped_lines_joined(self):
+        # GitHub affiche chaque saut de ligne d'une Release ou d'une PR : une ligne de suite est jointe.
+        self.set_repo(FR.replace("- Correction C.\n", WRAPPED), tags=["1.4.1", "1.4.0"])
+        code, out = self.run_script("--notes", "1.4.1")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(out.strip(), "### 🐛 Corrections\n\n" + JOINED)
+        target = self.dir / "RELEASE_NOTES.md"
+        code, out = self.run_script("--notes", "1.4.1", "--title", "1.4.1", "--output", str(target))
+        self.assertEqual(code, 0, out)
+        self.assertEqual(target.read_bytes().decode("utf-8"), "1.4.1\n\n### 🐛 Corrections\n\n" + JOINED + "\n")
+
     def test_modes_are_exclusive(self):
         self.assertEqual(self.run_script("--close", "1.5.0", "--notes", "1.4.1")[0], 1)
 
@@ -538,8 +576,9 @@ class JournalVersionTest(unittest.TestCase):
             "git branch --show-current": ok("feat/x\n"), "git rev-parse HEAD": ok("h1\n")})
         self.assertIn("branche courante differente de master", self.run_script("--check", "1.5.0")[1])
 
-    def tag_fixtures(self, kind="tag", contents="### 🐛 Corrections\n\n- Correction C.\n", ancestor=True):
-        self.set_local(FR, tags=["1.4.1"], **{
+    def tag_fixtures(self, kind="tag", contents="### 🐛 Corrections\n\n- Correction C.\n", ancestor=True,
+                     changelog=FR):
+        self.set_local(changelog, tags=["1.4.1"], **{
             "git rev-list -n 1 1.4.1": ok("t1\n"),
             "git cat-file -t 1.4.1": ok(kind + "\n"),
             "git merge-base --is-ancestor t1 master": ok() if ancestor else fail(),
@@ -561,6 +600,20 @@ class JournalVersionTest(unittest.TestCase):
         self.assertEqual(self.field(self.run_script("--release", "1.4.1")[1], "notes"), "differentes du journal")
         self.tag_fixtures(ancestor=False)
         self.assertTrue(self.field(self.run_script("--release", "1.4.1")[1], "sur_base").startswith("non"))
+
+    def test_local_release_accepts_joined_or_wrapped_notes(self):
+        # Un tag pose avant la jonction des lignes porte les notes repliees : il reste conforme.
+        wrapped = FR.replace("- Correction C.\n", "- Correction\n  C.\n")
+        for contents in ("### 🐛 Corrections\n\n- Correction C.\n",
+                         "1.4.1\n\n### 🐛 Corrections\n\n- Correction\n  C.\n"):
+            with self.subTest(contents):
+                self.tag_fixtures(contents=contents, changelog=wrapped)
+                code, out = self.run_script("--release", "1.4.1")
+                self.assertEqual(code, 0, out)
+                self.assertEqual(self.field(out, "notes"), "conformes")
+        # Cas construit pour echouer : notes d'une autre teneur.
+        self.tag_fixtures(contents="### 🐛 Corrections\n\n- Correction D.\n", changelog=wrapped)
+        self.assertEqual(self.field(self.run_script("--release", "1.4.1")[1], "notes"), "differentes du journal")
 
     def test_local_two_branches(self):
         # Depot sans distant : --base develop, branche de publication master.
