@@ -80,8 +80,8 @@ puis sur le répertoire courant.
   reste une règle en prose, non vérifiable mécaniquement.
 - **Le suivi des tâches n'est contrôlé que sur le texte de l'outil.** Le
   validateur vérifie qu'un outil *porte* la règle — en-tête et marqueurs —
-  jamais qu'une session s'y tient. Il repère les outils par leur déroulé
-  numéroté ou par la mention du suivi dans leur corps : un outil multi-étapes
+  jamais qu'une session s'y tient. Il repère les outils par leur procédure
+  numérotée ou par la mention du suivi dans leur corps : un outil multi-étapes
   qui ne présente ni l'un ni l'autre lui échappe.
 - Les messages sont écrits **sans accents** : ils transitent par la console,
   dont l'encodage par défaut sous Windows les corromprait.

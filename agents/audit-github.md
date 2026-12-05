@@ -65,8 +65,8 @@ terminée est répétée en tête du rapport final.**
 
 Pour examiner la configuration GitHub d'un dépôt avant de le publier, après
 l'ajout d'un workflow, ou à intervalles choisis par l'utilisateur. Ne pas
-l'employer pour auditer la documentation d'un projet, ni une skill, un agent
-ou un hook d'agent de code : son périmètre s'arrête à la configuration
+employer cet agent pour auditer la documentation d'un projet, ni une skill, un
+agent ou un hook d'agent de code : son périmètre s'arrête à la configuration
 GitHub.
 
 # Conventions du dépôt audité
@@ -247,7 +247,7 @@ un jeton d'accès, ni l'URL complète d'un dépôt distant.
 Une incompatibilité PowerShell classée bloquante ou majeure ne s'écarte pas :
 elle se reclasse mineure (critère 10).
 
-# Déroulé
+# Procédure
 
 1. **Périmètre.** Confirmer la racine du dépôt cible (par défaut : le dépôt
    courant) et relever ses conventions écrites sur la CI, les commits, la

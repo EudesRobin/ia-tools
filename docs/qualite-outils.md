@@ -18,7 +18,7 @@ Les sections ne s'appliquent pas toutes aux quatre types d'outil.
 | §2 Concision | oui | oui | oui | oui |
 | §3 Découpage | oui | oui | rarement — `HOOK.md` reste court | rarement — `STATUSLINE.md` reste court |
 | §4 Latitude laissée à l'agent | oui | oui | non — le comportement d'un hook est son script | non — le comportement d'une status line est son script |
-| §5 Déroulés et suivi de progression | oui | oui | non | non |
+| §5 Procédures et suivi de progression | oui | oui | non | non |
 | §6 Règles de contenu | oui | oui | oui | oui |
 | §7 Scripts embarqués | oui | rarement | oui — c'est la section qui le concerne le plus | oui — c'est la section qui la concerne le plus |
 | §8 Références aux outils MCP | oui | oui | non | non |
@@ -98,27 +98,27 @@ d'option ». Un examen ouvert appelle une liste de points d'attention, et non un
 script. La plupart des outils de ce dépôt relèvent à juste titre de la latitude
 étroite : la choisir délibérément, pas par défaut.
 
-## 5. Déroulés et suivi de progression
+## 5. Procédures et suivi de progression
 
-**Déroulés.** Décomposer une opération complexe en étapes numérotées, dans
+**Procédures.** Décomposer une opération complexe en étapes numérotées, dans
 l'ordre d'exécution. Des étapes explicites empêchent qu'une vérification soit
 sautée.
 
 ### Le protocole de suivi de progression
 
-Le protocole est la forme concrète que prend le suivi d'un déroulé dans ce
+Le protocole est la forme concrète que prend le suivi d'une procédure dans ce
 dépôt : la progression reste visible pendant l'exécution de l'outil, et aucune
 étape n'est abandonnée en silence. Un outil réellement multi-étapes, dont la
 séquence comporte une vérification que l'agent tend à sauter, prescrit à l'agent
 ce qui suit.
 
-1. **Ouvrir la liste avant la première action** du déroulé, une ligne par étape,
-   formulée à l'impératif. Les marqueurs sont exactement `[ ]` non commencée,
-   `[~]` en cours, `[x]` terminée, `[-]` abandonnée ; une étape abandonnée porte
-   une raison courte sur la même ligne. Une étape porte `[~]` dès que son
-   travail est engagé, et plusieurs peuvent le porter en même temps lorsqu'elles
-   sont réellement menées en parallèle — le marqueur décrit ce qui est en cours,
-   pas une intention.
+1. **Ouvrir la liste avant la première action** de la procédure, une ligne par
+   étape, formulée à l'impératif. Les marqueurs sont exactement `[ ]` non
+   commencée, `[~]` en cours, `[x]` terminée, `[-]` abandonnée ; une étape
+   abandonnée porte une raison courte sur la même ligne. Une étape porte `[~]`
+   dès que son travail est engagé, et plusieurs peuvent le porter en même temps
+   lorsqu'elles sont réellement menées en parallèle — le marqueur décrit ce qui
+   est en cours, pas une intention.
 
 2. **Ré-afficher la liste entière à chaque changement d'état** : une étape
    démarre, une étape se termine, une étape est ajoutée après avoir été
@@ -166,26 +166,26 @@ exécution.
 
 **Où l'énoncer.** Le protocole occupe une **section dédiée**, intitulée « Suivi
 de progression — impératif » ou « — indicatif », placée **en tête de l'outil** :
-après l'introduction, avant le déroulé. Elle se lit donc avant la première
+après l'introduction, avant la procédure. Elle se lit donc avant la première
 action au lieu d'être découverte au milieu des étapes. Elle porte, dans cet
 ordre : la déclaration du nombre de phases, les marqueurs et l'obligation de
 ré-affichage, le suivi applicable, la liste `**Tâches**`, puis la phase de
 vérification et ce à quoi elle s'adosse.
 
-**Comment l'énoncer.** Dire dans l'outil si le suivi est **impératif**
-(« toujours suivre ce déroulé ») ou **indicatif** (§6). L'outil ne réénonce pas
-la règle : il déclare conduire une tâche en plusieurs phases, recopie les
+**Comment l'énoncer.** Dire dans l'outil si le suivi est **impératif** («
+toujours suivre cette procédure ») ou **indicatif** (§6). L'outil ne réénonce
+pas la règle : il déclare conduire une tâche en plusieurs phases, recopie les
 marqueurs et l'obligation de ré-affichage, et fournit sa propre liste de phases
-sous l'en-tête `**Tâches**`. Ne pas nommer l'outil de liste de tâches — écrire
-« la liste de tâches de la session », car le nom change d'un environnement à
+sous l'en-tête `**Tâches**`. Ne pas nommer l'outil de liste de tâches — écrire «
+la liste de tâches de la session », car le nom change d'un environnement à
 l'autre. Si la session conditionne l'accès à sa liste de tâches au champ `tools`
 d'un agent, inscrire l'outil de liste de tâches dans ce champ
 ([CONVENTIONS.md](CONVENTIONS.md) §4.1).
 
 **Auto-suffisance.** Une skill ou un agent est distribué sans `docs/` et ne peut
 pas renvoyer vers ce document ([CONVENTIONS.md](CONVENTIONS.md) §1.7). Le
-protocole se **recopie** dans l'outil, adapté à son déroulé, au lieu d'être cité
-par un lien.
+protocole se **recopie** dans l'outil, adapté à sa procédure, au lieu d'être
+cité par un lien.
 
 **Boucles de vérification.** La boucle consiste à lancer le contrôle, lire le
 résultat, corriger les défauts relevés, puis le relancer ; c'est le levier de
@@ -334,11 +334,12 @@ application ne repose que sur la prose de ce document.
 - [ ] La terminologie est constante et conforme à [VOCABULARY.md](VOCABULARY.md).
 - [ ] Les exemples sont concrets plutôt qu'abstraits.
 - [ ] La latitude laissée à l'agent correspond à la fragilité de la tâche.
-- [ ] Les déroulés sont numérotés et portent une condition de sortie.
+- [ ] Les procédures sont numérotées et portent une condition de sortie.
 - [ ] **[mécanique]** Un outil multi-étapes porte l'en-tête `**Tâches**` et les
       quatre marqueurs `[ ]` `[~]` `[x]` `[-]` (§5).
-- [ ] La liste de phases fournie par l'outil correspond réellement à son déroulé,
-      et l'omission du suivi, quand elle a lieu, est délibérée et assumée.
+- [ ] La liste de phases fournie par l'outil correspond réellement à sa
+      procédure, et l'omission du suivi, quand elle a lieu, est délibérée et
+      assumée.
 
 **Scripts embarqués**
 
@@ -360,7 +361,7 @@ application ne repose que sur la prose de ce document.
 - [ ] Quand plusieurs `description` couvrent la même demande, le point
       d'entrée est désigné : les autres outils le nomment dans leur
       `description` et portent une consigne de renvoi vers lui.
-- [ ] Quand un déroulé fait intervenir plusieurs outils, il est suivi dans
+- [ ] Quand une procédure fait intervenir plusieurs outils, elle est suivie dans
       une seule liste de tâches, et ce qu'un outil transmet au suivant est
       désigné de la même façon dans les deux outils.
 - [ ] Chaque outil n'a que les accès que son rôle exige.
@@ -394,9 +395,9 @@ chaque outil de l'ensemble ; la donnée sensible relève de
    si la session ne peut pas transmettre elle-même la demande au point
    d'entrée, et ne fait recopier aucune donnée sensible dans la demande
    transmise.
-3. **Enchaînement des outils.** Quand un déroulé fait intervenir plusieurs
-   outils, il est suivi dans une seule liste de tâches, où figure chaque étape
-   qui écrit un fichier. Ce qu'un outil transmet au suivant — fichier,
+3. **Enchaînement des outils.** Quand une procédure fait intervenir plusieurs
+   outils, elle est suivie dans une seule liste de tâches, où figure chaque
+   étape qui écrit un fichier. Ce qu'un outil transmet au suivant — fichier,
    dossier, sortie de script — est désigné de la même façon dans les deux
    outils, et l'outil suivant le réutilise sans relire la source dont il est
    tiré.

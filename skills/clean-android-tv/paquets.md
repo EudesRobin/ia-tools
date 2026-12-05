@@ -52,13 +52,14 @@ d'origine, celui-ci reste indispensable. Une fois le nouvel écran d'accueil
 défini par `cmd package set-home-activity` et contrôlé par un appui réel sur la
 touche HOME, le lanceur d'origine et son service de recommandations deviennent
 désactivables. Désactiver le lanceur d'origine libère une part notable de la
-mémoire sur un appareil à mémoire limitée. Procédure à la phase 6 de la skill
-et dans [reference-adb.md, § 8](reference-adb.md#8-remplacer-le-lanceur).
-La même section de reference-adb.md traite aussi l'exception du NVIDIA
-Shield, où la désactivation du lanceur d'origine précède le contrôle par la
-touche HOME, ainsi que le cas des constructeurs qui, comme TCL, redéclarent le
-lanceur d'origine à chaque démarrage : il doit alors rester désactivé, et sa
-réactivation impose de relancer `set-home-activity`.
+mémoire sur un appareil à mémoire limitée. La procédure figure à la phase 6 de
+la skill et dans
+[reference-adb.md, § 8](reference-adb.md#8-remplacer-le-lanceur). La même
+section de reference-adb.md traite aussi l'exception du NVIDIA Shield, où la désactivation du lanceur
+d'origine précède le contrôle par la touche HOME, ainsi que le cas des
+constructeurs qui, comme TCL, redéclarent le lanceur d'origine à chaque
+démarrage : il doit alors rester désactivé, et sa réactivation impose de
+relancer `set-home-activity`.
 
 ## 2. Couche constructeur
 
@@ -147,11 +148,11 @@ ensemble d'applications d'accompagnement.
 | `com.nvidia.benchmarkblocker` | Désactivé d'origine |
 | `com.nvidia.packagemanagerservice`, `com.nvidia.KeyComboOta`, `com.nvidia.NvCPLUpdater`, `com.nvidia.app.messaging`, `com.nvidia.avsync`, `com.nvidia.inputviewer`, `com.nvidia.osc`, `com.nvidia.overscancomp`, `com.nvidia.remotelocator`, `com.nvidia.shield.appselector`, `com.nvidia.shield.nvcustomize`, `com.nvidia.shield.remote.server`, `com.nvidia.shieldservice`, `com.nvidia.wifi.countrycode` | Rôle non établi ou lié au matériel — laissé activé |
 
-Trois particularités du Shield modifient le déroulé :
+Trois particularités du Shield modifient la procédure :
 
 - **L'accueil déclaré est ignoré tant que le lanceur d'origine est actif.** Le
   contrôle par la touche HOME ne peut donc pas précéder la désactivation du
-  lanceur d'origine : procédure à la phase 6 de la skill et dans
+  lanceur d'origine : voir la phase 6 de la skill et
   [reference-adb.md, § 8](reference-adb.md#8-remplacer-le-lanceur).
 - **Le débogage réseau survit au redémarrage.** C'est une option de menu
   persistante : l'accès adb n'est pas perdu à la phase 7.

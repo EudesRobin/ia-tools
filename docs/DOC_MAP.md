@@ -53,6 +53,6 @@ d'instructions.
 
 Si une tâche n'est couverte ni par une ligne ci-dessus, ni par une règle de
 [AGENTS.md](../AGENTS.md), ne pas deviner en silence. Signaler le manque à
-l'utilisateur et proposer où loger la règle absente — une nouvelle ligne dans
+l'utilisateur et proposer où définir la règle absente — une nouvelle ligne dans
 cette table, une nouvelle règle dans `AGENTS.md`, ou un nouveau document de fond
 selon [CONVENTIONS.md](CONVENTIONS.md) §6 — avant de poursuivre.
