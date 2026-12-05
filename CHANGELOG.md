@@ -108,6 +108,10 @@ la numérotation des versions et la liste des rubriques sont décrites dans
   ligne, espaces des listes YAML ; ni le contenu ni le rendu ne changent.
 - `scripts/changelog.py --version` recolle les lignes coupées : les Releases
   du dépôt présentent une ligne par entrée.
+- CI plus rapide : les tests s'exécutent en jobs parallèles, agrégés par le
+  check `CI / validation`, et, sur une PR, le test d'un seul outil ne s'exécute
+  que si la PR modifie cet outil. `tests/test_validate.py` exécute en parallèle
+  ses cas construits pour échouer.
 
 ## [2.3.0] - 2026-11-22
 

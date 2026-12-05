@@ -5,11 +5,17 @@
 # controle des messages de commit, du titre, de la description et de l'entree
 # du journal des modifications ; sur une pull request vers main, controle que
 # sa branche de head est develop (docs/CONTRIBUTING.md#2-commits-et-pull-requests).
-# Les noms de jobs sont ceux des checks requis par la protection de develop et
-# de main.
+# Les noms de jobs validation, zizmor, commits et source sont ceux des checks
+# requis par la protection de develop et de main.
 # Pas de push sur develop : une pull request vers develop doit etre a jour
 # avant le merge, et son execution a deja controle le code merge. Le push sur
 # main reste : la release lit l'integration continue du commit tague.
+#
+# Les tests s'executent en jobs paralleles ; le job validation agrege leurs
+# resultats. Sur une pull request, le test d'un seul outil ne s'execute que si
+# la pull request modifie cet outil, ce test, ce workflow ou
+# requirements-dev.txt (job changements) ; au push et a la demande, tous
+# s'executent (docs/CONTRIBUTING.md#3-v%C3%A9rifications-m%C3%A9caniques).
 name: CI
 
 on:
@@ -28,8 +34,64 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  validate:
-    name: validation
+  # Tests d'un seul outil a executer : un indicateur par test, et outils si
+  # l'un d'eux au moins est vrai.
+  changes:
+    name: changements
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      outils: ${{ steps.diff.outputs.outils }}
+      adb_tv: ${{ steps.diff.outputs.adb_tv }}
+      etat_depot: ${{ steps.diff.outputs.etat_depot }}
+      journal_version: ${{ steps.diff.outputs.journal_version }}
+      read_anchor: ${{ steps.diff.outputs.read_anchor }}
+      idea_save_actions: ${{ steps.diff.outputs.idea_save_actions }}
+      statusline: ${{ steps.diff.outputs.statusline }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0  # historique complet : la plage base...head doit etre lisible
+      # Valeurs issues de la pull request passees par l'environnement.
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          files=""
+          if [ "$EVENT" = pull_request ]; then
+            files=$(git diff --name-only "$BASE_SHA...$HEAD_SHA")
+          fi
+          # tests/test_<nom>.py : dossier de l'outil qu'il couvre.
+          scopes=(
+            "adb_tv:skills/clean-android-tv/"
+            "etat_depot:skills/pull-request/"
+            "journal_version:skills/release/"
+            "read_anchor:hooks/read-anchor/"
+            "idea_save_actions:hooks/idea-save-actions/"
+            "statusline:statuslines/"
+          )
+          common='\.github/workflows/validate\.yml$|requirements-dev\.txt$'
+          any=false
+          for entry in "${scopes[@]}"; do
+            name=${entry%%:*}
+            scope=${entry#*:}
+            run=true
+            if [ "$EVENT" = pull_request ] \
+              && ! grep -qE "^(${scope}|tests/test_${name}\.py$|${common})" <<< "$files"; then
+              run=false
+            fi
+            echo "$name=$run" >> "$GITHUB_OUTPUT"
+            echo "$name : $run"
+            if [ "$run" = true ]; then any=true; fi
+          done
+          echo "outils=$any" >> "$GITHUB_OUTPUT"
+
+  validator:
+    name: validateur
     runs-on: windows-latest
     timeout-minutes: 10
     env:
@@ -47,24 +109,85 @@ jobs:
       - run: python scripts/validate.py
       - if: ${{ !cancelled() }}
         run: python tests/test_validate.py
-      - if: ${{ !cancelled() }}
-        run: python tests/test_check_commit_msg.py
+
+  install:
+    name: installation
+    runs-on: windows-latest
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.11"
+      # install.py lance le validateur, qui lit le YAML du workflow.
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python tests/test_install.py
+
+  scripts:
+    name: scripts
+    runs-on: windows-latest
+    timeout-minutes: 5
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.11"
+      - run: python tests/test_check_commit_msg.py
       - if: ${{ !cancelled() }}
         run: python tests/test_changelog.py
-      - if: ${{ !cancelled() }}
-        run: python tests/test_install.py
-      - if: ${{ !cancelled() }}
+
+  tools:
+    name: outils
+    needs: changes
+    if: needs.changes.outputs.outils == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.11"
+      - if: ${{ !cancelled() && needs.changes.outputs.statusline == 'true' }}
         run: python tests/test_statusline.py
-      - if: ${{ !cancelled() }}
+      - if: ${{ !cancelled() && needs.changes.outputs.read_anchor == 'true' }}
         run: python tests/test_read_anchor.py
-      - if: ${{ !cancelled() }}
+      - if: ${{ !cancelled() && needs.changes.outputs.idea_save_actions == 'true' }}
         run: python tests/test_idea_save_actions.py
-      - if: ${{ !cancelled() }}
+      - if: ${{ !cancelled() && needs.changes.outputs.adb_tv == 'true' }}
         run: python tests/test_adb_tv.py
-      - if: ${{ !cancelled() }}
+      - if: ${{ !cancelled() && needs.changes.outputs.etat_depot == 'true' }}
         run: python tests/test_etat_depot.py
-      - if: ${{ !cancelled() }}
+      - if: ${{ !cancelled() && needs.changes.outputs.journal_version == 'true' }}
         run: python tests/test_journal_version.py
+
+  # Check requis : passe si aucun job n'est en echec ni annule ; un job saute,
+  # faute de modification de son perimetre, ne le fait pas echouer.
+  validate:
+    name: validation
+    needs: [ changes, validator, install, scripts, tools ]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: echo "$RESULTS"
+      - if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: |
+          echo "::error::au moins un job de controle est en echec ou annule"
+          exit 1
 
   workflows:
     name: zizmor

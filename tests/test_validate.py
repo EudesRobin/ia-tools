@@ -2,7 +2,7 @@
 """Tests de scripts/validate.py : chaque controle est observe en echec sur un
 cas construit pour echouer, et le depot reel passe le validateur (AGENTS.md,
 DoD des scripts). Chaque cas opere sur une copie du depot dans un dossier
-temporaire.
+temporaire ; les cas construits pour echouer s'executent en parallele.
 
 Usage : python tests/test_validate.py
 Code de sortie : 0 si tout passe, 1 sinon.
@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -178,9 +179,13 @@ class TestValidate(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_broken_cases_fail(self):
-        for name, alteration, expected in CASES:
+        # Cas independants (une copie du depot chacun) : executes en parallele,
+        # verifies dans l'ordre de CASES.
+        with ThreadPoolExecutor(max_workers=os.cpu_count()) as pool:
+            futures = [pool.submit(self.run_validate, alteration) for _, alteration, _ in CASES]
+        for (name, _, expected), future in zip(CASES, futures):
             with self.subTest(name):
-                r = self.run_validate(alteration)
+                r = future.result()  # une alteration en echec est rapportee dans son cas
                 self.assertEqual(r.returncode, 1, f"{name} : passe encore")
                 self.assertIn(expected, r.stdout, f"{name} : message attendu absent")
 

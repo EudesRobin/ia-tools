@@ -658,8 +658,12 @@ standard, les tests couvrent les contrôles de `validate.py`, de
 `check_commit_msg.py` et de `changelog.py`, l'installation
 par `install.py`, l'affichage des status lines et les scripts embarqués des
 skills ; tout contrôle ajouté à `validate.py`, à `check_commit_msg.py` ou à
-`changelog.py` y reçoit son cas construit pour échouer. Les règles ci-dessous
-s'appliquent aux tests comme aux scripts.
+`changelog.py` y reçoit son cas construit pour échouer. Le test du script
+embarqué d'un seul outil est inscrit, avec le dossier de cet outil, dans le job
+`changes` de `.github/workflows/validate.yml`, pour ne s'exécuter que si une PR
+modifie cet outil ; un test non inscrit s'exécute à chaque PR
+([CONTRIBUTING.md §3](CONTRIBUTING.md#3-vérifications-mécaniques)). Les règles
+ci-dessous s'appliquent aux tests comme aux scripts.
 
 ### 7.1 Langage et structure
 
