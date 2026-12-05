@@ -35,7 +35,10 @@ la numérotation des versions et la liste des rubriques sont décrites dans
 - Section « Suivi de progression » des agents et des skills réécrite sur un
   template commun : phases rattachées à la section qui les décrit, forme du suivi
   déduite de ce que la session expose ; chaque ligne de la liste reprend le
-  titre de sa phase.
+  titre de sa phase, et chaque exemple de ligne cochée le libellé entier de la
+  ligne de liste correspondante. La liste du cas « vérification d'une
+  intervention antérieure » de `clean-android-tv` numérote ses lignes
+  « Phase 1 », « Phase 2 »…
 - `scripts/install.py` installe et enregistre les hooks distribués, y compris
   par `apply --all` : l'entrée du hook est mergée dans la clé `hooks` de
   `~/.claude/settings.json` ou dans `~/.copilot/hooks/<nom>.json`, après

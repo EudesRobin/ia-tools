@@ -68,21 +68,21 @@ elle est écrite dans la réponse. Les deux formes se valent.
 La phase 7 est une vérification : elle ne passe à `[x]` qu'après un
 redémarrage réel suivi d'une reconnexion adb et d'un essai du lanceur, le
 résultat étant alors nommé
-(`[x] Phase 7 : redémarrer — lanceur et télécommande opérationnels`).
+(`[x] Phase 7 : redémarrer et vérifier que le téléviseur reste pilotable — lanceur et télécommande opérationnels`).
 
 Pour le second cas d'usage, la vérification d'une intervention antérieure :
 
 **Tâches**
-- [ ] Vérification 1 : lire le journal de l'intervention
-- [ ] Vérification 2 : reconnecter le téléviseur et confirmer l'autorisation
-- [ ] Vérification 3 : comparer paquets, accueil et réglages au journal
-- [ ] Vérification 4 : mesurer la mémoire sur une journée d'usage
-- [ ] Vérification 5 : consigner la vérification dans le journal
+- [ ] Phase 1 : lire le journal de l'intervention
+- [ ] Phase 2 : reconnecter le téléviseur et confirmer l'autorisation
+- [ ] Phase 3 : comparer paquets, accueil et réglages au journal
+- [ ] Phase 4 : mesurer la mémoire sur une journée d'usage
+- [ ] Phase 5 : consigner la vérification dans le journal
 
-Dans ce cas d'usage, la phase de vérification est la troisième : elle ne passe
-à `[x]` qu'une fois chaque élément du journal confronté à l'appareil, chaque
+Dans ce cas d'usage, la phase 3 est la vérification : elle ne passe à `[x]`
+qu'une fois chaque élément du journal confronté à l'appareil, chaque
 écart constaté — ou l'absence d'écart — étant alors nommé
-(`[x] Vérification 3 : comparer au journal — aucun écart`).
+(`[x] Phase 3 : comparer paquets, accueil et réglages au journal — aucun écart`).
 
 ## Prérequis (à vérifier, ne rien installer sans accord)
 
@@ -292,8 +292,8 @@ Les commandes et les repères de lecture sont dans
 1. **Lire le journal.** En demander l'emplacement à l'utilisateur, et en lire
    les rubriques « Actions » et « État final » : `compare` relit lui-même
    l'inventaire initial, qu'il est inutile de charger.
-2. **Reconnecter.** Comme à la phase 2. Un appareil `unauthorized` a perdu son
-   autorisation, ou ne l'a jamais reçue ; une expiration du délai de connexion
+2. **Reconnecter.** Comme à la phase 2 de l'intervention. Un appareil
+   `unauthorized` a perdu son autorisation, ou ne l'a jamais reçue ; une expiration du délai de connexion
    peut signaler un changement d'adresse ([reference-adb.md, § 2](reference-adb.md#2-diagnostiquer-un-échec-de-connexion) et
    [§ 4](reference-adb.md#4-connexion)).
 3. **Comparer au journal.** Lancer `adb_tv.py compare <journal>`, qui confronte

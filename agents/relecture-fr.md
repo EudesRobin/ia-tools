@@ -48,9 +48,9 @@ réponse. Les deux formes se valent.
 
 La phase 3 est une vérification : elle ne passe à `[x]` qu'une fois chaque
 entrée confrontée à la section « Exclusions ». La ligne cochée indique alors le
-nombre d'entrées retirées sur le total examiné
-(`[x] Phase 3 : écarter les faux positifs — 4 entrées retirées sur 21`). Les
-rejets sont énumérés dans le rapport, avec leur motif, pour que l'appelant
+nombre d'entrées retirées sur le total examiné :
+`[x] Phase 3 : écarter les faux positifs et vérifier chaque remplacement — 4 entrées retirées sur 21`.
+Les rejets sont énumérés dans le rapport, avec leur motif, pour que l'appelant
 puisse contrôler chacun d'eux.
 
 L'appelant lit le rapport final, et non le déroulement du travail : **la liste

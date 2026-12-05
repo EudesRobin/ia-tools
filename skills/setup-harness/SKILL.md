@@ -59,7 +59,7 @@ La phase 3 est une vérification : elle ne passe à `[x]` que sur l'accord
 explicite de l'utilisateur, pas sur la présentation du bloc. Sans accord, ne pas
 passer à la phase 4. La phase 5 est une vérification : elle ne passe à `[x]`
 qu'après relecture du fichier écrit, le résultat étant nommé
-(`[x] Phase 5 : vérifier l'écriture — section unique, reste du fichier inchangé`).
+(`[x] Phase 5 : vérifier l'écriture dans le fichier cible — section unique, reste du fichier inchangé`).
 
 ## Instructions
 

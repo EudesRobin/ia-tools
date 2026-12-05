@@ -195,7 +195,12 @@ même numéro dans la procédure, au besoin précisé : « Phase 1 : établir l'
 dépôt et de la PR » pour une phase intitulée « Établir l'état ». Le lecteur
 retrouve ainsi chaque ligne dans la procédure, qui suit. Les entrées numérotées
 de la procédure s'appellent « phases », dans la liste comme dans le corps de
-l'outil.
+l'outil. Un outil qui couvre plusieurs cas d'usage fournit une liste par cas
+suivi ; chaque liste numérote ses lignes « Phase 1 », « Phase 2 »… d'après la
+procédure de son cas, et un renvoi à la phase d'un autre cas nomme ce cas
+(« comme à la phase 2 de l'intervention »). Une ligne cochée, y compris dans un
+exemple, reprend le libellé entier de sa ligne de liste, suivi de sa
+preuve.
 
 **Formulation.** Dire dans l'outil si le suivi est **impératif** (« toujours
 suivre cette procédure ») ou **indicatif** (§6). L'outil ne réénonce pas la

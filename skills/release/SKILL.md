@@ -72,11 +72,13 @@ elle est écrite dans la réponse. Les deux formes se valent.
 - [ ] Phase 7 : vérifier la Release, ou le tag sans dépôt distant
 
 Les phases 5 et 7 sont des vérifications : chacune n'est marquée `[x]` qu'avec
-sa preuve nommée — `[x] Phase 5 : … — la CI passe, <sha>`
+sa preuve nommée :
+`[x] Phase 5 : vérifier la branche de publication après le merge — la CI passe, <sha>`
 d'après `--check`,
-`[x] Phase 7 : vérifier la Release — publiée, <URL>` d'après `--release`.
+`[x] Phase 7 : vérifier la Release, ou le tag sans dépôt distant — Release publiée, <URL>`
+d'après `--release`.
 Sans dépôt distant, ces preuves deviennent
-`— sans CI (dépôt sans dépôt distant), <sha>` et
+`— sans CI (aucun dépôt distant), <sha>` et
 `— tag annoté, notes conformes, <sha>`, et la publication n'est pas
 interrompue : la phase 3 s'achève par le merge local. Quand la branche de
 publication est la branche par défaut, la phase 4 passe à
