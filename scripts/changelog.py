@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Journal des modifications CHANGELOG.md (docs/CONTRIBUTING.md section 4).
+"""Journal des modifications CHANGELOG.md (docs/CONTRIBUTING.md#4-publier-une-version).
 Outillage du depot, jamais installe.
 
 Trois modes :
@@ -17,7 +17,7 @@ valides et non croissantes ; rubriques '### ' prises dans ALLOWED_HEADINGS, dans
 ordre, sans doublon, chacune avec au moins une entree '- '.
 
 Les messages sont volontairement sans accents : ce script s'affiche dans une
-console PowerShell (docs/PREREQUIS.md, section « Encodage de la console »).
+console PowerShell (docs/PREREQUIS.md#encodage-de-la-console).
 
 Usage : python scripts/changelog.py [--version X.Y.Z | --require-entry BASE..HEAD]
 Code de sortie : 0 si conforme, 1 sinon ou sur erreur d'usage, 2 si git est
@@ -34,7 +34,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 FILENAME = "CHANGELOG.md"
 
-# Rubriques admises, dans l'ordre impose (docs/CONTRIBUTING.md section 4.2).
+# Rubriques admises, dans l'ordre impose (docs/CONTRIBUTING.md#42-journal-des-modifications).
 ALLOWED_HEADINGS = (
     "💥 Action requise",
     "🚀 Nouveautés",
@@ -166,7 +166,7 @@ def main() -> int:
         if tools and FILENAME not in changed:
             print(
                 f"changelog.py : {len(tools)} fichier(s) d'outil modifie(s) sans entree dans "
-                f"{FILENAME} (docs/CONTRIBUTING.md section 4.2) : {', '.join(tools[:5])}",
+                f"{FILENAME} (docs/CONTRIBUTING.md#42-journal-des-modifications) : {', '.join(tools[:5])}",
                 file=sys.stderr,
             )
             return 1

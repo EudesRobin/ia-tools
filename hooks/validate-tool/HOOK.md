@@ -60,7 +60,7 @@ de [SETUP.md](../../docs/SETUP.md#5-hooks) qui interdit d'écraser ce fichier en
 bloc.
 
 La procédure générale d'installation des outils est décrite dans
-[SETUP.md](../../docs/SETUP.md) ; elle ne s'applique pas à ce hook.
+[SETUP.md §2](../../docs/SETUP.md#2-procédure-dinstallation) ; elle ne s'applique pas à ce hook.
 
 ## Configuration
 
@@ -75,7 +75,7 @@ puis sur le répertoire courant.
   PowerShell 5 il refusera de s'exécuter.
 - **Il ne couvre que ce que `validate.py` sait contrôler**, dont la liste, qui
   fait autorité, figure dans le docstring de `scripts/validate.py`
-  ([CONTRIBUTING.md](../../docs/CONTRIBUTING.md) §3). Le registre de rédaction
+  ([CONTRIBUTING.md §3](../../docs/CONTRIBUTING.md#3-vérifications-mécaniques)). Le registre de rédaction
   reste une règle en prose, non vérifiable mécaniquement.
 - **Le suivi des tâches n'est contrôlé que sur le texte de l'outil.** Le
   validateur vérifie qu'un outil *porte* la règle — en-tête et marqueurs —

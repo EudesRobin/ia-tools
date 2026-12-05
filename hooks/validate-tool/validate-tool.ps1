@@ -3,11 +3,11 @@
     Hook Stop — lance scripts/validate.py en fin de tour et empeche de rendre la
     main tant qu'il est en echec.
 
-    Contrairement aux hooks distribues (voir docs/CONVENTIONS.md section 3.2),
+    Contrairement aux hooks distribues (voir docs/CONVENTIONS.md#32-conventions-de-script),
     celui-ci bloque volontairement : c'est son objet meme. Il est enregistre
     localement au depot, jamais dans la configuration globale d'un agent hote.
 
-    Contrat commun a Claude Code et a Copilot CLI (CONVENTIONS.md section 3.2) :
+    Contrat commun a Claude Code et a Copilot CLI (docs/CONVENTIONS.md#32-conventions-de-script) :
       - payload JSON sur stdin (cwd, session_id, stop_hook_active) ;
       - code 0 sans sortie : rien a signaler, le tour se termine ;
       - code 0 et {"decision":"block","reason":...} sur stdout : bloquant, la

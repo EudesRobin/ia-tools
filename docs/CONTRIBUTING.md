@@ -10,6 +10,15 @@ Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 
 ---
 
+## Sommaire
+
+| Action                                                         | Section à consulter                                                                       |
+|----------------------------------------------------------------|-------------------------------------------------------------------------------------------|
+| Activer les hooks git                                          | [§1 Hooks git](#1-hooks-git) — **à suivre obligatoirement**                               |
+| Committer, ouvrir ou mettre à jour une *pull request*          | [§2 Commits et pull requests](#2-commits-et-pull-requests) — **à suivre obligatoirement** |
+| Savoir ce que contrôlent le validateur, les hooks git et la CI | [§3 Vérifications mécaniques](#3-vérifications-mécaniques)                                |
+| Publier une version du dépôt                                   | [§4 Publier une version](#4-publier-une-version) — **procédure à suivre**                 |
+
 ## 1. Hooks git
 
 Avant le premier commit dans un clone, vérifier que `git config core.hooksPath`
@@ -41,7 +50,7 @@ git config core.hooksPath .githooks
   de merge n'est jamais reporté sur `develop`, si bien que l'exiger bloquerait
   la PR de publication suivante.
 - **Aucune attribution d'outil d'IA**, ni dans un message de commit, ni dans le
-  titre ou la description d'une PR : voir [CONVENTIONS.md](CONVENTIONS.md) §1.5,
+  titre ou la description d'une PR : voir [CONVENTIONS.md §1.5](CONVENTIONS.md#15-aucune-attribution-doutil-dia),
   qui fait autorité.
 - **Format des messages et nommage des branches** : fixés par
   [conventions-defaut.md](../skills/pull-request/conventions-defaut.md). Le
@@ -59,12 +68,12 @@ git config core.hooksPath .githooks
   vaut pour toute modification et demeure. Une case conservée n'est cochée que
   si son point a été effectivement vérifié, et une case vide est expliquée dans
   « Détail ». Ce template et les formulaires d'issue de
-  `.github/ISSUE_TEMPLATE/` suivent, comme les documents, le registre ([CONVENTIONS.md](CONVENTIONS.md) §1.9) et le
-  vocabulaire ([VOCABULARY.md](VOCABULARY.md)).
+  `.github/ISSUE_TEMPLATE/` suivent, comme les documents, le registre ([CONVENTIONS.md §1.9](CONVENTIONS.md#19-registre-de-rédaction)) et le
+  vocabulaire ([VOCABULARY.md](VOCABULARY.md#sommaire)).
 - **Journal des modifications.** Une PR qui modifie un outil ou
   `scripts/install.py` ajoute une entrée au journal des modifications ([§4.2](#42-journal-des-modifications)).
 - **Outil testable localement.** Une skill, un agent, un hook ou une status
-  line modifiés sont installés par `scripts/install.py` ([SETUP.md](SETUP.md))
+  line modifiés sont installés par `scripts/install.py` ([SETUP.md §2](SETUP.md#2-procédure-dinstallation))
   puis validés par l'utilisateur **avant** tout commit et tout push.
 
 ## 3. Vérifications mécaniques
@@ -98,11 +107,11 @@ Au push d'un tag de version, le workflow `release` crée la Release GitHub ([§4
 Rien ne contrôle :
 
 - le registre de rédaction et le vocabulaire, hormis la forme des titres et
-  des en-têtes de colonne ([CONVENTIONS.md](CONVENTIONS.md) §1.9) ;
+  des en-têtes de colonne ([CONVENTIONS.md §1.9](CONVENTIONS.md#19-registre-de-rédaction)) ;
 - la qualité d'écriture d'un outil : concision, latitude laissée à l'agent,
   pertinence de la liste de phases d'un outil multi-étapes, délégation des
   étapes déterministes à un script ;
-- le maintien de toute donnée sensible hors du contexte de l'agent ([CONVENTIONS.md](CONVENTIONS.md) §1.3) ;
+- le maintien de toute donnée sensible hors du contexte de l'agent ([CONVENTIONS.md §1.3](CONVENTIONS.md#13-aucun-secret-dans-le-dépôt)) ;
 - la cohérence sémantique entre documents ;
 - le respect du DoD des scripts et des workflows : qu'un script modifié a été
   lancé, qu'un contrôle ajouté a été observé en échec, qu'il a été
@@ -145,8 +154,8 @@ ensuite les sections des versions publiées, une par version, au format
 croissant jamais. Les entrées sont rédigées pour qui installe les outils, sous
 les rubriques suivantes, dans cet ordre :
 
-| Rubrique                | Contenu                                                                                   | Préfixes de commit                   |
-|-------------------------|-------------------------------------------------------------------------------------------|--------------------------------------|
+| Rubrique               | Contenu                                                                                   | Préfixes de commit                   |
+|------------------------|-------------------------------------------------------------------------------------------|--------------------------------------|
 | `### 💥 Action requise` | changement incompatible : l'action qu'exige une installation existante (version `MAJEUR`) | —                                    |
 | `### 🚀 Nouveautés`     | outil ou capacité ajoutés                                                                 | `feat`                               |
 | `### 🔄 Modifications`  | comportement d'un outil existant ou de `scripts/install.py` modifié, sans incompatibilité | —                                    |

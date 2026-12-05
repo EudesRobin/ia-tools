@@ -14,7 +14,7 @@ Enregistré dans la table de routage : [DOC_MAP.md](../docs/DOC_MAP.md).
 | [`validate-tool`](./validate-tool/HOOK.md)         | **Local au dépôt.** Lance `scripts/validate.py` en fin de tour et empêche l'agent de rendre la main tant que le validateur est en échec.                                             |
 
 `read-anchor` est installé et enregistré par `scripts/install.py`, pour chaque
-agent hôte ([SETUP.md](../docs/SETUP.md) §5).
+agent hôte ([SETUP.md §5](../docs/SETUP.md#5-hooks)).
 `idea-save-actions` l'est aussi, mais seulement sur demande explicite : hook
 optionnel, il n'est pas inclus dans `apply --all` tant qu'il n'est pas
 installé. Il suppose le plugin d'IDE dont les sources se trouvent sous
@@ -28,7 +28,7 @@ agent hôte : `.claude/settings.json` pour Claude Code et
 `.github/hooks/validate-tool.json` pour Copilot CLI. Il **n'est pas distribué**
 vers `{AGENT_DIR}` et ne demande aucune installation : il s'active à
 l'ouverture d'une session dans ce dépôt. La procédure de
-[SETUP.md](../docs/SETUP.md) §5 ne s'applique donc pas à lui.
+[SETUP.md §5](../docs/SETUP.md#5-hooks) ne s'applique donc pas à lui.
 
 ## Ajouter un hook distribué
 
@@ -50,6 +50,6 @@ plugin d'IDE d'un hook, se place sous `ide-plugins/<nom>/`, hors des dossiers
 distribués ; le `HOOK.md` en décrit la compilation et l'installation.
 
 Structure du `HOOK.md`, comportement du script et contrat commun aux deux agents
-hôtes : [docs/CONVENTIONS.md](../docs/CONVENTIONS.md) §3. Installation et
+hôtes : [docs/CONVENTIONS.md §3](../docs/CONVENTIONS.md#3-hooks-hooksnomhookmd--script-et-status-lines). Installation et
 précautions relatives aux fichiers de paramètres et d'enregistrement :
-[SETUP.md](../docs/SETUP.md) §5.
+[SETUP.md §5](../docs/SETUP.md#5-hooks).

@@ -44,7 +44,9 @@ jamais de mémoire.
 Pour lire la section d'un document Markdown désignée par l'ancre d'un lien (`fichier.md#section`), passer à l'outil de
 lecture le chemin avec son ancre,
 tel quel, sans `offset` ni `limit` : le hook `read-anchor` restreint alors la
-lecture à cette section, sous-sections comprises. Sans ce hook, l'ancre peut
+lecture à cette section, sous-sections comprises. Pour un lien vers une
+section du même document (`#section`), passer le chemin de ce document suivi
+de l'ancre. Sans ce hook, l'ancre peut
 faire échouer la lecture : ne garder cette consigne que si le hook est installé.
 
 ## Suivi des tâches

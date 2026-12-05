@@ -124,6 +124,21 @@ CASES = [
      "'setup-harness' s'appuie sur 'pull-request' sans le declarer"),
     ("dependance perimee", add_dependency_row("| [`setup-harness`](./skills/setup-harness/SKILL.md) | `pull-request` | x |\n"),
      "'setup-harness' -> 'pull-request' declare mais aucune reference"),
+    ("renvoi a une section sans lien", append_to("docs/SETUP.md", "\nVoir le §2.\n"),
+     "renvoi a une section sans lien vers son ancre"),
+    ("renvoi a une section apres un lien sans ancre",
+     append_to("docs/SETUP.md", "\nVoir [CONVENTIONS.md](CONVENTIONS.md) §1.9.\n"),
+     "renvoi a une section sans lien vers son ancre"),
+    ("fichier long sans sommaire", append_to("hooks/validate-tool/HOOK.md", "\nLigne.\n" * 20), "sommaire absent"),
+    ("fichier embarque long sans sommaire",
+     append_to("skills/pull-request/conventions-defaut.md", "\nLigne.\n" * 100), "sommaire absent"),
+    ("section absente du sommaire", append_to("docs/SETUP.md", "\n## Section neuve\n"),
+     "section '#section-neuve' absente du sommaire"),
+    ("renvoi de script sans ancre", append_to("scripts/install.py", "\n# Voir docs/SETUP.md section 5.\n"),
+     "scripts/install.py:"),
+    ("renvoi de script vers une ancre introuvable",
+     append_to("hooks/read-anchor/read-anchor.ps1", "\n# docs/SETUP.md#nulle-part\n"),
+     "ancre introuvable 'docs/SETUP.md#nulle-part'"),
     ("dependance vers un outil inconnu", add_dependency_row("| [`setup-harness`](./skills/setup-harness/SKILL.md) | `inexistant` | x |\n"),
      "outil inconnu 'inexistant'"),
 ]
@@ -182,12 +197,36 @@ class TestValidate(unittest.TestCase):
         encodee dans l'URL : cibles admises, comme par le hook read-anchor."""
         def targets(d: Path) -> None:
             append_to("docs/SETUP.md",
-                      "\nTitre souligné de test\n----------------------\n\n"
+                      "\nTitre souligné de test\n======================\n\n"
                       "<a id=\"ancre-de-test\"></a>\n\n"
-                      "## Titre `a/<nom>/` [lien](../README.md)\n\n"
+                      "### Titre `a/<nom>/` [lien](../README.md)\n\n"
                       "[a](#titre-souligné-de-test) [b](#ancre-de-test) [c](#titre-anom-lien)\n")(d)
             append_to("README.md", "\n[d](docs/SETUP.md#titre-soulign%C3%A9-de-test)\n")(d)
         r = self.run_validate(targets)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_section_refs_pass(self):
+        """Renvois admis : lien vers une ancre, § dans du code, plage dont
+        chaque borne est un lien, renvoi de script vers une ancre existante,
+        encodee ou non."""
+        def refs(d: Path) -> None:
+            append_to("docs/SETUP.md",
+                      "\n[§2](#2-procédure-dinstallation) et "
+                      "[CONVENTIONS.md §1.9](CONVENTIONS.md#19-registre-de-rédaction), "
+                      "`§3` ; [§1](#1-agents-hôtes-cibles-et-placeholders) à [§2](#2-procédure-dinstallation).\n\n"
+                      "```\nvoir §4\n```\n")(d)
+            append_to("scripts/install.py", "\n# docs/SETUP.md#5-hooks, docs/SETUP.md#2-proc%C3%A9dure-dinstallation\n")(d)
+        r = self.run_validate(refs)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_unanchored_link_and_procedure_pass(self):
+        """Un lien sans ancre vise le fichier entier ; une procedure qui porte
+        son suivi de progression se lit d'un bloc et se passe de sommaire."""
+        def plain(d: Path) -> None:
+            append_to("README.md", "\n[x](docs/SETUP.md)\n")(d)
+            append_to("skills/pull-request/conventions-defaut.md",
+                      "\n## Suivi de progression — impératif\n\n**Tâches**\n- [ ] Phase 1\n" + "\nLigne.\n" * 100)(d)
+        r = self.run_validate(plain)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_annotations(self):

@@ -4,7 +4,7 @@
 # analyse de securite des workflows par zizmor et, sur une pull request,
 # controle des messages de commit, du titre, de la description et de l'entree
 # du journal des modifications ; sur une pull request vers main, controle que
-# sa branche de head est develop (docs/CONTRIBUTING.md section 2).
+# sa branche de head est develop (docs/CONTRIBUTING.md#2-commits-et-pull-requests).
 # Les noms de jobs sont ceux des checks requis par la protection de develop et
 # de main.
 # Pas de push sur develop : une pull request vers develop doit etre a jour
@@ -105,7 +105,7 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: python scripts/check_commit_msg.py --pr
       # Toute modification d'un outil ou d'install.py porte une entree
-      # du journal des modifications (docs/CONTRIBUTING.md section 4.2).
+      # du journal des modifications (docs/CONTRIBUTING.md#42-journal-des-modifications).
       - if: ${{ !cancelled() }}
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}

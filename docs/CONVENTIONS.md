@@ -9,12 +9,27 @@ outils restent cohérents et installables.
 > **Pour l'agent.** Quand l'utilisateur demande de créer ou modifier une skill,
 > un agent, un hook ou une status line dans ce dépôt, appliquer les règles
 > ci-dessous. En cas de contradiction avec un template par défaut, **ce document
-> prévaut**. La procédure d'installation est décrite dans [SETUP.md](SETUP.md) ;
+> prévaut**. La procédure d'installation est décrite dans [SETUP.md §2](SETUP.md#2-procédure-dinstallation) ;
 > l'inventaire de ce que fait chaque outil figure dans [README.md](../README.md).
 
 Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 
 ---
+
+## Sommaire
+
+| Action                                                                              | Section à consulter                                                                                                     |
+|-------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|
+| Appliquer les règles communes à tout outil — nommage, chemins, secrets, dépendances | [§1 Règles d'or](#1-règles-dor) — **à suivre obligatoirement**                                                          |
+| Rédiger un document ou un outil — niveau de langue, titres                          | [§1.9 Registre de rédaction](#19-registre-de-rédaction) — **à suivre obligatoirement**                                  |
+| Renvoyer à une section, rédiger un sommaire                                         | [§1.10 Renvois à une section](#110-renvois-à-une-section) — **à suivre obligatoirement**                                |
+| Écrire ou modifier une skill                                                        | [§2 Skills](#2-skills-skillsnomskillmd) — **à suivre obligatoirement**                                                  |
+| Écrire ou modifier un hook ou une status line                                       | [§3 Hooks et status lines](#3-hooks-hooksnomhookmd--script-et-status-lines) — **à suivre obligatoirement**              |
+| Écrire ou modifier un agent                                                         | [§4 Agents](#4-agents-agentsnommd) — **à suivre obligatoirement**                                                       |
+| Terminer l'ajout d'un outil                                                         | [§5 Checklist — ajouter un outil](#5-checklist--ajouter-un-outil) — **checklist à dérouler**                            |
+| Ajouter ou reprendre un document de fond                                            | [§6 Checklist — ajouter un document de fond](#6-checklist--ajouter-un-document-de-fond) — **checklist à dérouler**      |
+| Écrire un script d'outillage ou un test                                             | [§7 Scripts d'outillage et tests](#7-scripts-doutillage-du-dépôt-scripts-et-tests-tests) — **à suivre obligatoirement** |
+| Comparer les types d'outils                                                         | [§8 Référence rapide](#8-référence-rapide)                                                                              |
 
 ## 1. Règles d'or
 
@@ -32,7 +47,7 @@ Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
   hôte concerné ([§3.3](#33-status-lines-statuslinesclaudenom)).
 
 L'agent est un fichier à plat, pas un dossier : c'est la structure attendue sous
-`{AGENT_DIR}/agents/`, celle que la procédure de [SETUP.md](SETUP.md) copie et
+`{AGENT_DIR}/agents/`, celle que la procédure de [SETUP.md §4](SETUP.md#4-agents) copie et
 celle que `scripts/validate.py` contrôle. Pour Copilot CLI, l'installation le
 renomme en `<nom>.agent.md` ; le dépôt ne contient que `<nom>.md`.
 
@@ -41,7 +56,7 @@ renomme en `<nom>.agent.md` ; le dépôt ne contient que `<nom>.md`.
 Aucun fichier versionné ne doit contenir de chemin utilisateur réel (`C:\Users\<utilisateur>\…`,
 `/home/<utilisateur>/…`). Employer un placeholder
 `{NOM_VARIABLE}`, que l'installation remplace par la valeur locale et qui est
-déclaré dans la table des placeholders de [SETUP.md](SETUP.md). Cette règle est
+déclaré dans la table des placeholders de [SETUP.md](SETUP.md#placeholders-substitués-à-linstallation). Cette règle est
 contrôlée mécaniquement par `scripts/validate.py`.
 
 La racine de l'agent hôte s'écrit `{AGENT_DIR}` : `~/.claude` pour Claude Code,
@@ -134,21 +149,21 @@ Certaines formulations sont volontairement présentes en plusieurs endroits, pou
 des lecteurs ou des couches différentes. Ce n'est pas de la dérive. Quand l'une
 est modifiée, **mettre à jour toutes ses copies dans le même changement** :
 
-| Contenu dupliqué                                                                                                                                                                                                                                                                                                                                     | Copies                                                                                                                                                                                                                 |
-|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Ne jamais écraser en bloc un fichier de paramètres (`settings.json`) ni le fichier d'enregistrement d'un hook pour Copilot CLI : n'y merger que les entrées concernées                                                                                                                                                                               | [SETUP.md](SETUP.md) et [hooks/README.md](../hooks/README.md) ; pour le seul `~/.claude/settings.json`, chaque `statuslines/claude/<nom>/STATUSLINE.md`                                                                |
-| Consigne de lire `AGENTS.md` avant toute action                                                                                                                                                                                                                                                                                                      | [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md) et [.github/copilot-instructions.md](../.github/copilot-instructions.md)                                                                                          |
-| Règle de suivi des tâches — déclencheur, marqueurs `[ ]` `[~]` `[x]` `[-]`, réaffichage intégral, équivalence des deux suivis                                                                                                                                                                                                                        | [docs/qualite-outils.md](qualite-outils.md) §5 et chaque outil multi-étapes de `skills/` et `agents/`                                                                                                                  |
-| Conventions de commit — préfixes admis, 50 mots au plus, sujet sans point final, absence d'attribution d'IA                                                                                                                                                                                                                                          | `scripts/check_commit_msg.py` et [skills/pull-request/conventions-defaut.md](../skills/pull-request/conventions-defaut.md), qui ajoute la langue, la forme du sujet et le rôle du corps, que le script ne contrôle pas |
-| Activation des hooks git (`git config core.hooksPath .githooks`)                                                                                                                                                                                                                                                                                     | [CONTRIBUTING.md](CONTRIBUTING.md), [README.md](../README.md) et `.githooks/pre-commit`, `.githooks/commit-msg`                                                                                                        |
-| Registre de rédaction — français formel et impersonnel, sans familiarité ni commentaire sur la démarche                                                                                                                                                                                                                                              | ce document [§1.9](#19-registre-de-rédaction) et [agents/relecture-fr.md](../agents/relecture-fr.md)                                                                                                                   |
-| Tics de rédaction à signaler — « rendre » au sens de *to return*, « la voie » passe-partout, pronom sans antécédent net ou à deux antécédents, virgule entre propositions indépendantes, adjectif sans support nominal, « chez » appliqué à un logiciel, participe sans complément, distributif redoublé, titre ou en-tête de colonne en proposition | [docs/VOCABULARY.md](VOCABULARY.md) §7 et [agents/relecture-fr.md](../agents/relecture-fr.md)                                                                                                                          |
-| Principe sur les termes anglais — garder l'anglais courant, ne pas imposer une traduction rare, poser la question dans le doute, ne pas employer d'anglicisme quand le mot français est courant                                                                                                                                                      | [docs/VOCABULARY.md](VOCABULARY.md) §1 et [agents/relecture-fr.md](../agents/relecture-fr.md)                                                                                                                          |
-| Commande d'enregistrement d'une status line ou d'un hook distribué — interpréteur, options `-NoProfile -NonInteractive -ExecutionPolicy Bypass -File`, chemin écrit avec des slashs ; pour Copilot CLI, seule clé `powershell`, appel par `&` et chemin écrit avec des antislashs                                                                    | `powershell_command()` et `hook_fragment()` de `scripts/install.py`, [SETUP.md](SETUP.md) §5 et §6, chaque `statuslines/claude/<nom>/STATUSLINE.md` et chaque `HOOK.md` d'un hook distribué                            |
-| Consigne de transmettre l'ancre d'un lien à l'outil de lecture                                                                                                                                                                                                                                                                                       | [hooks/read-anchor/HOOK.md](../hooks/read-anchor/HOOK.md) et [examples/instructions-globales.md](../examples/instructions-globales.md)                                                                                 |
-| Grille de qualité d'un outil — règles de [qualite-outils.md](qualite-outils.md) §§1 à 9 et §12, dont la délégation à un script et la cohérence d'un ensemble d'outils liés, et checklist du §11                                                                                                                                                      | [docs/qualite-outils.md](qualite-outils.md) et [agents/audit-outil.md](../agents/audit-outil.md)                                                                                                                       |
-| Donnée sensible tenue hors du contexte de l'agent                                                                                                                                                                                                                                                                                                    | ce document [§1.3](#13-aucun-secret-dans-le-dépôt), [agents/audit-outil.md](../agents/audit-outil.md) et [agents/audit-github.md](../agents/audit-github.md)                                                           |
-| Duplication entre outils exclue des constats, sauf dans un dépôt qui admet la dépendance entre outils                                                                                                                                                                                                                                                | [agents/audit-outil.md](../agents/audit-outil.md) et [agents/audit-docs.md](../agents/audit-docs.md)                                                                                                                   |
+| Contenu dupliqué                                                                                                                                                                                                                                                                                                                                           | Copies                                                                                                                                                                                                                         |
+|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Ne jamais écraser en bloc un fichier de paramètres (`settings.json`) ni le fichier d'enregistrement d'un hook pour Copilot CLI : n'y merger que les entrées concernées                                                                                                                                                                                     | [SETUP.md](SETUP.md#copie-et-enregistrement) et [hooks/README.md](../hooks/README.md) ; pour le seul `~/.claude/settings.json`, chaque `statuslines/claude/<nom>/STATUSLINE.md`                                                |
+| Consigne de lire `AGENTS.md` avant toute action                                                                                                                                                                                                                                                                                                            | [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md) et [.github/copilot-instructions.md](../.github/copilot-instructions.md)                                                                                                  |
+| Règle de suivi des tâches — déclencheur, marqueurs `[ ]` `[~]` `[x]` `[-]`, réaffichage intégral, équivalence des deux suivis                                                                                                                                                                                                                              | [docs/qualite-outils.md §5](qualite-outils.md#5-procédures-et-suivi-de-progression) et chaque outil multi-étapes de `skills/` et `agents/`                                                                                     |
+| Conventions de commit — préfixes admis, 50 mots au plus, sujet sans point final, absence d'attribution d'IA                                                                                                                                                                                                                                                | `scripts/check_commit_msg.py` et [skills/pull-request/conventions-defaut.md](../skills/pull-request/conventions-defaut.md), qui ajoute la langue, la forme du sujet et le rôle du corps, que le script ne contrôle pas         |
+| Activation des hooks git (`git config core.hooksPath .githooks`)                                                                                                                                                                                                                                                                                           | [CONTRIBUTING.md §1](CONTRIBUTING.md#1-hooks-git), [README.md](../README.md) et `.githooks/pre-commit`, `.githooks/commit-msg`                                                                                                 |
+| Registre de rédaction — français formel et impersonnel, sans familiarité ni commentaire sur la démarche                                                                                                                                                                                                                                                    | ce document [§1.9](#19-registre-de-rédaction) et [agents/relecture-fr.md](../agents/relecture-fr.md)                                                                                                                           |
+| Tics de rédaction à signaler — « rendre » au sens de *to return*, « la voie » passe-partout, pronom sans antécédent net ou à deux antécédents, virgule entre propositions indépendantes, adjectif sans support nominal, « chez » appliqué à un logiciel, participe sans complément, distributif redoublé, titre ou en-tête de colonne en proposition       | [docs/VOCABULARY.md §7](VOCABULARY.md#7-tics-de-rédaction) et [agents/relecture-fr.md](../agents/relecture-fr.md)                                                                                                              |
+| Principe sur les termes anglais — garder l'anglais courant, ne pas imposer une traduction rare, poser la question dans le doute, ne pas employer d'anglicisme quand le mot français est courant                                                                                                                                                            | [docs/VOCABULARY.md §1](VOCABULARY.md#1-principe-sur-les-termes-anglais) et [agents/relecture-fr.md](../agents/relecture-fr.md)                                                                                                |
+| Commande d'enregistrement d'une status line ou d'un hook distribué — interpréteur, options `-NoProfile -NonInteractive -ExecutionPolicy Bypass -File`, chemin écrit avec des slashs ; pour Copilot CLI, seule clé `powershell`, appel par `&` et chemin écrit avec des antislashs                                                                          | `powershell_command()` et `hook_fragment()` de `scripts/install.py`, [SETUP.md §5](SETUP.md#5-hooks) et [§6](SETUP.md#6-status-lines), chaque `statuslines/claude/<nom>/STATUSLINE.md` et chaque `HOOK.md` d'un hook distribué |
+| Consigne de transmettre l'ancre d'un lien à l'outil de lecture                                                                                                                                                                                                                                                                                             | [hooks/read-anchor/HOOK.md](../hooks/read-anchor/HOOK.md#instruction-à-donner-à-lagent) et [examples/instructions-globales.md](../examples/instructions-globales.md)                                                           |
+| Grille de qualité d'un outil — règles de [qualite-outils.md §1](qualite-outils.md#1-contraintes-de-chargement) à [§9](qualite-outils.md#9-évaluation-et-itération) et [§12](qualite-outils.md#12-ensemble-doutils-liés), dont la délégation à un script et la cohérence d'un ensemble d'outils liés, et checklist du [§11](qualite-outils.md#11-checklist) | [docs/qualite-outils.md](qualite-outils.md#sommaire) et [agents/audit-outil.md](../agents/audit-outil.md)                                                                                                                      |
+| Donnée sensible tenue hors du contexte de l'agent                                                                                                                                                                                                                                                                                                          | ce document [§1.3](#13-aucun-secret-dans-le-dépôt), [agents/audit-outil.md](../agents/audit-outil.md) et [agents/audit-github.md](../agents/audit-github.md)                                                                   |
+| Duplication entre outils exclue des constats, sauf dans un dépôt qui admet la dépendance entre outils                                                                                                                                                                                                                                                      | [agents/audit-outil.md](../agents/audit-outil.md) et [agents/audit-docs.md](../agents/audit-docs.md)                                                                                                                           |
 
 La ligne relative à la lecture d'`AGENTS.md` s'explique par le chargement des
 instructions : chaque agent hôte lit son propre fichier d'entrée, et `AGENTS.md`
@@ -183,10 +198,10 @@ compris.
 - **N'exposer que le résultat.** Ne pas raconter le raisonnement qui a mené à la
   solution.
 - **Termes précis.** Le vocabulaire du projet est fixé par
-  [VOCABULARY.md](VOCABULARY.md), qui fait autorité : s'y reporter avant
+  [VOCABULARY.md](VOCABULARY.md#sommaire), qui fait autorité : s'y reporter avant
   d'introduire un terme, et y ajouter tout terme ayant fait l'objet d'une
   hésitation. Le traitement des termes anglais obéit au principe de
-  [VOCABULARY.md](VOCABULARY.md) §1.
+  [VOCABULARY.md §1](VOCABULARY.md#1-principe-sur-les-termes-anglais).
 - **Titres en groupe nominal.** Un titre de section ou un en-tête de colonne
   se rédige en groupe nominal — « Fonctionnement », « Exclusions », « Rôle » —,
   jamais en proposition calquée sur l'anglais : « Ce qu'il fait » (*What it
@@ -202,6 +217,53 @@ compris.
 Les outils de ce dépôt servent plusieurs agents hôtes — Claude Code et Copilot
 CLI. Écrire « l'agent » pour désigner celui qui exécute un outil ; ne nommer
 Claude ou Copilot que pour un comportement propre à l'un d'eux.
+
+### 1.10 Renvois à une section
+
+Un agent qui suit un lien lit le fichier entier ; muni d'une ancre, le même lien
+ne lui fait lire que la section visée, grâce au hook `read-anchor`. Ces règles
+s'appliquent à tout fichier du dépôt, outils compris, hormis `CHANGELOG.md`.
+
+- **Lien vers une section, jamais de § nu.** Un renvoi à une section est un
+  lien vers son ancre : `[§1.7](#17-auto-suffisance-des-outils)` dans le même
+  document, `[CONVENTIONS.md §1.9](CONVENTIONS.md#19-registre-de-rédaction)`
+  vers un autre. Une plage porte un lien sur chacune de ses bornes :
+  `[§1](#1-règles-dor) à [§4](#4-agents-agentsnommd)`. Une section non numérotée est désignée par son titre.
+  Le signe § ne figure hors d'un lien que dans du code.
+- **Lien vers la section utile.** Un lien qui ne concerne qu'une section en
+  porte l'ancre. Un lien sans ancre vise le fichier entier, que l'agent lit
+  alors d'un bloc ; un lien vers `#sommaire` lui fait lire le sommaire, puis la
+  seule section utile.
+- **Sommaire d'un fichier long.** Un fichier Markdown lu à la demande —
+  document de `docs/`, fichier embarqué d'un outil, `HOOK.md`,
+  `STATUSLINE.md` — de plus de
+  100 lignes s'ouvre, après son introduction, sur une section `## Sommaire` qui
+  renvoie à chacune de ses sections de niveau 2. En sont exemptés `SKILL.md` et
+  les fichiers d'agent, que l'agent hôte charge en entier ; toute procédure à
+  appliquer intégralement, lue d'un bloc, qui comporte une section « Suivi de
+  progression » ; ainsi que `AGENTS.md`, `CLAUDE.md`, `README.md` et
+  `CHANGELOG.md`.
+- **Un seul modèle de table pour la table de routage et les sommaires.** Deux
+  colonnes, « Action » et « Section à consulter ». L'action s'écrit à
+  l'infinitif (« Ajouter ou modifier une skill ») ; la section à consulter est
+  un lien vers son ancre, suivi, quand la section porte une règle impérative,
+  de la mention « — **à suivre obligatoirement** », « — **checklist à
+  dérouler** » ou « — **procédure à suivre** ».
+- **Sections courtes.** Une section de plus de 50 lignes sans sous-section se
+  découpe en sous-sections regroupées par thème, pour qu'un lien vise une
+  portion de 20 à 40 lignes.
+- **Renvoi depuis un script ou un workflow.** Dans un commentaire, une
+  docstring ou un message, un renvoi à une section s'écrit `chemin.md#ancre`,
+  que l'agent peut passer tel quel à l'outil de lecture. Le chemin part de la
+  racine du dépôt pour un script du dépôt, du dossier de l'outil pour un script
+  embarqué. Une ancre accentuée y est encodée,
+  `#19-registre-de-r%C3%A9daction` : un message de script s'écrit sans
+  accents, et un script PowerShell en ASCII.
+
+`scripts/validate.py` refuse un § placé hors d'un lien vers une ancre, un
+fichier long sans sommaire ou dont le sommaire omet une section de niveau 2
+et, dans un script ou un workflow, un renvoi à une section sans ancre ou vers une ancre introuvable. La
+longueur des sections n'est pas contrôlée.
 
 ---
 
@@ -254,7 +316,7 @@ les sections utiles dans l'ordre d'exécution.
 
 - **`## Suivi de progression`** — section placée en tête du corps et avant la
   procédure, pour une skill de trois étapes ou plus ; sa forme et son ordre
-  interne sont fixés par [qualite-outils.md](qualite-outils.md) §5.
+  interne sont fixés par [qualite-outils.md §5](qualite-outils.md#5-procédures-et-suivi-de-progression).
 - **`## Prérequis`** — ce que la skill suppose installé, énoncé dans la skill
   elle-même ; ni la skill ni ses scripts ne renvoient vers
   [PREREQUIS.md](PREREQUIS.md), qui s'adresse à qui développe l'outil dans ce
@@ -263,12 +325,11 @@ les sections utiles dans l'ordre d'exécution.
 - **`## Instructions`** — le cœur, en **étapes numérotées**, dans l'ordre
   d'exécution. Chaque étape est impérative et se suffit à elle-même. Une skill
   de **trois étapes ou plus** prescrit en outre de suivre ces étapes dans la
-  liste de tâches de la session, selon le protocole de suivi de progression ([qualite-outils.md](qualite-outils.md)
-  §5) : elle fournit sa propre liste de
+  liste de tâches de la session, selon le protocole de suivi de progression ([qualite-outils.md §5.2](qualite-outils.md#52-protocole-de-suivi-de-progression)) : elle fournit sa propre liste de
   phases sous l'en-tête `**Tâches**` plutôt que de réénoncer la règle. Ce
   qu'elle reprend du protocole se **recopie** dans la skill, adapté à sa
   procédure : le [§1.7](#17-auto-suffisance-des-outils) interdit de renvoyer par
-  un lien à [qualite-outils.md](qualite-outils.md). Une skill de moins de
+  un lien à [qualite-outils.md](qualite-outils.md#5-procédures-et-suivi-de-progression). Une skill de moins de
   trois étapes est dispensée de ce suivi ; une skill qui couvre plusieurs cas
   d'usage d'ampleur inégale énumère ceux qui demandent le suivi et ceux qui s'en
   passent, plutôt que de laisser l'agent rejuger la question à chaque exécution.
@@ -285,7 +346,7 @@ Les scripts, feuilles de style et documents de référence sont placés à côt�
 `SKILL.md`, dans le dossier de la skill, et sont référencés par un chemin
 relatif à ce dossier. La skill appelle le script plutôt que d'en recopier la
 logique dans ses instructions. L'installation copie le dossier entier, fichier
-par fichier ([SETUP.md](SETUP.md) §3) : aucune déclaration n'est nécessaire pour
+par fichier ([SETUP.md §3](SETUP.md#3-skills)) : aucune déclaration n'est nécessaire pour
 qu'un fichier embarqué soit installé.
 
 **Script embarqué.** Un script de skill s'écrit en Python, avec la seule
@@ -322,6 +383,8 @@ dans une f-string : l'éviter.
 Pas de front-matter. Sections attendues :
 
 - Titre `# Hook — <nom>` et un paragraphe indiquant ce qui le déclenche.
+- **`## Sommaire`** — quand le fichier dépasse 100 lignes
+  ([§1.10](#110-renvois-à-une-section)).
 - **`## Fonctionnement`** — comportement, et surtout, dans une sous-section **`### Hors périmètre`**, ce qu'il ne fait
   délibérément pas.
 - **`## Installation`** — signaler qu'un hook s'installe en deux temps : copie
@@ -330,12 +393,14 @@ Pas de front-matter. Sections attendues :
   `scripts/install.py` : la procédure d'installation et de mise à jour relève
   du dépôt, pas de l'outil, et ni `docs/` ni `scripts/` ne sont distribués ([§1.7](#17-auto-suffisance-des-outils)). Un
   hook local au dépôt, jamais
-  installé, renvoie à [SETUP.md](SETUP.md) plutôt que de recopier la
+  installé, renvoie à [SETUP.md §2](SETUP.md#2-procédure-dinstallation) plutôt que de recopier la
   procédure.
 - **`## Configuration`** — les paramètres modifiables en tête de script.
 - **`## Limites`** — modes de défaillance connus.
 
 ### 3.2 Conventions de script
+
+#### 3.2.1 Comportement à l'exécution
 
 - **Ne rien faire quand les conditions ne sont pas réunies.** Vérifier le
   contexte (extension de fichier, présence d'un marqueur de projet, contenu du
@@ -354,6 +419,9 @@ Pas de front-matter. Sections attendues :
   bloquer. Il ne bloque pas non plus en cas d'anomalie d'environnement (interpréteur ou dépendance logicielle absents),
   qui n'est pas un défaut du
   travail produit.
+
+#### 3.2.2 Contrat d'appel et déclaration
+
 - **Contrat commun aux deux agents hôtes.** Un hook destiné à Claude Code et à
   Copilot CLI bloque en écrivant sur la sortie standard l'objet JSON
   `{"decision": "block", "reason": "…"}` et en se terminant avec le code 0 :
@@ -385,6 +453,9 @@ Pas de front-matter. Sections attendues :
   `ide-plugins/<nom du hook>/`, dossier jamais distribué ; le `HOOK.md` en
   décrit la compilation et l'installation, et désigne ce dossier par l'URL du
   dépôt, pas par un lien relatif.
+
+#### 3.2.3 Compatibilité PowerShell
+
 - **Distribué : PowerShell 5.1 et 7.** Le script d'un hook distribué suit les
   règles de compatibilité d'une status line ([§3.3](#33-status-lines-statuslinesclaudenom)) : pas d'opérateur propre à
   PowerShell 7, fichier en ASCII.
@@ -469,7 +540,7 @@ tools: Read, Grep, Glob # OBLIGATOIRE — moindre privilège
   liste d'étapes, pas des fichiers : l'accorder ne contredit pas le moindre
   privilège d'un agent en lecture seule. Son absence n'est pas un défaut —
   l'agent écrit alors le bloc `**Tâches**` dans sa réponse, suivi équivalent et
-  non repli ([qualite-outils.md](qualite-outils.md) §5) — mais l'agent doit
+  non repli ([qualite-outils.md §5](qualite-outils.md#5-procédures-et-suivi-de-progression)) — mais l'agent doit
   nommer le suivi qui s'applique d'après les outils qu'il a réellement reçus. Le
   nom exact de l'outil dépend de la session : ne pas supposer qu'il est exposé.
 - **`model`** — **ne pas renseigner** sauf raison précise et énoncée. Sans ce
@@ -493,7 +564,7 @@ procédure. Deux exigences s'ajoutent, propres aux sous-agents : **nommer le
 suivi** qui s'applique d'après les outils accordés, et **répéter la liste
 terminée en tête du rapport final** — l'appelant lit ce rapport, pas le
 déroulement du travail. Le protocole complet est décrit dans
-[qualite-outils.md](qualite-outils.md) §5.
+[qualite-outils.md §5](qualite-outils.md#5-procédures-et-suivi-de-progression).
 
 Un agent est un outil distribué sans `docs/` : le
 [§1.7](#17-auto-suffisance-des-outils) s'applique, y compris sa règle sur les
@@ -529,18 +600,22 @@ Un outil n'est pas terminé tant que tout ceci n'est pas fait :
 - [ ] **Protocole de suivi de progression** appliqué si la procédure compte
   trois étapes ou plus — en-tête `**Tâches**` et marqueurs `[ ]` `[~]` `[x]`
   `[-]`, contrôlés par `scripts/validate.py` — ou son omission délibérément
-  assumée ([qualite-outils.md](qualite-outils.md) §5).
+  assumée ([qualite-outils.md §5](qualite-outils.md#5-procédures-et-suivi-de-progression)).
 - [ ] **`python scripts/validate.py` passe.**
 
 ## 6. Checklist — ajouter un document de fond
 
 Un document de fond énonce des règles du dépôt — conventions, procédures — ou en
 explique le *pourquoi* (harnais, injection de contexte, stratégie de modèles…).
-Ce n'est pas un outil : aucune règle des §§1.1 à 4 ne s'y applique, hormis le
+Ce n'est pas un outil : aucune règle des [§1.1](#11-arborescence-et-nommage) à [§4](#4-agents-agentsnommd) ne s'y applique, hormis le
 registre de rédaction. Il n'est pas terminé tant que tout ceci n'est pas fait :
 
 - [ ] Il est **enregistré dans [DOC_MAP.md](DOC_MAP.md)**, dans la table
-  « Documents par tâche », avec une entrée formulée par intention (« Avant de… »).
+  « Sections à consulter », par une ligne dont l'action s'écrit à l'infinitif
+  et dont le lien vise la section utile
+  ([§1.10](#110-renvois-à-une-section)).
+- [ ] S'il dépasse 100 lignes, il s'ouvre sur un **sommaire** complet, de même
+  forme que la table de routage ([§1.10](#110-renvois-à-une-section)).
 - [ ] Il est **atteint par la table**. `DOC_MAP.md` est le point de routage par
   intention, et tout nouveau document de fond y entre. `AGENTS.md` ne
   renvoie directement à un document de fond que lorsqu'une de ses propres
@@ -556,23 +631,25 @@ registre de rédaction. Il n'est pas terminé tant que tout ceci n'est pas fait 
   respecté.
 
 **Ce qui est réellement contrôlé.** `scripts/validate.py` vérifie
-l'enregistrement dans la table et la présence du lien de retour. Le registre de
-rédaction et le placement des liens **ne sont pas** vérifiés mécaniquement : ce
-sont des règles en prose, à appliquer délibérément.
+l'enregistrement dans la table, la présence du lien de retour et celle d'un
+sommaire complet. Le registre de rédaction et le placement des liens **ne sont
+pas** vérifiés mécaniquement : ce sont des règles en prose, à appliquer
+délibérément.
 
 ---
 
 ## 7. Scripts d'outillage du dépôt (`scripts/`) et tests (`tests/`)
 
 Un script de `scripts/` n'est **pas un outil** : il n'est jamais distribué vers
-`{AGENT_DIR}` et aucune règle des §§1.1 à 4 ne s'y applique, hormis les règles
-d'or 1.2, 1.3, 1.5 et le registre de rédaction. Il sert à l'entretien du dépôt
+`{AGENT_DIR}` et aucune règle des [§1.1](#11-arborescence-et-nommage) à [§4](#4-agents-agentsnommd) ne s'y applique, hormis les règles
+d'or [§1.2](#12-aucun-chemin-local-en-dur), [§1.3](#13-aucun-secret-dans-le-dépôt),
+[§1.5](#15-aucune-attribution-doutil-dia) et le registre de rédaction. Il sert à l'entretien du dépôt
 lui-même. `validate.py` contrôle les sources ; `install.py` mène
-l'installation ([SETUP.md](SETUP.md)) ; `check_commit_msg.py` contrôle les
+l'installation ([SETUP.md §2](SETUP.md#2-procédure-dinstallation)) ; `check_commit_msg.py` contrôle les
 messages de commit pour le hook git `commit-msg` et pour la CI,
-qui lui soumet en outre le titre et la description d'une PR ([CONTRIBUTING.md](CONTRIBUTING.md) §3) ; `changelog.py`
+qui lui soumet en outre le titre et la description d'une PR ([CONTRIBUTING.md §3](CONTRIBUTING.md#3-vérifications-mécaniques)) ; `changelog.py`
 contrôle le journal des
-modifications et en extrait la section d'une version ([CONTRIBUTING.md](CONTRIBUTING.md) §4.2).
+modifications et en extrait la section d'une version ([CONTRIBUTING.md §4.2](CONTRIBUTING.md#42-journal-des-modifications)).
 
 Les tests `test_*.py` se trouvent sous `tests/`, jamais sous `scripts/`, qui ne
 contient que les scripts d'outillage décrits ci-dessus ; `scripts/validate.py`
@@ -583,6 +660,8 @@ par `install.py`, l'affichage des status lines et les scripts embarqués des
 skills ; tout contrôle ajouté à `validate.py`, à `check_commit_msg.py` ou à
 `changelog.py` y reçoit son cas construit pour échouer. Les règles ci-dessous
 s'appliquent aux tests comme aux scripts.
+
+### 7.1 Langage et structure
 
 - **Python.** C'est le langage d'outillage du dépôt. PowerShell est réservé aux
   scripts de hook, où le contrat d'appel l'impose, et aux scripts de status
@@ -598,11 +677,14 @@ s'appliquent aux tests comme aux scripts.
   Les clés de la sortie `--json` d'`install.py` et ses valeurs énumérées (noms
   de classe, états de la status line) font exception : interface publique,
   elles ne changent qu'avec une version `MAJEUR`
-  ([CONTRIBUTING.md](CONTRIBUTING.md) §4.1).
+  ([CONTRIBUTING.md §4.1](CONTRIBUTING.md#41-numérotation)).
+
+### 7.2 Sortie
+
 - **Messages sans accents.** La sortie s'affiche dans une console PowerShell,
   dont l'encodage par défaut corrompt les caractères accentués ([PREREQUIS.md](PREREQUIS.md)). Le vocabulaire reste
   celui de
-  [VOCABULARY.md](VOCABULARY.md).
+  [VOCABULARY.md](VOCABULARY.md#sommaire).
 - **Sortie compacte.** Un récapitulatif par classe, le détail seulement pour ce
   qui appelle une suite. Un contrôle verbeux encombre le contexte et cesse
   d'être relancé.
@@ -611,6 +693,9 @@ s'appliquent aux tests comme aux scripts.
   absente —, distincte d'un défaut du travail produit. Le code de sortie porte
   le verdict : l'agent n'a pas à relire la sortie pour savoir s'il reste
   quelque chose à faire.
+
+### 7.3 Dépendances et DoD
+
 - **Aucune dépendance logicielle nouvelle** sans l'inscrire dans
   [PREREQUIS.md](PREREQUIS.md).
 - **DoD** : le script doit avoir été **lancé en situation réelle

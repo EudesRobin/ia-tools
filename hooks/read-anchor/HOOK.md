@@ -9,6 +9,16 @@ Sans ce hook, l'agent qui suit un lien vers une section lit le fichier entier.
 Avec lui, l'agent ne lit que la section visée, sous-sections comprises, en un seul
 appel.
 
+## Sommaire
+
+| Action                                               | Section à consulter                                              |
+|------------------------------------------------------|------------------------------------------------------------------|
+| Comprendre le comportement du hook et ses exclusions | [Fonctionnement](#fonctionnement)                                |
+| Faire transmettre l'ancre d'un lien par l'agent      | [Instruction à donner à l'agent](#instruction-à-donner-à-lagent) |
+| Installer et enregistrer le hook                     | [Installation](#installation) — **procédure à suivre**           |
+| Modifier les réglages du script                      | [Configuration](#configuration)                                  |
+| Connaître les modes de défaillance                   | [Limites](#limites)                                              |
+
 ## Fonctionnement
 
 - Reçoit l'appel de lecture avant son exécution. Si le chemin lu se termine par
@@ -62,6 +72,9 @@ appel.
 - **Il ne touche pas** à une lecture sans ancre, à une lecture déjà restreinte (`offset`, `limit` ou `view_range`
   fournis), à un fichier dont le nom contient
   réellement `#`, à un fichier absent, ni à un fichier autre que Markdown (`.md`, `.markdown`).
+- **Il ne complète pas un lien vers une section du même document.** Un lien
+  `#section`, sans nom de fichier, n'est pas traité : l'agent passe le chemin du document courant
+  suivi de l'ancre, comme le prescrit la consigne ci-dessous.
 - **Il ne reconnaît pas** un titre souligné sous un élément de liste, une
   citation ou un tableau, ni une ancre définie autrement que par la balise
   `<a>`.
@@ -77,7 +90,8 @@ cette forme :
 Pour lire la section d'un document Markdown désignée par l'ancre d'un lien
 (`fichier.md#section`), passer à l'outil de lecture le chemin avec son ancre,
 tel quel, sans `offset` ni `limit` : le hook `read-anchor` restreint alors la
-lecture à cette section.
+lecture à cette section. Pour un lien vers une section du même document
+(`#section`), passer le chemin de ce document suivi de l'ancre.
 ```
 
 ## Installation
@@ -127,6 +141,8 @@ forme suivante :
   "timeoutSec": 10
 }
 ```
+
+### Interpréteur et chemin du script
 
 Pour Claude Code, l'interpréteur est `pwsh` s'il est présent, sinon
 `powershell`, et le chemin s'écrit avec des slashs (`C:/chemin/vers/read-anchor.ps1`) : Claude Code passe la commande à

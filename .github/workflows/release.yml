@@ -1,4 +1,4 @@
-# Publication d'une version (docs/CONTRIBUTING.md section 4) : au push d'un tag
+# Publication d'une version (docs/CONTRIBUTING.md#4-publier-une-version) : au push d'un tag
 # X.Y.Z, verifie que le commit est sur main et que l'integration continue
 # passe, puis cree la Release GitHub avec la section correspondante de
 # CHANGELOG.md.

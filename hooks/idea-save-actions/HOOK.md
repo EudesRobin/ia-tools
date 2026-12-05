@@ -15,6 +15,15 @@ Save* activées dans ce projet, quelles qu'elles soient.
 Ce hook est **optionnel** : il suppose un IDE JetBrains et un plugin compagnon,
 et ne s'installe que sur demande explicite.
 
+## Sommaire
+
+| Action                                               | Section à consulter                                    |
+|------------------------------------------------------|--------------------------------------------------------|
+| Comprendre le comportement du hook et ses exclusions | [Fonctionnement](#fonctionnement)                      |
+| Installer le plugin de l'IDE, puis le hook           | [Installation](#installation) — **procédure à suivre** |
+| Modifier les réglages du script                      | [Configuration](#configuration)                        |
+| Connaître les modes de défaillance                   | [Limites](#limites)                                    |
+
 ## Fonctionnement
 
 - Reçoit la commande avant son exécution et y cherche un appel `git … commit`,
@@ -146,6 +155,8 @@ attendue, placée dans le fichier dédié de version `1` sous l'événement
   "timeoutSec": 60
 }
 ```
+
+#### Interpréteur et chemin du script
 
 Pour Claude Code, l'interpréteur est `pwsh` s'il est présent, sinon
 `powershell`, et le chemin s'écrit avec des slashs (`C:/chemin/vers/idea-save-actions.ps1`) : Claude Code passe la

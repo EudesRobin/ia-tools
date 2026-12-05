@@ -41,7 +41,7 @@ conduit en trois temps :
 3. lancer la commande `apply` qu'indique le résumé, ou `apply --confirm` avec
    les identifiants retenus.
 
-La procédure complète figure dans [SETUP.md](./docs/SETUP.md) §2, à consulter
+La procédure complète figure dans [SETUP.md §2](./docs/SETUP.md#2-procédure-dinstallation), à consulter
 seulement si la sortie du script ne suffit pas. Ne rien copier à la main, ne
 jamais écrire de script temporaire de comparaison et ne pas lire le contenu des
 fichiers comparés.
@@ -59,13 +59,13 @@ pas proposer de commit, ne pas annoncer la modification comme faite. Ne jamais
 contourner l'échec d'un contrôle en supprimant ou en affaiblissant ce contrôle.
 
 - **Document Markdown** — chaque lien relatif ajouté ou modifié mène à une
-  cible existante ; le registre ([CONVENTIONS.md](./docs/CONVENTIONS.md) §1.9)
-  et le vocabulaire ([VOCABULARY.md](./docs/VOCABULARY.md)) sont respectés ; le
+  cible existante ; le registre ([CONVENTIONS.md §1.9](./docs/CONVENTIONS.md#19-registre-de-rédaction))
+  et le vocabulaire ([VOCABULARY.md](./docs/VOCABULARY.md#sommaire)) sont respectés ; le
   document a été relu par l'agent `relecture-fr` et les écarts signalés ont été
   corrigés. Pour un nouveau fichier sous `docs/`, la checklist
-  [CONVENTIONS.md](./docs/CONVENTIONS.md) §6 est en outre déroulée.
+  [CONVENTIONS.md §6](./docs/CONVENTIONS.md#6-checklist--ajouter-un-document-de-fond) est en outre déroulée.
 - **Skill, agent, hook, status line** — `python scripts/validate.py` passe et
-  la checklist [CONVENTIONS.md](./docs/CONVENTIONS.md) §5 est
+  la checklist [CONVENTIONS.md §5](./docs/CONVENTIONS.md#5-checklist--ajouter-un-outil) est
   entièrement cochée ; pour une status line, `python tests/test_statusline.py`
   passe également.
 - **Script** (`scripts/*.py`, `tests/*.py`, `skills/**/*.py`,
@@ -79,14 +79,14 @@ contourner l'échec d'un contrôle en supprimant ou en affaiblissant ce contrôl
   .github/workflows` passe, et il a été constaté sur la *pull request* que
   la CI passe.
 
-[CONTRIBUTING.md](./docs/CONTRIBUTING.md) §3 précise ce que contrôlent le
+[CONTRIBUTING.md §3](./docs/CONTRIBUTING.md#3-vérifications-mécaniques) précise ce que contrôlent le
 validateur, les hooks git et la CI, et ce qu'aucun mécanisme
 ne contrôle.
 
 ## Git
 
 Avant de committer ou d'ouvrir une PR, lire
-[CONTRIBUTING.md](./docs/CONTRIBUTING.md), qui traite notamment de la branche
+[CONTRIBUTING.md](./docs/CONTRIBUTING.md#sommaire), qui traite notamment de la branche
 protégée, des hooks git à activer, de l'absence d'attribution d'IA et de la
 validation de l'outil par l'utilisateur avant tout commit et tout push. Si la
 skill `pull-request` est installée, c'est elle qui mène la livraison.
@@ -95,4 +95,4 @@ skill `pull-request` est installée, c'est elle qui mène la livraison.
 
 Toute documentation et toute skill de ce dépôt sont rédigées en français, dans
 un registre formel et factuel, y compris dans un nouveau fichier et quelle que
-soit la langue de la demande ([CONVENTIONS.md](./docs/CONVENTIONS.md) §1.9).
+soit la langue de la demande ([CONVENTIONS.md §1.9](./docs/CONVENTIONS.md#19-registre-de-rédaction)).

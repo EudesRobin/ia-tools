@@ -3,7 +3,7 @@
 Procédure d'installation et de mise à jour des outils de ce dépôt pour chaque
 agent hôte : Claude Code et Copilot CLI. **Le dépôt est la source de vérité** :
 un outil n'admet aucune personnalisation hors des placeholders, et une édition
-locale est sauvegardée, puis remplacée par la version du dépôt (§2).
+locale est sauvegardée, puis remplacée par la version du dépôt ([§2](#2-procédure-dinstallation)).
 
 Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 
@@ -13,6 +13,18 @@ Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 > [PREREQUIS.md](PREREQUIS.md). Python et Git sont nécessaires à
 > l'installation décrite ci-dessous ; les autres ne concernent qu'une skill, une
 > status line ou la contribution au dépôt.
+
+## Sommaire
+
+| Action                                                      | Section à consulter                                                                |
+|-------------------------------------------------------------|------------------------------------------------------------------------------------|
+| Identifier les agents hôtes, les cibles et les placeholders | [§1 Agents hôtes, cibles et placeholders](#1-agents-hôtes-cibles-et-placeholders)  |
+| Installer ou mettre à jour les outils                       | [§2 Procédure d'installation](#2-procédure-dinstallation) — **procédure à suivre** |
+| Installer une skill                                         | [§3 Skills](#3-skills)                                                             |
+| Installer un agent                                          | [§4 Agents](#4-agents)                                                             |
+| Installer et enregistrer un hook                            | [§5 Hooks](#5-hooks)                                                               |
+| Installer et enregistrer une status line                    | [§6 Status lines](#6-status-lines)                                                 |
+| Vérifier l'installation                                     | [§7 Après installation](#7-après-installation)                                     |
 
 ## 1. Agents hôtes, cibles et placeholders
 
@@ -31,13 +43,13 @@ Sous Windows, `~` désigne `C:\Users\<utilisateur>`.
 
 ### Cibles
 
-| Type              | Source du dépôt             | Cible locale                                                                                                         |
-|-------------------|-----------------------------|----------------------------------------------------------------------------------------------------------------------|
-| Skill             | `skills/<nom>/`             | `{AGENT_DIR}/skills/<nom>/`                                                                                          |
-| Agent             | `agents/<nom>.md`           | `{AGENT_DIR}/agents/<nom>.md`, ou `<nom>.agent.md` pour Copilot CLI                                                  |
-| Documents d'agent | `agents/docs/<nom>/`        | `{AGENT_DIR}/agents/docs/<nom>/`                                                                                     |
-| Hook              | `hooks/<nom>/`              | `{AGENT_DIR}/hooks/<nom>/` + entrée mergée dans `~/.claude/settings.json` ou dans `~/.copilot/hooks/<nom>.json` (§5) |
-| Status line       | `statuslines/claude/<nom>/` | `~/.claude/statuslines/<nom>/` + clé `statusLine` de `~/.claude/settings.json` (§6) ; Claude Code seul               |
+| Type              | Source du dépôt             | Cible locale                                                                                                                     |
+|-------------------|-----------------------------|----------------------------------------------------------------------------------------------------------------------------------|
+| Skill             | `skills/<nom>/`             | `{AGENT_DIR}/skills/<nom>/`                                                                                                      |
+| Agent             | `agents/<nom>.md`           | `{AGENT_DIR}/agents/<nom>.md`, ou `<nom>.agent.md` pour Copilot CLI                                                              |
+| Documents d'agent | `agents/docs/<nom>/`        | `{AGENT_DIR}/agents/docs/<nom>/`                                                                                                 |
+| Hook              | `hooks/<nom>/`              | `{AGENT_DIR}/hooks/<nom>/` + entrée mergée dans `~/.claude/settings.json` ou dans `~/.copilot/hooks/<nom>.json` ([§5](#5-hooks)) |
+| Status line       | `statuslines/claude/<nom>/` | `~/.claude/statuslines/<nom>/` + clé `statusLine` de `~/.claude/settings.json` ([§6](#6-status-lines)) ; Claude Code seul        |
 
 Le front-matter des skills et des agents est commun aux deux agents hôtes :
 Copilot CLI fait correspondre les noms d'outils de Claude Code aux siens et
@@ -51,7 +63,7 @@ délibérément **local au dépôt** — voir
 [hooks/validate-tool/HOOK.md](../hooks/validate-tool/HOOK.md). Le modèle
 [examples/instructions-globales.md](../examples/instructions-globales.md) est
 indicatif : il se reprend à la main dans les instructions globales de l'agent
-hôte (§7).
+hôte ([§7](#7-après-installation)).
 
 ### Placeholders substitués à l'installation
 
@@ -93,11 +105,11 @@ restreint l'installation aux agents hôtes nommés. `--tool` restreint l'examen 
 l'écriture aux outils nommés, séparés par des virgules, et à celles de leurs
 dépendances qui relèvent du périmètre examiné. Ces dépendances sont déclarées
 dans la carte de [README.md](../README.md#dépendances-entre-outils)
-([CONVENTIONS.md](CONVENTIONS.md) §1.7) ; le script signale chaque dépendance
+([CONVENTIONS.md §1.7](CONVENTIONS.md#17-auto-suffisance-des-outils)) ; le script signale chaque dépendance
 ainsi ajoutée. `--target` permet de viser une autre racine que `{AGENT_DIR}` et
 n'est admis qu'avec un seul agent hôte. Une cible dont le chemin contient une
 espace oblige à appeler les scripts embarqués par un chemin entre guillemets,
-forme que ne couvre plus la règle `allowed-tools` de leur skill ([CONVENTIONS.md](CONVENTIONS.md) §2.4). `--json`
+forme que ne couvre plus la règle `allowed-tools` de leur skill ([CONVENTIONS.md §2.4](CONVENTIONS.md#24-fichiers-embarqués)). `--json`
 produit la même sortie au
 format JSON. Les options `--apply`, `--outil` et `--diff` sont retirées depuis
 la version 2.0.0 : le script les refuse et indique ce qui en tient lieu.
@@ -154,10 +166,10 @@ n'examine aucun outil retiré.
   remplacement ; chaque fichier à supprimer, ou le dossier d'un outil
   `retire`, sur une ligne qui annonce sa sauvegarde et sa suppression. Une
   section propose l'enregistrement de chaque hook distribué absent ou périmé,
-  sous son propre identifiant, inclus dans `--all` (§5) ; une autre, chaque
+  sous son propre identifiant, inclus dans `--all` ([§5](#5-hooks)) ; une autre, chaque
   hook optionnel non installé, sous un identifiant, jamais inclus dans `--all`
-  (§5) ; une autre encore,
-  l'enregistrement de la clé `statusLine`, sous un identifiant par status line (§6). Suivent, pour information, les
+  ([§5](#5-hooks)) ; une autre encore,
+  l'enregistrement de la clé `statusLine`, sous un identifiant par status line ([§6](#6-status-lines)). Suivent, pour information, les
   fichiers
   illisibles, les fichiers d'enregistrement de hook illisibles, les outils
   retirés laissés en place, les échecs d'écriture,
@@ -203,12 +215,12 @@ procédure : il n'y a rien à confirmer ni à écrire.
 `SKILL.md` : un fichier embarqué présent uniquement dans le dépôt est classé
 `absent` et ajouté par `apply` ; un fichier présent uniquement dans le dossier
 local d'une skill du dépôt est classé `local seul`, sauvegardé, puis supprimé
-par `apply` (§2). Les
+par `apply` ([§2](#2-procédure-dinstallation)). Les
 skills étrangères au dépôt — celles de l'utilisateur, ou celles que l'agent hôte
 synchronise lui-même — ne sont pas examinées.
 
 La conformité du front-matter — `name` identique au nom du dossier — relève de
-`scripts/validate.py`, que `scripts/install.py` lance avant tout examen (§2).
+`scripts/validate.py`, que `scripts/install.py` lance avant tout examen ([§2](#2-procédure-dinstallation)).
 
 ## 4. Agents
 
@@ -216,14 +228,16 @@ La conformité du front-matter — `name` identique au nom du dossier — relèv
 Pour Copilot CLI, le fichier d'agent est installé sous le nom `<nom>.agent.md` ;
 ses documents de référence gardent leur nom. Une édition locale d'un fichier
 d'agent, de ses champs `tools` ou `model` par exemple, est remplacée comme toute
-autre par la version du dépôt (§2) ; elle reste lisible dans la sauvegarde.
+autre par la version du dépôt ([§2](#2-procédure-dinstallation)) ; elle reste lisible dans la sauvegarde.
 
 ## 5. Hooks
+
+### Copie et enregistrement
 
 Un hook distribué s'installe en deux temps : la copie du script, puis
 l'enregistrement du hook. `scripts/install.py` mène les deux.
 
-- Scripts → `{AGENT_DIR}/hooks/<nom>/` (§2).
+- Scripts → `{AGENT_DIR}/hooks/<nom>/` ([§2](#2-procédure-dinstallation)).
 - Enregistrement, propre à chaque agent hôte :
     - Claude Code : clé `hooks` du fichier de paramètres
       `~/.claude/settings.json`. **Ne jamais écraser `~/.claude/settings.json` en
@@ -251,6 +265,8 @@ leur ordre ; le reformatage du fichier, indenté de deux espaces, est la seule
 autre modification. Un fichier `illisible` n'est jamais écrit : il est signalé
 pour information. Un fichier absent est créé.
 
+### Commande enregistrée
+
 Le hook est enregistré pour les deux agents hôtes sous le même événement et le
 même matcher, au format de Claude Code (`PreToolUse`, `Read` ou
 `Bash|PowerShell`) ; sous l'événement `PreToolUse`, Copilot CLI applique la
@@ -258,7 +274,7 @@ sémantique de filtre de Claude Code. Pour Claude
 Code, la commande enregistrée lance le script par son chemin absolu, écrit avec
 des slashs (`C:/chemin/vers/script.ps1`), avec l'interpréteur `pwsh` s'il est
 présent, sinon `powershell`, et les options
-`-NoProfile -NonInteractive -ExecutionPolicy Bypass -File` (§6) : Claude Code
+`-NoProfile -NonInteractive -ExecutionPolicy Bypass -File` ([§6](#6-status-lines)) : Claude Code
 passe la commande à Git Bash quand Git Bash est installé, et Git Bash traite
 l'antislash comme un caractère d'échappement ; Windows accepte le slash comme
 séparateur. Pour Copilot CLI, qui lance ses hooks par
@@ -270,6 +286,8 @@ chaque antislash est doublé (`C:\\chemin\\vers\\script.ps1`) : `install.py`
 double ces antislashs en écrivant le fichier ; une entrée écrite à la main doit
 aussi les doubler.
 
+### Hook optionnel
+
 Un hook déclaré **optionnel** (clé `optional` de `DISTRIBUTED_HOOKS`) ne
 s'installe que sur demande explicite de l'utilisateur ; c'est le cas de
 `idea-save-actions`, qui suppose un IDE JetBrains et un plugin compagnon. Tant
@@ -280,10 +298,12 @@ s'il est nommé par `--tool`. `apply --confirm <id>` copie ses fichiers et
 l'enregistre. Une fois installé, il est examiné et mis à jour comme tout autre
 hook, `--all` compris.
 
-Un hook retiré du dépôt voit ses fichiers supprimés comme ceux de tout outil
-retiré (§2), mais pas son enregistrement, à retirer à la main.
+### Hook retiré ou local au dépôt
 
-Le hook `validate-tool` est local au dépôt (§1) : il n'est ni copié ni
+Un hook retiré du dépôt voit ses fichiers supprimés comme ceux de tout outil
+retiré ([§2](#2-procédure-dinstallation)), mais pas son enregistrement, à retirer à la main.
+
+Le hook `validate-tool` est local au dépôt ([§1](#1-agents-hôtes-cibles-et-placeholders)) : il n'est ni copié ni
 enregistré par `scripts/install.py`.
 
 ## 6. Status lines
@@ -293,7 +313,7 @@ Chaque status line est propre à un agent hôte, nommé dans son chemin source :
 aujourd'hui. Elle s'installe en deux temps : la copie du script, puis
 l'enregistrement de la clé `statusLine`.
 
-- Script → `~/.claude/statuslines/<nom>/`, par `scripts/install.py` (§2).
+- Script → `~/.claude/statuslines/<nom>/`, par `scripts/install.py` ([§2](#2-procédure-dinstallation)).
   Le dossier `claude/` de la source n'est pas repris dans la cible : celle-ci,
   sous `~/.claude/`, est déjà propre à Claude Code.
 - Enregistrement → clé `statusLine` de `~/.claude/settings.json`.
