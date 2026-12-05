@@ -52,12 +52,18 @@ DEPS_HEADER = "| Outil | Dépend de | Pour |\n|---|---|---|\n"
 CASES = [
     ("ancre interne morte", append_to("docs/SETUP.md", "\n[x](#nulle-part)\n"), "ancre interne introuvable"),
     ("ancre externe morte", append_to("README.md", "\n[x](docs/SETUP.md#nulle-part)\n"), "ancre introuvable"),
+    ("ancre d'un titre en bloc de code",
+     append_to("docs/SETUP.md", "\n```\n## Dans un bloc\n```\n\n[x](#dans-un-bloc)\n"), "ancre interne introuvable"),
+    ("ancre d'un separateur pris pour un titre",
+     append_to("docs/SETUP.md", "\nPas un titre\n\n---\n\n[x](#pas-un-titre)\n"), "ancre interne introuvable"),
+    ("ancre d'un element de liste pris pour un titre",
+     append_to("docs/SETUP.md", "\n- Pas un titre\n---\n\n[x](#--pas-un-titre)\n"), "ancre interne introuvable"),
     ("lien relatif mort", append_to("README.md", "\n[x](./absent.md)\n"), "lien relatif mort"),
     ("lien de reference mort", append_to("README.md", "\n[r]: ./absent.md\n"), "lien relatif mort"),
     ("lien de skill hors de son dossier", append_to("skills/setup-harness/SKILL.md", "\n[x](../../docs/SETUP.md)\n"), "hors du dossier de l'outil"),
     ("lien d'agent hors de son perimetre", append_to("agents/audit-docs.md", "\n[x](../docs/SETUP.md)\n"), "hors du dossier de l'outil"),
     ("chemin Windows", append_to("README.md", "\nC:\\Users\\quelquun\\x\n"), "chemin local en dur"),
-    ("chemin a barres obliques", append_to("README.md", "\nC:/Users/quelquun/x\n"), "chemin local en dur"),
+    ("chemin avec des slashs", append_to("README.md", "\nC:/Users/quelquun/x\n"), "chemin local en dur"),
     ("chemin macOS", append_to("README.md", "\n/Users/quelquun/x\n"), "chemin local en dur"),
     ("placeholder non declare", append_to("skills/setup-harness/SKILL.md", "\n{INCONNU}\n"), "placeholder non declare"),
     ("name different du dossier", replace_once("skills/setup-harness/SKILL.md", "name: setup-harness", "name: autre"), "name='autre'"),
@@ -79,6 +85,20 @@ CASES = [
     ("status line hors inventaire", append_to("statuslines/claude/neuve/STATUSLINE.md", "# Status line\n"), "statuslines/claude/neuve : absent de l'inventaire"),
     ("script de status line manquant", lambda d: (d / "statuslines/claude/usage-session/statusline.ps1").unlink(), "statusline.ps1 manquant"),
     ("status line hors dossier d'agent hote", append_to("statuslines/neuve/STATUSLINE.md", "# Status line\n"), "statuslines/neuve : pas un dossier d'agent hote"),
+    ("hook ni distribue ni local", append_to("hooks/neuf/HOOK.md", "# Hook — neuf\n"),
+     "hooks/neuf : hook ni declare dans DISTRIBUTED_HOOKS ni local"),
+    ("HOOK.md manquant", lambda d: (d / "hooks/read-anchor/HOOK.md").unlink(), "hooks/read-anchor/HOOK.md manquant"),
+    ("script de hook distribue manquant", lambda d: (d / "hooks/read-anchor/read-anchor.ps1").unlink(),
+     "hooks/read-anchor/read-anchor.ps1 manquant (DISTRIBUTED_HOOKS)"),
+    ("hook declare sans dossier",
+     replace_once("scripts/install.py", 'DISTRIBUTED_HOOKS = {\n', 'DISTRIBUTED_HOOKS = {\n    "absent": {"script": "x.ps1"},\n'),
+     "hook declare sans dossier hooks/absent/"),
+    ("lien de hook distribue hors de son dossier", append_to("hooks/read-anchor/HOOK.md", "\n[x](../../docs/SETUP.md)\n"),
+     "hors du dossier de l'outil"),
+    ("titre en proposition", append_to("docs/SETUP.md", "\n## Ce qu'il fait\n"), "titre en proposition"),
+    ("titre numerote en proposition", append_to("docs/SETUP.md", "\n## 9. Quand y recourir\n"), "titre en proposition"),
+    ("en-tete de colonne en proposition", append_to("docs/SETUP.md", "\n| Outil | Ce qu'il fait |\n|---|---|\n| a | b |\n"),
+     "en-tete de colonne en proposition"),
     ("document hors table", append_to("docs/NOUVEAU.md", "# Nouveau\n"), "non enregistre"),
     ("journal mal forme", replace_once("CHANGELOG.md", "### 🚀 Nouveautés", "### Divers"), "rubrique non prevue 'Divers'"),
     ("journal manquant", lambda d: (d / "CHANGELOG.md").unlink(), "CHANGELOG.md manquant"),
@@ -139,6 +159,19 @@ class TestValidate(unittest.TestCase):
             replace_once("README.md", DEPS_HEADER,
                          DEPS_HEADER + "| [`setup-harness`](./skills/setup-harness/SKILL.md) | `pull-request` | x |\n")(d)
         r = self.run_validate(declared)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_anchor_targets_pass(self):
+        """Titre setext, ancre explicite, titre avec code et lien, ancre
+        encodee dans l'URL : cibles admises, comme par le hook read-anchor."""
+        def targets(d: Path) -> None:
+            append_to("docs/SETUP.md",
+                      "\nTitre souligné de test\n----------------------\n\n"
+                      "<a id=\"ancre-de-test\"></a>\n\n"
+                      "## Titre `a/<nom>/` [lien](../README.md)\n\n"
+                      "[a](#titre-souligné-de-test) [b](#ancre-de-test) [c](#titre-anom-lien)\n")(d)
+            append_to("README.md", "\n[d](docs/SETUP.md#titre-soulign%C3%A9-de-test)\n")(d)
+        r = self.run_validate(targets)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_annotations(self):

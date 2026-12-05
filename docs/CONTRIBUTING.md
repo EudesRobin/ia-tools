@@ -69,7 +69,7 @@ git config core.hooksPath .githooks
   line modifiés sont installés par `scripts/install.py` ([SETUP.md](SETUP.md))
   puis validés par l'utilisateur **avant** tout commit et tout push.
 
-## 3. Ce qui est vérifié mécaniquement
+## 3. Vérifications mécaniques
 
 La liste des contrôles de `scripts/validate.py` figure dans son docstring, qui
 fait autorité. Ils sont lancés par trois mécanismes : le hook `validate-tool` en
@@ -102,7 +102,8 @@ Au push d'un tag de version, le workflow `release` crée la Release GitHub
 
 Rien ne contrôle :
 
-- le registre de rédaction et le vocabulaire ;
+- le registre de rédaction et le vocabulaire, hormis la forme des titres et
+  des en-têtes de colonne ([CONVENTIONS.md](CONVENTIONS.md) §1.9) ;
 - la qualité d'écriture d'un outil : concision, latitude laissée à l'agent,
   pertinence de la liste de phases d'un outil multi-étapes, délégation des
   étapes déterministes à un script ;

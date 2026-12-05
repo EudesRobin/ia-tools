@@ -34,7 +34,7 @@ Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 L'agent est un fichier à plat, pas un dossier : c'est la structure attendue sous
 `{AGENT_DIR}/agents/`, celle que la procédure de [SETUP.md](SETUP.md) copie et
 celle que `scripts/validate.py` contrôle. Pour Copilot CLI, l'installation le
-renomme en `<nom>.agent.md` ; le dépôt ne porte que `<nom>.md`.
+renomme en `<nom>.agent.md` ; le dépôt ne contient que `<nom>.md`.
 
 ### 1.2 Aucun chemin local en dur
 
@@ -142,8 +142,10 @@ est modifiée, **mettre à jour toutes ses copies dans le même changement** :
 | Conventions de commit — préfixes admis, 50 mots au plus, sujet sans point final, absence d'attribution d'IA | `scripts/check_commit_msg.py` et [skills/pull-request/conventions-defaut.md](../skills/pull-request/conventions-defaut.md), qui ajoute la langue, la forme du sujet et le rôle du corps, que le script ne contrôle pas |
 | Activation des hooks git (`git config core.hooksPath .githooks`) | [CONTRIBUTING.md](CONTRIBUTING.md), [README.md](../README.md) et `.githooks/pre-commit`, `.githooks/commit-msg` |
 | Registre de rédaction — français formel et impersonnel, sans familiarité ni commentaire sur la démarche | ce document [§1.9](#19-registre-de-rédaction) et [agents/relecture-fr.md](../agents/relecture-fr.md) |
+| Tics de rédaction à signaler — « rendre » au sens de *to return*, « la voie » passe-partout, pronom sans antécédent net ou à deux antécédents, virgule entre propositions indépendantes, adjectif sans support nominal, « chez » appliqué à un logiciel, participe sans complément, distributif redoublé, titre ou en-tête de colonne en proposition | [docs/VOCABULARY.md](VOCABULARY.md) §7 et [agents/relecture-fr.md](../agents/relecture-fr.md) |
 | Principe sur les termes anglais — garder l'anglais courant, ne pas imposer une traduction rare, poser la question dans le doute, ne pas employer d'anglicisme quand le mot français est courant | [docs/VOCABULARY.md](VOCABULARY.md) §1 et [agents/relecture-fr.md](../agents/relecture-fr.md) |
-| Commande d'enregistrement d'une status line — interpréteur, options `-NoProfile -NonInteractive -ExecutionPolicy Bypass -File`, chemin en barres obliques | `statusline_command()` de `scripts/install.py`, [SETUP.md](SETUP.md) §6 et chaque `statuslines/claude/<nom>/STATUSLINE.md` |
+| Commande d'enregistrement d'une status line ou d'un hook distribué — interpréteur, options `-NoProfile -NonInteractive -ExecutionPolicy Bypass -File`, chemin écrit avec des slashs ; pour Copilot CLI, seule clé `powershell`, appel par `&` et chemin écrit avec des antislashs | `powershell_command()` et `hook_fragment()` de `scripts/install.py`, [SETUP.md](SETUP.md) §5 et §6, chaque `statuslines/claude/<nom>/STATUSLINE.md` et chaque `HOOK.md` d'un hook distribué |
+| Consigne de transmettre l'ancre d'un lien à l'outil de lecture | [hooks/read-anchor/HOOK.md](../hooks/read-anchor/HOOK.md) et [examples/instructions-globales.md](../examples/instructions-globales.md) |
 | Grille de qualité d'un outil — règles de [qualite-outils.md](qualite-outils.md) §§1 à 9 et §12, dont la délégation à un script et la cohérence d'un ensemble d'outils liés, et checklist du §11 | [docs/qualite-outils.md](qualite-outils.md) et [agents/audit-outil.md](../agents/audit-outil.md) |
 | Donnée sensible tenue hors du contexte de l'agent | ce document [§1.3](#13-aucun-secret-dans-le-dépôt), [agents/audit-outil.md](../agents/audit-outil.md) et [agents/audit-github.md](../agents/audit-github.md) |
 | Duplication entre outils exclue des constats, sauf dans un dépôt qui admet la dépendance entre outils | [agents/audit-outil.md](../agents/audit-outil.md) et [agents/audit-docs.md](../agents/audit-docs.md) |
@@ -163,7 +165,9 @@ qualité et de la donnée sensible relèvent du
 distribués, et aucun outil ne peut y renvoyer. La ligne de la duplication entre
 outils en relève aussi : un outil ne s'appuie sur un autre outil que par une
 dépendance déclarée, jamais par un lien relatif ; sans dépendance, chacun porte
-sa copie.
+sa copie. La consigne de transmettre l'ancre d'un lien figure dans le
+`HOOK.md` distribué, qui se suffit à lui-même, et dans le template d'instructions
+globales, que l'utilisateur reprend sans lire le hook.
 
 ### 1.9 Registre de rédaction
 
@@ -183,6 +187,14 @@ compris.
   d'introduire un terme, et y ajouter tout terme ayant fait l'objet d'une
   hésitation. Le traitement des termes anglais obéit au principe de
   [VOCABULARY.md](VOCABULARY.md) §1.
+- **Titres en groupe nominal.** Un titre de section ou un en-tête de colonne
+  se rédige en groupe nominal — « Fonctionnement », « Exclusions », « Rôle » —,
+  jamais en proposition calquée sur l'anglais : « Ce qu'il fait » (*What it
+  does*), « Quand y recourir » (*When to use*), « Où chercher » (*Where to
+  look*). `scripts/validate.py` refuse, hors de `CHANGELOG.md`, un titre ou un
+  en-tête de colonne qui commence, après une numérotation éventuelle, par
+  « Ce qu' », « Ce que », « Ce qui », « Quand », « Où », « Pourquoi » ou
+  « Comment ».
 - **Tout en français.** Un document rédigé en français le reste, même si la
   demande est formulée dans une autre langue ; un nouveau document s'écrit en
   français.
@@ -311,11 +323,16 @@ un nom en majuscules entre accolades serait pris pour un placeholder
 Pas de front-matter. Sections attendues :
 
 - Titre `# Hook — <nom>` et un paragraphe indiquant ce qui le déclenche.
-- **`## Ce qu'il fait`** — comportement, et surtout ce qu'il ne fait
-  délibérément pas.
-- **`## Installation`** — un renvoi vers [SETUP.md](SETUP.md) plutôt qu'une
-  procédure recopiée. Signaler qu'un hook s'installe en deux temps : copie du
-  script, puis enregistrement.
+- **`## Fonctionnement`** — comportement, et surtout, dans une sous-section
+  **`### Hors périmètre`**, ce qu'il ne fait délibérément pas.
+- **`## Installation`** — signaler qu'un hook s'installe en deux temps : copie
+  du script, puis enregistrement. Un hook distribué recopie, pour chaque agent
+  hôte, l'entrée à enregistrer. Il ne nomme aucun fichier du dépôt, pas même
+  `scripts/install.py` : la procédure d'installation et de mise à jour relève
+  du dépôt, pas de l'outil, et ni `docs/` ni `scripts/` ne sont distribués
+  ([§1.7](#17-auto-suffisance-des-outils)). Un hook local au dépôt, jamais
+  installé, renvoie à [SETUP.md](SETUP.md) plutôt que de recopier la
+  procédure.
 - **`## Configuration`** — les paramètres modifiables en tête de script.
 - **`## Limites`** — modes de défaillance connus.
 
@@ -343,9 +360,21 @@ Pas de front-matter. Sections attendues :
   `{"decision": "block", "reason": "…"}` et en se terminant avec le code 0 :
   c'est la seule forme que les deux agents reconnaissent. Le code 2, bloquant
   pour Claude Code, n'est qu'un avertissement pour Copilot CLI. La racine du
-  projet se lit dans le champ `cwd` du payload, présent chez les deux
+  projet se lit dans le champ `cwd` du payload, présent pour les deux
   agents, plutôt que dans une variable d'environnement propre à l'un d'eux.
 - **Paramètres en tête de script**, pas dispersés dans le corps.
+- **Déclaration d'un hook distribué.** Tout dossier `hooks/<nom>/` est soit
+  déclaré dans `DISTRIBUTED_HOOKS` de `scripts/install.py`, qui fixe son
+  enregistrement — événement, nom d'outil filtré, filtre `if` propre à Claude
+  Code, délai —, soit local au dépôt et inscrit dans `LOCAL_SOURCES`.
+  `scripts/validate.py` contrôle cette règle. L'événement et le nom d'outil
+  s'écrivent au format de Claude Code (`PreToolUse`, `Read`), que Copilot CLI
+  accepte aussi ; le script reçoit le nom de l'agent hôte par un paramètre
+  `-Agent` et produit la sortie propre à chacun.
+- **Distribué : PowerShell 5.1 et 7.** Le script d'un hook distribué suit les
+  règles de compatibilité d'une status line
+  ([§3.3](#33-status-lines-statuslinesclaudenom)) : pas d'opérateur propre à
+  PowerShell 7, fichier en ASCII.
 
 ### 3.3 Status lines (`statuslines/claude/<nom>/`)
 
@@ -358,9 +387,11 @@ gère des status lines. L'installation ne reprend pas ce dossier intermédiaire 
 la cible est `~/.claude/statuslines/<nom>/`.
 
 - **`STATUSLINE.md`**, sans front-matter, reprend les sections de `HOOK.md`
-  ([§3.1](#31-structure-de-hookmd)) : « Ce qu'elle affiche », avec ce qu'elle
-  ne fait délibérément pas, « Installation », « Configuration » et « Limites ».
-  Il recopie le fragment `statusLine` à enregistrer
+  ([§3.1](#31-structure-de-hookmd)), à ceci près que « Affichage » remplace
+  « Fonctionnement » : « Affichage » (avec sa sous-section « Hors
+  périmètre »), « Installation », « Configuration » et « Limites ». Comme un hook distribué,
+  il recopie le fragment `statusLine` à enregistrer et ne nomme aucun fichier
+  du dépôt, pas même `scripts/install.py`
   ([§1.7](#17-auto-suffisance-des-outils)).
 - **`statusline.ps1`** lit le payload JSON sur son entrée standard et écrit une
   ligne sur sa sortie standard. Il ne fait aucun appel au modèle.
@@ -448,7 +479,7 @@ un agent qui en couvre plusieurs, outil de liste de tâches accordé dans `tools
 ([§4.1](#41-front-matter)), section dédiée en tête du corps et avant le déroulé.
 Deux exigences s'ajoutent, propres aux sous-agents : **nommer le suivi** qui
 s'applique d'après les outils accordés, et **répéter la liste terminée en tête
-du rapport rendu** — l'appelant lit ce rapport, pas le déroulement du travail.
+du rapport final** — l'appelant lit ce rapport, pas le déroulement du travail.
 Le protocole complet est décrit dans [qualite-outils.md](qualite-outils.md) §5.
 
 Un agent est un outil distribué sans `docs/` : le
@@ -497,7 +528,7 @@ Ce n'est pas un outil : aucune règle des §§1.1 à 4 ne s'y applique, hormis l
 registre de rédaction. Il n'est pas terminé tant que tout ceci n'est pas fait :
 
 - [ ] Il est **enregistré dans [DOC_MAP.md](DOC_MAP.md)**, dans la table
-      « Où chercher », avec une entrée formulée par intention (« Avant de… »).
+      « Documents par tâche », avec une entrée formulée par intention (« Avant de… »).
 - [ ] Il est **atteint par la table**. `DOC_MAP.md` est le point de routage par
       intention, et tout nouveau document de fond y entre. `AGENTS.md` ne
       renvoie directement à un document de fond que lorsqu'une de ses propres
@@ -592,4 +623,4 @@ reconstituer : il le signale et laisse l'utilisateur trancher.
 | Déclenchement | `description` / `/nom` | `description` ou délégation explicite | événement de session | rafraîchissement de la barre d'état |
 | Restriction d'outils | `allowed-tools` (règles restreintes à un préfixe ; Claude Code seul) | `tools` (noms simples, forme Claude Code) | garde-fous dans le script | sans objet : aucun appel au modèle |
 | Fichiers embarqués | scripts, styles, références | `agents/docs/<nom>/` | le script | `statusline.ps1` |
-| Installation | copie du dossier sous `{AGENT_DIR}/skills/` | copie du fichier sous `{AGENT_DIR}/agents/`, renommé en `<nom>.agent.md` pour Copilot CLI | copie **et** enregistrement, propre à chaque agent hôte | copie sous `~/.claude/statuslines/` **et** clé `statusLine`, enregistrée par `install.py` sur identifiant confirmé ou mergée à la main ; Claude Code seul |
+| Installation | copie du dossier sous `{AGENT_DIR}/skills/` | copie du fichier sous `{AGENT_DIR}/agents/`, renommé en `<nom>.agent.md` pour Copilot CLI | copie **et** enregistrement, propre à chaque agent hôte, menés par `install.py` et inclus dans `--all` ; hook local au dépôt jamais installé | copie sous `~/.claude/statuslines/` **et** clé `statusLine`, enregistrée par `install.py` sur identifiant confirmé ou mergée à la main ; Claude Code seul |

@@ -15,6 +15,12 @@ Verifie, avant une installation (docs/SETUP.md) ou un commit :
   - tout lien Markdown relatif, en ligne ou de reference, mene a un fichier
     existant, et vers une ancre de section existante quand le lien en porte
     une ; une ancre seule (#section) doit exister dans le fichier lui-meme ;
+    ancres reconnues comme par le hook read-anchor : titres ATX et setext,
+    ancres explicites <a id|name>, hors blocs de code et front-matter ;
+  - aucun titre de section ni en-tete de colonne d'un fichier Markdown, hors
+    CHANGELOG.md, n'est redige en proposition calquee sur l'anglais
+    (« Ce qu'il fait », « Quand y recourir ») : groupe nominal attendu
+    (CONVENTIONS.md 1.9) ;
   - tout lien relatif d'un outil distribue (skill, agent, status line) reste
     dans le dossier de l'outil — pour un agent, son fichier et
     agents/docs/<nom>/ —, faute de quoi il ne mene nulle part une fois l'outil
@@ -41,6 +47,10 @@ Verifie, avant une installation (docs/SETUP.md) ou un commit :
   - une status line vit sous statuslines/<agent hote>/<nom>/, pour un agent
     hote dote de status lines dans scripts/install.py (SCOPE_AGENTS), et
     contient STATUSLINE.md et statusline.ps1 ;
+  - un hook vit sous hooks/<nom>/ et contient HOOK.md ; il est soit local au
+    depot (LOCAL_SOURCES de scripts/install.py), soit declare dans
+    DISTRIBUTED_HOOKS avec un script existant, et toute declaration a son
+    dossier ;
   - tout placeholder {NOM} d'un outil distribue est declare dans
     scripts/install.py, faute de quoi il serait installe tel quel ;
   - les tests test_*.py vivent sous tests/, jamais sous scripts/ ;
@@ -76,6 +86,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 try:
     import yaml
@@ -146,8 +157,25 @@ UTF8_REQUIRED = {".md", ".py", ".ps1", ".json"}
 # Chemins relatifs a la racine, pas des noms de base.
 PATH_SCAN_EXCLUDE = {"scripts/validate.py", "tests/test_validate.py"}
 
-# Titre Markdown : "#{1,6} texte".
-HEADING_RE = re.compile(r"^(#{1,6})\s+(.*)$", re.MULTILINE)
+# Cibles d'ancre d'un document Markdown, comme hooks/read-anchor/read-anchor.ps1 :
+# titres ATX et setext, ancres explicites <a id="..."> ou <a name="...">, hors
+# front-matter YAML de tete et blocs de code delimites.
+FRONT_MATTER_END_RE = re.compile(r"^(---|\.\.\.)\s*$")
+FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+ATX_RE = re.compile(r"^ {0,3}(#{1,6})\s+(.*?)(?:\s+#+)?\s*$")
+SETEXT_RE = re.compile(r"^ {0,3}(=+|-+)\s*$")
+# Debut de bloc qui n'est pas un paragraphe : son soulignement n'en fait pas un titre.
+NOT_PARAGRAPH_RE = re.compile(r"^ {0,3}([-*+]|\d+[.)])(\s|$)|^ {0,3}>|^ {0,3}\||^ {4}")
+TABLE_ROW_RE = re.compile(r"^ {0,3}\|")
+TABLE_SEPARATOR_RE = re.compile(r"^ {0,3}\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$")
+# Titre ou en-tete de colonne redige en proposition, apres une numerotation eventuelle.
+PROPOSITION_TITLE_RE = re.compile(
+    r"^(?:\d+(?:\.\d+)*\.?\s+)?(?:Ce qu|Ce que|Ce qui|Quand |Où |Pourquoi |Comment )")
+HTML_ANCHOR_RE = re.compile(r"""<a\s[^>]*?\b(?:id|name)\s*=\s*["']([^"']+)["']""")
+HTML_TAG_RE = re.compile(r"<[^>]*>")
+# Code entre accents graves : ses balises apparentes sont du texte, gardees dans le slug.
+CODE_SPAN_RE = re.compile(r"(`+[^`]*`+)")
+LINK_TEXT_RE = re.compile(r"!?\[([^\]]*)\]\([^)]*\)")
 
 # Fichiers Markdown exemptes du controle "aucun document orphelin" :
 # points d'entree lus automatiquement (jamais navigues depuis un autre .md),
@@ -394,6 +422,33 @@ def check_statuslines(errors: list[str]) -> None:
                     errors.append(f"statuslines/{d.name}/{tool.name}/{name} manquant")
 
 
+def check_hooks(errors: list[str]) -> None:
+    """Un hook vit sous hooks/<nom>/ et porte HOOK.md. Un hook distribue est
+    declare dans DISTRIBUTED_HOOKS de scripts/install.py, qui l'enregistre, et
+    son script existe ; un hook local au depot figure dans LOCAL_SOURCES."""
+    try:
+        install = load_install()
+        declared, local = install.DISTRIBUTED_HOOKS, install.LOCAL_SOURCES
+    except Exception as exc:
+        errors.append(f"scripts/install.py : DISTRIBUTED_HOOKS inutilisable ({exc})")
+        return
+    for d in sorted(p for p in (ROOT / "hooks").glob("*/") if p.is_dir()):
+        rel = f"hooks/{d.name}"
+        if not (d / "HOOK.md").is_file():
+            errors.append(f"{rel}/HOOK.md manquant")
+        if rel in local:
+            continue
+        if d.name not in declared:
+            errors.append(
+                f"{rel} : hook ni declare dans DISTRIBUTED_HOOKS ni local (LOCAL_SOURCES) "
+                "de scripts/install.py ; il ne serait jamais enregistre"
+            )
+        elif not (d / declared[d.name]["script"]).is_file():
+            errors.append(f"{rel}/{declared[d.name]['script']} manquant (DISTRIBUTED_HOOKS)")
+    for name in sorted(set(declared) - {p.name for p in (ROOT / "hooks").glob("*/")}):
+        errors.append(f"scripts/install.py : hook declare sans dossier hooks/{name}/")
+
+
 def check_placeholders(errors: list[str]) -> None:
     """Un placeholder non declare dans install.py serait installe tel quel."""
     try:
@@ -562,24 +617,104 @@ def markdown_links_with_lines(text: str) -> list[tuple[int, str]]:
 
 
 def slugify(heading: str) -> str:
-    """Reproduit l'algorithme d'ancres de GitHub : retire la ponctuation,
-    remplace chaque espace par un trait d'union sans fusionner les espaces
-    consecutifs (un tiret cadratin entoure d'espaces produit un double
-    tiret)."""
-    s = heading.strip().lower()
+    """Reproduit l'algorithme d'ancres de GitHub : retire les balises HTML
+    hors du code entre accents graves,
+    garde le texte des liens, retire la ponctuation, remplace chaque espace par
+    un trait d'union sans fusionner les espaces consecutifs (un tiret cadratin
+    entoure d'espaces produit un double tiret)."""
+    s = "".join(part if i % 2 else HTML_TAG_RE.sub("", part)
+                for i, part in enumerate(CODE_SPAN_RE.split(heading)))
+    s = LINK_TEXT_RE.sub(r"\1", s)
+    s = s.strip().lower()
     s = re.sub(r"[^\w\s-]", "", s, flags=re.UNICODE)
     return s.replace(" ", "-")
 
 
 def heading_anchors(text: str) -> set[str]:
+    """Ancres d'un document : slug de chaque titre, ATX ou setext, suffixe -1,
+    -2... en cas de doublon, et nom de chaque ancre explicite <a id|name>."""
+    titles, anchors, _ = scan_markdown(text)
     slugs: dict[str, int] = {}
-    anchors: set[str] = set()
-    for _, heading in HEADING_RE.findall(text):
+    for _, heading in titles:
         base = slugify(heading)
         n = slugs.get(base, 0)
         anchors.add(base if n == 0 else f"{base}-{n}")
         slugs[base] = n + 1
     return anchors
+
+
+def scan_markdown(text: str) -> tuple[list[tuple[int, str]], set[str], list[tuple[int, str]]]:
+    """Titres ATX et setext (ligne, texte), ancres explicites <a id|name> et
+    en-tetes de colonne des tableaux (ligne, texte), hors front-matter de tete
+    et blocs de code delimites."""
+    lines = text.splitlines()
+    titles: list[tuple[int, str]] = []
+    headers: list[tuple[int, str]] = []
+    anchors: set[str] = set()
+    start = 0
+    if lines and FRONT_MATTER_END_RE.match(lines[0]) and lines[0].startswith("-"):
+        start = next((j + 1 for j in range(1, len(lines)) if FRONT_MATTER_END_RE.match(lines[j])), 0)
+    fence = ""
+    para: list[str] | None = None  # paragraphe en cours, seul a pouvoir devenir un titre setext
+    in_block = False  # autre bloc (liste, citation, tableau, code indente) jusqu'a la ligne vide
+    for i in range(start, len(lines)):
+        line = lines[i]
+        m = FENCE_RE.match(line)
+        if m:
+            mark = m.group(1)
+            if not fence:
+                fence = mark
+            elif mark[0] == fence[0] and len(mark) >= len(fence):
+                fence = ""
+            para, in_block = None, False
+            continue
+        if fence:
+            continue
+        if not line.strip():
+            para, in_block = None, False
+            continue
+        anchors.update(HTML_ANCHOR_RE.findall(line))
+        heading = None
+        if (h := ATX_RE.match(line)):
+            heading, lineno = h.group(2), i + 1
+        elif SETEXT_RE.match(line) and para:
+            heading, lineno = " ".join(s.strip() for s in para), i + 1 - len(para)
+        if heading is not None:
+            titles.append((lineno, heading))
+            para = None
+            continue
+        if (TABLE_ROW_RE.match(line) and not in_block and i + 1 < len(lines)
+                and TABLE_SEPARATOR_RE.match(lines[i + 1])):
+            cells = line.strip().strip("|").split("|")
+            headers.extend((i + 1, c.strip()) for c in cells if c.strip())
+        if para is None and not in_block:
+            if NOT_PARAGRAPH_RE.match(line):
+                in_block = True
+            else:
+                para = []
+        if para is not None:
+            para.append(line)
+    return titles, anchors, headers
+
+
+def check_title_style(errors: list[str]) -> None:
+    """Titre de section ou en-tete de colonne en groupe nominal, jamais en
+    proposition calquee sur l'anglais : « Ce qu'il fait » (What it does),
+    « Quand y recourir » (When to use) (CONVENTIONS.md 1.9)."""
+    for path in tracked_files():
+        if path.suffix.lower() != ".md" or path.name == "CHANGELOG.md":
+            continue
+        text = read(path)
+        if text is None:
+            continue
+        rel = path.relative_to(ROOT).as_posix()
+        titles, _, headers = scan_markdown(text)
+        for line, title in titles:
+            if PROPOSITION_TITLE_RE.match(title):
+                errors.append(f"{rel}:{line} : titre en proposition '{title}' (groupe nominal attendu)")
+        for line, cell in headers:
+            if PROPOSITION_TITLE_RE.match(cell):
+                errors.append(f"{rel}:{line} : en-tete de colonne en proposition '{cell}' (groupe nominal attendu)")
 
 
 def check_relative_links(errors: list[str]) -> None:
@@ -595,6 +730,7 @@ def check_relative_links(errors: list[str]) -> None:
                 continue
             # Separer une ancre eventuelle : chemin.md#section
             link_path, _, anchor = target.partition("#")
+            anchor = unquote(anchor)
             if not link_path:
                 if anchor not in heading_anchors(text):
                     errors.append(f"{rel}:{line} : ancre interne introuvable '{target}'")
@@ -648,7 +784,7 @@ def check_tool_links(errors: list[str]) -> None:
             continue
         rel = path.relative_to(ROOT).as_posix()
         allowed = tool_scope(rel, sources)
-        if allowed is None:
+        if allowed is None or install.is_local_source(rel):
             continue
         text = read(path)
         if text is None:
@@ -866,6 +1002,7 @@ def main() -> int:
     check_body_size(errors)
     check_progress_tracking(errors)
     check_relative_links(errors)
+    check_title_style(errors)
     check_tool_links(errors)
     check_doc_map(errors)
     check_orphan_docs(errors)
@@ -874,6 +1011,7 @@ def main() -> int:
     check_inventory(errors)
     check_tool_dependencies(errors)
     check_statuslines(errors)
+    check_hooks(errors)
     check_changelog(errors)
     check_placeholders(errors)
     check_scripts_and_config(errors)

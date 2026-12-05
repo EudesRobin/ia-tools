@@ -81,7 +81,7 @@ class EnvError(Exception):
 
 
 class Runner:
-    """Lance un executable (git ou gh) et rend sa sortie standard."""
+    """Lance un executable (git ou gh) et renvoie sa sortie standard."""
 
     def __init__(self, exe: str, name: str):
         self.name = name
@@ -124,7 +124,7 @@ def is_sensitive(path: str) -> bool:
 
 
 def parse_porcelain(text: str) -> tuple[int, int, int, list[str]]:
-    """Compte indexes, non indexes et non suivis ; rend les chemins touches."""
+    """Compte indexes, non indexes et non suivis ; renvoie les chemins touches."""
     staged = unstaged = untracked = 0
     paths: list[str] = []
     for line in text.splitlines():

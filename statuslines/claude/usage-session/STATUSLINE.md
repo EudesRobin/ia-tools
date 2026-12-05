@@ -6,7 +6,7 @@ ou, en facturation API, le coût estimé de la session. Le script ne lit que le
 payload JSON que Claude Code lui transmet sur son entrée standard à chaque
 rafraîchissement : il ne fait aucun appel au modèle et ne consomme aucun token.
 
-## Ce qu'elle affiche
+## Affichage
 
 Abonnement Pro ou Max :
 
@@ -38,7 +38,7 @@ pas, elle reste alignée à gauche. Claude Code supprime les blancs en tête de
 ligne : une séquence ANSI de réinitialisation, invisible, précède donc ces
 espaces pour qu'ils soient conservés.
 
-### Ce qu'elle ne fait délibérément pas
+### Hors périmètre
 
 - **Elle n'écrit aucun fichier.** Le script est sans état : aucun cumul entre
   sessions, aucune estimation mensuelle.
@@ -52,12 +52,8 @@ espaces pour qu'ils soient conservés.
 
 Une status line s'installe en deux temps : la copie du script sous
 `~/.claude/statuslines/usage-session/`, puis l'enregistrement de la clé
-`statusLine` dans `~/.claude/settings.json`. La procédure est décrite dans
-`docs/SETUP.md` du dépôt ia-tools. `scripts/install.py` copie `statusline.ps1`
-et affiche l'état de la clé ; il ne l'enregistre que lorsque l'utilisateur
-confirme l'identifiant proposé, après sauvegarde de `settings.json`. Pour un
-enregistrement à la main, **ne jamais écraser `~/.claude/settings.json` en
-bloc** : n'y merger que la clé
+`statusLine` dans `~/.claude/settings.json`. Pour l'enregistrement, **ne
+jamais écraser `~/.claude/settings.json` en bloc** : n'y merger que la clé
 `statusLine`, après accord de l'utilisateur quand la clé existante désigne un
 autre script.
 
@@ -65,14 +61,14 @@ autre script.
 {
   "statusLine": {
     "type": "command",
-    "command": "pwsh -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"<AGENT_DIR absolu, barres obliques>/statuslines/usage-session/statusline.ps1\""
+    "command": "pwsh -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"<AGENT_DIR absolu, avec des slashs>/statuslines/usage-session/statusline.ps1\""
   }
 }
 ```
 
-- Le chemin s'écrit avec des barres obliques `/` : Claude Code exécute la
-  commande par Git Bash lorsque celui-ci est installé, et Git Bash traite la
-  barre oblique inverse comme un caractère d'échappement.
+- Le chemin s'écrit avec des slashs `/` : Claude Code passe la commande à
+  Git Bash quand Git Bash est installé, et Git Bash traite l'antislash `\`
+  comme un caractère d'échappement.
 - `pwsh` peut être remplacé par `powershell` (PowerShell 5.1, intégré à
   Windows).
 - `-ExecutionPolicy Bypass` est nécessaire sous PowerShell 5.1, dont la

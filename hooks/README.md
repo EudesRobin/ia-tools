@@ -9,7 +9,14 @@ Enregistré dans la table de routage : [DOC_MAP.md](../docs/DOC_MAP.md).
 
 | Hook | Portée |
 |---|---|
+| [`read-anchor`](./read-anchor/HOOK.md) | **Distribué.** Restreint la lecture d'un document Markdown à la section que désigne l'ancre d'un lien, sous Claude Code comme sous Copilot CLI. |
 | [`validate-tool`](./validate-tool/HOOK.md) | **Local au dépôt.** Lance `scripts/validate.py` en fin de tour et empêche l'agent de rendre la main tant que le validateur est en échec. |
+
+`read-anchor` est installé et enregistré par `scripts/install.py`, pour chaque
+agent hôte ([SETUP.md](../docs/SETUP.md) §5). Il n'agit que si l'agent transmet
+l'ancre à l'outil de lecture : la consigne à ajouter aux instructions globales
+figure dans son `HOOK.md` et dans le template indicatif
+[examples/instructions-globales.md](../examples/instructions-globales.md).
 
 `validate-tool` est enregistré dans deux fichiers versionnés du dépôt, un par
 agent hôte : `.claude/settings.json` pour Claude Code et
@@ -30,6 +37,9 @@ concernées. Copilot CLI admet aussi une clé `hooks` dans son fichier de
 paramètres `~/.copilot/settings.json` ; le fichier d'enregistrement dédié laisse
 ce fichier intact. Un fichier d'enregistrement déjà présent n'est pas écrasé non
 plus : n'y merger que les entrées de hook concernées.
+
+L'enregistrement est déclaré dans `DISTRIBUTED_HOOKS` de `scripts/install.py`,
+qui le merge ainsi ; un hook local au dépôt est inscrit dans `LOCAL_SOURCES`.
 
 Structure du `HOOK.md`, comportement du script et contrat commun aux deux agents
 hôtes : [docs/CONVENTIONS.md](../docs/CONVENTIONS.md) §3. Installation et

@@ -4,7 +4,7 @@ description: >-
   Auditer l'hygiène GitHub d'un dépôt : workflows (actions épinglées par SHA,
   permissions minimales, injections et fuites possibles), Dependabot, checks
   requis et protection de branche, badges, version de PowerShell déclarée.
-  Rendre un constat sourcé `fichier:ligne` et un lot de modifications
+  Produire un constat sourcé `fichier:ligne` et un lot de modifications
   proposées, sans modifier aucun fichier. À utiliser quand l'utilisateur
   demande d'auditer ou de sécuriser ses workflows GitHub ou sa CI, de vérifier
   qu'aucun workflow ne peut faire fuiter de secret, de vérifier l'épinglage des
@@ -48,19 +48,20 @@ suivis n'est un repli.
 - [ ] Phase 4 : établir l'état des réglages en ligne
 - [ ] Phase 5 : écarter les faux positifs
 - [ ] Phase 6 : proposer le lot de modifications
-- [ ] Phase 7 : rendre le rapport
+- [ ] Phase 7 : rédiger le rapport
 
 La phase 5 est une vérification : elle ne passe à `[x]` qu'une fois chaque
-constat adossé à une ligne réellement lue et confronté à la section « Ce qui ne
-se signale jamais », le décompte des rejets étant alors nommé
+constat adossé à une ligne réellement lue et confronté à la section
+« Exclusions ». La ligne cochée indique alors le nombre de constats retirés
+sur le total examiné
 (`[x] Phase 5 : écarter les faux positifs — 1 constat retiré sur 9`). Un
 constat compté est un écart provisoirement retenu en phase 3 ou 4, non une
 occurrence relevée par une recherche.
 
-L'appelant lit le rapport rendu et non le déroulement du travail : **la liste
+L'appelant lit le rapport final, et non le déroulement du travail : **la liste
 terminée est répétée en tête du rapport final.**
 
-# Quand y recourir
+# Cas d'utilisation
 
 Pour examiner la configuration GitHub d'un dépôt avant de le publier, après
 l'ajout d'un workflow, ou à intervalles choisis par l'utilisateur. Ne pas
@@ -227,7 +228,7 @@ sont listées pour chacune des deux. Sans source publique, les
 placeholders restent dans les commandes. Ne jamais demander, lire ni recopier
 un jeton d'accès, ni l'URL complète d'un dépôt distant.
 
-# Ce qui ne se signale jamais
+# Exclusions
 
 - **Un écart assumé par écrit** dans les conventions du dépôt, avec son motif,
   et verrouillé là où la configuration le permet.
@@ -240,7 +241,7 @@ un jeton d'accès, ni l'URL complète d'un dépôt distant.
 - **Un manque supposé** qu'aucune recherche n'étaye : un manque n'est affirmé
   qu'à l'issue d'une recherche de ce qui le comblerait, et cette recherche est
   nommée. Un constat qui repose sur le comportement documenté d'un service
-  externe (Dependabot, GitHub), sans trace dans le dépôt, porte la mention « à
+  externe (Dependabot, GitHub), sans trace dans le dépôt, reçoit la mention « à
   confirmer ».
 
 Une incompatibilité PowerShell classée bloquante ou majeure ne s'écarte pas :
@@ -267,8 +268,8 @@ elle se reclasse mineure (critère 10).
    résultat) → ajouter `permissions: contents: read` ``.
 4. **Réglages en ligne.** Confronter la sortie fournie par l'appelant, ou
    marquer les points « non vérifié » et préparer les commandes.
-5. **Écarter les faux positifs.** Confronter chaque constat à « Ce qui ne se
-   signale jamais » ; retirer ceux qui en relèvent et noter leur motif.
+5. **Écarter les faux positifs.** Confronter chaque constat à la section
+   « Exclusions » ; retirer ceux qui en relèvent et noter leur motif.
 6. **Proposer un lot de modifications** : pour chaque fichier touché, la
    modification exacte, dans la forme que le dépôt emploie déjà (forme des
    commentaires de version, préfixe de commit de Dependabot, nom des jobs).
@@ -277,7 +278,7 @@ elle se reclasse mineure (critère 10).
    `gh api repos/<owner>/<dépôt-action>/commits/<tag> --jq .sha`, où
    `<dépôt-action>` s'écrit sans sous-chemin (`github/codeql-action` pour
    `github/codeql-action/init`).
-7. **Rendre le rapport** selon le format ci-dessous. C'est le livrable, même si
+7. **Rédiger le rapport** selon le format ci-dessous. C'est le livrable, même si
    rien n'est entrepris ensuite.
 
 # Format du rapport — impératif
@@ -338,9 +339,9 @@ Le lot est présenté comme proposé, jamais comme fait.
 # Outils
 
 L'agent reçoit `Read`, `Grep` et `Glob` — découverte et collecte de preuves —,
-ainsi que l'outil de liste de tâches, accordé pour que le suivi reste porté par
-la session là où elle l'expose. Ce dernier gère une liste d'étapes, pas des
-fichiers : il ne rompt pas la lecture seule.
+ainsi que l'outil de liste de tâches, accordé pour que le suivi s'effectue par
+l'outil de la session lorsque celle-ci en expose un. Cet outil gère une liste
+d'étapes, pas des fichiers : il ne déroge pas à la lecture seule.
 
 Ni `Edit`, ni `Write`, ni `Bash` : cet agent produit un constat et un lot de
 modifications proposées ; l'appelant applique ce qui est retenu. L'absence de
