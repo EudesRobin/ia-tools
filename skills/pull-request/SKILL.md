@@ -111,13 +111,17 @@ nommé (`[x] Phase 7 : vérifier la PR publiée — conforme, <URL>`).
 
 L'état du dépôt s'établit par [etat_depot.py](etat_depot.py), script à **lancer**, jamais à lire. Il exécute lui-même
 les commandes git et gh, en
-lecture seule, et n'affiche qu'une ligne `clé : valeur` par information.
+lecture seule, et n'affiche qu'une ligne `clé : valeur` par information. Seul
+`--cleanup` écrit : il supprime du dossier git les fichiers de travail de la
+skill — `COMMIT_MSG.txt`, `MERGE_COMMIT_MSG.txt`, `PR_TITLE.txt`,
+`PR_BODY.md` —, et eux seuls, puis les nomme dans la ligne `supprimes`.
 
 ```text
 python {AGENT_DIR}/skills/pull-request/etat_depot.py            # commit seul
 python {AGENT_DIR}/skills/pull-request/etat_depot.py --github   # livraison complète
 python {AGENT_DIR}/skills/pull-request/etat_depot.py --github --base <branche>   # PR vers une autre branche
 python {AGENT_DIR}/skills/pull-request/etat_depot.py --post-merge   # post-merge
+python {AGENT_DIR}/skills/pull-request/etat_depot.py --cleanup      # fin de la skill
 ```
 
 Écrire la commande exactement telle qu'elle figure ci-dessus, sans guillemets
@@ -144,7 +148,8 @@ Relever dans sa sortie :
 
 - `branche`, `base` et `distants` ;
 - `git_dir`, chemin absolu du dossier git, où sont écrits les fichiers de
-  travail des phases 4, 5 et 8 ;
+  travail des phases 4, 5 et 8, supprimés à la fin de la skill
+  ([Règles](#règles)) ;
 - `modifications`, `a_pousser` et `avance_sur_base` ;
 - `sensibles` et `exclusions_diff`, employés à la [phase 4](#4-committer) ;
 - `pr`, en livraison complète.
@@ -236,8 +241,9 @@ Sur une branche de travail existante, poursuivre sur celle-ci.
    `--amend` pour le reprendre.
 
 Pour le commit seul, cas confirmé en fin de
-[phase 2](#2-déterminer-les-conventions), la skill s'arrête ici : indiquer à
-l'utilisateur le hash et le sujet du commit. La livraison locale se poursuit à
+[phase 2](#2-déterminer-les-conventions), la skill s'arrête ici : lancer
+`etat_depot.py --cleanup`, puis indiquer à l'utilisateur le hash et le sujet
+du commit. La livraison locale se poursuit à
 la [phase 8](#8-merger-localement).
 
 ### 5. Rédiger titre et description
@@ -318,9 +324,9 @@ figure. Une assignation manquante → `gh pr edit --add-assignee '@me'`. Un éca
 dont la correction se borne à rétablir le contenu préparé → le corriger par
 `gh pr edit`. Dans les deux cas, reprendre ensuite à la
 [phase 7](#7-vérifier-la-pr-publiée). Toute autre correction →
-reprendre à la [phase 6](#6-pousser-et-publier). N'indiquer à l'utilisateur que
-l'URL de la PR, sans en reproduire le contenu. Les fichiers de travail restent
-dans le dossier git, non versionnés, et sont réécrits à la livraison suivante.
+reprendre à la [phase 6](#6-pousser-et-publier). La PR conforme, lancer
+`etat_depot.py --cleanup`, puis n'indiquer à l'utilisateur que l'URL de la PR,
+sans reproduire le contenu de la PR.
 
 ### 8. Merger localement
 
@@ -366,7 +372,8 @@ Phase de la livraison locale seulement, dans un dépôt sans dépôt distant.
         - Second échec du même hook git → présenter sa sortie à l'utilisateur et
           s'arrêter.
     - `git branch -d` refusé → signaler le message ; le merge est acquis.
-5. Indiquer à l'utilisateur le hash et le sujet du commit de merge (`git log -1 --format="%h %s"`).
+5. Lancer `etat_depot.py --cleanup`, puis indiquer à l'utilisateur le hash et
+   le sujet du commit de merge (`git log -1 --format="%h %s"`).
 
 ## Règles
 
@@ -392,6 +399,11 @@ Phase de la livraison locale seulement, dans un dépôt sans dépôt distant.
   complète d'un dépôt distant. Ne jamais ouvrir un fichier cité par `sensibles`.
 - Ne jamais recopier un secret dans un message de commit ni dans une
   description de PR.
+- **Fichiers de travail supprimés** — avant de rendre la main, que la
+  livraison soit achevée ou interrompue (commande refusée, conflit, échec
+  répété d'un hook git), lancer `etat_depot.py --cleanup`. Un commit relancé
+  dans la même réponse, après correction d'un hook git en échec, réemploie son
+  fichier de message. Ne supprimer aucun autre fichier du dossier git.
 - Les conventions du projet l'emportent sur les instructions globales, sauf sur
   un point où celles-ci se déclarent prioritaires ; les deux l'emportent sur
   [conventions-defaut.md](conventions-defaut.md).

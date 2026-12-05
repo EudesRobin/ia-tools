@@ -119,7 +119,12 @@ python {AGENT_DIR}/skills/release/journal_version.py --close X.Y.Z         # cl�
 python {AGENT_DIR}/skills/release/journal_version.py --notes X.Y.Z [--title <tag>] --output <fichier>
 python {AGENT_DIR}/skills/release/journal_version.py --check X.Y.Z         # avant le tag
 python {AGENT_DIR}/skills/release/journal_version.py --release <tag>       # après le tag
+python {AGENT_DIR}/skills/release/journal_version.py --cleanup             # fin de la skill
 ```
+
+`--cleanup` supprime du dossier git les fichiers de travail de la skill —
+`PR_TITLE.txt`, `PR_BODY.md`, `MERGE_COMMIT_MSG.txt`, `RELEASE_NOTES.md` —, et
+eux seuls, puis les nomme dans la ligne `supprimes` ; il ne lit pas le journal.
 
 Écrire la commande exactement sous cette forme, sans guillemets et sans
 développer le chemin : Claude Code compare le texte de la commande à la règle
@@ -254,8 +259,9 @@ en créer une seconde. Vérifier la PR publiée comme à la phase 7 de la skill
 gh pr view <base> --json url,title,body,baseRefName,headRefName,isDraft,assignees
 ```
 
-La phase s'arrête à la PR vérifiée : indiquer à l'utilisateur l'URL de la PR,
-et lui préciser que celle-ci se merge par un commit de merge et que la branche
+La phase s'arrête à la PR vérifiée : lancer `journal_version.py --cleanup`,
+puis indiquer à l'utilisateur l'URL de la PR,
+et lui préciser que la PR se merge par un commit de merge et que la branche
 d'intégration est conservée. La procédure reprend une fois la PR mergée.
 
 Sans dépôt distant, merger à la place la branche d'intégration sur la branche
@@ -352,6 +358,9 @@ Avec un dépôt distant :
 
   Relancer ensuite `--release <tag>`.
 
+La phase passée à `[x]`, ou laissée à `[~]` dans l'attente d'une relance,
+lancer `journal_version.py --cleanup` avant de rendre la main.
+
 ## Règles
 
 - Tag **annoté**, posé sur le commit vérifié par `--check`, sur la branche de
@@ -367,6 +376,11 @@ Avec un dépôt distant :
   Release.
 - Ne jamais employer `--force`, `--no-verify`, `git switch --discard-changes`
   ni `git switch -C`.
+- **Fichiers de travail supprimés** — avant de rendre la main, que la
+  publication soit achevée, en attente d'un merge ou interrompue, lancer
+  `journal_version.py --cleanup`. Ne supprimer aucun autre fichier du dossier
+  git. La livraison de la phase 3 relève de la skill `pull-request`, qui
+  supprime elle-même ses fichiers de travail.
 
 ## Limites
 
