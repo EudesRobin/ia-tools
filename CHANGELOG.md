@@ -66,6 +66,11 @@ la numérotation des versions et la liste des rubriques sont décrites dans
 - `pull-request` : une case de vérification sans objet est retirée de la
   description de la PR quand le template ou les conventions du projet
   prévoient ce retrait.
+- `pull-request` et `release` suppriment du dossier git leurs fichiers de
+  travail (messages de commit et de merge, titre et description de PR, notes
+  de version), par la nouvelle option `--cleanup` d'`etat_depot.py` et de
+  `journal_version.py`, avant de rendre la main. Le post-merge supprime aussi
+  les fichiers de travail qu'une livraison antérieure a laissés.
 
 ### 🐛 Corrections
 

@@ -265,6 +265,36 @@ class JournalVersionTest(unittest.TestCase):
         self.env["JOURNAL_VERSION_FAKE_GIT"] = str(self.dir / "absent.py")
         self.assertEqual(self.run_script()[0], 2)
 
+    # ----------------------------------------------------------- nettoyage
+
+    def test_cleanup_deletes_work_files_only(self):
+        git_dir = self.repo / ".git"
+        git_dir.mkdir()
+        work = ("MERGE_COMMIT_MSG.txt", "PR_BODY.md", "PR_TITLE.txt", "RELEASE_NOTES.md")
+        # Cas construit pour echouer : fichiers voisins, dont celui de pull-request seule.
+        kept = ("COMMIT_EDITMSG", "COMMIT_MSG.txt", "config")
+        for name in work + kept:
+            (git_dir / name).write_text("x", encoding="utf-8")
+        # Le nettoyage ne depend pas du journal.
+        (self.repo / "CHANGELOG.md").unlink()
+        code, out = self.run_script("--cleanup")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.field(out, "git_dir"), git_dir.as_posix())
+        self.assertEqual(self.field(out, "supprimes"), ", ".join(work))
+        for name in work:
+            self.assertFalse((git_dir / name).exists(), name)
+        for name in kept:
+            self.assertTrue((git_dir / name).exists(), name)
+        code, out = self.run_script("--cleanup")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.field(out, "supprimes"), "aucun")
+
+    def test_cleanup_outside_repository_and_other_modes(self):
+        self.set_repo(FR, **{"git rev-parse --absolute-git-dir": fail("fatal: not a git repository", 128)})
+        self.assertEqual(self.run_script("--cleanup")[0], 2)
+        for extra in (("--notes", "1.4.1"), ("--check", "1.4.1"), ("--output", "x.md")):
+            self.assertEqual(self.run_script("--cleanup", *extra)[0], 1, extra)
+
     # -------------------------------------------------------------- etapes
 
     def test_step_tag_when_closed_on_base_and_not_tagged(self):

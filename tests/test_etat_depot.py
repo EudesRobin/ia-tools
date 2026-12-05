@@ -182,6 +182,38 @@ class EtatDepotTest(unittest.TestCase):
         code, out = self.run_script("--inconnue")
         self.assertEqual(code, 1, out)
 
+    # ----------------------------------------------------------- nettoyage
+
+    def test_cleanup_deletes_work_files_only(self):
+        git_dir = self.repo / ".git"
+        work = ("COMMIT_MSG.txt", "MERGE_COMMIT_MSG.txt", "PR_TITLE.txt", "PR_BODY.md")
+        # Cas construit pour echouer : fichiers de git voisins, a conserver.
+        kept = ("COMMIT_EDITMSG", "MERGE_MSG", "config", "RELEASE_NOTES.md")
+        for name in work + kept:
+            (git_dir / name).write_text("x", encoding="utf-8")
+        code, out = self.run_script("--cleanup", gh=self.dir / "absent.py")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.field(out, "git_dir"), git_dir.as_posix())
+        self.assertEqual(self.field(out, "supprimes"), ", ".join(sorted(work)))
+        for name in work:
+            self.assertFalse((git_dir / name).exists(), name)
+        for name in kept:
+            self.assertTrue((git_dir / name).exists(), name)
+        self.assertEqual(self.calls(), ["git rev-parse --absolute-git-dir"])
+        code, out = self.run_script("--cleanup")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.field(out, "supprimes"), "aucun")
+
+    def test_cleanup_outside_repository_is_environment_error(self):
+        self.fixtures(self.base_fixtures(**{
+            "git rev-parse --absolute-git-dir": fail("fatal: not a git repository", 128),
+        }))
+        self.assertEqual(self.run_script("--cleanup")[0], 2)
+
+    def test_cleanup_excludes_other_modes(self):
+        for extra in (("--github",), ("--post-merge",), ("--base", "main")):
+            self.assertEqual(self.run_script("--cleanup", *extra)[0], 1, extra)
+
     # ------------------------------------------------------- conventions
 
     def test_detects_conventions_hooks_and_templates(self):

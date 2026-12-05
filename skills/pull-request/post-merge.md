@@ -135,8 +135,11 @@ figurer dans la sortie, et `branche` doit valoir la branche par défaut. Un
 écart → reprendre à la
 [phase 4](#4-retirer-les-worktrees-et-supprimer-les-branches) pour la branche
 en cause ; un second écart → s'arrêter et le présenter à
-l'utilisateur. Indiquer ensuite `dernier_commit`, les branches supprimées et
-celles laissées en place avec leur raison.
+l'utilisateur. Lancer ensuite
+`python {AGENT_DIR}/skills/pull-request/etat_depot.py --cleanup`, qui supprime
+du dossier git les fichiers de travail qu'une livraison antérieure y aurait
+laissés, puis indiquer `dernier_commit`, les branches supprimées et celles
+laissées en place avec leur raison.
 
 Session ouverte dans un worktree secondaire → inviter l'utilisateur à rouvrir
 la session depuis `racine_principale` pour retirer ce worktree par un nouveau

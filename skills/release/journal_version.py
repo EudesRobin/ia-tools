@@ -15,7 +15,9 @@ locaux et distants, et GitHub par gh, puis, selon le mode :
                        presence de la version, l'absence du tag et
                        l'integration continue du commit ;
   --release TAG        releve le workflow de release du commit tague et la
-                       Release GitHub.
+                       Release GitHub ;
+  --cleanup            supprime du dossier git les fichiers de travail de la
+                       skill (WORK_FILES), et eux seuls, sans lire le journal.
 
 La branche de publication porte les tags. C'est la branche par defaut, sauf
 quand celle-ci n'est ni main ni master et que main (a defaut master) existe :
@@ -34,7 +36,7 @@ committee d'un fichier suivi : le journal lu doit etre celui de HEAD.
 Usage :
     python journal_version.py [--close X.Y.Z [--date AAAA-MM-JJ]
                               | --notes X.Y.Z [--title <titre>] [--output <fichier>]
-                              | --check X.Y.Z | --release TAG]
+                              | --check X.Y.Z | --release TAG | --cleanup]
                               [--file <journal>] [--base <branche>]
                               [--publication <branche>] [--tag-prefix v|none]
 
@@ -65,6 +67,10 @@ from pathlib import Path
 # Delai maximal d'une commande : git ls-remote et gh interrogent le reseau.
 CMD_TIMEOUT_S = 60
 FAKE_ENV = {"git": "JOURNAL_VERSION_FAKE_GIT", "gh": "JOURNAL_VERSION_FAKE_GH"}
+
+# Fichiers de travail que la skill ecrit dans le dossier git (PR de
+# publication, merge local, notes de version), supprimes par --cleanup.
+WORK_FILES = ("MERGE_COMMIT_MSG.txt", "PR_BODY.md", "PR_TITLE.txt", "RELEASE_NOTES.md")
 
 # Emplacements du journal, dans l'ordre de recherche.
 CHANGELOG_FILES = ("CHANGELOG.md", "docs/CHANGELOG.md", "CHANGES.md", "HISTORY.md")
@@ -742,6 +748,31 @@ class Parser(argparse.ArgumentParser):
         sys.exit(EXIT_FAIL)
 
 
+def cleanup(git: Runner) -> list[tuple[str, str]]:
+    """Supprime les fichiers de travail de la skill, et eux seuls."""
+    git_dir_raw = git.value("rev-parse", "--absolute-git-dir")
+    if not git_dir_raw:
+        raise EnvError("le dossier courant n'est pas dans un depot git")
+    git_dir = Path(git_dir_raw)
+    removed: list[str] = []
+    for name in WORK_FILES:
+        path = git_dir / name
+        if not path.is_file():
+            continue
+        try:
+            path.unlink()
+        except OSError as exc:
+            raise EnvError(f"{path.as_posix()} : suppression impossible ({exc.strerror})")
+        removed.append(name)
+    return [("git_dir", git_dir.as_posix()), ("supprimes", ", ".join(removed) or "aucun")]
+
+
+def emit(lines: list[tuple[str, str]]) -> None:
+    width = max(len(key) for key, _ in lines)
+    for key, value in lines:
+        print(f"{key.ljust(width)} : {value}")
+
+
 def main(argv: list[str] | None = None) -> int:
     p = Parser(description="Journal des modifications et version a publier (release)")
     mode = p.add_mutually_exclusive_group()
@@ -749,6 +780,8 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--notes", metavar="X.Y.Z", help="notes d'une version")
     mode.add_argument("--check", metavar="X.Y.Z", help="verifier la branche de publication avant le tag")
     mode.add_argument("--release", metavar="TAG", help="workflow de release et Release d'un tag")
+    mode.add_argument("--cleanup", action="store_true",
+                      help="supprimer du dossier git les fichiers de travail de la skill")
     p.add_argument("--date", default=datetime.date.today().isoformat(),
                    help="date de la version close (defaut : aujourd'hui)")
     p.add_argument("--output", help="avec --notes : fichier ecrit en UTF-8")
@@ -768,6 +801,10 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     code = EXIT_OK
     try:
+        if args.cleanup:
+            # Avant Repo : un journal absent ne bloque pas le nettoyage.
+            emit(cleanup(Runner("git")))
+            return EXIT_OK
         prefix = {"v": "v", "none": ""}.get(args.tag_prefix)
         repo = Repo(Runner("git"), Runner("gh", required=False), args.file, args.base, prefix,
                     args.publication)
@@ -800,9 +837,7 @@ def main(argv: list[str] | None = None) -> int:
     except Refused as exc:
         print(f"refus : {exc}", file=sys.stderr)
         return EXIT_FAIL
-    width = max(len(key) for key, _ in lines)
-    for key, value in lines:
-        print(f"{key.ljust(width)} : {value}")
+    emit(lines)
     return code
 
 
