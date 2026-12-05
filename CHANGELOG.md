@@ -67,6 +67,14 @@ la numérotation des versions et la liste des rubriques sont décrites dans
   description de la PR quand le template ou les conventions du projet
   prévoient ce retrait.
 
+### 🐛 Corrections
+
+- `release` : les notes d'une version, reprises dans la PR de publication,
+  la Release et le tag, ont désormais leurs lignes coupées recollées. GitHub
+  affiche chaque retour à la ligne d'une Release ou d'une description de PR :
+  un journal à largeur fixe y apparaissait avec des entrées coupées en cours
+  de phrase. Un tag posé avec des notes non recollées reste conforme.
+
 ### 📝 Documentation
 
 - Renvois à une section écrits en liens vers son ancre, que le hook
@@ -98,6 +106,8 @@ la numérotation des versions et la liste des rubriques sont décrites dans
   contient un lien, selon les mêmes règles que le hook `read-anchor`.
 - Documents, outils et workflows reformatés : tableaux alignés, retours à la
   ligne, espaces des listes YAML ; ni le contenu ni le rendu ne changent.
+- `scripts/changelog.py --version` recolle les lignes coupées : les Releases
+  du dépôt présentent une ligne par entrée.
 
 ## [2.3.0] - 2026-11-22
 
