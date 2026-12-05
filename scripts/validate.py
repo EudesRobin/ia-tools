@@ -425,7 +425,8 @@ def check_statuslines(errors: list[str]) -> None:
 def check_hooks(errors: list[str]) -> None:
     """Un hook vit sous hooks/<nom>/ et porte HOOK.md. Un hook distribue est
     declare dans DISTRIBUTED_HOOKS de scripts/install.py, qui l'enregistre, et
-    son script existe ; un hook local au depot figure dans LOCAL_SOURCES."""
+    son script existe, et sa cle optional, si elle figure, est un booleen ; un
+    hook local au depot figure dans LOCAL_SOURCES."""
     try:
         install = load_install()
         declared, local = install.DISTRIBUTED_HOOKS, install.LOCAL_SOURCES
@@ -445,6 +446,9 @@ def check_hooks(errors: list[str]) -> None:
             )
         elif not (d / declared[d.name]["script"]).is_file():
             errors.append(f"{rel}/{declared[d.name]['script']} manquant (DISTRIBUTED_HOOKS)")
+    for name, spec in sorted(declared.items()):
+        if "optional" in spec and not isinstance(spec["optional"], bool):
+            errors.append(f"scripts/install.py : DISTRIBUTED_HOOKS['{name}']['optional'] doit etre un booleen")
     for name in sorted(set(declared) - {p.name for p in (ROOT / "hooks").glob("*/")}):
         errors.append(f"scripts/install.py : hook declare sans dossier hooks/{name}/")
 

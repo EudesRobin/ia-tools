@@ -108,6 +108,8 @@ CASES = [
     ("hook declare sans dossier",
      replace_once("scripts/install.py", 'DISTRIBUTED_HOOKS = {\n', 'DISTRIBUTED_HOOKS = {\n    "absent": {"script": "x.ps1"},\n'),
      "hook declare sans dossier hooks/absent/"),
+    ("cle optional non booleenne", replace_once("scripts/install.py", '"optional": True', '"optional": "oui"'),
+     "['optional'] doit etre un booleen"),
     ("lien de hook distribue hors de son dossier", append_to("hooks/read-anchor/HOOK.md", "\n[x](../../docs/SETUP.md)\n"),
      "hors du dossier de l'outil"),
     ("titre en proposition", append_to("docs/SETUP.md", "\n## Ce qu'il fait\n"), "titre en proposition"),

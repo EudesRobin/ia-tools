@@ -6,7 +6,9 @@ validation prealable bloquant 'apply', settings.json jamais ecrit ; audit court 
 identifiants sans contenu de fichier, 'apply' par --all et --confirm, conflit
 remplace par la version du depot apres sauvegarde, identifiant perime refuse ;
 fichier local seul et outil retire du depot supprimes apres sauvegarde, outil
-retire modifie localement laisse en place ; cle statusLine ecrite sur
+retire modifie localement laisse en place ; hook optionnel signale a part,
+ignore par --all tant qu'il est absent, installe par --confirm ou par --all
+nommant l'outil ; cle statusLine ecrite sur
 identifiant confirme seulement, jamais par --all ; prerequis absents du PATH
 signales pour les seuls outils examines (AGENTS.md, DoD des scripts ;
 docs/SETUP.md).
@@ -41,6 +43,11 @@ DELETED = f"{TOOL}/paquets.md"
 REGISTRATIONS = {"settings.json", "read-anchor.json"}
 BACKUP = ".ia-tools-backup"
 
+# Hook optionnel : installe sur demande explicite seulement.
+OPTIONAL = "idea-save-actions"
+OPTIONAL_DIR = f"hooks/{OPTIONAL}/"
+OPTIONAL_SCRIPT = f"{OPTIONAL_DIR}{OPTIONAL}.ps1"
+
 
 def run_install(agent: str, target: Path, *options: str) -> tuple[int, dict]:
     r = subprocess.run(
@@ -74,9 +81,11 @@ class TestInstall(unittest.TestCase):
                 code, r = run_install(agent, target, "apply", "--all")
                 self.assertEqual(code, 0, r)
                 self.assertTrue(r["ecrits"], f"{agent} : rien n'a ete ecrit")
-                self.assertEqual(sorted(r["ecrits"]), sorted(r["classes"]["absent"]))
+                # Le hook optionnel n'est pas installe par --all.
+                expected = [s for s in r["classes"]["absent"] if not s.startswith(OPTIONAL_DIR)]
+                self.assertEqual(sorted(r["ecrits"]), sorted(expected))
                 self.assertEqual(r["echecs"], [])
-                self.assertEqual(set(r["outils"].values()), {"installe"}, r["outils"])
+                self.assertEqual(set(r["outils"].values()), {"installe", "optionnel"}, r["outils"])
                 # Le chemin cible depend de l'agent hote (agent .md ou .agent.md) :
                 # seul le nombre de fichiers presents est compare.
                 # L'enregistrement des hooks s'ajoute aux fichiers des outils.
@@ -88,8 +97,9 @@ class TestInstall(unittest.TestCase):
                 self.assertEqual(code, 0, r)
                 n = counts(r)
                 self.assertGreater(n["identique"], 0)
-                self.assertEqual(sum(v for k, v in n.items() if k != "identique"), 0, n)
-                self.assertEqual(set(r["outils"].values()), {"a_jour"}, r["outils"])
+                self.assertEqual(sum(v for k, v in n.items() if k not in ("identique", "absent")), 0, n)
+                self.assertTrue(all(s.startswith(OPTIONAL_DIR) for s in r["classes"]["absent"]), n)
+                self.assertEqual(set(r["outils"].values()), {"a_jour", "optionnel"}, r["outils"])
 
     def test_write_failure_reported(self):
         """Une ecriture impossible est signalee et sort en 1, sans arreter les autres outils."""
@@ -206,15 +216,18 @@ def provide(bin_dir: Path, command: str) -> None:
         path.chmod(0o755)
 
 
-def actions_of(target: Path, agent: str = "claude", kind: str = "outil") -> list[dict]:
+def actions_of(target: Path, agent: str = "claude", kind: str = "outil",
+               optional: bool = False) -> list[dict]:
     """Actions de l'audit d'un type donne : 'outil' par defaut, 'statusline'
-    pour la cle de settings.json."""
+    pour la cle de settings.json ; celles d'un outil optionnel absent avec
+    optional, les autres sinon."""
     r = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "install.py"),
          "--agent", agent, "--target", str(target), "--json"],
         cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL,
     )
-    return [a for a in json.loads(r.stdout)["actions"] if a["type"] == kind]
+    return [a for a in json.loads(r.stdout)["actions"]
+            if a["type"] == kind and a["optionnel"] == optional]
 
 
 # Les assertions sur le contenu d'un fichier portent un message court : un
@@ -270,7 +283,8 @@ class TestAuditApply(unittest.TestCase):
         env = dict(os.environ, PATH=str(bin_dir) + os.pathsep + os.environ.get("PATH", ""))
         r = run_text("claude", self.target, env=env)
         self.assertEqual(r.returncode, 1, r.stdout)
-        self.assertLessEqual(len(r.stdout.splitlines()), 15, r.stdout)
+        # 15 lignes, plus 4 pour le hook optionnel idea-save-actions, non installe.
+        self.assertLessEqual(len(r.stdout.splitlines()), 19, r.stdout)
         self.assertNotIn("marqueur-local", r.stdout)
         self.assertIn(self.conflict()["id"], r.stdout)
         self.assertIn(f"edition locale, sauvegardee puis remplacee : {BIG}", r.stdout)
@@ -440,6 +454,11 @@ SCRIPT = "statuslines/usage-session/statusline.ps1"
 HOOK_SCRIPT = "hooks/read-anchor/read-anchor.ps1"
 
 
+def hook_state(report: dict, name: str) -> str:
+    """Etat de l'enregistrement d'un hook dans le rapport d'un agent hote."""
+    return next(h["etat"] for h in report["hooks"] if h["outil"] == name)
+
+
 class TestHookRegistration(unittest.TestCase):
     """Enregistrement d'un hook distribue : inclus dans --all, merge dans la cle
     hooks de settings.json (Claude Code) ou dans hooks/<nom>.json (Copilot
@@ -492,7 +511,7 @@ class TestHookRegistration(unittest.TestCase):
                 self.assertIn(expected_cmd, json.dumps(events["PreToolUse"][-1]))
                 saved = (Path(r["sauvegarde"]) / reg.relative_to(target)).read_text(encoding="utf-8")
                 self.assertEqual(saved, before)
-                self.assertEqual(r["hooks"][0]["etat"], "enregistre")
+                self.assertEqual(hook_state(r, "read-anchor"), "enregistre")
                 self.assertEqual(actions_of(target, agent, kind="hook"), [])
 
     def test_absent_file_created(self):
@@ -560,8 +579,104 @@ class TestHookRegistration(unittest.TestCase):
                 self.assertEqual(actions_of(target, agent, kind="hook"), [])
                 code, r = run_install(agent, target, "apply", "--all")
                 self.assertEqual(reg.read_text(encoding="utf-8"), "{ pas du json")
-                self.assertEqual(r["hooks"][0]["etat"], "illisible")
+                self.assertEqual(hook_state(r, "read-anchor"), "illisible")
                 self.assertIn("read-anchor illisible", run_text(agent, target).stdout)
+
+
+class TestOptionalHook(unittest.TestCase):
+    """Hook optionnel : signale a part par l'audit, sans anomalie ; ignore par
+    --all tant qu'il est absent, sauf s'il est nomme par --tool ; installe et
+    enregistre par --confirm ; une fois installe, mis a jour comme tout outil."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def registration(self, agent: str, target: Path) -> Path:
+        return target / ("settings.json" if agent == "claude" else f"hooks/{OPTIONAL}.json")
+
+    def entries(self, agent: str, target: Path) -> list:
+        reg = self.registration(agent, target)
+        if not reg.is_file():
+            return []
+        events = json.loads(reg.read_text(encoding="utf-8")).get("hooks", {})
+        return [e for e in events.get("PreToolUse", [])
+                if OPTIONAL_SCRIPT in json.dumps(e).replace("\\\\", "/")]
+
+    def test_audit_lists_optional_apart_without_anomaly(self):
+        for agent in AGENTS:
+            with self.subTest(agent):
+                target = self.tmp / agent
+                code, r = run_install(agent, target)
+                self.assertEqual(code, 0, r)
+                self.assertEqual(r["outils"][OPTIONAL], "optionnel")
+                self.assertEqual(r["optionnels"], [OPTIONAL])
+                (action,) = actions_of(target, agent, optional=True)
+                self.assertEqual((action["outil"], action["etat"]), (OPTIONAL, "optionnel"))
+                self.assertEqual(actions_of(target, agent, kind="hook", optional=True)[0]["outil"], OPTIONAL)
+                self.assertNotIn(OPTIONAL, [a["outil"] for a in actions_of(target, agent)])
+                out = run_text(agent, target).stdout
+                self.assertIn("outils optionnels, sur demande explicite", out)
+                self.assertIn(f"{action['id']}  {agent:<8} {OPTIONAL}  non installe", out)
+
+    def test_all_ignores_absent_optional_hook(self):
+        for agent in AGENTS:
+            with self.subTest(agent):
+                target = self.tmp / agent
+                code, r = run_install(agent, target, "apply", "--all")
+                self.assertEqual(code, 0, r)
+                self.assertFalse((target / OPTIONAL_DIR).exists(), "hook optionnel installe par --all")
+                self.assertEqual(self.entries(agent, target), [])
+                self.assertEqual(r["outils"][OPTIONAL], "optionnel")
+                self.assertNotIn(OPTIONAL, r["hooks_enregistres"])
+                self.assertEqual(len(actions_of(target, agent, optional=True)), 1)
+
+    def test_confirm_installs_and_registers(self):
+        for agent in AGENTS:
+            with self.subTest(agent):
+                target = self.tmp / agent
+                (action,) = actions_of(target, agent, optional=True)
+                code, r = run_install(agent, target, "apply", "--confirm", action["id"])
+                self.assertEqual(code, 0, r)
+                self.assertTrue((target / OPTIONAL_SCRIPT).is_file(), "script non installe")
+                self.assertEqual(r["hooks_enregistres"], [OPTIONAL])
+                self.assertFalse((target / "skills").exists(), "autre outil ecrit")
+                (entry,) = self.entries(agent, target)
+                self.assertEqual(entry["matcher"], "Bash|PowerShell")
+                if agent == "claude":
+                    self.assertEqual([h["if"] for h in entry["hooks"]], [
+                        "Bash(git commit*)", "Bash(git -C * commit*)",
+                        "PowerShell(git commit*)", "PowerShell(git -C * commit*)"])
+                    self.assertTrue(all("-Agent claude" in h["command"] for h in entry["hooks"]))
+                else:
+                    script = (target / OPTIONAL_SCRIPT).resolve()
+                    self.assertEqual(entry["powershell"], f'& "{script}" -Agent copilot')
+                    self.assertEqual(entry["timeoutSec"], 60)
+                code, r = run_install(agent, target)
+                self.assertEqual(r["outils"][OPTIONAL], "a_jour")
+                self.assertEqual(r["optionnels"], [])
+
+    def test_installed_optional_hook_updated_by_all(self):
+        target = self.tmp / "claude"
+        (action,) = actions_of(target, optional=True)
+        run_install("claude", target, "apply", "--confirm", action["id"])
+        (target / OPTIONAL_SCRIPT).unlink()
+        found = [a for a in actions_of(target) if a["outil"] == OPTIONAL]
+        self.assertEqual([(a["etat"], a["optionnel"]) for a in found], [("a_mettre_a_jour", False)])
+        code, r = run_install("claude", target, "apply", "--all")
+        self.assertEqual(code, 0, r)
+        self.assertTrue((target / OPTIONAL_SCRIPT).is_file(), "hook installe non mis a jour")
+        self.assertEqual(r["outils"][OPTIONAL], "mis_a_jour")
+
+    def test_all_with_tool_installs_optional_hook(self):
+        target = self.tmp / "copilot"
+        code, r = run_install("copilot", target, "apply", "--all", "--tool", OPTIONAL)
+        self.assertEqual(code, 0, r)
+        self.assertTrue((target / OPTIONAL_SCRIPT).is_file(), "hook nomme par --tool non installe")
+        self.assertEqual(len(self.entries("copilot", target)), 1)
 
 
 class TestStatusLine(unittest.TestCase):

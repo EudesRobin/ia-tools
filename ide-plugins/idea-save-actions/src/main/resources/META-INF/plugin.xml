@@ -1,0 +1,22 @@
+<idea-plugin>
+    <id>io.github.eudesrobin.ia-tools.idea-save-actions</id>
+    <name>ia-tools — Actions on Save par MCP</name>
+    <vendor url="https://github.com/EudesRobin/ia-tools">EudesRobin</vendor>
+    <description><![CDATA[
+    Ajoute au serveur MCP intégré de l'IDE deux outils, utilisables par tout client
+    de ce serveur, par exemple un assistant IA avant un commit :
+    <ul>
+      <li><code>ia_tools_find_project</code> indique si un dépôt appartient à un projet
+      ouvert dans cette instance de l'IDE ;</li>
+      <li><code>ia_tools_run_actions_on_save</code> applique à des fichiers de ce projet
+      toutes les Actions on Save activées, puis enregistre les fichiers.</li>
+    </ul>
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.mcpServer</depends>
+
+    <extensions defaultExtensionNs="com.intellij.mcpServer">
+        <mcpToolset implementation="io.github.eudesrobin.iatools.saveactions.SaveActionsToolset"/>
+    </extensions>
+</idea-plugin>

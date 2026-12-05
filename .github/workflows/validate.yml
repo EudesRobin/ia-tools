@@ -58,6 +58,8 @@ jobs:
       - if: ${{ !cancelled() }}
         run: python tests/test_read_anchor.py
       - if: ${{ !cancelled() }}
+        run: python tests/test_idea_save_actions.py
+      - if: ${{ !cancelled() }}
         run: python tests/test_adb_tv.py
       - if: ${{ !cancelled() }}
         run: python tests/test_etat_depot.py
