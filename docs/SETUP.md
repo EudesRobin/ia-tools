@@ -77,7 +77,7 @@ chaque fichier du dépôt à sa cible, classe les écarts, écrit ce que
 l'utilisateur a confirmé et vérifie ses écritures, pour chaque agent hôte. La
 session lance l'audit, transmet son résumé, recueille l'accord de
 l'utilisateur et lance l'écriture
-([ci-dessous](#ce-qui-reste-à-la-session)).
+([ci-dessous](#rôle-de-la-session)).
 
 ```powershell
 python scripts/install.py                          # audit : résumé court, n'écrit rien
@@ -117,9 +117,9 @@ puis remplacé. Pour épargner un outil,
 lancer `apply --confirm` avec les seuls identifiants des autres outils ; l'outil
 épargné reste signalé à chaque audit.
 
-### Ce que le script classe
+### Classes d'écarts
 
-| Classe | Ce que c'est | Ce que fait `apply` |
+| Classe | Définition | Action d'`apply` |
 |---|---|---|
 | `identique` | le fichier du dépôt, placeholders substitués, et la cible ne diffèrent pas | rien |
 | `absent` | la cible n'existe pas | l'écrit, avec `--all` ou l'identifiant de l'outil |
@@ -141,7 +141,7 @@ place et signalé pour information. La reconnaissance d'un outil retiré exige
 l'historique git du dépôt ([PREREQUIS.md](PREREQUIS.md#git)) ; `--tool`
 n'examine aucun outil retiré.
 
-### Ce que le script rapporte
+### Rapport du script
 
 - **Validation préalable.** Le script lance `scripts/validate.py` avant tout
   examen. Si la validation échoue, `apply` n'écrit rien. Une anomalie
@@ -173,11 +173,11 @@ n'examine aucun outil retiré.
 
 Code de sortie : `0` si la validation n'est pas en échec — une validation
 impossible en raison d'une anomalie d'environnement ne compte pas comme un
-échec — et qu'aucun conflit ni échec d'écriture ne reste chez aucun agent hôte,
+échec — et qu'aucun conflit ni échec d'écriture ne reste pour aucun agent hôte,
 `1` sinon. Un prérequis absent ou un historique git indisponible n'influe pas
 sur ce code.
 
-### Ce qui reste à la session
+### Rôle de la session
 
 1. **Lancer l'audit et montrer son résumé tel quel.** Une demande qui ne précise
    ni le périmètre ni les agents hôtes (« mets à jour mes outils ») prend les
@@ -249,15 +249,22 @@ leur ordre ; le reformatage du fichier, indenté de deux espaces, est la seule
 autre modification. Un fichier `illisible` n'est jamais écrit : il est signalé
 pour information. Un fichier absent est créé.
 
-Le hook est enregistré chez les deux agents hôtes sous le même événement et le
+Le hook est enregistré pour les deux agents hôtes sous le même événement et le
 même matcher, au format de Claude Code (`PreToolUse`, `Read`). Pour Claude
-Code, la commande enregistrée lance le script par son chemin absolu, en barres
-obliques, avec l'interpréteur `pwsh` s'il est présent, sinon `powershell`, et
-les options `-NoProfile -NonInteractive -ExecutionPolicy Bypass -File` (§6).
-Pour Copilot CLI, qui lance ses hooks par PowerShell, l'entrée ne porte que la
-clé `powershell` : elle lance le script par l'opérateur `&`, dans la session
-PowerShell de l'agent hôte, sans démarrer d'interpréteur supplémentaire, et
-désigne le script par son chemin absolu en contre-obliques.
+Code, la commande enregistrée lance le script par son chemin absolu, écrit avec
+des slashs (`C:/chemin/vers/script.ps1`), avec l'interpréteur `pwsh` s'il est
+présent, sinon `powershell`, et les options
+`-NoProfile -NonInteractive -ExecutionPolicy Bypass -File` (§6) : Claude Code
+passe la commande à Git Bash quand Git Bash est installé, et Git Bash traite
+l'antislash comme un caractère d'échappement ; Windows accepte le slash comme
+séparateur. Pour Copilot CLI, qui lance ses hooks par
+PowerShell, l'entrée ne porte que la clé `powershell` : cette clé lance le
+script par l'opérateur `&`, dans la session PowerShell de l'agent hôte, sans
+démarrer d'interpréteur supplémentaire, et le désigne par son chemin absolu,
+écrit avec des antislashs, séparateur natif de Windows. Dans le fichier JSON,
+chaque antislash est doublé (`C:\\chemin\\vers\\script.ps1`) : `install.py`
+double ces antislashs en écrivant le fichier ; une entrée écrite à la main doit
+aussi les doubler.
 
 Un hook retiré du dépôt voit ses fichiers supprimés comme ceux de tout outil
 retiré (§2), mais pas son enregistrement, à retirer à la main.
@@ -294,7 +301,7 @@ l'enregistrement de la clé `statusLine`.
 La commande du fragment a la forme suivante :
 
 ```text
-pwsh -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "<chemin absolu de la cible, en barres obliques>"
+pwsh -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "<chemin absolu de la cible, avec des slashs>"
 ```
 
 L'interpréteur est `pwsh` s'il est présent, sinon `powershell`.
@@ -313,7 +320,7 @@ clé.
 - Instructions globales : un outil peut supposer une consigne dans les
   instructions globales de l'agent hôte, comme le hook `read-anchor`, qui n'agit
   que si l'agent transmet l'ancre d'un lien à l'outil de lecture. Le `HOOK.md`
-  ou le `SKILL.md` de l'outil donne cette consigne ; le modèle indicatif
+  ou le `SKILL.md` de l'outil donne cette consigne ; le template indicatif
   [examples/instructions-globales.md](../examples/instructions-globales.md) la
   réunit avec d'autres règles d'usage général, à reprendre à la main dans
   `~/.claude/CLAUDE.md` ou `~/.copilot/copilot-instructions.md`.

@@ -13,7 +13,7 @@ chaque version sont décrits dans le [journal des modifications](./CHANGELOG.md)
 
 ### Skills
 
-| Skill | Ce qu'elle fait |
+| Skill | Rôle |
 |---|---|
 | [`clean-android-tv`](./skills/clean-android-tv/SKILL.md) | Rend un téléviseur ou un boîtier Android TV plus réactif par adb : libère la mémoire vive en désactivant les applications préinstallées inutilisées, de façon réversible, et vérifie qu'une intervention antérieure tient toujours. Embarque `reference-adb.md`, `paquets.md` et `adb_tv.py`, script de relevés en lecture seule. |
 | [`pull-request`](./skills/pull-request/SKILL.md) | Crée la branche de travail, y committe les modifications, la pousse, puis ouvre ou met à jour la *pull request* GitHub par `gh` ; dans un dépôt sans dépôt distant, merge la branche de travail sur la branche par défaut. Applique les conventions et le template de PR du projet. Après le merge de la PR, nettoie le dépôt local : branche par défaut mise à jour, worktrees retirés, branches mergées supprimées, branches protégées conservées. Embarque `conventions-defaut.md` et `template-pr.md`, appliqués quand le projet ne déclare ni conventions ni template de PR ; `post-merge.md`, déroulé du nettoyage post-merge ; `etat_depot.py`, script en lecture seule qui relève l'état du dépôt. |
@@ -22,7 +22,7 @@ chaque version sont décrits dans le [journal des modifications](./CHANGELOG.md)
 
 ### Agents
 
-| Agent | Ce qu'il fait |
+| Agent | Rôle |
 |---|---|
 | [`audit-docs`](./agents/audit-docs.md) | Audite la structure documentaire d'un projet : accessibilité des règles, duplication, solidité du harnais. Produit un constat étayé et un lot de modifications à appliquer ; n'écrit rien lui-même. |
 | [`audit-github`](./agents/audit-github.md) | Audite l'hygiène GitHub d'un dépôt : épinglage des actions, permissions, injections et fuites possibles dans les workflows, Dependabot, checks requis, badges, version de PowerShell déclarée — la compatibilité PowerShell ne donne lieu qu'à des avertissements. Les réglages du dépôt sur GitHub (protection de branche, rulesets) se lisent dans la sortie de `gh api` que l'appelant fournit. Rend un constat sourcé `fichier:ligne` et un lot de modifications proposées ; n'écrit rien lui-même. |
@@ -31,7 +31,7 @@ chaque version sont décrits dans le [journal des modifications](./CHANGELOG.md)
 
 ### Hooks
 
-| Hook | Ce qu'il fait |
+| Hook | Rôle |
 |---|---|
 | [`read-anchor`](./hooks/read-anchor/HOOK.md) | Restreint la lecture d'un document Markdown à la section que désigne l'ancre d'un lien (`fichier.md#section`), sous-sections comprises, sous Claude Code comme sous Copilot CLI ; une ancre introuvable laisse lire le fichier entier. Script PowerShell sans appel au modèle, déclenché avant chaque lecture. Suppose que l'agent transmette l'ancre : consigne à ajouter aux instructions globales, donnée dans `HOOK.md`. |
 | [`validate-tool`](./hooks/validate-tool/HOOK.md) | Lance `scripts/validate.py` en fin de tour et empêche l'agent de rendre la main tant que le validateur est en échec, sous Claude Code comme sous Copilot CLI. **Local au dépôt**, non distribué. |
@@ -41,7 +41,7 @@ chaque version sont décrits dans le [journal des modifications](./CHANGELOG.md)
 Chaque status line est propre à un agent hôte, nommé dans son chemin :
 `statuslines/claude/` pour Claude Code, seul agent hôte concerné aujourd'hui.
 
-| Status line | Ce qu'elle affiche |
+| Status line | Affichage |
 |---|---|
 | [`usage-session`](./statuslines/claude/usage-session/STATUSLINE.md) | Modèle, effort, remplissage du contexte en pourcentage et en tokens, puis quotas de l'abonnement sur 5 h et sur 7 jours ou, en facturation API, coût estimé de la session, sur une ligne alignée à droite. Script PowerShell sans appel au modèle : aucun token consommé. |
 
@@ -51,7 +51,7 @@ Un outil peut s'appuyer sur un autre outil du dépôt plutôt que d'en recopier 
 logique : l'outil dépendant vérifie la présence de l'outil employé et s'arrête
 si celui-ci est absent. Ce tableau est la carte de ces dépendances :
 `scripts/validate.py` la compare aux références réelles entre outils, et
-L'option `--tool` de `scripts/install.py` inclut aussi les dépendances de
+l'option `--tool` de `scripts/install.py` inclut aussi les dépendances de
 l'outil demandé.
 
 | Outil | Dépend de | Pour |
@@ -73,7 +73,7 @@ ia-tools/
 ├── agents/              un agent par fichier ; agents/docs/<nom>/ pour ses références
 ├── hooks/               un hook par sous-dossier ; hooks/README.md décrit leur enregistrement
 ├── statuslines/claude/  une status line par sous-dossier, propre à Claude Code
-├── examples/           modèle indicatif d'instructions globales, non installé
+├── examples/           template indicatif d'instructions globales, non installé
 ├── scripts/             outillage du dépôt (réservé au développement, non installé)
 │   ├── validate.py      validateur des sources
 │   ├── install.py       installation des outils pour chaque agent hôte
@@ -190,7 +190,7 @@ paramètres sont décrits dans son
 
 Certains outils supposent une consigne dans les instructions globales de l'agent
 hôte : le hook `read-anchor`, par exemple, n'agit que si l'agent transmet à
-l'outil de lecture l'ancre d'un lien. Le modèle
+l'outil de lecture l'ancre d'un lien. Le template
 [instructions-globales.md](./examples/instructions-globales.md) réunit ces
 consignes et d'autres règles d'usage général. Il est indicatif : il se reprend
 en tout ou partie dans `~/.claude/CLAUDE.md` ou

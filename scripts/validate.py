@@ -17,6 +17,10 @@ Verifie, avant une installation (docs/SETUP.md) ou un commit :
     une ; une ancre seule (#section) doit exister dans le fichier lui-meme ;
     ancres reconnues comme par le hook read-anchor : titres ATX et setext,
     ancres explicites <a id|name>, hors blocs de code et front-matter ;
+  - aucun titre de section ni en-tete de colonne d'un fichier Markdown, hors
+    CHANGELOG.md, n'est redige en proposition calquee sur l'anglais
+    (« Ce qu'il fait », « Quand y recourir ») : groupe nominal attendu
+    (CONVENTIONS.md 1.9) ;
   - tout lien relatif d'un outil distribue (skill, agent, status line) reste
     dans le dossier de l'outil — pour un agent, son fichier et
     agents/docs/<nom>/ —, faute de quoi il ne mene nulle part une fois l'outil
@@ -162,6 +166,11 @@ ATX_RE = re.compile(r"^ {0,3}(#{1,6})\s+(.*?)(?:\s+#+)?\s*$")
 SETEXT_RE = re.compile(r"^ {0,3}(=+|-+)\s*$")
 # Debut de bloc qui n'est pas un paragraphe : son soulignement n'en fait pas un titre.
 NOT_PARAGRAPH_RE = re.compile(r"^ {0,3}([-*+]|\d+[.)])(\s|$)|^ {0,3}>|^ {0,3}\||^ {4}")
+TABLE_ROW_RE = re.compile(r"^ {0,3}\|")
+TABLE_SEPARATOR_RE = re.compile(r"^ {0,3}\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$")
+# Titre ou en-tete de colonne redige en proposition, apres une numerotation eventuelle.
+PROPOSITION_TITLE_RE = re.compile(
+    r"^(?:\d+(?:\.\d+)*\.?\s+)?(?:Ce qu|Ce que|Ce qui|Quand |Où |Pourquoi |Comment )")
 HTML_ANCHOR_RE = re.compile(r"""<a\s[^>]*?\b(?:id|name)\s*=\s*["']([^"']+)["']""")
 HTML_TAG_RE = re.compile(r"<[^>]*>")
 # Code entre accents graves : ses balises apparentes sont du texte, gardees dans le slug.
@@ -624,8 +633,23 @@ def slugify(heading: str) -> str:
 def heading_anchors(text: str) -> set[str]:
     """Ancres d'un document : slug de chaque titre, ATX ou setext, suffixe -1,
     -2... en cas de doublon, et nom de chaque ancre explicite <a id|name>."""
-    lines = text.splitlines()
+    titles, anchors, _ = scan_markdown(text)
     slugs: dict[str, int] = {}
+    for _, heading in titles:
+        base = slugify(heading)
+        n = slugs.get(base, 0)
+        anchors.add(base if n == 0 else f"{base}-{n}")
+        slugs[base] = n + 1
+    return anchors
+
+
+def scan_markdown(text: str) -> tuple[list[tuple[int, str]], set[str], list[tuple[int, str]]]:
+    """Titres ATX et setext (ligne, texte), ancres explicites <a id|name> et
+    en-tetes de colonne des tableaux (ligne, texte), hors front-matter de tete
+    et blocs de code delimites."""
+    lines = text.splitlines()
+    titles: list[tuple[int, str]] = []
+    headers: list[tuple[int, str]] = []
     anchors: set[str] = set()
     start = 0
     if lines and FRONT_MATTER_END_RE.match(lines[0]) and lines[0].startswith("-"):
@@ -633,7 +657,8 @@ def heading_anchors(text: str) -> set[str]:
     fence = ""
     para: list[str] | None = None  # paragraphe en cours, seul a pouvoir devenir un titre setext
     in_block = False  # autre bloc (liste, citation, tableau, code indente) jusqu'a la ligne vide
-    for line in lines[start:]:
+    for i in range(start, len(lines)):
+        line = lines[i]
         m = FENCE_RE.match(line)
         if m:
             mark = m.group(1)
@@ -651,16 +676,17 @@ def heading_anchors(text: str) -> set[str]:
         anchors.update(HTML_ANCHOR_RE.findall(line))
         heading = None
         if (h := ATX_RE.match(line)):
-            heading = h.group(2)
+            heading, lineno = h.group(2), i + 1
         elif SETEXT_RE.match(line) and para:
-            heading = " ".join(s.strip() for s in para)
+            heading, lineno = " ".join(s.strip() for s in para), i + 1 - len(para)
         if heading is not None:
-            base = slugify(heading)
-            n = slugs.get(base, 0)
-            anchors.add(base if n == 0 else f"{base}-{n}")
-            slugs[base] = n + 1
+            titles.append((lineno, heading))
             para = None
             continue
+        if (TABLE_ROW_RE.match(line) and not in_block and i + 1 < len(lines)
+                and TABLE_SEPARATOR_RE.match(lines[i + 1])):
+            cells = line.strip().strip("|").split("|")
+            headers.extend((i + 1, c.strip()) for c in cells if c.strip())
         if para is None and not in_block:
             if NOT_PARAGRAPH_RE.match(line):
                 in_block = True
@@ -668,7 +694,27 @@ def heading_anchors(text: str) -> set[str]:
                 para = []
         if para is not None:
             para.append(line)
-    return anchors
+    return titles, anchors, headers
+
+
+def check_title_style(errors: list[str]) -> None:
+    """Titre de section ou en-tete de colonne en groupe nominal, jamais en
+    proposition calquee sur l'anglais : « Ce qu'il fait » (What it does),
+    « Quand y recourir » (When to use) (CONVENTIONS.md 1.9)."""
+    for path in tracked_files():
+        if path.suffix.lower() != ".md" or path.name == "CHANGELOG.md":
+            continue
+        text = read(path)
+        if text is None:
+            continue
+        rel = path.relative_to(ROOT).as_posix()
+        titles, _, headers = scan_markdown(text)
+        for line, title in titles:
+            if PROPOSITION_TITLE_RE.match(title):
+                errors.append(f"{rel}:{line} : titre en proposition '{title}' (groupe nominal attendu)")
+        for line, cell in headers:
+            if PROPOSITION_TITLE_RE.match(cell):
+                errors.append(f"{rel}:{line} : en-tete de colonne en proposition '{cell}' (groupe nominal attendu)")
 
 
 def check_relative_links(errors: list[str]) -> None:
@@ -956,6 +1002,7 @@ def main() -> int:
     check_body_size(errors)
     check_progress_tracking(errors)
     check_relative_links(errors)
+    check_title_style(errors)
     check_tool_links(errors)
     check_doc_map(errors)
     check_orphan_docs(errors)

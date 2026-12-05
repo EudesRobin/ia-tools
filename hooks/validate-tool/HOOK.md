@@ -7,7 +7,7 @@ le hook empêche l'agent de rendre la main et lui renvoie les écarts à corrige
 C'est ce qui fait passer le validateur du statut de contrôle que l'on peut
 oublier à celui de contrôle qui s'impose.
 
-## Ce qu'il fait
+## Fonctionnement
 
 - Se déclenche sur l'événement **`Stop`**, au moment où l'agent s'apprête à
   rendre la main.
@@ -21,7 +21,7 @@ oublier à celui de contrôle qui s'impose.
   termine avec le code 0. Les deux agents hôtes reconnaissent cette forme :
   l'agent reçoit les écarts et reprend la main pour les corriger.
 
-### Ce qu'il ne fait délibérément pas
+### Hors périmètre
 
 - **Il ne s'exécute pas hors de ce dépôt.** Si `scripts/validate.py` est absent
   de la racine du projet, il se termine avec le code 0 sans rien afficher. C'est

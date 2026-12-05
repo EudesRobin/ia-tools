@@ -22,7 +22,7 @@ cible locale, puis ecrit ce que l'utilisateur a confirme :
 Un outil retire modifie localement, peut-etre porte desormais par un autre
 depot, est laisse en place et signale.
 
-Deux commandes. 'audit' (defaut) n'ecrit rien et rend un resume court : une
+Deux commandes. 'audit' (defaut) n'ecrit rien et affiche un resume court : une
 ligne par agent hote, une ligne par outil a ecrire, sous un identifiant court.
 'apply' ecrit les outils confirmes : --all pour tous, --confirm <id>,... pour
 ceux-la. Le depot l'emporte : un outil n'admet aucune personnalisation hors des
@@ -386,7 +386,7 @@ def normalize(raw: bytes) -> bytes:
     """Forme de comparaison : fins de ligne unifiees, BOM et blancs de fin otes.
 
     L'arbre de travail est en CRLF sous Windows (core.autocrlf) alors que
-    'git show' rend du LF : sans cette normalisation, tout fichier serait
+    'git show' produit du LF : sans cette normalisation, tout fichier serait
     signale en ecart.
     """
     raw = raw.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
@@ -653,8 +653,9 @@ def scopes_of(agent: str, scopes: list[str]) -> list[str]:
 
 def powershell_command(script: Path, extra: str = "") -> str:
     """Commande qui lance un script PowerShell installe : cle statusLine,
-    enregistrement d'un hook. Barres obliques : Claude Code passe la commande a
-    Git Bash quand il est installe. -ExecutionPolicy Bypass : la strategie par
+    enregistrement d'un hook. Slashs : Claude Code passe la commande a Git Bash
+    quand Git Bash est installe, et Git Bash traite l'antislash comme un
+    caractere d'echappement. -ExecutionPolicy Bypass : la strategie par
     defaut de PowerShell 5.1 refuse les scripts."""
     interpreter = "pwsh" if shutil.which("pwsh") else "powershell"
     return (
@@ -723,6 +724,7 @@ def hook_fragment(agent: str, name: str, target_root: Path) -> dict:
     return {
         "type": "command",
         "matcher": spec["matcher"],
+        # Antislashs natifs de Windows ; json.dumps les double a l'ecriture.
         "powershell": f'& "{script}" {extra}',
         "timeoutSec": spec["timeout"],
     }

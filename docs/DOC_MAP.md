@@ -13,7 +13,7 @@ consulter au besoin — explication des règles, prérequis, état des contrôle
 documentation propre à une skill ou à un agent donné se trouve à côté de l'outil
 qu'elle décrit, pas ici (voir [CONVENTIONS.md](CONVENTIONS.md) §6).
 
-## Où chercher
+## Documents par tâche
 
 | Avant de…                                                                         | Lire |
 |-----------------------------------------------------------------------------------|------|
@@ -49,7 +49,7 @@ L'inventaire de ce que fait chaque outil figure dans [README.md](../README.md),
 qui s'adresse à un lecteur humain et ne fait pas partie de la chaîne
 d'instructions.
 
-## Quand aucune ligne ne couvre la tâche
+## Tâche non couverte
 
 Si une tâche n'est couverte ni par une ligne ci-dessus, ni par une règle de
 [AGENTS.md](../AGENTS.md), ne pas deviner en silence. Signaler le manque à

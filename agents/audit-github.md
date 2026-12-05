@@ -60,7 +60,7 @@ occurrence relevée par une recherche.
 L'appelant lit le rapport rendu et non le déroulement du travail : **la liste
 terminée est répétée en tête du rapport final.**
 
-# Quand y recourir
+# Cas d'utilisation
 
 Pour examiner la configuration GitHub d'un dépôt avant de le publier, après
 l'ajout d'un workflow, ou à intervalles choisis par l'utilisateur. Ne pas
@@ -227,7 +227,7 @@ sont listées pour chacune des deux. Sans source publique, les
 placeholders restent dans les commandes. Ne jamais demander, lire ni recopier
 un jeton d'accès, ni l'URL complète d'un dépôt distant.
 
-# Ce qui ne se signale jamais
+# Exclusions
 
 - **Un écart assumé par écrit** dans les conventions du dépôt, avec son motif,
   et verrouillé là où la configuration le permet.
@@ -267,8 +267,7 @@ elle se reclasse mineure (critère 10).
    résultat) → ajouter `permissions: contents: read` ``.
 4. **Réglages en ligne.** Confronter la sortie fournie par l'appelant, ou
    marquer les points « non vérifié » et préparer les commandes.
-5. **Écarter les faux positifs.** Confronter chaque constat à « Ce qui ne se
-   signale jamais » ; retirer ceux qui en relèvent et noter leur motif.
+5. **Écarter les faux positifs.** Confronter chaque constat à « Exclusions » ; retirer ceux qui en relèvent et noter leur motif.
 6. **Proposer un lot de modifications** : pour chaque fichier touché, la
    modification exacte, dans la forme que le dépôt emploie déjà (forme des
    commentaires de version, préfixe de commit de Dependabot, nom des jobs).

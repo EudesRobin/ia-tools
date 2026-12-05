@@ -255,7 +255,7 @@ relisent d'après ses rubriques ; une ligne qui contient encore `<` est ignorée
 ```
 
 ## Lot
-| Groupe | Paquet | Rôle réel | Ce que la désactivation retire |
+| Groupe | Paquet | Rôle réel | Effet de la désactivation |
 |---|---|---|---|
 | <groupe> | `<paquet>` | <rôle> | <effet> |
 
@@ -281,7 +281,7 @@ Chaque vérification ultérieure ajoute à la fin une section
 Les deux premières colonnes sont lues par `check-plan` : garder les quatre
 colonnes dans cet ordre, le paquet entre accents graves. Exemple d'une ligne :
 
-| Groupe | Paquet | Rôle réel | Ce que la désactivation retire |
+| Groupe | Paquet | Rôle réel | Effet de la désactivation |
 |---|---|---|---|
 | Assistant vocal | `com.google.android.katniss` | Recherche et assistant vocal Google | Recherche vocale et bouton micro de la télécommande |
 

@@ -1,6 +1,6 @@
-# Modèle d'instructions globales
+# Template d'instructions globales
 
-Modèle **indicatif** d'instructions globales pour un agent hôte :
+Template **indicatif** d'instructions globales pour un agent hôte :
 `~/.claude/CLAUDE.md` pour Claude Code, `~/.copilot/copilot-instructions.md`
 pour Copilot CLI. Il n'est ni installé ni mis à jour par `scripts/install.py` :
 chaque section se reprend telle quelle, s'adapte ou s'écarte, selon l'usage.
@@ -9,7 +9,7 @@ Certaines sections conditionnent le fonctionnement d'un outil de ce dépôt ;
 elles le signalent dans leur titre. Les autres énoncent des règles d'usage
 général, indépendantes des outils.
 
-Le modèle commence sous la ligne qui suit.
+Le template commence sous la ligne qui suit.
 
 ---
 

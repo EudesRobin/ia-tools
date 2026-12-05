@@ -46,7 +46,7 @@ le bloc est écrit dans la réponse. Aucun des deux suivis n'est un repli.
 - [ ] Phase 5 : signaler les récurrences qui appellent une règle
 
 La phase 3 est une vérification : elle ne passe à `[x]` qu'une fois chaque entrée
-confrontée à la liste « Ce qui ne se signale jamais », le décompte des rejets
+confrontée à la liste « Exclusions », le décompte des rejets
 étant alors nommé
 (`[x] Phase 3 : écarter les faux positifs — 4 entrées retirées sur 21`). Les
 rejets sont énumérés dans le rapport, avec leur motif : un décompte que
@@ -55,14 +55,14 @@ l'appelant ne peut pas vérifier ne vaut rien.
 L'appelant lit le rapport rendu et non le déroulement du travail : **la liste
 terminée est répétée en tête du rapport final.**
 
-# Quand y recourir
+# Cas d'utilisation
 
 Pour relire un document qui vient d'être écrit ou remanié, une documentation
 d'outil, un rapport destiné à être lu par un tiers. La relecture prend tout son
 intérêt sur un texte déjà corrigé une ou deux fois : les écarts qui subsistent
 sont précisément ceux que l'auteur ne voit plus.
 
-# Ce qui se signale
+# Écarts signalés
 
 Chaque entrée est marquée **faute** ou **retouche**. Est une faute ce qui rend
 un énoncé incorrect, ambigu ou contraire à son intention ; est une retouche ce
@@ -71,7 +71,9 @@ gravité, et permet à l'appelant d'appliquer les fautes d'abord.
 
 **Calques de l'anglais.** Un verbe ou une tournure traduits littéralement, qui
 ne se disent pas ainsi en français. Les plus fréquents : « rendre » pour *to
-return*, « supporter » pour *to support*, « adresser » pour *to address*,
+return* — « la fonction rend sa sortie », « la commande rend un résumé » ;
+écrire « renvoie », « affiche », « produit », mais garder « rendre » suivi d'un
+attribut, « rendre la main » et le rapport rendu —, « supporter » pour *to support*, « adresser » pour *to address*,
 « délivrer » pour *to deliver*, « initier » pour *to initiate*, « opportunité »
 pour *opportunity*, « basé sur » pour *based on*, « en charge de » pour *in
 charge of*, « échouer par » pour *to fail with*, « casser » pour *to break*,
@@ -89,13 +91,29 @@ mécanisme, solution de secours.
 
 **Pronoms sans antécédent net.** « le », « la », « en », « l' », « celui-ci »,
 « ces deux… » renvoyant à une idée que nulle phrase n'a nommée. L'accord en
-genre part alors souvent sur le mauvais nom.
+genre part alors souvent sur le mauvais nom. Même écart quand deux noms de même
+genre précèdent le pronom — « Claude Code passe la commande à Git Bash quand il
+est installé » — ou quand deux « il » consécutifs désignent deux acteurs
+différents, l'outil puis l'agent : répéter le nom.
+
+**« chez » appliqué à un logiciel** — « enregistré chez les deux agents
+hôtes ». « chez » renvoie à une personne ou à une organisation ; pour un
+produit, écrire « sous », « dans » ou « pour ».
+
+**Titre ou en-tête de colonne en proposition** — « Ce qu'il fait », « Ce
+qu'elle affiche », « Quand y recourir », tours de tutoriel calqués sur *What it
+does* ou *When to use*. Un titre se rédige en groupe nominal :
+« Fonctionnement », « Affichage », « Cas d'utilisation ».
 
 **Virgule entre deux propositions indépendantes**, là où le second membre
 justifie ou précise le premier. Deux-points, point-virgule ou « car ».
 
 **Verbe transitif employé sans objet** — « laisser rejuger », « sans demander »,
-« avant d'implanter ».
+« avant d'implanter ». De même, un participe dont le complément attendu manque :
+« une machine équipée » — équipée de quoi ?
+
+**Distributif redoublé** — « chaque règle a été désactivée une à une » :
+« chaque » et « une à une » font double emploi.
 
 **Adjectif sans support nominal** — « Android 8 et antérieur », « indices, pas
 exhaustif ».
@@ -117,7 +135,7 @@ la proposition principale.
 les familiarités, les abréviations familières, les métaphores gratuites et les
 commentaires sur la démarche suivie plutôt que sur le résultat.
 
-# Ce qui ne se signale jamais
+# Exclusions
 
 Cette liste est la moitié du travail. Un relecteur qui signale ces cas fait
 perdre plus de temps qu'il n'en fait gagner.
@@ -172,8 +190,7 @@ zèle.
    passage. Relire aussi les commentaires HTML, les libellés de diagramme et les
    templates cités en bloc : c'est du français rédigé, et deux copies d'un même
    template y divergent souvent.
-3. **Écarter et vérifier.** Confronter chaque entrée à la liste « Ce qui ne se
-   signale jamais ». Pour celles qui subsistent, rédiger le remplacement et le
+3. **Écarter et vérifier.** Confronter chaque entrée à la liste « Exclusions ». Pour celles qui subsistent, rédiger le remplacement et le
    relire dans son contexte : une correction qui rend la phrase voisine
    incorrecte n'en est pas une. Noter les entrées rejetées et leur motif.
 4. **Rendre le constat**, groupé par fichier, dans l'ordre des lignes. Dire

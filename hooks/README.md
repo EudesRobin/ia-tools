@@ -15,7 +15,7 @@ Enregistré dans la table de routage : [DOC_MAP.md](../docs/DOC_MAP.md).
 `read-anchor` est installé et enregistré par `scripts/install.py`, pour chaque
 agent hôte ([SETUP.md](../docs/SETUP.md) §5). Il n'agit que si l'agent transmet
 l'ancre à l'outil de lecture : la consigne à ajouter aux instructions globales
-figure dans son `HOOK.md` et dans le modèle indicatif
+figure dans son `HOOK.md` et dans le template indicatif
 [examples/instructions-globales.md](../examples/instructions-globales.md).
 
 `validate-tool` est enregistré dans deux fichiers versionnés du dépôt, un par

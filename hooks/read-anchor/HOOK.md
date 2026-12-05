@@ -1,15 +1,15 @@
 # Hook — `read-anchor`
 
 Restreint la lecture d'un document Markdown à la section que désigne l'ancre
-d'un lien (`docs/SETUP.md#5-hooks`), sous Claude Code comme sous Copilot CLI.
-Il se déclenche sur l'événement **`PreToolUse`** de l'outil de lecture, désigné
-par son alias `Read` chez les deux agents hôtes.
+d'un lien (`guide.md#installation`), sous Claude Code comme sous Copilot CLI.
+Il se déclenche sur l'événement **`PreToolUse`** de l'outil de lecture, que les
+deux agents hôtes désignent par l'alias `Read`.
 
 Sans ce hook, l'agent qui suit un lien vers une section lit le fichier entier.
-Avec lui, il ne lit que la section visée, sous-sections comprises, en un seul
+Avec lui, l'agent ne lit que la section visée, sous-sections comprises, en un seul
 appel.
 
-## Ce qu'il fait
+## Fonctionnement
 
 - Reçoit l'appel de lecture avant son exécution. Si le chemin lu se termine par
   une ancre (`fichier.md#section`), il retire l'ancre, cherche le titre
@@ -53,7 +53,7 @@ appel.
   Pour lire tout le fichier malgré une ancre trouvée, l'agent passe le chemin
   sans ancre.
 
-### Ce qu'il ne fait délibérément pas
+### Hors périmètre
 
 - **Il ne bloque jamais.** Code de sortie 0 en toutes circonstances ; une erreur
   est écrite sur la sortie d'erreur et la lecture est laissée intacte. Il
@@ -69,8 +69,8 @@ appel.
 
 ## Instruction à donner à l'agent
 
-Le hook n'agit que si l'agent transmet l'ancre à l'outil de lecture. Un agent la
-retire d'ordinaire. Ajouter aux instructions globales de chaque agent hôte
+Le hook n'agit que si l'agent transmet l'ancre à l'outil de lecture ; par
+défaut, un agent la retire. Ajouter aux instructions globales de chaque agent hôte
 (`~/.claude/CLAUDE.md`, `~/.copilot/copilot-instructions.md`) une consigne de
 cette forme :
 
@@ -81,16 +81,10 @@ tel quel, sans `offset` ni `limit` : le hook `read-anchor` restreint alors la
 lecture à cette section.
 ```
 
-Le dépôt ia-tools propose un modèle indicatif d'instructions globales qui porte
-cette consigne : `examples/instructions-globales.md`. Il n'est ni installé ni
-mis à jour par l'installation.
-
 ## Installation
 
-Le hook s'installe en deux temps : la copie du script, puis l'enregistrement du
-hook. Depuis un clone du dépôt ia-tools, `python scripts/install.py apply --all`
-mène les deux, pour chaque agent hôte ; la procédure complète figure dans le
-`docs/SETUP.md` de ce dépôt.
+Le hook s'installe en deux temps, pour chaque agent hôte : la copie du script,
+puis l'enregistrement du hook.
 
 | Agent hôte | Script | Enregistrement |
 |---|---|---|
@@ -107,13 +101,13 @@ hook. L'entrée attendue pour Claude Code a la forme suivante :
     {
       "type": "command",
       "if": "Read(//**/*.md#*)",
-      "command": "pwsh -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"<chemin absolu du script, en barres obliques>\" -Agent claude",
+      "command": "pwsh -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"<chemin absolu du script, avec des slashs>\" -Agent claude",
       "timeout": 10
     },
     {
       "type": "command",
       "if": "Read(//**/*.markdown#*)",
-      "command": "pwsh -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"<chemin absolu du script, en barres obliques>\" -Agent claude",
+      "command": "pwsh -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"<chemin absolu du script, avec des slashs>\" -Agent claude",
       "timeout": 10
     }
   ]
@@ -130,26 +124,28 @@ forme suivante :
 {
   "type": "command",
   "matcher": "Read",
-  "powershell": "& \"<chemin absolu du script, en contre-obliques>\" -Agent copilot",
+  "powershell": "& \"<chemin absolu du script, antislashs doublés>\" -Agent copilot",
   "timeoutSec": 10
 }
 ```
 
-Le hook est donc enregistré chez les deux agents hôtes sur l'événement
-`PreToolUse`, avec le matcher `Read`. Pour Claude Code, l'interpréteur est
-`pwsh` s'il est présent, sinon `powershell`, et le chemin s'écrit en barres
-obliques : Claude Code passe la commande à Git Bash quand il est installé. Pour
-Copilot CLI, qui lance ses hooks par PowerShell, la seule clé `powershell` lance
-le script dans la session PowerShell de l'agent hôte, sans démarrer
-d'interpréteur supplémentaire ; le chemin s'y écrit en contre-obliques,
-séparateur natif de Windows.
+Pour Claude Code, l'interpréteur est `pwsh` s'il est présent, sinon
+`powershell`, et le chemin s'écrit avec des slashs
+(`C:/chemin/vers/read-anchor.ps1`) : Claude Code passe la commande à Git Bash
+quand Git Bash est installé, et Git Bash traite l'antislash comme un caractère
+d'échappement ; Windows accepte le slash comme séparateur.
+Pour Copilot CLI, qui lance ses hooks par PowerShell, la clé `powershell`
+suffit à lancer le script dans la session PowerShell de l'agent hôte, sans
+démarrer d'interpréteur supplémentaire ; dans cette clé, le chemin s'écrit
+avec des antislashs, séparateur natif de Windows, doublés dans le JSON
+(`C:\\chemin\\vers\\read-anchor.ps1`).
 
 ## Configuration
 
 Un seul réglage, en tête de script : `$Extensions`, extensions des fichiers
 traités (`.md` et `.markdown` par défaut). Sous Claude Code, une extension
-ajoutée exige aussi son filtre `if`, déclaré dans `DISTRIBUTED_HOOKS` de
-`scripts/install.py`. Le paramètre `-Agent`, `claude` ou `copilot`, est fixé
+ajoutée exige aussi sa propre entrée de hook, avec son filtre `if`, dans
+`~/.claude/settings.json`. Le paramètre `-Agent`, `claude` ou `copilot`, est fixé
 par l'enregistrement et choisit la forme de la sortie.
 
 ## Limites
@@ -162,9 +158,15 @@ par l'enregistrement et choisit la forme de la sortie.
 - **La clé `powershell` de Copilot CLI** suppose une stratégie d'exécution qui
   admet les scripts locaux, comme `RemoteSigned`, défaut de PowerShell 7 sous
   Windows.
-- **Un hook retiré du dépôt** voit ses fichiers supprimés par l'installation,
-  mais pas son enregistrement : l'entrée est à retirer à la main.
+- **La suppression du script ne retire pas l'enregistrement.** Pour
+  désinstaller le hook, retirer aussi son entrée de `~/.claude/settings.json`
+  et le fichier `~/.copilot/hooks/read-anchor.json`.
 - **Un seul hook de réécriture par outil.** Sous Claude Code, si plusieurs hooks
   `PreToolUse` réécrivent l'entrée de `Read`, une seule réécriture s'applique,
   sans garantie sur celle qui est retenue.
-- Les messages sont écrits **sans accents** : ils transitent par la console.
+- **Message d'erreur sans accents.** Les documents, les chemins et les ancres
+  sont traités en UTF-8, accents compris. Le seul message du script, écrit sur la
+  sortie d'erreur quand une exception survient (`read-anchor : <cause> ;
+  lecture laissee intacte.`), est sans accents : le script est enregistré en
+  ASCII, car PowerShell 5.1 lit un script sans BOM dans la page de codes ANSI
+  du système, laquelle altère les accents d'un fichier UTF-8.

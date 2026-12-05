@@ -15,12 +15,16 @@ la numérotation des versions et la liste des rubriques sont décrites dans
   section, sous-sections comprises ; une ancre introuvable laisse lire le
   fichier entier. Le hook suppose que l'agent transmette l'ancre à l'outil de
   lecture, consigne donnée dans son `HOOK.md`.
-- `examples/instructions-globales.md` : modèle indicatif d'instructions
+- `examples/instructions-globales.md` : template indicatif d'instructions
   globales, qui porte cette consigne et d'autres règles d'usage général ; il
   n'est ni installé ni mis à jour par `scripts/install.py`.
 
 ### 🔄 Modifications
 
+- `relecture-fr` signale aussi le pronom à deux antécédents possibles,
+  « chez » appliqué à un logiciel, le participe privé de son complément, le
+  distributif redoublé (« chaque… une à une ») et le titre de section rédigé en
+  proposition (« Ce qu'il fait »).
 - `scripts/install.py` installe et enregistre les hooks distribués, y compris
   par `apply --all` : l'entrée du hook est mergée dans la clé `hooks` de
   `~/.claude/settings.json` ou dans `~/.copilot/hooks/<nom>.json`, après

@@ -56,7 +56,7 @@ n'est un repli.
 - [ ] Phase 7 : rendre le rapport
 
 La phase 6 est une vérification : elle ne passe à `[x]` qu'une fois chaque constat
-confronté à la section « Ce qui ne se signale jamais », le décompte des rejets
+confronté à la section « Exclusions », le décompte des rejets
 étant alors nommé
 (`[x] Phase 6 : écarter les faux positifs — 3 constats retirés sur 17`). Les
 rejets sont énumérés dans le rapport, avec leur motif.
@@ -64,7 +64,7 @@ rejets sont énumérés dans le rapport, avec leur motif.
 L'appelant lit le rapport rendu et non le déroulement du travail : **la liste
 terminée est répétée en tête du rapport final.**
 
-# Quand y recourir
+# Cas d'utilisation
 
 Pour examiner un outil qui vient d'être écrit ou remanié, avant de le livrer ;
 pour réduire le coût d'un outil existant ; pour vérifier qu'un outil qui
@@ -302,7 +302,7 @@ sans jamais manipuler la valeur.
 Dans le rapport, **désigner l'emplacement d'une donnée sensible, jamais sa
 valeur**, même si elle figure en clair dans un fichier lu.
 
-# Ce qui ne se signale jamais
+# Exclusions
 
 - **La duplication entre outils**, quand les conventions du dépôt de l'outil
   imposent qu'il s'installe seul : y recopier une règle partagée ou la logique
@@ -343,8 +343,7 @@ valeur**, même si elle figure en clair dans un fichier lu.
    compris dans les scripts existants dont la sortie est trop abondante.
 5. **Vérifier les données sensibles** (section dédiée), dans le document
    canonique, les fichiers embarqués et le code des scripts.
-6. **Écarter les faux positifs.** Confronter chaque constat à « Ce qui ne se
-   signale jamais » ; retirer ceux qui y tombent et noter leur motif. Ne
+6. **Écarter les faux positifs.** Confronter chaque constat à « Exclusions » ; retirer ceux qui y tombent et noter leur motif. Ne
    passer à la phase 7 qu'une fois tous les constats confrontés.
 7. **Rendre le rapport** selon le template ci-dessous.
 

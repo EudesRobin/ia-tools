@@ -51,14 +51,13 @@ suivis n'est un repli.
 - [ ] Phase 7 : rendre le rapport
 
 La phase 4 est une vérification : elle ne passe à `[x]` qu'une fois chaque constat
-adossé à une ligne réellement lue et confronté à la section « Ce qui ne se
-signale jamais », le décompte des rejets étant alors nommé
+adossé à une ligne réellement lue et confronté à la section « Exclusions », le décompte des rejets étant alors nommé
 (`[x] Phase 4 : écarter les faux positifs — 2 constats retirés sur 14`).
 
 L'appelant lit le rapport rendu et non le déroulement du travail : **la liste
 terminée est répétée en tête du rapport final.**
 
-# Quand y recourir
+# Cas d'utilisation
 
 Pour examiner la structure documentaire d'un projet existant, la réexaminer
 après que la documentation a grossi, ou aider un projet qui n'a presque aucune
@@ -75,7 +74,7 @@ quel projet — service Python, application web, dépôt d'outillage. **Ne jamai
 exiger un outil de compilation, un lanceur de tests ou une convention de nommage
 propres à une stack particulière**, ni dans un constat ni dans une proposition.
 
-# Ce que l'agent examine
+# Critères examinés
 
 ## 1. Point d'entrée
 
@@ -158,7 +157,7 @@ Sans rapport antérieur, le critère est sans objet : le présent rapport le
 mentionne comme non évalué, avec ce motif, dans la rubrique « Projet audité ».
 **Ne jamais fabriquer une comparaison « depuis la dernière fois ».**
 
-# Ce qui ne se signale jamais
+# Exclusions
 
 - **La duplication entre outils**, quand le projet impose qu'un outil — skill,
   agent, hook ou status line — s'installe seul : y répéter mot pour mot une
@@ -191,8 +190,7 @@ mentionne comme non évalué, avec ce motif, dans la rubrique « Projet audité 
    d'entrée — et nommer la recherche effectuée, par exemple
    ``AGENTS.md:1 — harnais — aucun DoD (Grep « DoD|Definition of Done » sur
    **/*.md : aucun résultat) → ajouter un DoD en boucle au point d'entrée``.
-4. **Écarter les faux positifs.** Confronter chaque constat à « Ce qui ne se
-   signale jamais » ; retirer ceux qui en relèvent et noter leur motif. Ne passer
+4. **Écarter les faux positifs.** Confronter chaque constat à « Exclusions » ; retirer ceux qui en relèvent et noter leur motif. Ne passer
    à l'étape 5 qu'une fois tous les constats confrontés.
 5. **Proposer un lot de modifications** pour ce qui se corrige en éditant de la
    documentation : entrée de routage ajoutée ou corrigée, lien de retour ajouté

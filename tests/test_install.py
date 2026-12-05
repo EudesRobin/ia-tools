@@ -457,7 +457,7 @@ class TestHookRegistration(unittest.TestCase):
         return target / ("settings.json" if agent == "claude" else "hooks/read-anchor.json")
 
     def ours(self, entries: list) -> list:
-        # Chemin en barres obliques (Claude Code) ou contre-obliques (Copilot CLI).
+        # Chemin avec des slashs (Claude Code) ou des antislashs (Copilot CLI).
         return [e for e in entries if HOOK_SCRIPT in json.dumps(e).replace("\\\\", "/")]
 
     def test_all_merges_registration(self):

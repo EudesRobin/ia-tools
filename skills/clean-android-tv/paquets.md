@@ -15,7 +15,7 @@ présence.
    - [Exemple : NVIDIA Shield sous Android 11](#exemple--nvidia-shield-sous-android-11)
 3. [Candidats courants — effet à annoncer](#3-candidats-courants--effet-à-annoncer)
 4. [Classer un paquet inconnu](#4-classer-un-paquet-inconnu)
-5. [Ce que la désactivation ne fait pas](#5-ce-que-la-désactivation-ne-fait-pas)
+5. [Limites de la désactivation](#5-limites-de-la-désactivation)
 
 ## 1. Paquets critiques — ne jamais désactiver
 
@@ -171,7 +171,7 @@ Trois particularités du Shield modifient le déroulé :
 Ces paquets se désactivent sans compromettre le démarrage. La seconde colonne
 énonce ce qui doit être annoncé à l'utilisateur avant son accord.
 
-| Paquet | Ce que cela retire |
+| Paquet | Effet du retrait |
 |---|---|
 | `com.google.android.katniss` | Recherche et assistant vocal, bouton micro de la télécommande |
 | `com.google.android.tvrecommendations` | Rangées de recommandations de l'écran d'accueil |
@@ -214,9 +214,9 @@ Un paquet que ces quatre points ne permettent pas de classer est **signalé comm
 inconnu et laissé activé**. La skill ne propose pas de désactiver ce qu'elle n'a
 pas su identifier.
 
-## 5. Ce que la désactivation ne fait pas
+## 5. Limites de la désactivation
 
-- Elle ne libère **pas** d'espace de stockage : le paquet reste sur la partition
+- La désactivation ne libère **pas** d'espace de stockage : le paquet reste sur la partition
   système. Seul l'espace occupé par le cache et les données de l'application se
   récupère, par `pm trim-caches` ou `pm clear`.
 - Elle ne réduit la mémoire occupée que pour les paquets qui s'exécutaient
