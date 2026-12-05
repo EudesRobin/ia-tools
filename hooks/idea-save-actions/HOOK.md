@@ -196,5 +196,5 @@ note.
   le plugin de l'IDE.
 - **Messages sans accents.** Les notes et le message d'erreur du script sont
   sans accents : le script est écrit en ASCII, car PowerShell 5.1 lit un
-  script sans BOM dans la page de codes ANSI du système, laquelle altère les
-  accents d'un fichier UTF-8.
+  script sans BOM selon la page de codes ANSI du système (Windows-1252 sur un
+  Windows en français), ce qui altère les accents d'un fichier UTF-8.
