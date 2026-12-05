@@ -42,6 +42,7 @@ liste y est tenue et cet outil l'affiche ; sinon, elle est écrite dans la
 réponse. Les deux formes se valent.
 
 **Tâches**
+
 - [ ] Phase 1 : confirmer la racine du projet cible
 - [ ] Phase 2 : inventorier les documents et fichiers d'instructions
 - [ ] Phase 3 : évaluer les critères, chaque constat sourcé `fichier:ligne`
@@ -53,8 +54,7 @@ réponse. Les deux formes se valent.
 La phase 4 est une vérification : elle ne passe à `[x]` qu'une fois chaque
 constat adossé à une ligne réellement lue et confronté à la section
 « Exclusions ». La ligne cochée indique alors le nombre de constats retirés
-sur le total examiné
-(`[x] Phase 4 : écarter les faux positifs — 2 constats retirés sur 14`).
+sur le total examiné (`[x] Phase 4 : écarter les faux positifs — 2 constats retirés sur 14`).
 
 L'appelant lit le rapport final, et non le déroulement du travail : **la liste
 terminée est répétée en tête du rapport final.**
@@ -158,8 +158,8 @@ table qui pointent vers des fichiers disparus et les règles dupliquées apparue
 depuis l'audit antérieur.
 
 Sans rapport antérieur, le critère est sans objet : le présent rapport le
-mentionne comme non évalué, avec ce motif, dans la rubrique « Projet audité ».
-**Ne jamais fabriquer une comparaison « depuis la dernière fois ».**
+mentionne comme non évalué, avec ce motif, dans la rubrique « Projet audité ». **Ne jamais fabriquer une comparaison «
+depuis la dernière fois ».**
 
 # Exclusions
 
@@ -286,8 +286,8 @@ lot ci-dessus et la structure de départ, adaptée au projet>
 ```
 
 Gravité : **bloquant** quand une règle impérative est inaccessible à un agent
-depuis le point d'entrée, ou énoncée en deux versions contradictoires ;
-**majeur** pour un DoD absent ou ponctuel, une table de routage absente ou non
+depuis le point d'entrée, ou énoncée en deux versions contradictoires ; **majeur** pour un DoD absent ou ponctuel, une
+table de routage absente ou non
 indexée par intention, une règle dupliquée en termes différents, un lien mort
 dans la chaîne d'instructions ; **mineur** pour le reste — lien de retour
 manquant, document orphelin hors de la chaîne d'instructions, placement

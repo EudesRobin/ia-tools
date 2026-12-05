@@ -14,9 +14,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [ main ]
   pull_request:
-    types: [opened, synchronize, reopened, edited]  # edited : titre ou description modifies
+    types: [ opened, synchronize, reopened, edited ]  # edited : titre ou description modifies
   workflow_dispatch:
 
 permissions:

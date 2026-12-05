@@ -20,13 +20,13 @@ Facturation API :
 Opus (high) │ ctx(42%) - (84k/200k) │ session ($1.23)
 ```
 
-| Segment | Champ du payload | Règle |
-|---|---|---|
-| Modèle | `model.display_name` | à défaut, `model.id` |
-| Effort | `effort.level` | omis si le modèle ne prend pas en charge le niveau d'effort |
+| Segment  | Champ du payload                                                         | Règle                                                                                                                      |
+|----------|--------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|
+| Modèle   | `model.display_name`                                                     | à défaut, `model.id`                                                                                                       |
+| Effort   | `effort.level`                                                           | omis si le modèle ne prend pas en charge le niveau d'effort                                                                |
 | Contexte | `context_window.used_percentage`, `current_usage`, `context_window_size` | tokens = entrée + création de cache + lecture de cache, même formule que `used_percentage` ; `0` avant la première réponse |
-| Quotas | `rate_limits.five_hour`, `rate_limits.seven_day` | affichés si l'un des deux est présent ; une fenêtre absente est omise |
-| Coût | `cost.total_cost_usd` | affiché seulement sans quota et pour un montant non nul |
+| Quotas   | `rate_limits.five_hour`, `rate_limits.seven_day`                         | affichés si l'un des deux est présent ; une fenêtre absente est omise                                                      |
+| Coût     | `cost.total_cost_usd`                                                    | affiché seulement sans quota et pour un montant non nul                                                                    |
 
 Les pourcentages sont colorés : vert sous 50 %, jaune à partir de 50 %, rouge à
 partir de 80 %.
@@ -81,20 +81,20 @@ La status line apparaît au rafraîchissement suivant, sans redémarrage.
 
 Paramètres en tête de `statusline.ps1` :
 
-| Paramètre | Défaut | Effet |
-|---|---|---|
-| `$Couleurs` | `$true` | couleurs ANSI ; désactivées aussi quand la variable d'environnement `NO_COLOR` existe |
-| `$SeuilJaune` | `50` | pourcentage à partir duquel la valeur passe en jaune |
-| `$SeuilRouge` | `80` | pourcentage à partir duquel la valeur passe en rouge |
-| `$Separateur` | ` │ ` | séparateur entre segments |
-| `$Alignement` | `'droite'` | `'droite'` complète la ligne par des espaces à gauche ; `'gauche'` n'ajoute rien |
-| `$MargeDroite` | `7` | colonnes laissées libres à droite : les 6 que Claude Code réserve, plus 1 de marge |
-| `$TailleContexteDefaut` | `200000` | taille de la fenêtre de contexte retenue quand le payload ne la fournit pas |
+| Paramètre               | Défaut     | Effet                                                                                 |
+|-------------------------|------------|---------------------------------------------------------------------------------------|
+| `$Couleurs`             | `$true`    | couleurs ANSI ; désactivées aussi quand la variable d'environnement `NO_COLOR` existe |
+| `$SeuilJaune`           | `50`       | pourcentage à partir duquel la valeur passe en jaune                                  |
+| `$SeuilRouge`           | `80`       | pourcentage à partir duquel la valeur passe en rouge                                  |
+| `$Separateur`           | ` │ `      | séparateur entre segments                                                             |
+| `$Alignement`           | `'droite'` | `'droite'` complète la ligne par des espaces à gauche ; `'gauche'` n'ajoute rien      |
+| `$MargeDroite`          | `7`        | colonnes laissées libres à droite : les 6 que Claude Code réserve, plus 1 de marge    |
+| `$TailleContexteDefaut` | `200000`   | taille de la fenêtre de contexte retenue quand le payload ne la fournit pas           |
 
 ## Limites
 
-- **Claude Code seul.** Copilot CLI dispose de ses propres options intégrées
-  (`/statusline`) ; cette status line ne lui est pas destinée.
+- **Claude Code seul.** Copilot CLI dispose de ses propres options intégrées (`/statusline`) ; cette status line ne lui
+  est pas destinée.
 - **Le coût est une estimation** calculée par Claude Code au prix catalogue ; il
   peut différer de la facture et repart de zéro à chaque `/clear`.
 - **Les quotas n'apparaissent qu'après la première réponse** de la session.

@@ -9,6 +9,7 @@ Code de sortie : 0 si tout passe, 1 sinon.
 """
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -45,9 +46,23 @@ def replace_once(rel: str, before: str, after: str):
     return f
 
 
+# En-tete et separateur du tableau de la carte des dependances dans README.md,
+# cellules alignees ou non.
+DEPS_HEADER_RE = re.compile(r"^\|\s*Outil\s*\|\s*Dépend de\s*\|\s*Pour\s*\|\n\|[-:| ]+\|\n", re.M)
+
+
+def add_dependency_row(row: str):
+    """Ajoute une ligne en tete de la carte des dependances de README.md."""
+    def f(d: Path) -> None:
+        p = d / "README.md"
+        t = p.read_text(encoding="utf-8")
+        m = DEPS_HEADER_RE.search(t)
+        assert m, "en-tete de la carte des dependances absent de README.md"
+        p.write_text(t[:m.end()] + row + t[m.end():], encoding="utf-8")
+    return f
+
+
 # (nom, alteration, fragment attendu dans la sortie)
-# En-tete du tableau de la carte des dependances dans README.md.
-DEPS_HEADER = "| Outil | Dépend de | Pour |\n|---|---|---|\n"
 
 CASES = [
     ("ancre interne morte", append_to("docs/SETUP.md", "\n[x](#nulle-part)\n"), "ancre interne introuvable"),
@@ -105,9 +120,9 @@ CASES = [
     ("fichier non UTF-8", lambda d: (d / "README.md").write_text("# Titre\n", encoding="utf-16"), "illisible en UTF-8"),
     ("dependance non declaree", append_to("skills/setup-harness/SKILL.md", "\nVoir la skill `pull-request`.\n"),
      "'setup-harness' s'appuie sur 'pull-request' sans le declarer"),
-    ("dependance perimee", replace_once("README.md", DEPS_HEADER, DEPS_HEADER + "| [`setup-harness`](./skills/setup-harness/SKILL.md) | `pull-request` | x |\n"),
+    ("dependance perimee", add_dependency_row("| [`setup-harness`](./skills/setup-harness/SKILL.md) | `pull-request` | x |\n"),
      "'setup-harness' -> 'pull-request' declare mais aucune reference"),
-    ("dependance vers un outil inconnu", replace_once("README.md", DEPS_HEADER, DEPS_HEADER + "| [`setup-harness`](./skills/setup-harness/SKILL.md) | `inexistant` | x |\n"),
+    ("dependance vers un outil inconnu", add_dependency_row("| [`setup-harness`](./skills/setup-harness/SKILL.md) | `inexistant` | x |\n"),
      "outil inconnu 'inexistant'"),
 ]
 
@@ -156,8 +171,7 @@ class TestValidate(unittest.TestCase):
         """Une reference a un autre outil, declaree dans la carte, est admise."""
         def declared(d: Path) -> None:
             append_to("skills/setup-harness/SKILL.md", "\nVoir la skill `pull-request`.\n")(d)
-            replace_once("README.md", DEPS_HEADER,
-                         DEPS_HEADER + "| [`setup-harness`](./skills/setup-harness/SKILL.md) | `pull-request` | x |\n")(d)
+            add_dependency_row("| [`setup-harness`](./skills/setup-harness/SKILL.md) | `pull-request` | x |\n")(d)
         r = self.run_validate(declared)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 

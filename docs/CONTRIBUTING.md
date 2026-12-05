@@ -31,8 +31,8 @@ git config core.hooksPath .githooks
   branche d'intégration : toute PR de travail la vise, y compris celles de
   Dependabot et les corrections urgentes. `main` est la branche de publication :
   elle n'avance que par la PR de publication de `develop` vers `main`, mergée
-  par un commit de merge lors de la publication d'une version
-  ([§4.3](#43-procédure)) ; `develop` est conservée. Aucune des deux n'accepte
+  par un commit de merge lors de la publication d'une version ([§4.3](#43-procédure)) ; `develop` est conservée. Aucune
+  des deux n'accepte
   de push direct. Les checks `CI / validation`, `CI / zizmor` et
   `CI / commits` sont requis sur les deux branches, et `CI / source` l'est en
   outre sur `main`, qui refuse ainsi une PR venue d'une autre branche que
@@ -59,12 +59,10 @@ git config core.hooksPath .githooks
   vaut pour toute modification et demeure. Une case conservée n'est cochée que
   si son point a été effectivement vérifié, et une case vide est expliquée dans
   « Détail ». Ce template et les formulaires d'issue de
-  `.github/ISSUE_TEMPLATE/` suivent, comme les documents, le registre
-  ([CONVENTIONS.md](CONVENTIONS.md) §1.9) et le vocabulaire
-  ([VOCABULARY.md](VOCABULARY.md)).
+  `.github/ISSUE_TEMPLATE/` suivent, comme les documents, le registre ([CONVENTIONS.md](CONVENTIONS.md) §1.9) et le
+  vocabulaire ([VOCABULARY.md](VOCABULARY.md)).
 - **Journal des modifications.** Une PR qui modifie un outil ou
-  `scripts/install.py` ajoute une entrée au journal des modifications
-  ([§4.2](#42-journal-des-modifications)).
+  `scripts/install.py` ajoute une entrée au journal des modifications ([§4.2](#42-journal-des-modifications)).
 - **Outil testable localement.** Une skill, un agent, un hook ou une status
   line modifiés sont installés par `scripts/install.py` ([SETUP.md](SETUP.md))
   puis validés par l'utilisateur **avant** tout commit et tout push.
@@ -73,8 +71,8 @@ git config core.hooksPath .githooks
 
 La liste des contrôles de `scripts/validate.py` figure dans son docstring, qui
 fait autorité. Ils sont lancés par trois mécanismes : le hook `validate-tool` en
-fin de tour d'une session ouverte dans le dépôt
-([HOOK.md](../hooks/validate-tool/HOOK.md)), le hook git `pre-commit` à chaque
+fin de tour d'une session ouverte dans le dépôt ([HOOK.md](../hooks/validate-tool/HOOK.md)), le hook git `pre-commit` à
+chaque
 commit, et la CI à chaque push sur `main`, à chaque PR et à la
 demande (`workflow_dispatch`). Un push sur `develop` ne la relance pas : une PR
 vers `develop` doit être à jour avec `develop` avant le merge, et la CI
@@ -86,19 +84,16 @@ La CI (`.github/workflows/validate.yml`) lance en outre :
 - l'analyse de sécurité des workflows par `zizmor` ;
 - sur une PR, le contrôle du message de chaque commit, de
   l'absence d'attribution d'IA dans le titre et la description, et de la
-  présence d'une entrée dans le journal des modifications
-  ([§4.2](#42-journal-des-modifications)) ;
+  présence d'une entrée dans le journal des modifications ([§4.2](#42-journal-des-modifications)) ;
 - sur une PR vers `main`, le contrôle `CI / source` de la branche de la PR,
-  qui doit être `develop` de ce dépôt, et non d'un fork
-  ([§2](#2-commits-et-pull-requests)).
+  qui doit être `develop` de ce dépôt, et non d'un fork ([§2](#2-commits-et-pull-requests)).
 
 Dans la CI, chaque écart relevé par `scripts/validate.py` est
 aussi émis en annotation GitHub, affichée sur le diff de la PR quand l'écart
 cite un fichier ; ceux de `scripts/check_commit_msg.py` le sont dans le résumé
 de l'exécution.
 
-Au push d'un tag de version, le workflow `release` crée la Release GitHub
-([§4.3](#43-procédure)).
+Au push d'un tag de version, le workflow `release` crée la Release GitHub ([§4.3](#43-procédure)).
 
 Rien ne contrôle :
 
@@ -107,8 +102,7 @@ Rien ne contrôle :
 - la qualité d'écriture d'un outil : concision, latitude laissée à l'agent,
   pertinence de la liste de phases d'un outil multi-étapes, délégation des
   étapes déterministes à un script ;
-- le maintien de toute donnée sensible hors du contexte de l'agent
-  ([CONVENTIONS.md](CONVENTIONS.md) §1.3) ;
+- le maintien de toute donnée sensible hors du contexte de l'agent ([CONVENTIONS.md](CONVENTIONS.md) §1.3) ;
 - la cohérence sémantique entre documents ;
 - le respect du DoD des scripts et des workflows : qu'un script modifié a été
   lancé, qu'un contrôle ajouté a été observé en échec, qu'il a été
@@ -132,11 +126,11 @@ préfixe : `1.0.0`, jamais `v1.0.0`. Le numéro à incrémenter se choisit d'apr
 l'ensemble des changements intervenus depuis la version précédente, du point de
 vue de l'utilisateur qui installe les outils :
 
-| Numéro | Incrémenté quand |
-|---|---|
-| `MAJEUR` | Une installation existante exige une action de l'utilisateur : un outil est supprimé ou renommé, ou le comportement d'un outil ou de `scripts/install.py` change de façon incompatible. |
-| `MINEUR` | Un outil est ajouté ; un outil ou `scripts/install.py` acquiert une capacité nouvelle ou voit son comportement modifié, sans incompatibilité ; un outil ou une capacité sont déclarés obsolètes. |
-| `CORRECTIF` | Tout autre changement : correction, documentation, outillage du dépôt. |
+| Numéro      | Incrémenté quand                                                                                                                                                                                 |
+|-------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `MAJEUR`    | Une installation existante exige une action de l'utilisateur : un outil est supprimé ou renommé, ou le comportement d'un outil ou de `scripts/install.py` change de façon incompatible.          |
+| `MINEUR`    | Un outil est ajouté ; un outil ou `scripts/install.py` acquiert une capacité nouvelle ou voit son comportement modifié, sans incompatibilité ; un outil ou une capacité sont déclarés obsolètes. |
+| `CORRECTIF` | Tout autre changement : correction, documentation, outillage du dépôt.                                                                                                                           |
 
 Incrémenter un numéro remet à zéro ceux qui le suivent : `1.4.2` devient
 `1.5.0` ou `2.0.0`.
@@ -151,17 +145,17 @@ ensuite les sections des versions publiées, une par version, au format
 croissant jamais. Les entrées sont rédigées pour qui installe les outils, sous
 les rubriques suivantes, dans cet ordre :
 
-| Rubrique | Contenu | Préfixes de commit |
-|---|---|---|
-| `### 💥 Action requise` | changement incompatible : l'action qu'exige une installation existante (version `MAJEUR`) | — |
-| `### 🚀 Nouveautés` | outil ou capacité ajoutés | `feat` |
-| `### 🔄 Modifications` | comportement d'un outil existant ou de `scripts/install.py` modifié, sans incompatibilité | — |
-| `### ⏳ Obsolescences` | outil ou capacité appelés à être retirés dans une version ultérieure | — |
-| `### 🔥 Suppressions` | outil ou capacité retirés | — |
-| `### 🐛 Corrections` | comportement corrigé | `fix` |
-| `### 🔒 Sécurité` | correctif de sécurité | — |
-| `### 📝 Documentation` | documentation seule | `docs` |
-| `### 🧹 Maintenance` | CI, tests, scripts du dépôt, entretien | `build`, `test`, `chore`, `refactor` |
+| Rubrique                | Contenu                                                                                   | Préfixes de commit                   |
+|-------------------------|-------------------------------------------------------------------------------------------|--------------------------------------|
+| `### 💥 Action requise` | changement incompatible : l'action qu'exige une installation existante (version `MAJEUR`) | —                                    |
+| `### 🚀 Nouveautés`     | outil ou capacité ajoutés                                                                 | `feat`                               |
+| `### 🔄 Modifications`  | comportement d'un outil existant ou de `scripts/install.py` modifié, sans incompatibilité | —                                    |
+| `### ⏳ Obsolescences`  | outil ou capacité appelés à être retirés dans une version ultérieure                      | —                                    |
+| `### 🔥 Suppressions`   | outil ou capacité retirés                                                                 | —                                    |
+| `### 🐛 Corrections`    | comportement corrigé                                                                      | `fix`                                |
+| `### 🔒 Sécurité`       | correctif de sécurité                                                                     | —                                    |
+| `### 📝 Documentation`  | documentation seule                                                                       | `docs`                               |
+| `### 🧹 Maintenance`    | CI, tests, scripts du dépôt, entretien                                                    | `build`, `test`, `chore`, `refactor` |
 
 - **Entrée obligatoire.** Une PR qui modifie `skills/`, `agents/`, `hooks/`,
   `statuslines/` ou `scripts/install.py` ajoute une entrée sous `[Non publié]`.

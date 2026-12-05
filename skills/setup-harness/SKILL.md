@@ -49,6 +49,7 @@ outil l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se
 valent.
 
 **Tâches**
+
 - [ ] Phase 1 : détecter la stack et le fichier cible du projet courant
 - [ ] Phase 2 : proposer le fichier cible et le bloc Harnais rempli
 - [ ] Phase 3 : obtenir l'accord explicite de l'utilisateur
@@ -64,23 +65,22 @@ qu'après relecture du fichier écrit, le résultat étant nommé
 ## Instructions
 
 1. **Détecter la stack et le fichier cible** du projet courant :
-   - retenir d'abord les commandes que le projet déclare lui-même, dans cet
-     ordre : CI (`.github/workflows/`, `.gitlab-ci.yml`…),
-     cibles d'un `Makefile`, `scripts` de `package.json`, `README` ou
-     `CONTRIBUTING` ;
-   - à défaut, les déduire du manifeste (`pyproject.toml`, `Cargo.toml`,
-     `go.mod`, `pom.xml`, `build.gradle`…), en employant le wrapper présent
-     (`gradlew`, `mvnw`) et le gestionnaire de paquets désigné par le
-     lockfile ;
-   - repérer l'information utile par une recherche ciblée (bloc `"scripts"`,
-     `spring-boot-starter`) plutôt que de lire un manifeste en entier ;
-   - plusieurs stacks (front-end et back-end, monorepo) → une ligne par
-     composant sous chaque rubrique du bloc (**Lancer**, **Tester**,
-     **Vérifier**) ;
-   - rien de reconnu → demander à l'utilisateur comment ce projet se lance et
-     se teste ;
-   - déterminer le fichier cible (voir ci-dessus) et y lire toute section
-     `## Harnais` ou section équivalente déjà présente.
+    - retenir d'abord les commandes que le projet déclare lui-même, dans cet
+      ordre : CI (`.github/workflows/`, `.gitlab-ci.yml`…),
+      cibles d'un `Makefile`, `scripts` de `package.json`, `README` ou
+      `CONTRIBUTING` ;
+    - à défaut, les déduire du manifeste (`pyproject.toml`, `Cargo.toml`,
+      `go.mod`, `pom.xml`, `build.gradle`…), en employant le wrapper présent (`gradlew`, `mvnw`) et le gestionnaire de
+      paquets désigné par le
+      lockfile ;
+    - repérer l'information utile par une recherche ciblée (bloc `"scripts"`,
+      `spring-boot-starter`) plutôt que de lire un manifeste en entier ;
+    - plusieurs stacks (front-end et back-end, monorepo) → une ligne par
+      composant sous chaque rubrique du bloc (**Lancer**, **Tester**, **Vérifier**) ;
+    - rien de reconnu → demander à l'utilisateur comment ce projet se lance et
+      se teste ;
+    - déterminer le fichier cible (voir ci-dessus) et y lire toute section
+      `## Harnais` ou section équivalente déjà présente.
 
 2. **Proposer** le fichier cible et un bloc Harnais rempli avec les commandes
    détectées, à partir du template ci-dessous — **impératif** : reproduire sa
@@ -130,10 +130,10 @@ qu'après relecture du fichier écrit, le résultat étant nommé
 
 4. **Écrire** le bloc dans le fichier cible du projet, sans jamais réécrire en
    entier un fichier existant :
-   - Fichier déjà présent → ajouter ou mettre à jour uniquement la section
-     `## Harnais — boucle de vérification`, sans modifier le reste du fichier.
-   - Aucun fichier d'instructions dans le projet → créer celui de l'agent hôte
-     avec uniquement cette section.
+    - Fichier déjà présent → ajouter ou mettre à jour uniquement la section
+      `## Harnais — boucle de vérification`, sans modifier le reste du fichier.
+    - Aucun fichier d'instructions dans le projet → créer celui de l'agent hôte
+      avec uniquement cette section.
 
 5. **Vérifier l'écriture.** Relire le fichier cible : la section
    `## Harnais — boucle de vérification` y figure une seule fois, avec les
@@ -145,8 +145,7 @@ qu'après relecture du fichier écrit, le résultat étant nommé
 
 ## Règles
 
-- Ne jamais écrire dans les instructions globales de l'utilisateur
-  (`{AGENT_DIR}/…`) : le harnais vit dans le projet.
+- Ne jamais écrire dans les instructions globales de l'utilisateur (`{AGENT_DIR}/…`) : le harnais vit dans le projet.
 - Ne rien écrire sans l'accord explicite obtenu en phase 3.
 - Ne modifier que la section `## Harnais — boucle de vérification` du fichier
   cible.

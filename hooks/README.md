@@ -7,10 +7,10 @@ Enregistré dans la table de routage : [DOC_MAP.md](../docs/DOC_MAP.md).
 
 ## Hooks de ce dépôt
 
-| Hook | Portée |
-|---|---|
-| [`read-anchor`](./read-anchor/HOOK.md) | **Distribué.** Restreint la lecture d'un document Markdown à la section que désigne l'ancre d'un lien, sous Claude Code comme sous Copilot CLI. |
-| [`validate-tool`](./validate-tool/HOOK.md) | **Local au dépôt.** Lance `scripts/validate.py` en fin de tour et empêche l'agent de rendre la main tant que le validateur est en échec. |
+| Hook                                       | Portée                                                                                                                                          |
+|--------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`read-anchor`](./read-anchor/HOOK.md)     | **Distribué.** Restreint la lecture d'un document Markdown à la section que désigne l'ancre d'un lien, sous Claude Code comme sous Copilot CLI. |
+| [`validate-tool`](./validate-tool/HOOK.md) | **Local au dépôt.** Lance `scripts/validate.py` en fin de tour et empêche l'agent de rendre la main tant que le validateur est en échec.        |
 
 `read-anchor` est installé et enregistré par `scripts/install.py`, pour chaque
 agent hôte ([SETUP.md](../docs/SETUP.md) §5). Il n'agit que si l'agent transmet
@@ -27,9 +27,8 @@ l'ouverture d'une session dans ce dépôt. La procédure de
 
 ## Ajouter un hook distribué
 
-Un hook destiné à `{AGENT_DIR}` se compose de deux parties : d'une part un
-**script** et son `HOOK.md`, dans un sous-dossier de `hooks/`, d'autre part un
-**enregistrement** propre à chaque agent hôte — clé `hooks` du fichier de
+Un hook destiné à `{AGENT_DIR}` se compose de deux parties : d'une part un **script** et son `HOOK.md`, dans un
+sous-dossier de `hooks/`, d'autre part un **enregistrement** propre à chaque agent hôte — clé `hooks` du fichier de
 paramètres `~/.claude/settings.json` pour Claude Code, fichier d'enregistrement
 dédié `~/.copilot/hooks/<nom>.json` pour Copilot CLI. **Ne jamais écraser
 `~/.claude/settings.json` en bloc** : n'y merger que les entrées de hook

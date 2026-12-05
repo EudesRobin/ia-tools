@@ -40,6 +40,7 @@ liste y est tenue et cet outil l'affiche ; sinon, elle est écrite dans la
 réponse. Les deux formes se valent.
 
 **Tâches**
+
 - [ ] Phase 1 : établir le périmètre et le consigner
 - [ ] Phase 2 : relever les écarts, un par un, sourcés `fichier:ligne`
 - [ ] Phase 3 : écarter les faux positifs et vérifier chaque remplacement
@@ -78,14 +79,13 @@ suivi d'un attribut et « rendre la main » —, « supporter » pour *to suppor
 « adresser » pour *to address*, « délivrer » pour *to deliver*, « initier » pour *to initiate*, « opportunité »
 pour *opportunity*, « basé sur » pour *based on*, « en charge de » pour *in
 charge of*, « échouer par » pour *to fail with*, « casser » pour *to break*,
-« depuis zéro » ou « à partir de zéro » pour *from scratch*, « en ligne » pour
-*inline*, « rompre » une règle pour *to break*, « quoi faire » pour *what to
+« depuis zéro » ou « à partir de zéro » pour *from scratch*, « en ligne » pour *inline*, « rompre » une règle pour *to
+break*, « quoi faire » pour *what to
 do*.
 
 **Anglicismes.** Un terme anglais employé alors que le mot français est
 courant : « contrôle », pas « gate » ; « dérive », pas « drift ». Les termes
-anglais entrés dans l'usage technique ne sont pas des anglicismes à corriger
-(voir plus bas).
+anglais entrés dans l'usage technique ne sont pas des anglicismes à corriger (voir plus bas).
 
 **« la voie » comme traduction passe-partout de *way*.** L'idiome « ouvrir la
 voie » existe ; « voie de réouverture », « cette voie », « la voie adb » n'en
@@ -157,9 +157,8 @@ revient dans plusieurs fichiers, chercher s'il est fixé quelque part — un
 `VOCABULARY.md`, un glossaire, une table de termes retenus. Un terme retenu ne
 se corrige pas ; tout au plus se discute-t-il.
 
-**Les termes anglais entrés dans l'usage technique français** : *hook*, *skill*,
-*front-matter*, *pull request*, *merge*, *shell*, *flag*, *root*, *cache*,
-*swap*, *headless*, *payload*.
+**Les termes anglais entrés dans l'usage technique français** : *hook*, *skill*, *front-matter*, *pull request*,
+*merge*, *shell*, *flag*, *root*, *cache*, *swap*, *headless*, *payload*.
 
 **Plus largement, ne pas imposer de traduction à un terme technique anglais**,
 même quand une traduction française existe : *flag* ne devient ni « drapeau »,
@@ -214,8 +213,8 @@ La liste de tâches terminée, le périmètre, puis quatre sections :
 
 1. **Les écarts**, groupés par fichier et dans l'ordre des lignes. Une entrée,
    un écart — deux fautes sur une même ligne font deux entrées consécutives.
-   Chacune porte : `chemin:ligne`, la citation exacte et courte, le marqueur
-   **faute** ou **retouche**, la nature du problème en une phrase, puis le
+   Chacune porte : `chemin:ligne`, la citation exacte et courte, le marqueur **faute** ou **retouche**, la nature du
+   problème en une phrase, puis le
    remplacement rédigé.
 2. **Le total**, et la liste courte des entrées rejetées en phase 3 avec leur
    motif.

@@ -81,6 +81,7 @@ outil l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se
 valent.
 
 **Tâches**
+
 - [ ] Phase 1 : établir l'état du dépôt et de la PR
 - [ ] Phase 2 : déterminer les conventions applicables
 - [ ] Phase 3 : créer la branche de travail
@@ -108,8 +109,8 @@ nommé (`[x] Phase 7 : vérifier la PR publiée — conforme, <URL>`).
 
 ## Utilisation
 
-L'état du dépôt s'établit par [etat_depot.py](etat_depot.py), script à
-**lancer**, jamais à lire. Il exécute lui-même les commandes git et gh, en
+L'état du dépôt s'établit par [etat_depot.py](etat_depot.py), script à **lancer**, jamais à lire. Il exécute lui-même
+les commandes git et gh, en
 lecture seule, et n'affiche qu'une ligne `clé : valeur` par information.
 
 ```text
@@ -300,8 +301,8 @@ existante : `git push`, puis `gh pr edit <numéro>` avec les mêmes options
 
 Un push refusé parce que la branche distante a avancé → `git pull --rebase`,
 puis présenter le résultat à l'utilisateur avant de pousser à nouveau. Un
-conflit pendant le rebase → relever les fichiers en conflit
-(`git diff --name-only --diff-filter=U`), lancer `git rebase --abort`, puis
+conflit pendant le rebase → relever les fichiers en conflit (`git diff --name-only --diff-filter=U`), lancer
+`git rebase --abort`, puis
 les présenter à l'utilisateur. Ne jamais forcer le push.
 
 ### 7. Vérifier la PR publiée
@@ -350,23 +351,22 @@ Phase de la livraison locale seulement, dans un dépôt sans dépôt distant.
    `git branch -d` refuse de supprimer une branche non mergée : ne pas lui
    substituer `-D`.
 4. Traiter les échecs :
-   - `git switch <base>` refusé → signaler le message et s'arrêter.
-   - `git merge` en échec : le merge reste en cours ; l'annuler par
-     `git merge --abort` avant toute autre commande, puis revenir sur la
-     branche de travail (`git switch <branche>`).
-     - Conflit → relever d'abord les fichiers en conflit
-       (`git diff --name-only --diff-filter=U`), annuler le merge, puis les
-       présenter à l'utilisateur.
-     - Hook git `commit-msg` en échec → lire sa sortie, annuler le merge, corriger
-       `<git_dir>/MERGE_COMMIT_MSG.txt`, puis reprendre l'étape 3.
-     - Hook git `pre-merge-commit` en échec → lire sa sortie, annuler le merge,
-       corriger la cause par un commit sur la branche de travail, puis
-       reprendre cette phase.
-     - Second échec du même hook git → présenter sa sortie à l'utilisateur et
-       s'arrêter.
-   - `git branch -d` refusé → signaler le message ; le merge est acquis.
-5. Indiquer à l'utilisateur le hash et le sujet du commit de merge
-   (`git log -1 --format="%h %s"`).
+    - `git switch <base>` refusé → signaler le message et s'arrêter.
+    - `git merge` en échec : le merge reste en cours ; l'annuler par
+      `git merge --abort` avant toute autre commande, puis revenir sur la
+      branche de travail (`git switch <branche>`).
+        - Conflit → relever d'abord les fichiers en conflit (`git diff --name-only --diff-filter=U`), annuler le merge,
+          puis les
+          présenter à l'utilisateur.
+        - Hook git `commit-msg` en échec → lire sa sortie, annuler le merge, corriger
+          `<git_dir>/MERGE_COMMIT_MSG.txt`, puis reprendre l'étape 3.
+        - Hook git `pre-merge-commit` en échec → lire sa sortie, annuler le merge,
+          corriger la cause par un commit sur la branche de travail, puis
+          reprendre cette phase.
+        - Second échec du même hook git → présenter sa sortie à l'utilisateur et
+          s'arrêter.
+    - `git branch -d` refusé → signaler le message ; le merge est acquis.
+5. Indiquer à l'utilisateur le hash et le sujet du commit de merge (`git log -1 --format="%h %s"`).
 
 ## Règles
 
