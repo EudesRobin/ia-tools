@@ -71,6 +71,10 @@ la numérotation des versions et la liste des rubriques sont décrites dans
   de version), par la nouvelle option `--cleanup` d'`etat_depot.py` et de
   `journal_version.py`, avant de rendre la main. Le post-merge supprime aussi
   les fichiers de travail qu'une livraison antérieure a laissés.
+- `pull-request` : la description d'une PR recense, à la suite des cases de
+  vérification du template, les cas essayés en situation réelle et approuvés
+  par l'utilisateur au cours de la session, même si le template ne les prévoit
+  pas.
 
 ### 🐛 Corrections
 

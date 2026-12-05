@@ -67,7 +67,9 @@ git config core.hooksPath .githooks
   modification qui ne touche aucun workflow ; la case de `scripts/validate.py`
   vaut pour toute modification et demeure. Une case conservée n'est cochée que
   si son point a été effectivement vérifié, et une case vide est expliquée dans
-  « Détail ». Ce template et les formulaires d'issue de
+  « Détail ». La liste « Essais validés » complète les cases : elle recense les
+  cas essayés en situation réelle et approuvés par l'utilisateur, et elle est
+  retirée quand il n'y en a aucun. Ce template et les formulaires d'issue de
   `.github/ISSUE_TEMPLATE/` suivent, comme les documents, le registre ([CONVENTIONS.md §1.9](CONVENTIONS.md#19-registre-de-rédaction)) et le
   vocabulaire ([VOCABULARY.md](VOCABULARY.md#sommaire)).
 - **Journal des modifications.** Une PR qui modifie un outil ou

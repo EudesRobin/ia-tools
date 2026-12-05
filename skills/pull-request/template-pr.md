@@ -18,8 +18,10 @@ commits.
 ## Vérification
 
 - <Commande lancée ou parcours exercé, et résultat observé.>
+- <Cas essayé en situation réelle et approuvé par l'utilisateur : scénario, puis résultat observé.>
 ```
 
 La section « Vérification » ne mentionne que des contrôles effectivement
-réalisés. Aucun contrôle réalisé → écrire « Aucun contrôle réalisé » plutôt que de
+réalisés et des cas essayés en situation réelle puis approuvés par
+l'utilisateur au cours de la session. Aucun contrôle réalisé → écrire « Aucun contrôle réalisé » plutôt que de
 laisser la section vide.
