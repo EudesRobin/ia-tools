@@ -63,6 +63,7 @@ outil de liste de tâches, la liste y est tenue et cet outil l'affiche ; sinon,
 elle est écrite dans la réponse. Les deux formes se valent.
 
 **Tâches**
+
 - [ ] Phase 1 : établir l'état du journal, des tags et l'étape de la publication
 - [ ] Phase 2 : proposer le numéro de version et obtenir l'accord
 - [ ] Phase 3 : clore la version et la livrer (PR, ou merge local)
@@ -158,14 +159,14 @@ Lire aussi les règles de version du projet : fichier d'instructions de l'agent
 hôte, `AGENTS.md`, guide de contribution. Le champ `etape` aiguille la suite ;
 le présenter à l'utilisateur avant d'agir :
 
-| `etape` | Suite |
-|---|---|
-| `nouvelle` | [phase 2](#2-proposer-le-numéro) |
+| `etape`                    | Suite                                                                                                                                                                                                                                                                                                                                                                                |
+|----------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `nouvelle`                 | [phase 2](#2-proposer-le-numéro)                                                                                                                                                                                                                                                                                                                                                     |
 | `attente_merge (X.Y.Z, …)` | la clôture est faite dans la copie de travail mais absente de la branche par défaut distante : vérifier que sa PR est ouverte — à défaut, la livrer à la [phase 3](#3-clore-la-version-et-la-livrer) — puis s'arrêter jusqu'au merge. Sans dépôt distant : la clôture n'est pas encore mergée sur la branche par défaut → la livrer à la [phase 3](#3-clore-la-version-et-la-livrer) |
-| `publication (X.Y.Z, …)` | la clôture est mergée sur la branche d'intégration mais absente de la branche de publication : phases 1 à 3 à `[x]`, reprendre à la [phase 4](#4-ouvrir-la-pr-de-publication) |
-| `tag (X.Y.Z, …)` | phases 1 à 4 à `[x]` — la phase 4 à `[-]` sur une branche unique —, reprendre à la [phase 5](#5-vérifier-la-branche-de-publication-après-le-merge) |
-| `release (<tag>, …)` | phases 1 à 6 à `[x]`, reprendre à la [phase 7](#7-vérifier-la-release) |
-| `rien` | signaler qu'il n'y a rien à publier, et s'arrêter |
+| `publication (X.Y.Z, …)`   | la clôture est mergée sur la branche d'intégration mais absente de la branche de publication : phases 1 à 3 à `[x]`, reprendre à la [phase 4](#4-ouvrir-la-pr-de-publication)                                                                                                                                                                                                        |
+| `tag (X.Y.Z, …)`           | phases 1 à 4 à `[x]` — la phase 4 à `[-]` sur une branche unique —, reprendre à la [phase 5](#5-vérifier-la-branche-de-publication-après-le-merge)                                                                                                                                                                                                                                   |
+| `release (<tag>, …)`       | phases 1 à 6 à `[x]`, reprendre à la [phase 7](#7-vérifier-la-release)                                                                                                                                                                                                                                                                                                               |
+| `rien`                     | signaler qu'il n'y a rien à publier, et s'arrêter                                                                                                                                                                                                                                                                                                                                    |
 
 Relever en outre `distant`, `prefixe_tag`, `proposition`, `rubriques_inconnues`,
 `liens`, `workflow_release`, `fichiers_version`, `base`, `publication` et
@@ -181,15 +182,16 @@ que donne le script ; si elle diffère de celle que donne le script, passer
 `proposition` applique la règle suivante, d'après la rubrique non vide la plus
 forte :
 
-| Rubriques | Incrément |
-|---|---|
-| Removed, Breaking, suppressions, action requise et équivalents | `majeur` |
-| Added, Changed, Deprecated, nouveautés, modifications, obsolescences et équivalents | `mineur` |
-| Fixed, Security, Documentation, Maintenance et équivalents | `correctif` |
+| Rubriques                                                                           | Incrément   |
+|-------------------------------------------------------------------------------------|-------------|
+| Removed, Breaking, suppressions, action requise et équivalents                      | `majeur`    |
+| Added, Changed, Deprecated, nouveautés, modifications, obsolescences et équivalents | `mineur`    |
+| Fixed, Security, Documentation, Maintenance et équivalents                          | `correctif` |
 
 Une règle du projet prévaut sur cette table. `rubriques_inconnues` → classer d'après
 leur contenu les entrées de ces rubriques, écartées du calcul. `prefixe_tag : indetermine`
-→ faire choisir à l'utilisateur la forme du tag, `X.Y.Z` ou `vX.Y.Z`, d'après les usages du projet et le filtre de tag de ses workflows, puis passer
+→ faire choisir à l'utilisateur la forme du tag, `X.Y.Z` ou `vX.Y.Z`, d'après les usages du projet et le filtre de tag
+de ses workflows, puis passer
 `--tag-prefix` à chaque appel suivant du script. Présenter le numéro, son
 motif et le tag qui en découlera, et **obtenir l'accord de l'utilisateur**
 avant toute écriture.
@@ -223,8 +225,8 @@ Phase sans objet quand `publication` est la branche par défaut : elle passe à
 Après le merge de la clôture, relancer `git fetch --tags origin` — sans dépôt
 distant, l'omettre — puis le script : `etape` doit valoir
 `publication (X.Y.Z, …)`. Ouvrir alors la PR de
-la branche d'intégration (`<base>`) vers la branche de publication
-(`<publication>`), sans créer de branche de travail ni de commit. Le titre suit
+la branche d'intégration (`<base>`) vers la branche de publication (`<publication>`), sans créer de branche de travail
+ni de commit. Le titre suit
 la convention du sujet de commit — `chore: version X.Y.Z` à défaut d'une règle
 du projet — ; la description suit les règles de la phase 5 de la skill
 `pull-request` (template du projet, sections conservées, cases cochées

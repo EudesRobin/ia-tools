@@ -31,8 +31,7 @@ applications réellement utilisées : les applications préinstallées inutilis�
 sont désactivées, l'activité en background des applications conservées est
 réduite, et quelques réglages raccourcissent les temps de réponse de
 l'interface. Toutes les
-opérations prescrites ici s'exécutent **sans accès root** et sont
-**réversibles**.
+opérations prescrites ici s'exécutent **sans accès root** et sont **réversibles**.
 
 **Lire au moment voulu**, dans le dossier de la skill : chaque phase cite la
 section de [reference-adb.md](reference-adb.md) qui porte ses commandes, et
@@ -56,6 +55,7 @@ outil de liste de tâches, la liste y est tenue et cet outil l'affiche ; sinon,
 elle est écrite dans la réponse. Les deux formes se valent.
 
 **Tâches**
+
 - [ ] Phase 1 : vérifier les prérequis — adb sur le poste, débogage sur le téléviseur
 - [ ] Phase 2 : connecter le téléviseur et confirmer l'autorisation
 - [ ] Phase 3 : relever l'état initial — modèle, stockage, mémoire, paquets
@@ -73,6 +73,7 @@ résultat étant alors nommé
 Pour le second cas d'usage, la vérification d'une intervention antérieure :
 
 **Tâches**
+
 - [ ] Phase 1 : lire le journal de l'intervention
 - [ ] Phase 2 : reconnecter le téléviseur et confirmer l'autorisation
 - [ ] Phase 3 : comparer paquets, accueil et réglages au journal
@@ -203,8 +204,7 @@ non autorisé, fichier illisible —, à corriger avant de relancer le script.
    appui réel sur la touche HOME, puis désactiver le lanceur d'origine dans un
    groupe isolé. Sur le NVIDIA Shield, les deux dernières étapes s'inversent :
    déclarer l'accueil, désactiver le lanceur d'origine, puis contrôler
-   l'accueil par la touche HOME
-   ([reference-adb.md, § 8](reference-adb.md#8-remplacer-le-lanceur)).
+   l'accueil par la touche HOME ([reference-adb.md, § 8](reference-adb.md#8-remplacer-le-lanceur)).
 7. **Redémarrer et vérifier.** Avertir d'abord que l'accès adb sera perdu s'il
    repose sur `service.adb.tcp.port`, propriété qui ne survit pas au
    redémarrage. Lancer ensuite `adb reboot`, attendre, reconnecter, et contrôler
@@ -212,11 +212,13 @@ non autorisé, fichier illisible —, à corriger avant de relancer le script.
    anomalie → réactiver le dernier groupe depuis le journal et reprendre à la
    phase 5 avec un lot plus étroit. Ne pas enchaîner sur la phase 8 tant que ce
    contrôle n'est pas concluant ([reference-adb.md, § 12](reference-adb.md#12-redémarrage-et-contrôle)).
-8. **Appliquer les derniers leviers, puis refermer l'accès.** Réglages de fluidité, vidage des caches, puis les leviers qui ne
+8. **Appliquer les derniers leviers, puis refermer l'accès.** Réglages de fluidité, vidage des caches, puis les leviers
+   qui ne
    passent pas par la désactivation — activité en background des applications
    conservées, démarrage automatique du lanceur tiers, mise à jour
    automatique du magasin, services de localisation
-   ([reference-adb.md, § 10](reference-adb.md#10-caches-et-réglages-de-fluidité) et [§ 11](reference-adb.md#11-leviers-au-delà-de-la-désactivation)).
+   ([reference-adb.md, § 10](reference-adb.md#10-caches-et-réglages-de-fluidité)
+   et [§ 11](reference-adb.md#11-leviers-au-delà-de-la-désactivation)).
    Un réglage d'activité en background est sans effet sur une application de
    la liste blanche d'économie d'énergie : contrôler l'inscription sur cette
    liste avant de proposer le réglage ; celui-ci n'est acquis qu'une fois son
@@ -279,8 +281,8 @@ Chaque vérification ultérieure ajoute à la fin une section
 Les deux premières colonnes sont lues par `check-plan` : garder les quatre
 colonnes dans cet ordre, le paquet entre accents graves. Exemple d'une ligne :
 
-| Groupe | Paquet | Rôle réel | Effet de la désactivation |
-|---|---|---|---|
+| Groupe          | Paquet                       | Rôle réel                           | Effet de la désactivation                           |
+|-----------------|------------------------------|-------------------------------------|-----------------------------------------------------|
 | Assistant vocal | `com.google.android.katniss` | Recherche et assistant vocal Google | Recherche vocale et bouton micro de la télécommande |
 
 ## Vérification d'une intervention antérieure
@@ -294,7 +296,8 @@ Les commandes et les repères de lecture sont dans
    l'inventaire initial, qu'il est inutile de charger.
 2. **Reconnecter.** Comme à la phase 2 de l'intervention. Un appareil
    `unauthorized` a perdu son autorisation, ou ne l'a jamais reçue ; une expiration du délai de connexion
-   peut signaler un changement d'adresse ([reference-adb.md, § 2](reference-adb.md#2-diagnostiquer-un-échec-de-connexion) et
+   peut signaler un changement d'adresse
+   ([reference-adb.md, § 2](reference-adb.md#2-diagnostiquer-un-échec-de-connexion) et
    [§ 4](reference-adb.md#4-connexion)).
 3. **Comparer au journal.** Lancer `adb_tv.py compare <journal>`, qui confronte
    au journal les paquets désactivés, disparus ou nouveaux, l'accueil, les
@@ -358,10 +361,8 @@ et de sa commande inverse.
   classe au cas par cas et reste activé tant qu'il n'est pas identifié.
 - **Beaucoup de téléviseurs n'exposent pas d'option de débogage réseau.** La
   connexion reste souvent possible ; le câble USB, en revanche, n'est pas un
-  repli
-  ([reference-adb.md, § 1](reference-adb.md#1-activer-le-débogage-sur-le-téléviseur)).
-  Le contournement par un shell local
-  ([§ 3](reference-adb.md#3-mettre-adbd-en-écoute-réseau-depuis-un-shell-local))
+  repli ([reference-adb.md, § 1](reference-adb.md#1-activer-le-débogage-sur-le-téléviseur)).
+  Le contournement par un shell local ([§ 3](reference-adb.md#3-mettre-adbd-en-écoute-réseau-depuis-un-shell-local))
   échoue si ce shell ne tourne pas en UID 2000 ; il reste alors les menus
   du téléviseur.
 - **Hors périmètre** : le root, l'installation d'applications tierces, et toute

@@ -18,6 +18,7 @@ outil l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se
 valent.
 
 **Tâches**
+
 - [ ] Phase 1 : établir l'état des branches mergées et des worktrees
 - [ ] Phase 2 : présenter le plan et obtenir l'accord
 - [ ] Phase 3 : mettre à jour la branche par défaut
@@ -56,14 +57,14 @@ sont pas supprimées. Relever :
   cours d'utilisation.
 - Chaque ligne `mergee : <branche> #<n> head=<etat> … worktree=<chemin>
   etat=<etat>` :
-  - `head=identique` → la branche locale est exactement celle qui a été
-    mergée : elle est supprimable ;
-  - `head=en_retard` → la PR a reçu des commits ajoutés hors du dépôt local,
-    suggestions appliquées sur GitHub par exemple ; aucun commit local n'est
-    perdu, mais la branche n'est supprimée que sur demande explicite ;
-  - `head=divergente commits_locaux=<n>` → la branche porte `<n>` commits
-    absents de la PR mergée (`indetermine` quand le head de la PR n'est pas
-    présent localement) : ne pas la supprimer.
+    - `head=identique` → la branche locale est exactement celle qui a été
+      mergée : elle est supprimable ;
+    - `head=en_retard` → la PR a reçu des commits ajoutés hors du dépôt local,
+      suggestions appliquées sur GitHub par exemple ; aucun commit local n'est
+      perdu, mais la branche n'est supprimée que sur demande explicite ;
+    - `head=divergente commits_locaux=<n>` → la branche porte `<n>` commits
+      absents de la PR mergée (`indetermine` quand le head de la PR n'est pas
+      présent localement) : ne pas la supprimer.
 - `non_mergees` → branches sans PR mergée : n'y pas toucher.
 
 ## 2. Présenter le plan

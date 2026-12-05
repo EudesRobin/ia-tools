@@ -42,6 +42,7 @@ liste y est tenue et cet outil l'affiche ; sinon, elle est écrite dans la
 réponse. Les deux formes se valent.
 
 **Tâches**
+
 - [ ] Phase 1 : confirmer la racine du dépôt cible et relever ses conventions écrites
 - [ ] Phase 2 : inventorier les workflows, la configuration Dependabot, les badges et les scripts PowerShell
 - [ ] Phase 3 : appliquer la grille, chaque constat sourcé `fichier:ligne`
@@ -53,8 +54,7 @@ réponse. Les deux formes se valent.
 La phase 5 est une vérification : elle ne passe à `[x]` qu'une fois chaque
 constat adossé à une ligne réellement lue et confronté à la section
 « Exclusions ». La ligne cochée indique alors le nombre de constats retirés
-sur le total examiné
-(`[x] Phase 5 : écarter les faux positifs — 1 constat retiré sur 9`). Un
+sur le total examiné (`[x] Phase 5 : écarter les faux positifs — 1 constat retiré sur 9`). Un
 constat compté est un écart provisoirement retenu en phase 3 ou 4, non une
 occurrence relevée par une recherche.
 
@@ -87,8 +87,8 @@ requis ou sur la sécurité, **mineur** sinon.
 ## 1. Épinglage des actions
 
 Chaque `uses:` d'une action tierce désigne un SHA de commit complet (40
-caractères hexadécimaux), suivi d'un commentaire portant la version
-(`uses: owner/action@<sha>  # vX.Y.Z`) : un tag peut être déplacé vers un autre
+caractères hexadécimaux), suivi d'un commentaire portant la version (`uses: owner/action@<sha>  # vX.Y.Z`) : un tag peut
+être déplacé vers un autre
 commit. Une action locale (`./…`) ou une image `docker://` épinglée par
 empreinte n'est pas concernée. La correspondance entre le SHA et la version du
 commentaire ne se vérifie pas hors ligne : elle ne donne pas lieu à un
@@ -105,8 +105,7 @@ constat.
 
 ## 3. Injections et identifiants
 
-- `actions/checkout` porte `persist-credentials: false`, sauf motif écrit
-  (job qui pousse).
+- `actions/checkout` porte `persist-credentials: false`, sauf motif écrit (job qui pousse).
 - Aucune expression `${{ … }}` alimentée par l'événement — `github.event.*`,
   `github.head_ref`, entrées de `workflow_dispatch` — n'est insérée dans un
   `run:` ni dans le `script:` d'`actions/github-script` : elle passe par
@@ -285,8 +284,8 @@ elle se reclasse mineure (critère 10).
 # Format du rapport — impératif
 
 Reproduire ce template tel quel ; une rubrique vide est conservée et porte
-« Néant ». Les titres, les rubriques et les libellés fixes du template
-(« Néant », « non vérifié ») restent tels quels ; le contenu se rédige dans la
+« Néant ». Les titres, les rubriques et les libellés fixes du template (« Néant », « non vérifié ») restent tels quels ;
+le contenu se rédige dans la
 langue de la documentation du dépôt. « Faux positifs écartés » ne recueille
 que les constats retirés à la phase 5 ; les points vérifiés conformes vont
 dans « Points conformes », en une ligne chacun.
@@ -327,8 +326,8 @@ dans « Points conformes », en une ligne chacun.
 
 Gravité : **bloquant** pour un secret exposé ou exposable — secret écrit en
 clair, secret affiché, artefact qui le capture, expression de l'événement
-insérée dans un `run:`, `pull_request_target` qui exécute le code proposé ;
-**majeur** pour une action tierce épinglée par tag, un workflow sans bloc
+insérée dans un `run:`, `pull_request_target` qui exécute le code proposé ; **majeur** pour une action tierce épinglée
+par tag, un workflow sans bloc
 `permissions`, une permission élargie sans motif, un checkout qui conserve les
 identifiants sans motif, un check déclaré requis qui n'existe pas, un
 écosystème présent sans Dependabot ; **mineur** pour le reste — commentaire de

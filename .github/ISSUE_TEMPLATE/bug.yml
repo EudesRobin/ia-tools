@@ -1,6 +1,6 @@
 name: Bug
 description: Signaler un outil ou le script d'installation dont le comportement réel diffère de ce qui est attendu, ou un document inexact.
-labels: ["bug"]
+labels: [ "bug" ]
 body:
   - type: markdown
     attributes:

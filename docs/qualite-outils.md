@@ -1,9 +1,9 @@
 # Qualité d'écriture des outils — skills, agents, hooks, status lines
 
-Les règles qui disent si un outil est **bien écrit**, par opposition à
-**correctement structuré**. La structure — arborescence, front-matter, moindre
-privilège, enregistrement — est régie par [CONVENTIONS.md](CONVENTIONS.md), qui
-**prévaut sur ce document en cas de contradiction**. Le §10 recense les écarts
+Les règles qui disent si un outil est **bien écrit**, par opposition à **correctement structuré**. La structure —
+arborescence, front-matter, moindre
+privilège, enregistrement — est régie par [CONVENTIONS.md](CONVENTIONS.md), qui **prévaut sur ce document en cas de
+contradiction**. Le §10 recense les écarts
 connus.
 
 Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
@@ -12,18 +12,18 @@ Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 
 Les sections ne s'appliquent pas toutes aux quatre types d'outil.
 
-| Section | Skill | Agent | Hook | Status line |
-|---|---|---|---|---|
-| §1 Contraintes de chargement | oui | oui | non — `HOOK.md` n'a pas de front-matter | non — `STATUSLINE.md` n'a pas de front-matter |
-| §2 Concision | oui | oui | oui | oui |
-| §3 Découpage | oui | oui | rarement — `HOOK.md` reste court | rarement — `STATUSLINE.md` reste court |
-| §4 Latitude laissée à l'agent | oui | oui | non — le comportement d'un hook est son script | non — le comportement d'une status line est son script |
-| §5 Procédures et suivi de progression | oui | oui | non | non |
-| §6 Règles de contenu | oui | oui | oui | oui |
-| §7 Scripts embarqués | oui | rarement | oui — c'est la section qui le concerne le plus | oui — c'est la section qui la concerne le plus |
-| §8 Références aux outils MCP | oui | oui | non | non |
-| §9 Évaluation | oui | oui | oui | oui |
-| §12 Ensemble d'outils liés | dans un ensemble | dans un ensemble | dans un ensemble | dans un ensemble |
+| Section                               | Skill            | Agent            | Hook                                           | Status line                                            |
+|---------------------------------------|------------------|------------------|------------------------------------------------|--------------------------------------------------------|
+| §1 Contraintes de chargement          | oui              | oui              | non — `HOOK.md` n'a pas de front-matter        | non — `STATUSLINE.md` n'a pas de front-matter          |
+| §2 Concision                          | oui              | oui              | oui                                            | oui                                                    |
+| §3 Découpage                          | oui              | oui              | rarement — `HOOK.md` reste court               | rarement — `STATUSLINE.md` reste court                 |
+| §4 Latitude laissée à l'agent         | oui              | oui              | non — le comportement d'un hook est son script | non — le comportement d'une status line est son script |
+| §5 Procédures et suivi de progression | oui              | oui              | non                                            | non                                                    |
+| §6 Règles de contenu                  | oui              | oui              | oui                                            | oui                                                    |
+| §7 Scripts embarqués                  | oui              | rarement         | oui — c'est la section qui le concerne le plus | oui — c'est la section qui la concerne le plus         |
+| §8 Références aux outils MCP          | oui              | oui              | non                                            | non                                                    |
+| §9 Évaluation                         | oui              | oui              | oui                                            | oui                                                    |
+| §12 Ensemble d'outils liés            | dans un ensemble | dans un ensemble | dans un ensemble                               | dans un ensemble                                       |
 
 ---
 
@@ -87,11 +87,11 @@ n'est pas lu : c'est ce qui rend le découpage gratuit.
 
 Ajuster la précision de l'instruction à la fragilité de la tâche.
 
-| Latitude | Forme | Quand |
-|---|---|---|
-| Large | Prose, points d'attention | Plusieurs approches valables ; la décision dépend du contexte |
-| Moyenne | Template, ou script paramétré | Un pattern est préférable, une part de variation est acceptable |
-| Étroite | Une commande exacte, sans paramètre | L'opération est fragile, la constance est critique, la séquence est fixe |
+| Latitude | Forme                               | Quand                                                                    |
+|----------|-------------------------------------|--------------------------------------------------------------------------|
+| Large    | Prose, points d'attention           | Plusieurs approches valables ; la décision dépend du contexte            |
+| Moyenne  | Template, ou script paramétré       | Un pattern est préférable, une part de variation est acceptable          |
+| Étroite  | Une commande exacte, sans paramètre | L'opération est fragile, la constance est critique, la séquence est fixe |
 
 Une opération fragile appelle « lancer exactement cette commande, sans ajouter
 d'option ». Un examen ouvert appelle une liste de points d'attention, et non un
@@ -149,8 +149,8 @@ ce qui suit.
 **Les deux suivis.** Quand la session expose son propre outil de liste de
 tâches, c'est cet outil qui est employé et qui fait l'affichage ; le bloc
 Markdown ne s'écrit pas en double à côté. Quand aucun outil de ce type n'est
-exposé, le bloc s'écrit dans la réponse. Les deux suivis satisfont le protocole
-**à égalité** : aucun n'est un repli ni un échec, et un outil ne prescrit pas
+exposé, le bloc s'écrit dans la réponse. Les deux suivis satisfont le protocole **à égalité** : aucun n'est un repli ni
+un échec, et un outil ne prescrit pas
 d'en préférer un. Un outil qui nomme le suivi applicable le déduit de ce que la
 session expose réellement, et non d'une hypothèse sur la session.
 
@@ -171,8 +171,8 @@ action au lieu d'être découverte au milieu des étapes. Elle comporte, dans ce
 ordre : la déclaration du nombre de phases, les marqueurs et l'obligation de
 réaffichage, le suivi applicable, la liste `**Tâches**`, puis la phase de
 vérification et ce à quoi elle s'adosse. Le paragraphe d'ouverture suit ce
-template, adapté au nombre de phases et au titre de la section qui les décrit
-(« Procédure » pour un agent, « Instructions » pour une skill) :
+template, adapté au nombre de phases et au titre de la section qui les décrit (« Procédure » pour un agent, «
+Instructions » pour une skill) :
 
 ```markdown
 Cet audit se déroule en sept phases, décrites dans la section « Procédure ».
@@ -197,8 +197,8 @@ retrouve ainsi chaque ligne dans la procédure, qui suit. Les entrées numérot�
 de la procédure s'appellent « phases », dans la liste comme dans le corps de
 l'outil. Un outil qui couvre plusieurs cas d'usage fournit une liste par cas
 suivi ; chaque liste numérote ses lignes « Phase 1 », « Phase 2 »… d'après la
-procédure de son cas, et un renvoi à la phase d'un autre cas nomme ce cas
-(« comme à la phase 2 de l'intervention »). Une ligne cochée, y compris dans un
+procédure de son cas, et un renvoi à la phase d'un autre cas nomme ce cas (« comme à la phase 2 de l'intervention »).
+Une ligne cochée, y compris dans un
 exemple, reprend le libellé entier de sa ligne de liste, suivi de sa
 preuve.
 
@@ -209,8 +209,7 @@ et l'obligation de réaffichage, et fournit sa propre liste de phases sous
 l'en-tête `**Tâches**`. Ne pas nommer l'outil de liste de tâches — écrire « la
 liste de tâches de la session », car le nom change d'un environnement à l'autre.
 Si la session conditionne l'accès à sa liste de tâches au champ `tools` d'un
-agent, inscrire l'outil de liste de tâches dans ce champ
-([CONVENTIONS.md](CONVENTIONS.md) §4.1).
+agent, inscrire l'outil de liste de tâches dans ce champ ([CONVENTIONS.md](CONVENTIONS.md) §4.1).
 
 **Auto-suffisance.** Une skill ou un agent est distribué sans `docs/` et ne peut
 pas renvoyer vers ce document ([CONVENTIONS.md](CONVENTIONS.md) §1.7). Le
@@ -234,8 +233,8 @@ passe ») et le point de retour en cas d'échec (« reprendre à l'étape 2 »).
 - **Ne pas offrir de catalogue d'options.** Donner une valeur par défaut, puis
   nommer l'exception qui la remplace, plutôt que de proposer une liste de
   choix équivalents.
-- **Templates.** Fournir le format de sortie explicitement, et le marquer
-  **impératif** (« reproduire ce template tel quel ») ou **indicatif** (« une
+- **Templates.** Fournir le format de sortie explicitement, et le marquer **impératif** (« reproduire ce template tel
+  quel ») ou **indicatif** (« une
   valeur par défaut raisonnable, à adapter »). Un template non marqué est ambigu.
 - **Exemples.** Quand la qualité de la sortie dépend de la forme, donner des
   couples entrée/sortie concrets. Un exemple transmet la forme visée plus
@@ -295,8 +294,7 @@ MCP peut échouer, en particulier quand plusieurs serveurs MCP sont connectés.
 
 **L'emploi réel prime.** La mise à l'épreuve de référence est l'emploi de
 l'outil installé, sur du travail réel : dans ce dépôt, un outil modifié est
-installé puis validé par l'utilisateur avant tout commit et tout push
-([CONTRIBUTING.md](CONTRIBUTING.md) §2).
+installé puis validé par l'utilisateur avant tout commit et tout push ([CONTRIBUTING.md](CONTRIBUTING.md) §2).
 
 **Les scénarios d'évaluation sont facultatifs** : les suggérer à l'utilisateur
 quand l'outil s'y prête, sans les exiger. Quand ils sont retenus, les
@@ -330,16 +328,16 @@ ci-dessous précise la position de ce dépôt sur les points où il s'en écarte
 en restreint la portée ; c'est [CONVENTIONS.md](CONVENTIONS.md) qui fait
 autorité.
 
-| Règle générale | Position de ce dépôt |
-|---|---|
-| `description` à la troisième personne (« Convertit un document… ») | Ce dépôt écrit les `description` des skills et des agents à l'**infinitif** (« Convertir un document Markdown… »), forme idiomatique en français pour désigner une capacité. `CONVENTIONS.md` §2.1 et §4.1 font autorité |
-| Nom d'outil formé sur un verbe en -ing (`processing-pdfs`) | Ce dépôt emploie le groupe nominal ou le verbe d'action — `clean-android-tv`, `setup-harness` |
-| `allowed-tools` obligatoire | `CONVENTIONS.md` §2.1 le rend facultatif ; le moindre privilège de son §2.2 s'applique dès que le champ est renseigné |
-| Liste de déclencheurs incluant la forme `/nom` | `CONVENTIONS.md` §2.1 exige « À utiliser quand… », formulé avec les mots de l'utilisateur ; la forme `/nom` n'est pas requise |
-| Placeholder de la racine de l'agent hôte, pour un outil installable sous plusieurs environnements | **Reprise.** Les outils sont installés pour Claude Code et Copilot CLI : la racine de l'agent hôte s'écrit `{AGENT_DIR}` (`CONVENTIONS.md` §1.2) |
-| Prose neutre quant à l'agent hôte (« l'agent », jamais « Claude ») | **Reprise**, avec une réserve : `CONVENTIONS.md` §1.9 admet de nommer Claude ou Copilot pour un comportement propre à l'un d'eux |
-| Au moins trois scénarios d'évaluation pour chaque outil | **Non reprise.** Les scénarios sont facultatifs, suggérés à l'utilisateur et jamais exigés ; l'emploi de l'outil installé, validé par l'utilisateur avant tout commit et tout push ([CONTRIBUTING.md](CONTRIBUTING.md) §2), fait foi (§9) |
-| Séparateurs de chemin en `/` sans exception | **Non reprise.** Ce dépôt ne fixe aucune convention de séparateur et n'a aucun script embarqué qui construise un chemin absolu ; la règle serait sans objet |
+| Règle générale                                                                                    | Position de ce dépôt                                                                                                                                                                                                                      |
+|---------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `description` à la troisième personne (« Convertit un document… »)                                | Ce dépôt écrit les `description` des skills et des agents à l'**infinitif** (« Convertir un document Markdown… »), forme idiomatique en français pour désigner une capacité. `CONVENTIONS.md` §2.1 et §4.1 font autorité                  |
+| Nom d'outil formé sur un verbe en -ing (`processing-pdfs`)                                        | Ce dépôt emploie le groupe nominal ou le verbe d'action — `clean-android-tv`, `setup-harness`                                                                                                                                             |
+| `allowed-tools` obligatoire                                                                       | `CONVENTIONS.md` §2.1 le rend facultatif ; le moindre privilège de son §2.2 s'applique dès que le champ est renseigné                                                                                                                     |
+| Liste de déclencheurs incluant la forme `/nom`                                                    | `CONVENTIONS.md` §2.1 exige « À utiliser quand… », formulé avec les mots de l'utilisateur ; la forme `/nom` n'est pas requise                                                                                                             |
+| Placeholder de la racine de l'agent hôte, pour un outil installable sous plusieurs environnements | **Reprise.** Les outils sont installés pour Claude Code et Copilot CLI : la racine de l'agent hôte s'écrit `{AGENT_DIR}` (`CONVENTIONS.md` §1.2)                                                                                          |
+| Prose neutre quant à l'agent hôte (« l'agent », jamais « Claude »)                                | **Reprise**, avec une réserve : `CONVENTIONS.md` §1.9 admet de nommer Claude ou Copilot pour un comportement propre à l'un d'eux                                                                                                          |
+| Au moins trois scénarios d'évaluation pour chaque outil                                           | **Non reprise.** Les scénarios sont facultatifs, suggérés à l'utilisateur et jamais exigés ; l'emploi de l'outil installé, validé par l'utilisateur avant tout commit et tout push ([CONTRIBUTING.md](CONTRIBUTING.md) §2), fait foi (§9) |
+| Séparateurs de chemin en `/` sans exception                                                       | **Non reprise.** Ce dépôt ne fixe aucune convention de séparateur et n'a aucun script embarqué qui construise un chemin absolu ; la règle serait sans objet                                                                               |
 
 ## 11. Checklist
 
@@ -350,13 +348,13 @@ application ne repose que sur la prose de ce document.
 **Qualité de base**
 
 - [ ] **[mécanique]** `name` tient en 64 caractères et n'emploie que des
-      minuscules, des chiffres et des traits d'union.
+  minuscules, des chiffres et des traits d'union.
 - [ ] **[mécanique]** `name` et `description` ne contiennent aucune balise XML.
 - [ ] **[mécanique]** `description` est non vide et tient en 1 024 caractères.
 - [ ] **[mécanique]** Le corps tient en moins de 500 lignes.
 - [ ] `name` ne contient ni `anthropic` ni `claude`.
 - [ ] `description` énonce ce que fait l'outil **et** ses conditions de
-      déclenchement.
+  déclenchement.
 - [ ] Le détail est scindé en fichiers embarqués plutôt que de gonfler le corps.
 - [ ] Les références sont à un seul niveau depuis le document canonique.
 - [ ] Tout fichier de référence de plus de 100 lignes s'ouvre par un sommaire.
@@ -366,18 +364,18 @@ application ne repose que sur la prose de ce document.
 - [ ] La latitude laissée à l'agent correspond à la fragilité de la tâche.
 - [ ] Les procédures sont numérotées et portent une condition de sortie.
 - [ ] **[mécanique]** Un outil multi-étapes porte l'en-tête `**Tâches**` et les
-      quatre marqueurs `[ ]` `[~]` `[x]` `[-]` (§5).
+  quatre marqueurs `[ ]` `[~]` `[x]` `[-]` (§5).
 - [ ] La liste de phases fournie par l'outil correspond réellement à sa
-      procédure, et l'omission du suivi, quand elle a lieu, est délibérée et
-      assumée.
+  procédure, et l'omission du suivi, quand elle a lieu, est délibérée et
+  assumée.
 
 **Scripts embarqués**
 
 - [ ] Les étapes déterministes sont confiées à un script, et l'agent ne garde
-      que ce qui demande un jugement.
+  que ce qui demande un jugement.
 - [ ] Les données sensibles sont lues et employées par un script, sans
-      transiter par le contexte de l'agent ([CONVENTIONS.md](CONVENTIONS.md)
-      §1.3).
+  transiter par le contexte de l'agent ([CONVENTIONS.md](CONVENTIONS.md)
+  §1.3).
 - [ ] Le script traite ses propres cas d'erreur.
 - [ ] Chaque constante est justifiée par un commentaire.
 - [ ] Les dépendances logicielles sont déclarées.
@@ -387,23 +385,23 @@ application ne repose que sur la prose de ce document.
 **Ensemble d'outils liés** (§12, quand l'outil est lié à un autre)
 
 - [ ] Chaque fichier partagé n'est écrit que par un seul outil, et aucune
-      étape n'est orpheline ni décrite des deux côtés de façon divergente.
+  étape n'est orpheline ni décrite des deux côtés de façon divergente.
 - [ ] Quand plusieurs `description` couvrent la même demande, le point
-      d'entrée est désigné : les autres outils le nomment dans leur
-      `description` et portent une consigne de renvoi vers lui.
+  d'entrée est désigné : les autres outils le nomment dans leur
+  `description` et portent une consigne de renvoi vers lui.
 - [ ] Quand une procédure fait intervenir plusieurs outils, elle est suivie dans
-      une seule liste de tâches, et ce qu'un outil transmet au suivant est
-      désigné de la même façon dans les deux outils.
+  une seule liste de tâches, et ce qu'un outil transmet au suivant est
+  désigné de la même façon dans les deux outils.
 - [ ] Chaque outil n'a que les accès que son rôle exige.
 - [ ] Chaque dépendance est déclarée à l'endroit que fixent les conventions
-      du dépôt.
+  du dépôt.
 
 **Mise à l'épreuve**
 
 - [ ] L'outil a été employé sur du travail réel, dans une session neuve, pas
-      seulement sur des cas construits.
+  seulement sur des cas construits.
 - [ ] Si l'outil s'y prête, des scénarios d'évaluation, facultatifs, ont été
-      suggérés à l'utilisateur.
+  suggérés à l'utilisateur.
 
 ## 12. Ensemble d'outils liés
 

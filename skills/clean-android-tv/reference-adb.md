@@ -18,7 +18,7 @@ confié au shell du poste, et PowerShell ne le connaît pas.
 6. [Distinguer un processus résident d'un processus en cache](#6-distinguer-un-processus-résident-dun-processus-en-cache)
 7. [Identifier un paquet inconnu](#7-identifier-un-paquet-inconnu)
 8. [Remplacer le lanceur](#8-remplacer-le-lanceur)
-   - [Touche qu'aucun réglage système ne réaffecte](#touche-quaucun-réglage-système-ne-réaffecte)
+    - [Touche qu'aucun réglage système ne réaffecte](#touche-quaucun-réglage-système-ne-réaffecte)
 9. [Désactiver et restaurer](#9-désactiver-et-restaurer)
 10. [Caches et réglages de fluidité](#10-caches-et-réglages-de-fluidité)
 11. [Leviers au-delà de la désactivation](#11-leviers-au-delà-de-la-désactivation)
@@ -30,8 +30,7 @@ confié au shell du poste, et PowerShell ne le connaît pas.
 Le démon adb est déjà présent dans le système : il suffit de l'activer, sans
 rien installer sur le téléviseur.
 
-1. Paramètres → Préférences de l'appareil → À propos → sélectionner sept fois
-   **Version de build**.
+1. Paramètres → Préférences de l'appareil → À propos → sélectionner sept fois **Version de build**.
 2. Retour → **Options pour les développeurs** → activer **Débogage ADB**.
 3. Activer **Débogage réseau** (**Débogage sans fil** sur Google TV) lorsque
    l'option existe. L'adresse et le port s'affichent.
@@ -54,8 +53,7 @@ port en mode périphérique.
 débogage, puis tester aussitôt la connexion, et revérifier l'état du réglage
 avant de conclure à un échec. Sur le NVIDIA Shield, le débogage réseau est au
 contraire une option de menu persistante : l'accès adb survit au redémarrage,
-mais l'autorisation du poste expire au bout de sept jours sans connexion
-([§4](#4-connexion)).
+mais l'autorisation du poste expire au bout de sept jours sans connexion ([§4](#4-connexion)).
 
 ## 2. Diagnostiquer un échec de connexion
 
@@ -191,8 +189,7 @@ Repères de lecture :
   arrive à compresser des pages pour libérer de la mémoire est un système dont
   la mémoire est saturée. Le swap croît toutefois avec la durée de
   fonctionnement, car le système y range peu à peu les pages inutilisées : deux
-  relevés de swap ne se comparent qu'à durée de fonctionnement voisine
-  (`adb shell uptime`).
+  relevés de swap ne se comparent qu'à durée de fonctionnement voisine (`adb shell uptime`).
 - `procstats` désigne les paquets à examiner en priorité : ceux qui cumulent du
   temps d'exécution sans avoir été ouverts.
 
@@ -296,7 +293,8 @@ relancer ensuite `set-home-activity`.
 ### Touche qu'aucun réglage système ne réaffecte
 
 Quand aucun réglage système ne réaffecte une touche, une application de
-remappage fondée sur le service d'accessibilité rétablit le comportement voulu. Ce contournement a un coût : le service s'intercale en permanence dans la
+remappage fondée sur le service d'accessibilité rétablit le comportement voulu. Ce contournement a un coût : le service
+s'intercale en permanence dans la
 chaîne d'événements de toute l'interface. Le réserver aux touches qu'aucun
 réglage système ne couvre, et vérifier d'abord `set-home-activity`, qui suffit
 dans le cas courant de la touche HOME. Retirer un tel service de la liste des

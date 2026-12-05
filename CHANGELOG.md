@@ -64,6 +64,8 @@ la numérotation des versions et la liste des rubriques sont décrites dans
   titres soulignés et les ancres `<a id="…">`, ignore les titres des blocs de
   code et du front-matter, et calcule comme GitHub l'ancre d'un titre qui
   contient un lien, selon les mêmes règles que le hook `read-anchor`.
+- Documents, outils et workflows reformatés : tableaux alignés, retours à la
+  ligne, espaces des listes YAML ; ni le contenu ni le rendu ne changent.
 
 ## [2.3.0] - 2026-11-22
 
@@ -141,8 +143,8 @@ la numérotation des versions et la liste des rubriques sont décrites dans
 
 ### 🚀 Nouveautés
 
-- `install.py` : l'audit signale les commandes système absentes du PATH
-  (`git`, `gh`, `adb`, `pwsh` ou `powershell`) dont dépendent les outils
+- `install.py` : l'audit signale les commandes système absentes du PATH (`git`, `gh`, `adb`, `pwsh` ou `powershell`)
+  dont dépendent les outils
   examinés, ainsi qu'un historique git indisponible ; il n'installe rien.
 
 ## [1.7.0] - 2026-10-24
@@ -213,8 +215,8 @@ la numérotation des versions et la liste des rubriques sont décrites dans
 
 ### 🚀 Nouveautés
 
-- `pull-request` : post-merge, nettoyage du dépôt local après le merge d'une
-  *pull request* (PR) — retour sur la branche par défaut mise à jour, retrait
+- `pull-request` : post-merge, nettoyage du dépôt local après le merge d'une *pull request* (PR) — retour sur la branche
+  par défaut mise à jour, retrait
   des worktrees et suppression des branches locales mergées, selon un plan
   accepté par l'utilisateur. Une branche n'est supprimée d'office que si son
   head est identique à celui de la PR mergée, ce qui couvre aussi les merges par squash
@@ -438,8 +440,8 @@ la numérotation des versions et la liste des rubriques sont décrites dans
   une *pull request* qui modifie un outil ou `scripts/install.py` doit y
   ajouter une entrée, et le push d'un tag de version crée la Release GitHub avec
   la section de cette version.
-- Identifiants des scripts de `scripts/` en anglais, y compris les options
-  (`--range`, `--require-entry`) et les variables de l'intégration continue ;
+- Identifiants des scripts de `scripts/` en anglais, y compris les options (`--range`, `--require-entry`) et les
+  variables de l'intégration continue ;
   les messages restent en français.
 
 ## [1.2.0] - 2026-10-02

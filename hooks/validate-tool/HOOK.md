@@ -30,12 +30,11 @@ oublier à celui de contrôle qui s'impose.
 - **Il ne boucle pas.** Il bloque au plus trois fois de suite dans un même
   tour (`$MaxBlocages`), puis laisse l'agent rendre la main, avec un
   avertissement, si le validateur reste en échec. Le compteur est propre à la
-  session (`session_id`) et repart de zéro au premier arrêt de chaque tour
-  (`stop_hook_active` faux).
+  session (`session_id`) et repart de zéro au premier arrêt de chaque tour (`stop_hook_active` faux).
   Copilot CLI limite en outre à huit le nombre de blocages consécutifs.
 - **Il ne bloque pas en cas d'anomalie d'environnement.** Si `python` est
-  introuvable dans le PATH, ou si le validateur se termine avec le code 2
-  (dépendance absente, comme `pyyaml`), il le signale et se termine avec un
+  introuvable dans le PATH, ou si le validateur se termine avec le code 2 (dépendance absente, comme `pyyaml`), il le
+  signale et se termine avec un
   code non bloquant : c'est un problème de poste, pas un défaut du travail
   produit.
 - **Il n'emploie pas le code 2.** Bloquant pour Claude Code, ce code n'est
@@ -46,9 +45,9 @@ oublier à celui de contrôle qui s'impose.
 **Ce hook est local au dépôt et n'est pas distribué vers `{AGENT_DIR}`.** Il est
 déjà enregistré dans deux fichiers versionnés, un par agent hôte :
 
-| Agent hôte | Enregistrement |
-|---|---|
-| Claude Code | `.claude/settings.json`, événement `Stop` |
+| Agent hôte  | Enregistrement                                       |
+|-------------|------------------------------------------------------|
+| Claude Code | `.claude/settings.json`, événement `Stop`            |
 | Copilot CLI | `.github/hooks/validate-tool.json`, événement `Stop` |
 
 Rien à installer : il s'active à l'ouverture d'une session dans ce répertoire.

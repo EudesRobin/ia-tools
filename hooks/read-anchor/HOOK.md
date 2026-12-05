@@ -38,10 +38,10 @@ appel.
   JSON sur son entrée standard ; le paramètre `-Agent`, fixé par
   l'enregistrement, désigne l'agent hôte et choisit la sortie :
 
-  | Agent hôte | `-Agent` | Chemin lu dans le payload | Restriction déjà présente | Sortie | Arguments transmis |
-  |---|---|---|---|---|---|
-  | Claude Code | `claude` | `tool_input.file_path` | `tool_input.offset` ou `tool_input.limit` | `hookSpecificOutput.updatedInput` | `file_path` sans l'ancre ; `offset`, première ligne de la section ; `limit`, nombre de lignes de la section |
-  | Copilot CLI | `copilot` | `tool_input.path` | `tool_input.view_range` | `modifiedArgs` | `path` sans l'ancre ; `view_range`, première et dernière ligne de la section |
+  | Agent hôte  | `-Agent`  | Chemin lu dans le payload | Restriction déjà présente                 | Sortie                            | Arguments transmis                                                                                          |
+  |-------------|-----------|---------------------------|-------------------------------------------|-----------------------------------|-------------------------------------------------------------------------------------------------------------|
+  | Claude Code | `claude`  | `tool_input.file_path`    | `tool_input.offset` ou `tool_input.limit` | `hookSpecificOutput.updatedInput` | `file_path` sans l'ancre ; `offset`, première ligne de la section ; `limit`, nombre de lignes de la section |
+  | Copilot CLI | `copilot` | `tool_input.path`         | `tool_input.view_range`                   | `modifiedArgs`                    | `path` sans l'ancre ; `view_range`, première et dernière ligne de la section                                |
 
   Les numéros de ligne commencent à 1. Les autres arguments reçus sont
   conservés : `updatedInput` remplace l'entrée entière de l'outil. Le hook
@@ -59,10 +59,9 @@ appel.
   est écrite sur la sortie d'erreur et la lecture est laissée intacte. Il
   n'émet aucune décision d'autorisation : la lecture suit le circuit
   d'autorisation habituel de l'agent hôte.
-- **Il ne touche pas** à une lecture sans ancre, à une lecture déjà restreinte
-  (`offset`, `limit` ou `view_range` fournis), à un fichier dont le nom contient
-  réellement `#`, à un fichier absent, ni à un fichier autre que Markdown
-  (`.md`, `.markdown`).
+- **Il ne touche pas** à une lecture sans ancre, à une lecture déjà restreinte (`offset`, `limit` ou `view_range`
+  fournis), à un fichier dont le nom contient
+  réellement `#`, à un fichier absent, ni à un fichier autre que Markdown (`.md`, `.markdown`).
 - **Il ne reconnaît pas** un titre souligné sous un élément de liste, une
   citation ou un tableau, ni une ancre définie autrement que par la balise
   `<a>`.
@@ -70,8 +69,8 @@ appel.
 ## Instruction à donner à l'agent
 
 Le hook n'agit que si l'agent transmet l'ancre à l'outil de lecture ; par
-défaut, un agent la retire. Ajouter aux instructions globales de chaque agent hôte
-(`~/.claude/CLAUDE.md`, `~/.copilot/copilot-instructions.md`) une consigne de
+défaut, un agent la retire. Ajouter aux instructions globales de chaque agent hôte (`~/.claude/CLAUDE.md`,
+`~/.copilot/copilot-instructions.md`) une consigne de
 cette forme :
 
 ```markdown
@@ -86,10 +85,10 @@ lecture à cette section.
 Le hook s'installe en deux temps, pour chaque agent hôte : la copie du script,
 puis l'enregistrement du hook.
 
-| Agent hôte | Script | Enregistrement |
-|---|---|---|
-| Claude Code | `~/.claude/hooks/read-anchor/` | entrée `PreToolUse` mergée dans la clé `hooks` de `~/.claude/settings.json` |
-| Copilot CLI | `~/.copilot/hooks/read-anchor/` | fichier dédié `~/.copilot/hooks/read-anchor.json` |
+| Agent hôte  | Script                          | Enregistrement                                                              |
+|-------------|---------------------------------|-----------------------------------------------------------------------------|
+| Claude Code | `~/.claude/hooks/read-anchor/`  | entrée `PreToolUse` mergée dans la clé `hooks` de `~/.claude/settings.json` |
+| Copilot CLI | `~/.copilot/hooks/read-anchor/` | fichier dédié `~/.copilot/hooks/read-anchor.json`                           |
 
 Ne jamais écraser `~/.claude/settings.json` en bloc : n'y merger que l'entrée du
 hook. L'entrée attendue pour Claude Code a la forme suivante :
@@ -130,15 +129,14 @@ forme suivante :
 ```
 
 Pour Claude Code, l'interpréteur est `pwsh` s'il est présent, sinon
-`powershell`, et le chemin s'écrit avec des slashs
-(`C:/chemin/vers/read-anchor.ps1`) : Claude Code passe la commande à Git Bash
+`powershell`, et le chemin s'écrit avec des slashs (`C:/chemin/vers/read-anchor.ps1`) : Claude Code passe la commande à
+Git Bash
 quand Git Bash est installé, et Git Bash traite l'antislash comme un caractère
 d'échappement ; Windows accepte le slash comme séparateur.
 Pour Copilot CLI, qui lance ses hooks par PowerShell, la clé `powershell`
 suffit à lancer le script dans la session PowerShell de l'agent hôte, sans
 démarrer d'interpréteur supplémentaire ; dans cette clé, le chemin s'écrit
-avec des antislashs, séparateur natif de Windows, doublés dans le JSON
-(`C:\\chemin\\vers\\read-anchor.ps1`).
+avec des antislashs, séparateur natif de Windows, doublés dans le JSON (`C:\\chemin\\vers\\read-anchor.ps1`).
 
 ## Configuration
 

@@ -47,6 +47,7 @@ liste y est tenue et cet outil l'affiche ; sinon, elle est écrite dans la
 réponse. Les deux formes se valent.
 
 **Tâches**
+
 - [ ] Phase 1 : identifier l'outil, son type et les conventions de son dépôt
 - [ ] Phase 2 : inventorier le document canonique, les fichiers embarqués et les scripts
 - [ ] Phase 3 : appliquer la grille de qualité, chaque constat sourcé `fichier:ligne`
@@ -57,8 +58,8 @@ réponse. Les deux formes se valent.
 
 La phase 6 est une vérification : elle ne passe à `[x]` qu'une fois chaque
 constat confronté à la section « Exclusions ». La ligne cochée indique alors le
-nombre de constats retirés sur le total examiné
-(`[x] Phase 6 : écarter les faux positifs — 3 constats retirés sur 17`). Les
+nombre de constats retirés sur le total examiné (`[x] Phase 6 : écarter les faux positifs — 3 constats retirés sur 17`).
+Les
 rejets sont énumérés dans le rapport, avec leur motif.
 
 L'appelant lit le rapport final, et non le déroulement du travail : **la liste
@@ -96,18 +97,18 @@ dans le rapport que le validateur fait foi.
 
 ## Portée selon le type d'outil
 
-| Section | Skill | Agent | Hook | Status line |
-|---|---|---|---|---|
-| 1. Contraintes de chargement | oui | oui | non — pas de front-matter | non — pas de front-matter |
-| 2. Concision | oui | oui | oui | oui |
-| 3. Découpage | oui | oui | rarement | rarement |
-| 4. Latitude | oui | oui | non — le comportement d'un hook est son script | non — le comportement d'une status line est son script |
-| 5. Procédures et suivi | oui | oui | non | non |
-| 6. Contenu | oui | oui | oui | oui |
-| 7. Scripts embarqués | oui | rarement | oui — section principale | oui — section principale |
-| 8. Outils MCP | oui | oui | non | non |
-| 9. Évaluation | oui | oui | oui | oui |
-| Cohérence d'un ensemble d'outils liés | en mode multi-outils | en mode multi-outils | en mode multi-outils | en mode multi-outils |
+| Section                               | Skill                | Agent                | Hook                                           | Status line                                            |
+|---------------------------------------|----------------------|----------------------|------------------------------------------------|--------------------------------------------------------|
+| 1. Contraintes de chargement          | oui                  | oui                  | non — pas de front-matter                      | non — pas de front-matter                              |
+| 2. Concision                          | oui                  | oui                  | oui                                            | oui                                                    |
+| 3. Découpage                          | oui                  | oui                  | rarement                                       | rarement                                               |
+| 4. Latitude                           | oui                  | oui                  | non — le comportement d'un hook est son script | non — le comportement d'une status line est son script |
+| 5. Procédures et suivi                | oui                  | oui                  | non                                            | non                                                    |
+| 6. Contenu                            | oui                  | oui                  | oui                                            | oui                                                    |
+| 7. Scripts embarqués                  | oui                  | rarement             | oui — section principale                       | oui — section principale                               |
+| 8. Outils MCP                         | oui                  | oui                  | non                                            | non                                                    |
+| 9. Évaluation                         | oui                  | oui                  | oui                                            | oui                                                    |
+| Cohérence d'un ensemble d'outils liés | en mode multi-outils | en mode multi-outils | en mode multi-outils                           | en mode multi-outils                                   |
 
 Les deux analyses qui suivent la grille — délégation à un script et données
 sensibles — s'appliquent aux quatre types.
@@ -326,8 +327,8 @@ valeur**, même si elle figure en clair dans un fichier lu.
 1. **Identifier.** Établir le chemin de l'outil, son type — skill (dossier avec
    `SKILL.md`), agent (fichier unique à front-matter), hook (dossier avec
    `HOOK.md` et son script), status line (dossier avec `STATUSLINE.md` et son
-   script) — et le dépôt qui le porte. Chercher les conventions de ce dépôt
-   (section dédiée). Ne poser de question que si l'outil visé est réellement
+   script) — et le dépôt qui le porte. Chercher les conventions de ce dépôt (section dédiée). Ne poser de question que
+   si l'outil visé est réellement
    ambigu. Quand l'appelant désigne plusieurs outils, ou que l'outil audité
    est lié à un autre outil du même dépôt (section « Cohérence d'un ensemble
    d'outils liés »), passer en mode multi-outils et identifier chaque outil de

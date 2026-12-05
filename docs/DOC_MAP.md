@@ -15,20 +15,20 @@ qu'elle décrit, pas ici (voir [CONVENTIONS.md](CONVENTIONS.md) §6).
 
 ## Documents par tâche
 
-| Avant de…                                                                         | Lire |
-|-----------------------------------------------------------------------------------|------|
-| Ajouter ou modifier un outil — skill, agent, hook, status line, script embarqué   | [CONVENTIONS.md](CONVENTIONS.md) — **à suivre obligatoirement** |
-| Juger si un outil est *bien écrit* — concision, découpage, latitude laissée à l'agent, suivi de progression, évaluation | [qualite-outils.md](qualite-outils.md) |
-| Rédiger ou reprendre un document, et hésiter sur un terme                         | [VOCABULARY.md](VOCABULARY.md) — **à suivre obligatoirement** |
-| Rédiger un document, quel qu'il soit — niveau de langue, forme des énoncés        | [CONVENTIONS.md](CONVENTIONS.md) §1.9 — **à suivre obligatoirement** |
-| Ajouter ou reprendre un document de fond sous `docs/`                             | [CONVENTIONS.md](CONVENTIONS.md) §6 — **checklist à dérouler** |
-| Ajouter ou modifier un script d'outillage sous `scripts/` ou un test sous `tests/` | [CONVENTIONS.md](CONVENTIONS.md) §7 — **à suivre obligatoirement** |
-| Comprendre les hooks du dépôt, leur enregistrement pour chaque agent hôte, et distinguer un hook distribué d'un hook local au dépôt | [hooks/README.md](../hooks/README.md) |
-| Installer ou mettre à jour les outils vers `{AGENT_DIR}` (Claude Code, Copilot CLI) | [SETUP.md](SETUP.md) — **procédure à suivre** |
-| Committer, ouvrir ou mettre à jour une *pull request*, activer les hooks git      | [CONTRIBUTING.md](CONTRIBUTING.md) — **à suivre obligatoirement** |
-| Savoir ce que contrôlent le validateur, les hooks git et la CI                   | [CONTRIBUTING.md](CONTRIBUTING.md) §3 |
-| Publier une version du dépôt — choisir son numéro, poser son tag                  | [CONTRIBUTING.md](CONTRIBUTING.md) §4 — **procédure à suivre** |
-| Vérifier ou installer un prérequis système (Python, Git, bibliothèques, `adb`, `gh`, `pwsh`) | [PREREQUIS.md](PREREQUIS.md) |
+| Avant de…                                                                                                                           | Lire                                                                 |
+|-------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------|
+| Ajouter ou modifier un outil — skill, agent, hook, status line, script embarqué                                                     | [CONVENTIONS.md](CONVENTIONS.md) — **à suivre obligatoirement**      |
+| Juger si un outil est *bien écrit* — concision, découpage, latitude laissée à l'agent, suivi de progression, évaluation             | [qualite-outils.md](qualite-outils.md)                               |
+| Rédiger ou reprendre un document, et hésiter sur un terme                                                                           | [VOCABULARY.md](VOCABULARY.md) — **à suivre obligatoirement**        |
+| Rédiger un document, quel qu'il soit — niveau de langue, forme des énoncés                                                          | [CONVENTIONS.md](CONVENTIONS.md) §1.9 — **à suivre obligatoirement** |
+| Ajouter ou reprendre un document de fond sous `docs/`                                                                               | [CONVENTIONS.md](CONVENTIONS.md) §6 — **checklist à dérouler**       |
+| Ajouter ou modifier un script d'outillage sous `scripts/` ou un test sous `tests/`                                                  | [CONVENTIONS.md](CONVENTIONS.md) §7 — **à suivre obligatoirement**   |
+| Comprendre les hooks du dépôt, leur enregistrement pour chaque agent hôte, et distinguer un hook distribué d'un hook local au dépôt | [hooks/README.md](../hooks/README.md)                                |
+| Installer ou mettre à jour les outils vers `{AGENT_DIR}` (Claude Code, Copilot CLI)                                                 | [SETUP.md](SETUP.md) — **procédure à suivre**                        |
+| Committer, ouvrir ou mettre à jour une *pull request*, activer les hooks git                                                        | [CONTRIBUTING.md](CONTRIBUTING.md) — **à suivre obligatoirement**    |
+| Savoir ce que contrôlent le validateur, les hooks git et la CI                                                                      | [CONTRIBUTING.md](CONTRIBUTING.md) §3                                |
+| Publier une version du dépôt — choisir son numéro, poser son tag                                                                    | [CONTRIBUTING.md](CONTRIBUTING.md) §4 — **procédure à suivre**       |
+| Vérifier ou installer un prérequis système (Python, Git, bibliothèques, `adb`, `gh`, `pwsh`)                                        | [PREREQUIS.md](PREREQUIS.md)                                         |
 
 Huit lignes portent une règle à appliquer, pas du contexte. La ligne consacrée
 à l'écriture d'un outil est la plus dense : [CONVENTIONS.md](CONVENTIONS.md)
@@ -38,8 +38,8 @@ sur l'accès aux outils, le traitement des secrets et des chemins locaux, ainsi
 que les checklists d'enregistrement. Il prévaut sur tout template par défaut
 avec lequel il entrerait en contradiction.
 
-[qualite-outils.md](qualite-outils.md) se place en dessous : il traite de la
-**qualité** d'un outil — concision, découpage, latitude laissée à l'agent, suivi
+[qualite-outils.md](qualite-outils.md) se place en dessous : il traite de la **qualité** d'un outil — concision,
+découpage, latitude laissée à l'agent, suivi
 de progression — là où `CONVENTIONS.md` traite de sa **structure**. À lire quand
 la question est « cet outil est-il bien écrit ? » et non « où va ce fichier ? ».
 `CONVENTIONS.md` l'emporte sur tout point où les deux divergent ; ces

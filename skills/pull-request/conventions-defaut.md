@@ -11,16 +11,16 @@ globales les remplace, point par point.
 - Le sujet commence par un préfixe de classification suivi de `: `, pris dans
   cette liste et aucune autre :
 
-  | Préfixe | Emploi |
-  |---|---|
-  | `feat` | nouvelle capacité |
-  | `fix` | correction de comportement |
-  | `chore` | entretien |
-  | `docs` | documentation seule |
+  | Préfixe    | Emploi                                          |
+  |------------|-------------------------------------------------|
+  | `feat`     | nouvelle capacité                               |
+  | `fix`      | correction de comportement                      |
+  | `chore`    | entretien                                       |
+  | `docs`     | documentation seule                             |
   | `refactor` | restructuration sans changement de comportement |
-  | `test` | vérifications |
-  | `build` | outillage ou installation |
-  | `revert` | annulation d'un commit |
+  | `test`     | vérifications                                   |
+  | `build`    | outillage ou installation                       |
+  | `revert`   | annulation d'un commit                          |
 
 - Sujet à l'impératif ou nominal, sans point final.
 - Corps facultatif, réservé au « pourquoi » que le sujet ne porte pas ; jamais
@@ -44,8 +44,8 @@ docs: « template » remplace « gabarit »
 ## Merge local
 
 Dans un dépôt sans dépôt distant, la branche de travail se merge sur la branche
-par défaut par un commit de merge, même quand le fast-forward est possible
-(`git merge --no-ff`), puis est supprimée. Le message du commit de merge suit les
+par défaut par un commit de merge, même quand le fast-forward est possible (`git merge --no-ff`), puis est supprimée. Le
+message du commit de merge suit les
 règles du message de commit et résume la branche :
 
 ```text
