@@ -157,6 +157,7 @@ class TestIdeaSaveActions(unittest.TestCase):
         for s in self.servers:
             s.kill()
             s.wait()
+            s.stdout.close()
         self._tmp.cleanup()
 
     def server(self, name: str, **cfg) -> None:
