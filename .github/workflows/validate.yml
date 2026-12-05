@@ -172,8 +172,8 @@ jobs:
       - if: ${{ !cancelled() && needs.changes.outputs.journal_version == 'true' }}
         run: python tests/test_journal_version.py
 
-  # Check requis : passe si aucun job n'est en echec ni annule ; un job saute,
-  # faute de modification de son perimetre, ne le fait pas echouer.
+  # Check requis : passe si aucun job n'est en echec ni annule ; un job non
+  # execute, faute de modification de son perimetre, ne le fait pas echouer.
   validate:
     name: validation
     needs: [ changes, validator, install, scripts, tools ]
