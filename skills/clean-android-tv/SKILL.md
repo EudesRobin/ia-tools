@@ -34,11 +34,12 @@ l'interface. Toutes les
 opérations prescrites ici s'exécutent **sans accès root** et sont **réversibles**.
 
 **Lire au moment voulu**, dans le dossier de la skill : chaque phase cite la
-section de [reference-adb.md](reference-adb.md) qui porte ses commandes, et
-[paquets.md](paquets.md) — classement des applications préinstallées et
+section de [reference-adb.md](reference-adb.md#sommaire) qui porte ses commandes, et
+[paquets.md](paquets.md#sommaire) — classement des applications préinstallées et
 recensement des paquets critiques, auxquels il ne faut jamais toucher — s'ouvre
 avant la phase 5. La vérification d'une intervention antérieure n'emploie que
-les § 2, § 4 et § 13 de reference-adb.md.
+les [§ 2](reference-adb.md#2-diagnostiquer-un-échec-de-connexion), [§ 4](reference-adb.md#4-connexion) et
+[§ 13](reference-adb.md#13-vérification-dune-intervention-antérieure) de reference-adb.md.
 
 ## Suivi de progression — impératif
 
@@ -175,7 +176,7 @@ non autorisé, fichier illisible —, à corriger avant de relancer le script.
    le même template. Ce journal est la garantie de réversibilité : ne pas
    passer à la phase suivante sans qu'il existe.
 5. **Classer et proposer.** Classer chaque paquet selon
-   [paquets.md](paquets.md), et identifier un paquet inconnu par les commandes
+   [paquets.md](paquets.md#sommaire), et identifier un paquet inconnu par les commandes
    du [§ 7](reference-adb.md#7-identifier-un-paquet-inconnu). Écrire le lot
    dans la section `## Lot` du journal selon le
    [template du lot](#template-du-lot--impératif), une ligne par paquet, avec
@@ -355,7 +356,7 @@ et de sa commande inverse.
   stockage saturé ne redevient pas fluide par la désactivation d'applications.
   Le dire, plutôt que de laisser croire à un gain.
 - **Les identifiants de paquets varient** selon le constructeur et la version
-  d'Android. [paquets.md](paquets.md) couvre l'ossature commune à Android TV et
+  d'Android. [paquets.md](paquets.md#2-couche-constructeur) couvre l'ossature commune à Android TV et
   à Google TV, et donne l'exemple d'un téléviseur TCL et celui du NVIDIA Shield
   comme modèles de transposition ; un paquet propre à un autre constructeur se
   classe au cas par cas et reste activé tant qu'il n'est pas identifié.

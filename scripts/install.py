@@ -49,7 +49,7 @@ rien ; une anomalie d'environnement (code 2, pyyaml absent) est signalee sans
 bloquer, l'installation n'exigeant que Python.
 
 Le rendu est la source apres substitution des placeholders {NOM_VARIABLE}
-(docs/SETUP.md section 1). La comparaison normalise les fins de ligne ; l'ecriture
+(docs/SETUP.md#1-agents-h%C3%B4tes-cibles-et-placeholders). La comparaison normalise les fins de ligne ; l'ecriture
 recopie les octets du rendu, ce qui preserve celles de l'arbre de travail.
 
 Un hook distribue (DISTRIBUTED_HOOKS) s'installe en deux temps : copie de son
@@ -77,7 +77,7 @@ alors la status line, sauvegarde settings.json, pose la cle en conservant les
 autres et leur ordre, puis relit le fichier. Un settings.json illisible n'est
 jamais ecrit.
 
-Un outil peut s'appuyer sur un autre outil du depot (CONVENTIONS.md 1.7) :
+Un outil peut s'appuyer sur un autre outil du depot (docs/CONVENTIONS.md#17-auto-suffisance-des-outils) :
 la carte des dependances est le tableau de la section « Dependances entre
 outils » de README.md. --tool installe aussi les dependances declarees des
 outils nommes, de proche en proche.
@@ -95,7 +95,7 @@ n'est examine pour aucun autre agent hote.
 
 Les messages sont volontairement sans accents : ce script s'affiche dans une
 console PowerShell, dont l'encodage par defaut corrompt les caracteres accentues
-(voir docs/PREREQUIS.md, section « Encodage de la console »).
+(voir docs/PREREQUIS.md#encodage-de-la-console).
 
 Usage : python scripts/install.py [audit] [--agent ...] [--scope ...]
                                   [--tool ...] [--target <dossier>] [--json]
@@ -119,7 +119,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# Agents hotes (docs/SETUP.md section 1) : racine {AGENT_DIR} et suffixe du
+# Agents hotes (docs/SETUP.md#1-agents-h%C3%B4tes-cibles-et-placeholders) : racine {AGENT_DIR} et suffixe du
 # fichier d'un agent installe. Copilot CLI n'accepte que <nom>.agent.md.
 AGENTS = {
     "claude": {"root": "~/.claude", "agent_suffix": ".md"},
@@ -127,7 +127,7 @@ AGENTS = {
 }
 DEFAULT_AGENTS = ["claude", "copilot"]
 
-# Perimetres et paires source -> cible (docs/SETUP.md section 1).
+# Perimetres et paires source -> cible (docs/SETUP.md#1-agents-h%C3%B4tes-cibles-et-placeholders).
 # Un dossier source est recopie recursivement sous le dossier cible ; {agent}
 # y designe l'agent hote examine.
 SCOPES = {
@@ -142,7 +142,7 @@ DEFAULT_SCOPES = ["skills", "agents", "hooks", "statusline"]
 # local au depot (hooks/validate-tool/HOOK.md).
 LOCAL_SOURCES = ("hooks/README.md", "hooks/validate-tool")
 
-# Hooks distribues et leur enregistrement (docs/SETUP.md section 5). Tout
+# Hooks distribues et leur enregistrement (docs/SETUP.md#5-hooks). Tout
 # dossier hooks/<nom>/ hors LOCAL_SOURCES y est declare (scripts/validate.py).
 #   script   script PowerShell du dossier, appele avec -Agent <agent hote> ;
 #   event    evenement, au format de Claude Code (PascalCase), que Copilot CLI
@@ -174,7 +174,7 @@ DISTRIBUTED_HOOKS = {
     },
 }
 
-# Carte des dependances entre outils (CONVENTIONS.md 1.7) : tableau place
+# Carte des dependances entre outils (docs/CONVENTIONS.md#17-auto-suffisance-des-outils) : tableau place
 # sous ce titre dans README.md, colonnes Outil | Depend de | Pour.
 README_FILE = ROOT / "README.md"
 DEPENDENCIES_HEADING = "## Dépendances entre outils"
@@ -201,7 +201,7 @@ PREREQUISITE_COMMANDS = {
 SCOPE_AGENTS = {"statusline": {"claude"}}
 
 # Script d'une status line : statuslines/<agent hote>/<nom>/statusline.ps1,
-# enregistre par la cle statusLine de settings.json (docs/SETUP.md section 6).
+# enregistre par la cle statusLine de settings.json (docs/SETUP.md#6-status-lines).
 STATUSLINE_SCRIPT = "statusline.ps1"
 
 # Fichier d'enregistrement d'un hook distribue, relatif a {AGENT_DIR} : cle
@@ -228,7 +228,7 @@ BACKUP_DIR = ".ia-tools-backup"
 EXCLUDED_DIRS = {".idea", "__pycache__", "plugins", ".git", BACKUP_DIR}
 EXCLUDED_NAMES = {"settings.json", "settings.local.json", ".gitignore"}
 
-# Validateur des sources, lance avant tout examen (docs/SETUP.md section 2).
+# Validateur des sources, lance avant tout examen (docs/SETUP.md#2-proc%C3%A9dure-dinstallation).
 VALIDATOR = ROOT / "scripts" / "validate.py"
 
 # Etat d'un outil : celui du plus en retard de ses fichiers. Libelles affiches,
@@ -252,11 +252,11 @@ HISTORY_MAX_REVS = 60
 
 
 def variables(agent: str, target_root: Path, target_given: bool) -> dict[str, str]:
-    """Variables substituees a l'installation (docs/SETUP.md section 1).
+    """Variables substituees a l'installation (docs/SETUP.md#1-agents-h%C3%B4tes-cibles-et-placeholders).
 
     Seule difference legitime entre un fichier du depot et sa cible. Une
     variable ajoutee se declare ici, avec une valeur derivee de l'environnement
-    et jamais un chemin local en dur (CONVENTIONS.md section 1.2).
+    et jamais un chemin local en dur (docs/CONVENTIONS.md#12-aucun-chemin-local-en-dur).
     """
     agent_dir = target_root.as_posix() if target_given else AGENTS[agent]["root"]
     return {"{AGENT_DIR}": agent_dir}

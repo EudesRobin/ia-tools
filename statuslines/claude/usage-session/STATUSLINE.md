@@ -6,6 +6,15 @@ ou, en facturation API, le coût estimé de la session. Le script ne lit que le
 payload JSON que Claude Code lui transmet sur son entrée standard à chaque
 rafraîchissement : il ne fait aucun appel au modèle et ne consomme aucun token.
 
+## Sommaire
+
+| Action                                                    | Section à consulter                                    |
+|-----------------------------------------------------------|--------------------------------------------------------|
+| Comprendre ce qu'affiche la status line et ses exclusions | [Affichage](#affichage)                                |
+| Installer et enregistrer la status line                   | [Installation](#installation) — **procédure à suivre** |
+| Modifier les réglages du script                           | [Configuration](#configuration)                        |
+| Connaître les modes de défaillance                        | [Limites](#limites)                                    |
+
 ## Affichage
 
 Abonnement Pro ou Max :

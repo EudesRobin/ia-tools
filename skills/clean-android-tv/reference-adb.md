@@ -8,22 +8,23 @@ d'`adb shell` : il s'exécute alors sur le téléviseur, qui le fournit, et la
 commande fonctionne quel que soit le shell du poste. Hors des guillemets, il est
 confié au shell du poste, et PowerShell ne le connaît pas.
 
-**Sommaire**
+## Sommaire
 
-1. [Activer le débogage sur le téléviseur](#1-activer-le-débogage-sur-le-téléviseur)
-2. [Diagnostiquer un échec de connexion](#2-diagnostiquer-un-échec-de-connexion)
-3. [Mettre adbd en écoute réseau depuis un shell local](#3-mettre-adbd-en-écoute-réseau-depuis-un-shell-local)
-4. [Connexion](#4-connexion)
-5. [Relevé de l'état initial](#5-relevé-de-létat-initial)
-6. [Distinguer un processus résident d'un processus en cache](#6-distinguer-un-processus-résident-dun-processus-en-cache)
-7. [Identifier un paquet inconnu](#7-identifier-un-paquet-inconnu)
-8. [Remplacer le lanceur](#8-remplacer-le-lanceur)
-    - [Touche qu'aucun réglage système ne réaffecte](#touche-quaucun-réglage-système-ne-réaffecte)
-9. [Désactiver et restaurer](#9-désactiver-et-restaurer)
-10. [Caches et réglages de fluidité](#10-caches-et-réglages-de-fluidité)
-11. [Leviers au-delà de la désactivation](#11-leviers-au-delà-de-la-désactivation)
-12. [Redémarrage et contrôle](#12-redémarrage-et-contrôle)
-13. [Vérification d'une intervention antérieure](#13-vérification-dune-intervention-antérieure)
+| Action                                                   | Section à consulter                                                                             |
+|----------------------------------------------------------|-------------------------------------------------------------------------------------------------|
+| Activer le débogage sur le téléviseur                    | [§1 Activer le débogage](#1-activer-le-débogage-sur-le-téléviseur)                              |
+| Diagnostiquer un échec de connexion                      | [§2 Diagnostiquer un échec de connexion](#2-diagnostiquer-un-échec-de-connexion)                |
+| Mettre adbd en écoute réseau depuis un shell local       | [§3 Écoute réseau depuis un shell local](#3-mettre-adbd-en-écoute-réseau-depuis-un-shell-local) |
+| Se connecter à l'appareil                                | [§4 Connexion](#4-connexion)                                                                    |
+| Relever l'état initial                                   | [§5 Relevé de l'état initial](#5-relevé-de-létat-initial)                                       |
+| Distinguer un processus résident d'un processus en cache | [§6 Processus résident ou en cache](#6-distinguer-un-processus-résident-dun-processus-en-cache) |
+| Identifier un paquet inconnu                             | [§7 Identifier un paquet inconnu](#7-identifier-un-paquet-inconnu)                              |
+| Remplacer le lanceur                                     | [§8 Remplacer le lanceur](#8-remplacer-le-lanceur)                                              |
+| Désactiver et restaurer un paquet                        | [§9 Désactiver et restaurer](#9-désactiver-et-restaurer)                                        |
+| Vider les caches et régler la fluidité                   | [§10 Caches et réglages de fluidité](#10-caches-et-réglages-de-fluidité)                        |
+| Agir sur un paquet critique ou une application conservée | [§11 Leviers au-delà de la désactivation](#11-leviers-au-delà-de-la-désactivation)              |
+| Redémarrer l'appareil et contrôler le résultat           | [§12 Redémarrage et contrôle](#12-redémarrage-et-contrôle)                                      |
+| Vérifier une intervention antérieure                     | [§13 Vérification d'une intervention antérieure](#13-vérification-dune-intervention-antérieure) |
 
 ## 1. Activer le débogage sur le téléviseur
 
@@ -232,6 +233,8 @@ Un lanceur tiers installé ne devient pas l'accueil du système pour autant : le
 lanceur d'origine reste déclaré, la touche HOME continue de l'ouvrir, et il ne
 peut donc pas être désactivé.
 
+### Déclaration du nouvel accueil
+
 ```bash
 adb shell "cmd package query-activities -a android.intent.action.MAIN -c android.intent.category.HOME"
 adb shell "cmd package set-home-activity <PAQUET>/<ACTIVITE>"
@@ -249,7 +252,12 @@ premier plan, et constater le résultat par
 `adb shell "dumpsys window | grep mCurrentFocus"`. Le lanceur d'origine ne se désactive
 qu'une fois ce contrôle concluant.
 
-**Exception : le NVIDIA Shield.** Le système y ignore la préférence d'accueil :
+`com.android.tv.settings/.system.FallbackHome` sert de solution de repli :
+l'appareil ne reste pas sans accueil si le lanceur tiers échoue.
+
+### Exception du NVIDIA Shield
+
+Le système y ignore la préférence d'accueil :
 même avec `mAlways=true` vérifié, la touche HOME et l'intention `MAIN/HOME`
 ouvrent le lanceur d'origine, y compris après un `am force-stop` de celui-ci.
 Seule la désactivation du lanceur d'origine rend la préférence effective.
@@ -259,8 +267,7 @@ HOME ; en cas d'échec, `pm enable` rétablit le lanceur d'origine. Un service
 d'accessibilité installé pour capter la touche HOME devient alors superflu et se
 retire comme l'indique [Touche qu'aucun réglage système ne réaffecte](#touche-quaucun-réglage-système-ne-réaffecte).
 
-`com.android.tv.settings/.system.FallbackHome` sert de solution de repli :
-l'appareil ne reste pas sans accueil si le lanceur tiers échoue.
+### Démarrage automatique des lanceurs
 
 **Couper le démarrage automatique propre au lanceur tiers.** Un lanceur tiers
 installé avant d'être déclaré accueil propose souvent de se lancer lui-même au
@@ -358,6 +365,8 @@ se fait par `settings delete global <CLE>`.
 des paquets critiques, ou sur des applications que l'utilisateur emploie et qui
 ne peuvent donc pas être désactivées.
 
+### Liste blanche d'économie d'énergie
+
 **Couper l'activité en background d'une application conservée.** L'état `svc`
 dans `dumpsys activity oom` signale un service permanent. Contrôler d'abord que
 l'application ne figure pas sur la liste blanche d'économie d'énergie :
@@ -380,6 +389,8 @@ de Netflix sur le NVIDIA Shield et sur un téléviseur TCL (exemples de
 inscrite, ne pas proposer ces réglages : annoncer la limite à l'utilisateur et
 lui présenter les leviers restants, décrits plus bas — l'état « arrêté », s'il
 tient au redémarrage, et la désactivation du paquet.
+
+### Réglage `RUN_IN_BACKGROUND`
 
 Pour une application absente de la liste blanche, le réglage
 `RUN_IN_BACKGROUND` ne prend effet sur le processus en cours qu'après un arrêt
@@ -416,6 +427,8 @@ majeure partie des 24 heures, signale un réglage sans effet. Le consigner comme
 tel, sans annoncer de gain. Il ne reste alors à l'UID `shell` que l'état
 « arrêté » et la désactivation du paquet entier.
 
+### État « arrêté »
+
 **L'état « arrêté » survit en général au redémarrage, jamais à l'ouverture de
 l'application.** `am force-stop` place le paquet dans l'état `stopped=true`,
 conservé au redémarrage : l'application ne reçoit plus `BOOT_COMPLETED`, et ses
@@ -435,6 +448,8 @@ Netflix est relancé malgré `stopped=true`, très probablement par un service d
 constructeur.
 Avant de présenter ce levier, vérifier par un redémarrage que l'état est
 toujours `stopped=true` et qu'aucun processus de l'application ne tourne.
+
+### Composants et récepteurs
 
 **Désactiver un composant plutôt qu'un paquet : généralement refusé.**
 
@@ -460,6 +475,8 @@ visent ces récepteurs — ce que fait le groupe du lanceur — suffit à rendre
 récepteurs inertes. Le `TvProvider` reste alimenté, et c'est souhaitable : un
 lanceur tiers y puise ses propres rangées. Couper ce mécanisme retirerait une
 fonctionnalité, non une charge.
+
+### Services, magasin et démarrage
 
 **Services de localisation.** Sans objet sur un téléviseur fixe, et source de
 réveils périodiques :

@@ -151,7 +151,7 @@ Hors de la clé `hooks`, le script n'écrit dans `~/.claude/settings.json` que l
 clé `statusLine`, et seulement après confirmation par l'utilisateur de
 l'identifiant proposé : une status line copiée par `apply --all` reste inactive
 tant que cette clé n'est pas enregistrée ([ci-dessous](#activer-une-status-line)).
-Procédure détaillée : [SETUP.md](./docs/SETUP.md).
+Procédure détaillée : [SETUP.md](./docs/SETUP.md#2-procédure-dinstallation).
 
 Sans le script, un outil s'installe par simple copie, avec les outils dont il
 dépend ([carte](#dépendances-entre-outils)) : le dossier
@@ -231,7 +231,7 @@ commande d'installation de chacun.
 
 Les instructions du dépôt sont dans [AGENTS.md](./AGENTS.md). Les règles
 d'écriture des outils sont dans [CONVENTIONS.md](./docs/CONVENTIONS.md) ;
-[DOC_MAP.md](./docs/DOC_MAP.md) rattache chaque tâche au document qui la régit.
+[DOC_MAP.md](./docs/DOC_MAP.md) rattache chaque tâche à la section qui la régit.
 Branche protégée, commits, *pull requests*, contrôles automatiques et
 publication des versions : [CONTRIBUTING.md](./docs/CONTRIBUTING.md). Activer
 une fois par clone les hooks git, qui refusent un commit tant que le validateur

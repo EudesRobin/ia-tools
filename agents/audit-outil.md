@@ -89,7 +89,7 @@ règles prévalent sur la grille ci-dessous** là où elles divergent ; un écar
 le dépôt déclare et assume n'est pas un défaut. Quand le dépôt ne contient aucune
 règle de ce type, la grille s'applique seule.
 
-Quand le dépôt comporte un validateur, les contraintes mécaniques (§1 et longueur
+Quand le dépôt comporte un validateur, les contraintes mécaniques ([§1](#1-contraintes-de-chargement) et longueur
 du corps) y sont contrôlées : les vérifier tout de même par lecture, et indiquer
 dans le rapport que le validateur fait foi.
 

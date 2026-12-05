@@ -38,7 +38,7 @@ HERE = Path(__file__).resolve().parent
 PAQUETS_MD = HERE / "paquets.md"
 
 # Ports sondes : 5555 pour adbd en TCP, 6466 et 6467 pour le service de
-# telecommande Android TV (reference-adb.md, section 2).
+# telecommande Android TV (reference-adb.md#2-diagnostiquer-un-%C3%A9chec-de-connexion).
 PROBE_PORTS = (5555, 6466, 6467)
 # 3 s : Windows ne signale un refus qu'apres deux nouvelles tentatives, soit
 # environ 2 s ; en deca, un refus serait pris pour une expiration. Les ports
@@ -364,10 +364,10 @@ def cmd_probe(args) -> int:
     state = results[adb_port]
     if state == "refus":
         print("=> l'hote repond mais adbd n'ecoute pas en TCP : reseau et VPN hors de cause"
-              " (reference-adb.md, section 3)")
+              " (reference-adb.md#3-mettre-adbd-en-%C3%A9coute-r%C3%A9seau-depuis-un-shell-local)")
     elif state == "expiration":
         print("=> l'hote ne repond pas : adresse erronee ou changee, segment distinct ou filtrage"
-              " (arp -a, reference-adb.md, section 2)")
+              " (arp -a, reference-adb.md#2-diagnostiquer-un-%C3%A9chec-de-connexion)")
     if any(results.get(p) == "ouvert" for p in args.ports[1:]):
         print("=> service de telecommande present : un appareil Android TV repond a cette adresse")
     return EXIT_OK if state == "ouvert" else EXIT_GAP

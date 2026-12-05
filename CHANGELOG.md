@@ -67,8 +67,28 @@ la numérotation des versions et la liste des rubriques sont décrites dans
   description de la PR quand le template ou les conventions du projet
   prévoient ce retrait.
 
+### 📝 Documentation
+
+- Renvois à une section écrits en liens vers son ancre, que le hook
+  `read-anchor` sait lire, dans les documents comme dans les outils
+  `clean-android-tv`, `audit-outil`, `read-anchor`, `idea-save-actions` et
+  `usage-session` : `reference-adb.md`, `paquets.md`, les `HOOK.md` et
+  `STATUSLINE.md` de plus de 100 lignes s'ouvrent sur un sommaire, et les
+  sections longues de `reference-adb.md` sont découpées en sous-sections. Les
+  scripts et les workflows renvoient à une section par `chemin.md#ancre`.
+- `read-anchor` : la consigne à donner à l'agent couvre aussi le lien vers une
+  section du même document (`#section`), dont l'agent complète la cible par le
+  chemin du document ; le hook ne traite pas un lien sans nom de fichier.
+
 ### 🧹 Maintenance
 
+- `scripts/validate.py` refuse un renvoi à une section qui n'est pas un lien
+  vers son ancre, un fichier Markdown de plus de 100 lignes lu à la demande
+  sans sommaire complet, à l'exception d'une procédure lue d'un bloc, et, dans un script ou un
+  workflow, un renvoi à une section sans
+  ancre ou vers une ancre introuvable. La table de routage et les sommaires
+  suivent un même modèle à deux colonnes, « Action » et « Section à
+  consulter ».
 - CI lancée au push sur `main`, et non plus sur `develop` :
   une PR vers `develop`, à jour avec `develop` avant son merge, est déjà
   contrôlée.

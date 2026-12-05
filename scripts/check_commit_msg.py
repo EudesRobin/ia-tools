@@ -2,7 +2,7 @@
 """Controle d'un message de commit, appele par le hook git commit-msg
 (.githooks/commit-msg). Outillage du depot, jamais installe.
 
-Verifie (CONVENTIONS.md section 1.5 et regles de style des commits) :
+Verifie (docs/CONVENTIONS.md#15-aucune-attribution-doutil-dia et regles de style des commits) :
   - le sujet commence par un prefixe admis suivi de ': ' ;
   - le sujet ne se termine pas par un point ;
   - le message compte au plus 50 mots, sujet et corps compris ;
@@ -69,7 +69,7 @@ def issues(message: str) -> list[str]:
     if words > MAX_WORDS:
         out.append(f"{words} mots, maximum {MAX_WORDS} (sujet et corps compris)")
     if ATTRIBUTION_RE.search(message):
-        out.append("attribution d'outil d'IA interdite (CONVENTIONS.md section 1.5)")
+        out.append("attribution d'outil d'IA interdite (docs/CONVENTIONS.md#15-aucune-attribution-doutil-dia)")
     return out
 
 
@@ -93,7 +93,7 @@ def pr_issues() -> list[str]:
     out = []
     for name, label in (("PR_TITLE", "titre"), ("PR_BODY", "description")):
         if ATTRIBUTION_RE.search(os.environ.get(name, "")):
-            out.append(f"{label} de la pull request : attribution d'outil d'IA interdite (CONVENTIONS.md section 1.5)")
+            out.append(f"{label} de la pull request : attribution d'outil d'IA interdite (docs/CONVENTIONS.md#15-aucune-attribution-doutil-dia)")
     return out
 
 

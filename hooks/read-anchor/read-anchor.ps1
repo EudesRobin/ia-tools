@@ -1,6 +1,6 @@
 <#
     Hook PreToolUse (alias Read) - lit la seule section d'un document Markdown
-    designee par l'ancre d'un lien : chemin.md#section.
+    designee par l'ancre d'un lien : <chemin>.md#<section>.
 
     L'agent passe a l'outil de lecture le chemin avec son ancre. Le hook retire
     l'ancre, cherche le titre correspondant et restreint la lecture aux lignes
@@ -20,7 +20,7 @@
     Lus aussi : cwd (chemin relatif), toolArgs (format natif de Copilot CLI).
 
     Hook distribue : il ne bloque jamais. Code 0 en toutes circonstances, erreurs
-    sur la sortie d'erreur (CONVENTIONS.md section 3.2). Compatible PowerShell 5.1
+    sur la sortie d'erreur (docs/CONVENTIONS.md#32-conventions-de-script). Compatible PowerShell 5.1
     et 7 ; fichier en ASCII. Messages sans accents : ils transitent par la
     console.
 #>

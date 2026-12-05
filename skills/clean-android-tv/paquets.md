@@ -5,17 +5,15 @@ varient selon le constructeur et la version d'Android : confirmer chaque paquet
 sur l'appareil par `pm list packages -e` avant d'agir, sans jamais présumer sa
 présence.
 
-**Sommaire**
+## Sommaire
 
-1. [Paquets critiques — ne jamais désactiver](#1-paquets-critiques--ne-jamais-désactiver)
-2. [Couche constructeur](#2-couche-constructeur)
-    - [Exemple : téléviseur TCL sous Android 8](#exemple--téléviseur-tcl-sous-android-8)
-    - [Vérificateur de mises à jour du constructeur](#vérificateur-de-mises-à-jour-du-constructeur)
-    - [Paquets restés sous un nom de développement](#paquets-restés-sous-un-nom-de-développement)
-    - [Exemple : NVIDIA Shield sous Android 11](#exemple--nvidia-shield-sous-android-11)
-3. [Candidats courants — effet à annoncer](#3-candidats-courants--effet-à-annoncer)
-4. [Classer un paquet inconnu](#4-classer-un-paquet-inconnu)
-5. [Limites de la désactivation](#5-limites-de-la-désactivation)
+| Action                                            | Section à consulter                                                |
+|---------------------------------------------------|--------------------------------------------------------------------|
+| Repérer les paquets à ne jamais désactiver        | [§1 Paquets critiques](#1-paquets-critiques--ne-jamais-désactiver) |
+| Classer un paquet de la couche constructeur       | [§2 Couche constructeur](#2-couche-constructeur)                   |
+| Annoncer l'effet du retrait d'un candidat courant | [§3 Candidats courants](#3-candidats-courants--effet-à-annoncer)   |
+| Classer un paquet inconnu                         | [§4 Classer un paquet inconnu](#4-classer-un-paquet-inconnu)       |
+| Connaître les limites de la désactivation         | [§5 Limites de la désactivation](#5-limites-de-la-désactivation)   |
 
 ## 1. Paquets critiques — ne jamais désactiver
 

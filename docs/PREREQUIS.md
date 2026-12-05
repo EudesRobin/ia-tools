@@ -1,7 +1,7 @@
 # PREREQUIS — outils système (hors agents hôtes)
 
 Outils **système** supposés présents par certaines skills, par la status line
-`usage-session` et par l'outillage du dépôt. Distincts des outils installés (voir [SETUP.md](SETUP.md)) : ce sont des
+`usage-session` et par l'outillage du dépôt. Distincts des outils installés (voir [SETUP.md](SETUP.md#sommaire)) : ce sont des
 binaires ou des paquets système, pas
 des fichiers copiés vers `{AGENT_DIR}`.
 
@@ -16,6 +16,15 @@ de l'utilisateur.
 
 Commandes ci-dessous pour **Windows** (`winget`, PowerShell). Adapter le
 gestionnaire de paquets sur un autre système.
+
+## Sommaire
+
+| Action                                                   | Section à consulter                               |
+|----------------------------------------------------------|---------------------------------------------------|
+| Repérer les prérequis de chaque outil                    | [Récapitulatif](#récapitulatif)                   |
+| Vérifier les prérequis, puis installer ceux qui manquent | [Procédure](#procédure) — **procédure à suivre**  |
+| Installer un prérequis donné                             | [Détails](#détails)                               |
+| Corriger les accents d'une sortie Python dans la console | [Encodage de la console](#encodage-de-la-console) |
 
 ## Récapitulatif
 
@@ -110,7 +119,7 @@ s'exécute sous PowerShell 7 ou sous PowerShell 5.1, intégré à Windows :
 ### IDE JetBrains
 
 Requis par le seul hook optionnel
-[`idea-save-actions`](../hooks/idea-save-actions/HOOK.md) : un IDE JetBrains
+[`idea-save-actions`](../hooks/idea-save-actions/HOOK.md#installation) : un IDE JetBrains
 de build 263 ou ultérieur (IntelliJ IDEA 2026.3, par exemple), dont le serveur
 MCP intégré est activé, et le plugin compagnon compilé depuis
 `ide-plugins/idea-save-actions/` par `gradlew buildPlugin`, qui exige un JDK 25
