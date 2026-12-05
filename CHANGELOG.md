@@ -10,6 +10,18 @@ la numérotation des versions et la liste des rubriques sont décrites dans
 
 ### 🚀 Nouveautés
 
+- Hook optionnel `idea-save-actions`, pour Claude Code et Copilot CLI : avant un
+  commit git lancé par l'agent, l'IDE JetBrains qui a le projet ouvert applique
+  ses *Actions on Save* aux fichiers du commit, qui sont remis dans l'index. Le
+  hook joint l'IDE par son serveur MCP intégré, sans port supposé, et ne
+  sollicite que l'instance dont un projet ouvert contient le dépôt ; sans IDE
+  joignable, une note s'ajoute à la session et le commit suit son cours. Le
+  hook suppose le plugin compagnon `ide-plugins/idea-save-actions/`, à compiler et à
+  installer dans l'IDE.
+- `scripts/install.py` : un hook déclaré optionnel n'est installé que sur
+  demande explicite (`apply --confirm <id>`, ou `apply --all --tool <nom>`) ;
+  l'audit le signale à part, sans le compter comme une anomalie, et une fois installé il est mis à
+  jour comme tout autre outil.
 - Hook `read-anchor`, pour Claude Code et Copilot CLI : la lecture d'un document
   par un lien vers une section (`fichier.md#section`) est restreinte à cette
   section, sous-sections comprises ; une ancre introuvable laisse lire le

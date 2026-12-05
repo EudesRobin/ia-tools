@@ -165,6 +165,7 @@ par l'enregistrement et choisit la forme de la sortie.
 - **Message d'erreur sans accents.** Les documents, les chemins et les ancres
   sont traités en UTF-8, accents compris. Le seul message du script, écrit sur la
   sortie d'erreur quand une exception survient (`read-anchor : <cause> ;
-  lecture laissee intacte.`), est sans accents : le script est enregistré en
-  ASCII, car PowerShell 5.1 lit un script sans BOM dans la page de codes ANSI
-  du système, laquelle altère les accents d'un fichier UTF-8.
+  lecture laissee intacte.`), est sans accents : le script est écrit en
+  ASCII, car PowerShell 5.1 lit un script sans BOM selon la page de codes ANSI
+  du système (Windows-1252 sur un Windows en français), ce qui altère les
+  accents d'un fichier UTF-8.

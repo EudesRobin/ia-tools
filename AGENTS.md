@@ -36,7 +36,8 @@ conduit en trois temps :
    demande qui prescrit déjà `apply --all` vaut accord ; `--all` enregistre
    aussi les hooks distribués, en mergeant leur seule entrée ; la clé
    `statusLine`, que `--all` n'écrit jamais, exige en outre l'accord explicite
-   de l'utilisateur sur son identifiant ;
+   de l'utilisateur sur son identifiant ; il en va de même d'un hook
+   optionnel non installé, que `--all` ignore ;
 3. lancer la commande `apply` qu'indique le résumé, ou `apply --confirm` avec
    les identifiants retenus.
 

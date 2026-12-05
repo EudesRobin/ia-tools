@@ -61,6 +61,13 @@ cle ou entree est conservee dans son ordre, puis le fichier est relu. Un
 fichier illisible n'est jamais ecrit. Les sources de LOCAL_SOURCES, dont le
 hook validate-tool, ne sont jamais distribuees.
 
+Un hook distribue optionnel (cle optional de DISTRIBUTED_HOOKS) ne s'installe
+que sur demande explicite : tant que ni ses fichiers ni son enregistrement ne
+sont presents chez un agent hote, l'audit le signale dans une section a part,
+a l'etat optionnel, qui n'est pas une anomalie ; --all l'ignore, sauf s'il est
+nomme par --tool, et 'apply --confirm <id>' l'installe et l'enregistre. Une
+fois installe, il est examine et mis a jour comme tout autre outil.
+
 Garde-fou non negociable : hors de la cle hooks, settings.json n'est ecrit que
 pour sa seule cle statusLine, sur identifiant confirme par l'utilisateur ;
 --all ne l'ecrit jamais. L'audit lit
@@ -143,7 +150,9 @@ LOCAL_SOURCES = ("hooks/README.md", "hooks/validate-tool")
 #   matcher  nom d'outil au format de Claude Code, alias compris de Copilot CLI ;
 #   if       filtres sur les arguments, regles de permission : Claude Code seul,
 #            un hook du groupe par filtre ;
-#   timeout  delai maximal en secondes.
+#   timeout  delai maximal en secondes ;
+#   optional facultatif, vrai pour un hook installe sur demande explicite
+#            seulement, jamais par --all tant qu'il est absent.
 DISTRIBUTED_HOOKS = {
     "read-anchor": {
         "script": "read-anchor.ps1",
@@ -151,6 +160,17 @@ DISTRIBUTED_HOOKS = {
         "matcher": "Read",
         "if": ["Read(//**/*.md#*)", "Read(//**/*.markdown#*)"],
         "timeout": 10,
+    },
+    "idea-save-actions": {
+        "script": "idea-save-actions.ps1",
+        "event": "PreToolUse",
+        "matcher": "Bash|PowerShell",
+        "if": [
+            "Bash(git commit*)", "Bash(git -C * commit*)",
+            "PowerShell(git commit*)", "PowerShell(git -C * commit*)",
+        ],
+        "timeout": 60,
+        "optional": True,
     },
 }
 
@@ -224,6 +244,7 @@ STATE_LABELS = {
     "mis_a_jour": "mis a jour",
     "supprime": "supprime",
     "a_jour": "a jour",
+    "optionnel": "optionnel, non installe",
 }
 
 # Profondeur d'historique exploree pour reconnaitre une installation obsolete.
@@ -309,9 +330,11 @@ def declared_prerequisites(text: str) -> dict[str, list[str]]:
 
 def missing_prerequisites(reports: dict[str, dict]) -> dict[str, list[str]]:
     """Commandes reconnues absentes du PATH, chacune avec les outils examines
-    qui l'exigent ; un outil retire du depot n'est pas compte."""
+    qui l'exigent ; un outil retire du depot ou optionnel non installe n'est
+    pas compte."""
     examined = {
-        tool for r in reports.values() for tool, state in r["outils"].items() if state != "retire"
+        tool for r in reports.values() for tool, state in r["outils"].items()
+        if state not in ("retire", "optionnel")
     }
     text = README_FILE.read_text(encoding="utf-8") if README_FILE.is_file() else ""
     missing = {}
@@ -631,6 +654,23 @@ def tool_states(per_file: list[dict], failed: list[str], written_tools: set[str]
     return states
 
 
+def optional_hooks() -> set[str]:
+    """Hooks distribues installes sur demande explicite seulement."""
+    return {name for name, spec in DISTRIBUTED_HOOKS.items() if spec.get("optional")}
+
+
+def mark_optional(r: dict) -> None:
+    """Passe a l'etat optionnel chaque hook optionnel absent chez cet agent
+    hote : aucun de ses fichiers installe, aucun enregistrement present."""
+    registered = {h["outil"] for h in r["hooks"] if h["etat"] != "absent"}
+    r["optionnels"] = sorted(
+        name for name in optional_hooks()
+        if r["outils"].get(name) == "a_installer" and name not in registered
+    )
+    for name in r["optionnels"]:
+        r["outils"][name] = "optionnel"
+
+
 def run_validation() -> tuple[str, str]:
     """(etat, sortie) de scripts/validate.py : ok, echec, ou indisponible (code 2)."""
     try:
@@ -894,7 +934,7 @@ def examine(agent: str, args: argparse.Namespace, scopes: list[str]) -> dict:
             {"source": rel, "dst": dst, "status": status, "rendered": b"", "local": read_bytes(dst)}
         )
 
-    return {
+    report = {
         "cible": str(target_root),
         "target_root": target_root,
         "classes": classes,
@@ -915,7 +955,10 @@ def examine(agent: str, args: argparse.Namespace, scopes: list[str]) -> dict:
         "ignores": ignores,
         "statusline": statusline_state(agent, scopes, target_root, wanted),
         "per_file": per_file,
+        "optionnels": [],
     }
+    mark_optional(report)
+    return report
 
 
 # Classes d'un fichier qu'apply ecrit ou supprime ; parmi elles, celles qu'il
@@ -943,7 +986,7 @@ def build_actions(reports: dict[str, dict]) -> list[dict]:
             by_tool.setdefault(tool_of(f["source"]), []).append(f)
         for tool, files in sorted(by_tool.items()):
             state = r["outils"][tool]
-            if state not in ("a_installer", "a_mettre_a_jour", "retire", "conflit"):
+            if state not in ("a_installer", "a_mettre_a_jour", "retire", "conflit", "optionnel"):
                 continue
             changing = [f for f in files if f["status"] in CHANGING]
             key = "|".join(
@@ -955,6 +998,7 @@ def build_actions(reports: dict[str, dict]) -> list[dict]:
                 "fichiers": len(changing),
                 "editions": [f["source"] for f in changing if f["status"] == "conflit"],
                 "suppressions": [f["source"] for f in changing if f["status"] in DELETED],
+                "optionnel": state == "optionnel",
                 "key": key,
             })
         for hook in r["hooks"]:
@@ -963,6 +1007,7 @@ def build_actions(reports: dict[str, dict]) -> list[dict]:
                 actions.append({
                     "type": "hook", "agent": agent, "outil": hook["outil"], "etat": hook["etat"],
                     "fichier": hook["fichier"], "evenement": hook["evenement"],
+                    "optionnel": hook["outil"] in r["optionnels"],
                     "key": f"{agent}|hook|{hook['outil']}|{current}",
                 })
         sl = r["statusline"]
@@ -971,7 +1016,7 @@ def build_actions(reports: dict[str, dict]) -> list[dict]:
             for name, fragment in sl["fragments"].items():
                 actions.append({
                     "type": "statusline", "agent": agent, "outil": name, "etat": sl["etat"],
-                    "fichier": sl["fichier"], "cle": fragment,
+                    "fichier": sl["fichier"], "cle": fragment, "optionnel": False,
                     "key": f"{agent}|statusLine|{name}|{current}",
                 })
     for length in (4, 6, 8, 40):
@@ -1054,21 +1099,25 @@ def register_hook(r: dict, action: dict, stamp: str) -> bool:
 
 
 def apply_agent(agent: str, r: dict, actions: list[dict], chosen: set[str],
-                write_all: bool, stamp: str) -> None:
+                write_all: bool, stamp: str, named: set[str]) -> None:
     """Ecrit, chez un agent hote, les outils confirmes, et supprime leurs
     fichiers en local seul et les fichiers des outils retires. La version
     locale d'un conflit ou d'un fichier supprime est d'abord sauvegardee ; une
     sauvegarde impossible laisse la cible intacte et compte comme un echec.
     Un hook dont l'enregistrement est confirme, ou inclus par --all, et une
-    status line dont la cle est confirmee sont installes, puis enregistres."""
+    status line dont la cle est confirmee sont installes, puis enregistres.
+    Un outil optionnel absent n'est inclus par --all que s'il est nomme par
+    --tool (named) ; confirme, il est installe et son hook enregistre."""
     mine = [a for a in actions if a["agent"] == agent]
+
+    def included(a: dict) -> bool:
+        return a["id"] in chosen or (write_all and (not a["optionnel"] or a["outil"] in named))
+
     keys = [a for a in mine if a["type"] == "statusline" and a["id"] in chosen]
-    regs = [a for a in mine if a["type"] == "hook" and (a["id"] in chosen or write_all)]
+    optional = {a["outil"] for a in mine if a["type"] == "outil" and a["optionnel"] and included(a)}
+    regs = [a for a in mine if a["type"] == "hook" and (included(a) or a["outil"] in optional)]
     tools = {
-        a["outil"] for a in mine
-        if a["type"] == "outil" and (
-            a["id"] in chosen or write_all
-        )
+        a["outil"] for a in mine if a["type"] == "outil" and included(a)
     } | {a["outil"] for a in keys + regs}
     written, removed, failed, resolved = [], [], [], []
     for f in r["per_file"]:
@@ -1091,6 +1140,9 @@ def apply_agent(agent: str, r: dict, actions: list[dict], chosen: set[str],
     r["ecrits"], r["supprimes"], r["echecs"], r["resolus"] = written, removed, failed, resolved
     touched = {tool_of(s) for s in written + removed}
     r["outils"] = tool_states(r["per_file"], failed, touched, set(resolved))
+    for name in r["optionnels"]:
+        if name not in touched:
+            r["outils"][name] = "optionnel"
     unresolved = [s for s in r["classes"]["conflit"] if s not in resolved]
     r["outils_bloques"] = sorted({tool_of(s) for s in unresolved})
 
@@ -1156,8 +1208,9 @@ def print_summary(reports: dict[str, dict], actions: list[dict], args: argparse.
         )
         print(f"{agent:<8} {r['cible']} : {len(r['outils'])} outil(s) ; {detail or 'rien a examiner'}")
 
-    tool_actions = [a for a in actions if a["type"] == "outil"]
-    regs = [a for a in actions if a["type"] == "hook"]
+    tool_actions = [a for a in actions if a["type"] == "outil" and not a["optionnel"]]
+    optional = [a for a in actions if a["type"] == "outil" and a["optionnel"]]
+    regs = [a for a in actions if a["type"] == "hook" and not a["optionnel"]]
     keys = [a for a in actions if a["type"] == "statusline"]
     if tool_actions:
         print("\na faire (--all, ou --confirm <id>,...) :")
@@ -1177,6 +1230,11 @@ def print_summary(reports: dict[str, dict], actions: list[dict], args: argparse.
                 print(f"        entree {a['evenement']} ecrite dans {a['fichier']}, sauvegarde au prealable")
             else:
                 print(f"        {a['fichier']} cree")
+    if optional:
+        print("\noutils optionnels, sur demande explicite de l'utilisateur, jamais inclus dans --all :")
+        for a in optional:
+            print(f"  {a['id']}  {a['agent']:<8} {a['outil']}  non installe ({a['fichiers']} fichier(s) "
+                  "et enregistrement du hook)")
     if keys:
         print("\ncle statusLine, sur accord explicite de l'utilisateur, jamais incluse dans --all :")
         for a in keys:
@@ -1226,12 +1284,19 @@ def print_summary(reports: dict[str, dict], actions: list[dict], args: argparse.
 
     command = f"python scripts/install.py apply{command_options(args)}"
     ident = keys[0]["id"] if len(keys) == 1 else "<id>"
+    optional_ident = optional[0]["id"] if len(optional) == 1 else "<id>"
     if tool_actions or regs:
         print(f"\ncommande : {command} --all")
         if keys:
             print(f"cle statusLine, sur accord explicite : ajouter --confirm {ident}")
-    elif keys:
-        print(f"\ncommande, sur accord explicite : {command} --confirm {ident}")
+        if optional:
+            print(f"outil optionnel, sur demande explicite : ajouter --confirm {optional_ident}")
+    elif keys or optional:
+        print()
+        if keys:
+            print(f"commande, sur accord explicite : {command} --confirm {ident}")
+        if optional:
+            print(f"outil optionnel, sur demande explicite : {command} --confirm {optional_ident}")
     else:
         print("\nrien a installer ni a mettre a jour.")
 
@@ -1282,12 +1347,14 @@ def main() -> int:
             )
             return 1
         text = README_FILE.read_text(encoding="utf-8") if README_FILE.is_file() else ""
+        named = set(wanted)
         expanded = with_dependencies(wanted, declared_dependencies(text))
         added = sorted(expanded - wanted)
         if added:
             args.tool = ",".join(sorted(expanded))
     else:
         added = []
+        named = set()
 
     validation, validation_output = run_validation()
     if validation != "ok":
@@ -1309,7 +1376,7 @@ def main() -> int:
             return 1
         stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
         for agent, r in reports.items():
-            apply_agent(agent, r, actions, chosen, args.all, stamp)
+            apply_agent(agent, r, actions, chosen, args.all, stamp, named)
         after = {agent: examine(agent, args, scopes) for agent in agents}
         remaining = build_actions(after)
         for agent, r in after.items():
@@ -1323,7 +1390,7 @@ def main() -> int:
         keys = (
             "cible", "outils", "classes", "local_seul", "retires", "retires_modifies",
             "outils_bloques", "ecrits", "supprimes", "echecs", "resolus", "sauvegarde",
-            "statusline", "cle_enregistree", "hooks", "hooks_enregistres",
+            "statusline", "cle_enregistree", "hooks", "hooks_enregistres", "optionnels",
         )
         print(
             json.dumps(

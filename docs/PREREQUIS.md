@@ -22,11 +22,12 @@ gestionnaire de paquets sur un autre système.
 | Outil                  | Requis par                                                                                                                                                                      | Vérifier                         | Installer (Windows)                                |
 |------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------|----------------------------------------------------|
 | Python ≥ 3.11 (PATH)   | `scripts/install.py` (installation), `scripts/validate.py` (contribution), `clean-android-tv` (`adb_tv.py`), `pull-request` (`etat_depot.py`), `release` (`journal_version.py`) | `python --version`               | `winget install Python.Python.3.14` (dernière 3.x) |
-| Git (PATH)             | clone du dépôt, `scripts/install.py` (historique des révisions), `pull-request`, `release`                                                                                      | `git --version`                  | `winget install Git.Git`                           |
+| Git (PATH)             | clone du dépôt, `scripts/install.py` (historique des révisions), `pull-request`, `release`, hook `idea-save-actions`                                                            | `git --version`                  | `winget install Git.Git`                           |
 | GitHub CLI (`gh`)      | `pull-request` (PR, nettoyage post-merge), `release` (CI, Release)                                                                                                              | `gh --version`, `gh auth status` | `winget install GitHub.cli`                        |
 | Bibliothèques Python   | `scripts/validate.py`, `zizmor` (modification d'un workflow, CI)                                                                                                                | `pip show <nom>`                 | voir [Bibliothèques Python](#bibliothèques-python) |
 | `adb` (platform-tools) | `clean-android-tv`                                                                                                                                                              | `adb version`                    | `winget install Google.PlatformTools`              |
 | PowerShell 7 (`pwsh`)  | hook `validate-tool` (contribution au dépôt) ; status line `usage-session`, à défaut de PowerShell 5.1                                                                          | `pwsh --version`                 | `winget install Microsoft.PowerShell`              |
+| IDE JetBrains, JDK 25  | hook optionnel `idea-save-actions` : IDE de build 263 ou ultérieur, serveur MCP activé, plugin compagnon ; JDK 25 pour compiler ce plugin                                       | `java -version`                  | voir [IDE JetBrains](#ide-jetbrains)               |
 
 ## Procédure
 
@@ -105,6 +106,16 @@ donc pas qui se contente d'utiliser les outils installés.
 La status line [`usage-session`](../statuslines/claude/usage-session/STATUSLINE.md)
 s'exécute sous PowerShell 7 ou sous PowerShell 5.1, intégré à Windows :
 `scripts/install.py` retient `pwsh` s'il est présent, sinon `powershell`.
+
+### IDE JetBrains
+
+Requis par le seul hook optionnel
+[`idea-save-actions`](../hooks/idea-save-actions/HOOK.md) : un IDE JetBrains
+de build 263 ou ultérieur (IntelliJ IDEA 2026.3, par exemple), dont le serveur
+MCP intégré est activé, et le plugin compagnon compilé depuis
+`ide-plugins/idea-save-actions/` par `gradlew buildPlugin`, qui exige un JDK 25
+(`winget install EclipseAdoptium.Temurin.25.JDK`). La procédure figure dans le
+`HOOK.md` du hook.
 
 ## Encodage de la console
 

@@ -147,14 +147,16 @@ n'examine aucun outil retiré.
   d'environnement (`pyyaml` absent) est signalée sans bloquer l'installation.
 - **Résumé court**, sans contenu de fichier : une ligne par agent hôte, qui
   compte ses outils par état — `a_jour`, `a_installer`, `a_mettre_a_jour`,
-  `retire`, `conflit`, `illisible`, puis `installe`, `mis_a_jour`, `supprime`
+  `retire`, `conflit`, `illisible`, `optionnel`, puis `installe`, `mis_a_jour`, `supprime`
   ou `echec` après `apply` —, puis une ligne par outil à traiter, sous un
   identifiant court, avec le nombre de fichiers concernés. Chaque fichier en
   `conflit` y est nommé, sur une ligne qui annonce sa sauvegarde et son
   remplacement ; chaque fichier à supprimer, ou le dossier d'un outil
   `retire`, sur une ligne qui annonce sa sauvegarde et sa suppression. Une
   section propose l'enregistrement de chaque hook distribué absent ou périmé,
-  sous son propre identifiant, inclus dans `--all` (§5) ; une autre,
+  sous son propre identifiant, inclus dans `--all` (§5) ; une autre, chaque
+  hook optionnel non installé, sous un identifiant, jamais inclus dans `--all`
+  (§5) ; une autre encore,
   l'enregistrement de la clé `statusLine`, sous un identifiant par status line (§6). Suivent, pour information, les
   fichiers
   illisibles, les fichiers d'enregistrement de hook illisibles, les outils
@@ -183,7 +185,8 @@ sur ce code.
    valeurs par défaut du script.
 2. **Recueillir l'accord de l'utilisateur** sur `apply --all`, ou sur les seuls
    identifiants qu'il retient. Une demande qui prescrit déjà `apply --all` vaut
-   accord. Le résumé nomme chaque fichier en conflit, dont la version locale
+   accord. Un hook optionnel n'est installé que si l'utilisateur le demande
+   explicitement, par son identifiant. Le résumé nomme chaque fichier en conflit, dont la version locale
    sera sauvegardée, puis remplacée, chaque fichier qui sera sauvegardé, puis
    supprimé, et chaque fichier d'enregistrement de hook qui sera sauvegardé,
    puis complété.
@@ -249,7 +252,9 @@ autre modification. Un fichier `illisible` n'est jamais écrit : il est signalé
 pour information. Un fichier absent est créé.
 
 Le hook est enregistré pour les deux agents hôtes sous le même événement et le
-même matcher, au format de Claude Code (`PreToolUse`, `Read`). Pour Claude
+même matcher, au format de Claude Code (`PreToolUse`, `Read` ou
+`Bash|PowerShell`) ; sous l'événement `PreToolUse`, Copilot CLI applique la
+sémantique de filtre de Claude Code. Pour Claude
 Code, la commande enregistrée lance le script par son chemin absolu, écrit avec
 des slashs (`C:/chemin/vers/script.ps1`), avec l'interpréteur `pwsh` s'il est
 présent, sinon `powershell`, et les options
@@ -264,6 +269,16 @@ démarrer d'interpréteur supplémentaire, et le désigne par son chemin absolu,
 chaque antislash est doublé (`C:\\chemin\\vers\\script.ps1`) : `install.py`
 double ces antislashs en écrivant le fichier ; une entrée écrite à la main doit
 aussi les doubler.
+
+Un hook déclaré **optionnel** (clé `optional` de `DISTRIBUTED_HOOKS`) ne
+s'installe que sur demande explicite de l'utilisateur ; c'est le cas de
+`idea-save-actions`, qui suppose un IDE JetBrains et un plugin compagnon. Tant
+que ni ses fichiers ni son enregistrement ne sont présents pour un agent hôte,
+il est à l'état `optionnel` : l'audit le signale dans une section à part, sous
+un identifiant, sans en faire une anomalie, et `apply --all` l'ignore, sauf
+s'il est nommé par `--tool`. `apply --confirm <id>` copie ses fichiers et
+l'enregistre. Une fois installé, il est examiné et mis à jour comme tout autre
+hook, `--all` compris.
 
 Un hook retiré du dépôt voit ses fichiers supprimés comme ceux de tout outil
 retiré (§2), mais pas son enregistrement, à retirer à la main.
