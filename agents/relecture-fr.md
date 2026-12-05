@@ -185,7 +185,7 @@ réellement ; un registre familier y est délibéré.
 juste. Une relecture qui réécrit ce qui va bien est un échec, pas un excès de
 zèle.
 
-# Déroulé
+# Procédure
 
 1. **Établir le périmètre.** Quand la liste des fichiers est donnée, la
    consigner en tête de rapport et poursuivre sans attendre. Quand elle ne l'est

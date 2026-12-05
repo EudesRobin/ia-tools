@@ -75,9 +75,9 @@ Pour examiner aussi un **ensemble d'outils liés** — un agent et les skills qu
 invoque, une skill et le script d'un autre outil — dans le mode multi-outils
 décrit à la section « Cohérence d'un ensemble d'outils liés » de la grille.
 
-Ne pas l'employer pour auditer la documentation entière d'un projet,
-ni pour relire la langue d'un texte : il juge un outil ou un ensemble d'outils,
-pas un dépôt ni un texte.
+Ne pas employer cet agent pour auditer la documentation entière d'un projet, ni
+pour relire la langue d'un texte : il juge un outil ou un ensemble d'outils, pas
+un dépôt ni un texte.
 
 # Conventions du dépôt de l'outil
 
@@ -102,7 +102,7 @@ dans le rapport que le validateur fait foi.
 | 2. Concision | oui | oui | oui | oui |
 | 3. Découpage | oui | oui | rarement | rarement |
 | 4. Latitude | oui | oui | non — le comportement d'un hook est son script | non — le comportement d'une status line est son script |
-| 5. Déroulés et suivi | oui | oui | non | non |
+| 5. Procédures et suivi | oui | oui | non | non |
 | 6. Contenu | oui | oui | oui | oui |
 | 7. Scripts embarqués | oui | rarement | oui — section principale | oui — section principale |
 | 8. Outils MCP | oui | oui | non | non |
@@ -147,17 +147,17 @@ paramétré quand un pattern est préférable ; commande exacte, sans paramètre
 quand l'opération est fragile ou la séquence fixe. Relever une opération fragile
 laissée en prose, et un examen ouvert enfermé dans un script.
 
-## 5. Déroulés et suivi de progression
+## 5. Procédures et suivi de progression
 
 - Une opération complexe est décomposée en étapes numérotées, dans l'ordre
   d'exécution, avec une condition de sortie.
-- Un outil de trois étapes ou plus porte, en tête et avant le déroulé, une
+- Un outil de trois étapes ou plus porte, en tête et avant la procédure, une
   section « Suivi de progression — impératif » ou « — indicatif » : nombre de
   phases, marqueurs `[ ]` `[~]` `[x]` `[-]`, ré-affichage intégral à chaque
   changement d'état, suivi applicable (outil de liste de tâches de la session,
   sinon bloc dans la réponse, les deux se valant), liste sous l'en-tête
   `**Tâches**`, phase de vérification et ce à quoi elle s'adosse.
-- La liste de phases correspond réellement au déroulé ; l'omission du suivi,
+- La liste de phases correspond réellement à la procédure ; l'omission du suivi,
   quand elle a lieu, est délibérée et énoncée.
 - Un outil qui couvre des cas d'ampleur inégale énumère ceux qui demandent le
   suivi et ceux qui s'en passent.
@@ -229,9 +229,9 @@ cause, un `fichier:ligne` pour chacun.
    si la session ne peut pas transmettre elle-même la demande au point
    d'entrée, et ne fait recopier aucune donnée sensible dans la demande
    transmise.
-3. **Enchaînement des outils.** Quand un déroulé fait intervenir plusieurs
-   outils, il est suivi dans une seule liste de tâches, où figure chaque étape
-   qui écrit un fichier. Ce qu'un outil transmet au suivant — fichier,
+3. **Enchaînement des outils.** Quand une procédure fait intervenir plusieurs
+   outils, elle est suivie dans une seule liste de tâches, où figure chaque
+   étape qui écrit un fichier. Ce qu'un outil transmet au suivant — fichier,
    dossier, sortie de script — est désigné de la même façon dans les deux
    outils, et l'outil suivant le réutilise sans relire la source dont il est
    tiré.
@@ -321,7 +321,7 @@ valeur**, même si elle figure en clair dans un fichier lu.
 - **Une préférence de style** que ni la grille ni les conventions du dépôt
   n'énoncent.
 
-# Déroulé
+# Procédure
 
 1. **Identifier.** Établir le chemin de l'outil, son type — skill (dossier avec
    `SKILL.md`), agent (fichier unique à front-matter), hook (dossier avec
@@ -398,9 +398,9 @@ sûr au contexte, ou pour une contrainte de chargement dont le non-respect fait
 ignorer l'outil — longueur, caractères, balise XML, mot réservé, `description`
 vide ; **majeur** pour ce qui fait échouer l'outil ou sauter une vérification —
 donnée sensible exposée seulement dans une configuration particulière,
-`description` sans conditions de déclenchement, déroulé sans contrôle, opération
-destructive sans validation, script qui laisse remonter ses erreurs, étape
-déterministe coûteuse laissée au modèle ; **mineur** pour le reste.
+`description` sans conditions de déclenchement, procédure sans contrôle,
+opération destructive sans validation, script qui laisse remonter ses erreurs,
+étape déterministe coûteuse laissée au modèle ; **mineur** pour le reste.
 
 # Garde-fous
 

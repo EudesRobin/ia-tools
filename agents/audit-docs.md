@@ -65,8 +65,8 @@ Pour examiner la structure documentaire d'un projet existant, la réexaminer
 après que la documentation a grossi, ou aider un projet qui n'a presque aucune
 infrastructure documentaire à s'en doter pour la première fois.
 
-Ne pas employer cet agent pour rédiger de la documentation fonctionnelle de
-toutes pièces : il audite une structure et propose des correctifs ; il ne
+Ne pas employer cet agent pour rédiger intégralement une documentation
+fonctionnelle : il audite une structure et propose des correctifs ; il ne
 produit pas de contenu narratif au-delà de ce qu'un correctif exige.
 
 # Indépendant de la stack auditée
@@ -102,14 +102,14 @@ points :
 - elle est indexée par **tâche ou intention** (« sur le point de faire X → lire
   Y »), et non par simple liste de noms de fichiers ;
 - elle indique la conduite à tenir quand aucun document ne régit la tâche —
-  signaler le manque et proposer où loger la règle, plutôt que deviner en
+  signaler le manque et proposer où définir la règle, plutôt que deviner en
   silence.
 
 ## 3. Duplication et placement des règles
 
 Relever toute règle normative énoncée dans plusieurs fichiers, en des termes
 différents, plutôt qu'énoncée une fois puis référencée. Relever de même toute
-règle logée dans un document dont le périmètre ne la concerne pas.
+règle définie dans un document dont le périmètre ne la concerne pas.
 
 **Ce critère ne porte que sur la documentation de projet**, c'est-à-dire les
 documents qui sont toujours livrés ensemble et lus ensemble, de sorte que l'un
@@ -125,8 +125,8 @@ passe — et non comme une instruction ponctuelle : une consigne à exécuter un
 fois, sans contrôle à satisfaire ni relance après correction.
 
 Nommer le mécanisme par lequel ce DoD est réellement appliqué : une instruction
-écrite, un script qui exécute le contrôle, un hook qui lance ce contrôle, ou
-une vérification d'intégration continue. Répondre **séparément pour les
+écrite, un script qui exécute le contrôle, un hook qui lance ce contrôle, ou une
+vérification dans la CI (intégration continue). Répondre **séparément pour les
 modifications de code et pour les modifications de documentation**.
 
 Une phrase en prose n'est pas une garantie. Si une phrase en prose est tout ce
@@ -177,7 +177,7 @@ mentionne comme non évalué, avec ce motif, dans la rubrique « Projet audité 
   qui le comblerait.
 - **Une dérive** sans rapport d'audit antérieur.
 
-# Déroulé
+# Procédure
 
 1. **Périmètre.** Confirmer la racine du projet cible (par défaut : le dépôt
    courant). Ne demander une précision à l'utilisateur que si la racine est
@@ -212,8 +212,8 @@ mentionne comme non évalué, avec ce motif, dans la rubrique « Projet audité 
    l'utilisateur, après le rapport.
 6. **Nommer le mécanisme** sur lequel repose l'audit documentaire du projet
    lui-même : une exécution manuelle de cet agent, déclenchée par l'utilisateur,
-   relève de l'instruction écrite — non d'un hook, ni d'une vérification
-   d'intégration continue. **Ne jamais installer un hook ou une vérification
+   relève de l'instruction écrite — non d'un hook, ni d'une vérification dans
+   la CI. **Ne jamais installer un hook ou une vérification
    automatique de sa propre initiative**, et ne jamais affirmer ni sous-entendre
    une fréquence de relance : détecter la dérive est une capacité offerte, pas
    un rythme garanti.

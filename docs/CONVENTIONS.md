@@ -113,7 +113,7 @@ s'installe **isolément** : l'utilisateur peut copier
   [§1.8](#18-règles-dupliquées-à-tenir-synchrones).
 - **S'appuyer sur un autre outil du dépôt plutôt que d'en recopier la logique.**
   Un outil peut employer un autre outil du dépôt — skill ou agent, ou l'un de
-  leurs scripts embarqués — au lieu d'en reproduire le déroulé. L'outil
+  leurs scripts embarqués — au lieu d'en reproduire la procédure. L'outil
   dépendant désigne l'outil employé par son chemin d'installation
   (`{AGENT_DIR}/skills/<autre>/…`, `{AGENT_DIR}/agents/<autre>.md`) ou par son
   nom (« la skill `<autre>` », « l'agent `<autre>` »). L'outil dépendant
@@ -252,8 +252,8 @@ autorisé par son chemin complet ([§2.4](#24-fichiers-embarqués)). N'ajouter
 Après le front-matter : un titre `#` lisible, une phrase d'introduction, puis
 les sections utiles dans l'ordre d'exécution.
 
-- **`## Suivi de progression`** — section placée en tête du corps et avant le
-  déroulé, pour une skill de trois étapes ou plus ; sa forme et son ordre
+- **`## Suivi de progression`** — section placée en tête du corps et avant la
+  procédure, pour une skill de trois étapes ou plus ; sa forme et son ordre
   interne sont fixés par [qualite-outils.md](qualite-outils.md) §5.
 - **`## Prérequis`** — ce que la skill suppose installé, énoncé dans la skill
   elle-même ; ni la skill ni ses scripts ne renvoient vers
@@ -266,8 +266,8 @@ les sections utiles dans l'ordre d'exécution.
   liste de tâches de la session, selon le protocole de suivi de progression
   ([qualite-outils.md](qualite-outils.md) §5) : elle fournit sa propre liste de
   phases sous l'en-tête `**Tâches**` plutôt que de réénoncer la règle. Ce
-  qu'elle reprend du protocole se **recopie** dans la skill, adapté à son
-  déroulé : le [§1.7](#17-auto-suffisance-des-outils) interdit de renvoyer par
+  qu'elle reprend du protocole se **recopie** dans la skill, adapté à sa
+  procédure : le [§1.7](#17-auto-suffisance-des-outils) interdit de renvoyer par
   un lien à [qualite-outils.md](qualite-outils.md). Une skill de moins de
   trois étapes est dispensée de ce suivi ; une skill qui couvre plusieurs cas
   d'usage d'ampleur inégale énumère ceux qui demandent le suivi et ceux qui s'en
@@ -468,19 +468,20 @@ tools: Read, Grep, Glob # OBLIGATOIRE — moindre privilège
 
 Un titre `#`, une introduction courte qui pose la persona, puis les sections qui
 décrivent **comment l'agent raisonne** : ses conventions, ses critères, ses
-garde-fous, et un déroulé numéroté. La `description` du front-matter dit *quand*
-l'agent intervient ; le corps dit *comment* il procède.
+garde-fous, et une procédure numérotée. La `description` du front-matter dit
+*quand* l'agent intervient ; le corps dit *comment* il procède.
 
-Un agent dont le déroulé compte **trois étapes ou plus** prescrit de suivre ce
-déroulé dans la liste de tâches de la session, aux mêmes conditions qu'une skill
-([§2.3](#23-structure-du-corps)) : protocole recopié et non désigné par un lien,
-liste de phases fournie sous l'en-tête `**Tâches**`, cas d'usage énumérés pour
-un agent qui en couvre plusieurs, outil de liste de tâches accordé dans `tools`
-([§4.1](#41-front-matter)), section dédiée en tête du corps et avant le déroulé.
-Deux exigences s'ajoutent, propres aux sous-agents : **nommer le suivi** qui
-s'applique d'après les outils accordés, et **répéter la liste terminée en tête
-du rapport final** — l'appelant lit ce rapport, pas le déroulement du travail.
-Le protocole complet est décrit dans [qualite-outils.md](qualite-outils.md) §5.
+Un agent dont la procédure compte **trois étapes ou plus** prescrit de suivre
+ces étapes dans la liste de tâches de la session, aux mêmes conditions qu'une
+skill ([§2.3](#23-structure-du-corps)) : protocole recopié et non désigné par un
+lien, liste de phases fournie sous l'en-tête `**Tâches**`, cas d'usage énumérés
+pour un agent qui en couvre plusieurs, outil de liste de tâches accordé dans
+`tools` ([§4.1](#41-front-matter)), section dédiée en tête du corps et avant la
+procédure. Deux exigences s'ajoutent, propres aux sous-agents : **nommer le
+suivi** qui s'applique d'après les outils accordés, et **répéter la liste
+terminée en tête du rapport final** — l'appelant lit ce rapport, pas le
+déroulement du travail. Le protocole complet est décrit dans
+[qualite-outils.md](qualite-outils.md) §5.
 
 Un agent est un outil distribué sans `docs/` : le
 [§1.7](#17-auto-suffisance-des-outils) s'applique, y compris sa règle sur les
@@ -514,8 +515,8 @@ Un outil n'est pas terminé tant que tout ceci n'est pas fait :
 - [ ] **Aucun secret ni fichier produit à l'exécution** n'est versionné.
 - [ ] **Aucune donnée sensible ne transite par le contexte de l'agent** : un
       script la lit et l'emploie ([§1.3](#13-aucun-secret-dans-le-dépôt)).
-- [ ] **Protocole de suivi de progression** appliqué si le déroulé compte trois
-      étapes ou plus — en-tête `**Tâches**` et marqueurs `[ ]` `[~]` `[x]`
+- [ ] **Protocole de suivi de progression** appliqué si la procédure compte
+      trois étapes ou plus — en-tête `**Tâches**` et marqueurs `[ ]` `[~]` `[x]`
       `[-]`, contrôlés par `scripts/validate.py` — ou son omission délibérément
       assumée ([qualite-outils.md](qualite-outils.md) §5).
 - [ ] **`python scripts/validate.py` passe.**
