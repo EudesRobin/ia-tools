@@ -576,8 +576,8 @@ dépendances entre outils.
 
 Un outil n'est pas terminé tant que tout ceci n'est pas fait :
 
-- [ ] **[README.md](../README.md)** — l'outil figure dans l'inventaire et dans
-  l'arborescence, avec ses fichiers embarqués.
+- [ ] **[README.md](../README.md)** — l'outil figure dans l'inventaire, décrit
+  en une phrase ; le détail reste dans son propre fichier.
 - [ ] **Status line** — `STATUSLINE.md` et `statusline.ps1` présents, cas
   d'affichage ajoutés à `tests/test_statusline.py`.
 - [ ] **[AGENTS.md](../AGENTS.md)** — une règle d'usage est ajoutée **uniquement**
