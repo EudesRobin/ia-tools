@@ -173,6 +173,11 @@ Cette règle s'applique à **tout** ce qui est écrit dans ce dépôt : document
 - **Termes précis.** Le vocabulaire du projet est fixé par [VOCABULARY.md](VOCABULARY.md#sommaire), qui fait autorité :
   s'y reporter avant d'introduire un terme, et y ajouter tout terme ayant fait l'objet d'une hésitation. Le traitement
   des termes anglais obéit au principe de [VOCABULARY.md §1](VOCABULARY.md#1-principe-sur-les-termes-anglais).
+- **Exemples d'une règle générale.** Dans un document de fond, une règle ne prend pour exemple ni un outil du dépôt,
+  dont l'évolution est indépendante de celle de la règle, ni un cas emprunté à un domaine étranger au dépôt. Elle
+  s'énonce sans exemple quand elle reste claire ; sinon, elle s'illustre par un exemple générique, ou par une valeur de
+  la forme `<...>` comme `<script>`. Un outil n'est nommé que pour préciser en quoi il fait exception, comme au
+  [§10 de qualite-outils.md](qualite-outils.md#10-écarts-locaux--où-conventionsmd-prévaut).
 - **Titres en groupe nominal.** Un titre de section ou un en-tête de colonne se rédige en groupe nominal —
   « Fonctionnement », « Exclusions », « Rôle » —, jamais en proposition calquée sur l'anglais : « Ce qu'il fait » (*What
   it does*), « Quand y recourir » (*When to use*), « Où chercher » (*Where to look*). `scripts/validate.py` refuse, hors

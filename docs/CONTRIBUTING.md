@@ -46,6 +46,10 @@ git config core.hooksPath .githooks
   [conventions-defaut.md](../skills/pull-request/conventions-defaut.md). Le script `check_commit_msg.py` contrôle, dans
   chaque message, le préfixe, la longueur, l'absence de point final dans le sujet et l'absence d'attribution d'IA ; les
   règles de langue, de forme du sujet et de rôle du corps restent à appliquer délibérément.
+- **PR de Dependabot.** Une PR ouverte par Dependabot peut être mergée par un commit de merge et garder ses messages de
+  commit en anglais (`build: bump …`), par exception à la règle de langue de
+  [conventions-defaut.md](../skills/pull-request/conventions-defaut.md). Cette exception est délibérée : ne pas la
+  relever comme un écart.
 - **Skill `pull-request`.** Installée, elle mène la livraison — commit, branche, push, PR — en appliquant ces règles.
   Sans elle, les appliquer à la main.
 - **Template de PR.** La description d'une PR suit [pull_request_template.md](../.github/pull_request_template.md) :
