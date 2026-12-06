@@ -7,6 +7,13 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 
 ## [Non publié]
 
+### 🐛 Corrections
+
+- Skill `pull-request` : après le merge, une branche locale dont la PR a fait l'objet d'un rebase sur GitHub par
+  « Update branch » n'est plus classée `divergente`. Quand chacun de ses commits a son équivalent, de même contenu, dans
+  la PR mergée, elle est classée `equivalente` et supprimable comme une branche `identique` ; pour une branche
+  `divergente`, `commits_locaux` ne compte plus que les commits sans équivalent dans la PR (#107).
+
 ### 📝 Documentation
 
 - Skill `pull-request` : le terme « worktree » remplace « arbre de travail », conformément au vocabulaire du dépôt.
