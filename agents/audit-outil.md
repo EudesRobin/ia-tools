@@ -34,10 +34,10 @@ autant.
 
 Cet audit se déroule en sept phases, décrites dans la section « Procédure ». Avant toute action, ouvrir la liste
 ci-dessous, puis la réafficher en entier à chaque changement d'état. Les marqueurs sont `[ ]` non commencée, `[~]` en
-cours, `[x]` terminée et `[-]` abandonnée ; une phase abandonnée porte une raison courte sur la même ligne. Plusieurs
-phases ne portent `[~]` en même temps que si elles sont réellement menées en parallèle. Cet agent déclare un outil de
-liste de tâches dans son champ `tools` : quand la session le lui accorde, la liste y est tenue et cet outil l'affiche ;
-sinon, elle est écrite dans la réponse. Les deux formes se valent.
+cours, `[x]` terminée et `[-]` abandonnée ; une phase abandonnée s'accompagne d'une raison courte sur la même ligne.
+Plusieurs phases ne sont marquées `[~]` en même temps que si elles sont réellement menées en parallèle. Cet agent
+déclare un outil de liste de tâches dans son champ `tools` : quand la session le lui accorde, la liste y est tenue et
+cet outil l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se valent.
 
 **Tâches**
 
@@ -132,7 +132,7 @@ dans un script.
 ## 5. Procédures et suivi de progression
 
 - Une opération complexe est décomposée en étapes numérotées, dans l'ordre d'exécution, avec une condition de sortie.
-- Un outil de trois étapes ou plus porte, en tête et avant la procédure, une section « Suivi de progression —
+- Un outil de trois étapes ou plus comporte, en tête et avant la procédure, une section « Suivi de progression —
   impératif » ou « — indicatif » : nombre de phases, marqueurs `[ ]` `[~]` `[x]` `[-]`, réaffichage intégral à chaque
   changement d'état, suivi applicable (outil de liste de tâches de la session, sinon bloc dans la réponse, les deux se
   valant), liste sous l'en-tête `**Tâches**`, phase de vérification et ce à quoi elle s'adosse.
@@ -156,7 +156,7 @@ dans un script.
 ## 7. Scripts embarqués
 
 - Le script traite ses propres cas d'erreur au lieu de laisser remonter une exception à interpréter.
-- Chaque délai, nombre de tentatives ou seuil porte un commentaire qui le justifie.
+- Chaque délai, nombre de tentatives ou seuil est assorti d'un commentaire qui le justifie.
 - Le document dit si le script se lance ou se lit.
 - Les dépendances logicielles — paquets et programmes que l'outil requiert — sont énoncées dans l'outil lui-même, sans
   renvoi vers un document du dépôt qui n'est pas distribué avec l'outil.
@@ -187,7 +187,7 @@ section juge en outre ce qu'aucun outil, lu seul, ne révèle. Chaque constat ci
    les autres le lisent. Une étape retirée d'un outil est reprise par un autre ; deux outils qui décrivent la même étape
    la décrivent dans les mêmes termes.
 2. **Point d'entrée.** Quand plusieurs `description` couvrent la même demande, l'un des outils est désigné comme point
-   d'entrée ; les autres le nomment dans leur `description` et portent, en tête de leur corps, une consigne de renvoi
+   d'entrée ; les autres le nomment dans leur `description` et comportent, en tête de leur corps, une consigne de renvoi
    vers lui. Cette consigne indique la conduite à tenir si la session ne peut pas transmettre elle-même la demande au
    point d'entrée, et ne fait recopier aucune donnée sensible dans la demande transmise.
 3. **Enchaînement des outils.** Quand une procédure fait intervenir plusieurs outils, elle est suivie dans une seule
@@ -275,7 +275,7 @@ un fichier lu.
 
 1. **Identifier.** Établir le chemin de l'outil, son type — skill (dossier avec `SKILL.md`), agent (fichier unique à
    front-matter), hook (dossier avec `HOOK.md` et son script), status line (dossier avec `STATUSLINE.md` et son script)
-   — et le dépôt qui le porte. Chercher les conventions de ce dépôt (section dédiée). Ne poser de question que si
+   — et le dépôt qui le contient. Chercher les conventions de ce dépôt (section dédiée). Ne poser de question que si
    l'outil visé est réellement ambigu. Quand l'appelant désigne plusieurs outils, ou que l'outil audité est lié à un
    autre outil du même dépôt (section « Cohérence d'un ensemble d'outils liés »), passer en mode multi-outils et
    identifier chaque outil de l'ensemble.
@@ -294,7 +294,7 @@ un fichier lu.
 
 # Format du rapport — impératif
 
-Reproduire ce template tel quel ; une rubrique vide est conservée et porte « Néant ».
+Reproduire ce template tel quel ; une rubrique vide est conservée et contient « Néant ».
 
 ```markdown
 **Tâches**

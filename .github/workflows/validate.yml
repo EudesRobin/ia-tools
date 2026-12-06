@@ -231,7 +231,7 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
         run: python scripts/check_commit_msg.py --pr
-      # Toute modification d'un outil ou d'install.py porte une entree
+      # Toute modification d'un outil ou d'install.py s'accompagne d'une entree
       # du journal des modifications (docs/CONTRIBUTING.md#42-journal-des-modifications).
       - if: ${{ !cancelled() }}
         env:

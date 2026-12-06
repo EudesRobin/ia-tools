@@ -19,7 +19,7 @@ locaux et distants, et GitHub par gh, puis, selon le mode :
   --cleanup            supprime du dossier git les fichiers de travail de la
                        skill (WORK_FILES), et eux seuls, sans lire le journal.
 
-La branche de publication porte les tags. C'est la branche par defaut, sauf
+La branche de publication recoit les tags. C'est la branche par defaut, sauf
 quand celle-ci n'est ni main ni master et que main (a defaut master) existe :
 la branche par defaut est alors une branche d'integration (develop), et la
 version close y attend la PR de publication vers la branche de publication

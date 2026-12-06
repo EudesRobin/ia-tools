@@ -403,7 +403,7 @@ class EtatDepotTest(unittest.TestCase):
         self.assertNotIn("mergee", out)
 
     def test_post_merge_diverging_head_never_deletable(self):
-        # Cas construit pour echouer : le head local porte un commit absent de la PR mergee.
+        # Cas construit pour echouer : le head local contient un commit absent de la PR mergee.
         self.fixtures(self.post_merge_fixtures(**{
             self.FOR_EACH_REF: ok("feat/a fff999\n"),
             "git cat-file -e aaa111^{commit}": ok(),

@@ -216,7 +216,7 @@ try {
         $full = Join-Path $cwd $target
         $fullBase = Join-Path $cwd $basePath
     }
-    # Un fichier dont le nom porte reellement '#' est lu tel quel.
+    # Un fichier dont le nom contient reellement '#' est lu tel quel.
     if (Test-Path -LiteralPath $full -PathType Leaf) { exit 0 }
     if (-not (Test-Path -LiteralPath $fullBase -PathType Leaf)) { exit 0 }
 

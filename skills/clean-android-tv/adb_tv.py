@@ -126,7 +126,7 @@ def parse_preferred_home(text: str) -> str | None:
     """Paquet de l'accueil prefere sous category.HOME, ou None.
 
     Une entree mAlways=true l'emporte ; a defaut, la premiere entree HOME :
-    sous Android 8, l'accueil declare par set-home-activity peut porter
+    sous Android 8, l'accueil declare par set-home-activity peut comporter
     mAlways=false. L'en-tete d'entree se termine par « filter <id> » selon
     la version, et mAlways precede ou suit les categories.
     """
@@ -294,7 +294,7 @@ class Journal:
     def rows(self, title: str) -> list[tuple[int, list[str]]]:
         """Lignes de tableau de la section, sans en-tetes ni lignes de template.
 
-        Une section peut porter plusieurs tableaux (un par groupe) : l'en-tete
+        Une section peut contenir plusieurs tableaux (un par groupe) : l'en-tete
         est la ligne que suit la ligne de separation.
         """
         lines = self.section(title)
@@ -378,7 +378,7 @@ def cmd_snapshot(args) -> int:
     adb.require_device()
     model = adb.shell("getprop ro.product.model").strip() or "inconnu"
     maker = adb.shell("getprop ro.product.manufacturer").strip()
-    # Le nom du journal porte le constructeur : « Percee TV » seul ne dit pas TCL.
+    # Le nom du journal contient le constructeur : « Percee TV » seul ne dit pas TCL.
     if maker and not model.lower().startswith(maker.lower()):
         model = f"{maker} {model}"
     release = adb.shell("getprop ro.build.version.release").strip()

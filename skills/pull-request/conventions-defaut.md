@@ -21,7 +21,7 @@ règle du projet ou des instructions globales les remplace, point par point.
   | `revert`   | annulation d'un commit                          |
 
 - Sujet à l'impératif ou nominal, sans point final.
-- Corps facultatif, réservé au « pourquoi » que le sujet ne porte pas ; jamais une paraphrase du diff.
+- Corps facultatif, réservé au « pourquoi » que le sujet n'exprime pas ; jamais une paraphrase du diff.
 - Aucune attribution d'outil d'IA : ni `Co-Authored-By` désignant un agent, ni « Generated with », ni équivalent.
 
 Exemples conformes :

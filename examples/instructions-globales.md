@@ -95,8 +95,8 @@ le hook est installé.
 - La liste est créée avant la première action de la tâche, une ligne par étape, formulée à l'impératif.
 - Les marqueurs d'état sont exactement : `[ ]` non commencée, `[~]` en cours, `[x]` terminée, `[-]` abandonnée (avec une
   raison courte sur la même ligne).
-- Une étape porte `[~]` dès que son travail est engagé, et plusieurs peuvent le porter en même temps lorsqu'elles sont
-  réellement menées en parallèle. Le marqueur décrit ce qui est en cours, pas une intention : une étape non engagée
+- Une étape est marquée `[~]` dès que son travail est engagé, et plusieurs peuvent l'être en même temps lorsqu'elles
+  sont réellement menées en parallèle. Le marqueur décrit ce qui est en cours, pas une intention : une étape non engagée
   reste `[ ]`. Une étape ne passe à `[x]` qu'une fois son travail terminé et vérifié ; une étape bloquée reste `[~]`
   avec une note d'une ligne.
 - Tout changement d'état est affiché : la liste entière est réaffichée dès qu'une étape démarre, se termine, est ajoutée
@@ -123,7 +123,7 @@ le hook est installé.
   vérifié ; jamais de commit sur la branche par défaut. Pousser, créer ou modifier une *pull request*, publier un tag :
   toujours après accord explicite de l'utilisateur.
 - Message de commit concis et factuel, de 50 mots au plus, sujet et corps compris, dans la langue fixée par le projet.
-  Sujet à l'impératif ou nominal, sans point final. Corps facultatif, réservé au « pourquoi » que le sujet ne porte
+  Sujet à l'impératif ou nominal, sans point final. Corps facultatif, réservé au « pourquoi » que le sujet n'exprime
   pas ; jamais une paraphrase du diff.
 - Tout message commence par un préfixe de classification suivi de `:`, pris dans cette liste et aucune autre : `feat`
   nouvelle capacité, `fix` correction de comportement, `chore` entretien, `docs` documentation seule, `refactor` sans

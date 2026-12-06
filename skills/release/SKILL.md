@@ -40,7 +40,7 @@ la branche d'intégration, puis la [phase 4](#4-ouvrir-la-pr-de-publication) ouv
 d'intégration vers la branche de publication. La branche d'intégration est conservée.
 
 Dans un dépôt sans dépôt distant (`distant : aucun`), la même procédure s'applique sans GitHub : la clôture est livrée
-par un merge local, le tag porte les notes de la version et n'est pas poussé, et c'est le tag, faute de Release, que
+par un merge local, le tag contient les notes de la version et n'est pas poussé, et c'est le tag, faute de Release, que
 vérifie la [phase 7](#7-vérifier-la-release).
 
 ## Suivi de progression — impératif
@@ -48,9 +48,9 @@ vérifie la [phase 7](#7-vérifier-la-release).
 La publication se déroule en sept phases, décrites dans la section « Instructions », et s'interrompt le temps que
 l'utilisateur merge chaque PR. Avant toute action, ouvrir la liste ci-dessous, puis la réafficher en entier à chaque
 changement d'état. Les marqueurs sont `[ ]` non commencée, `[~]` en cours, `[x]` terminée et `[-]` abandonnée ; une
-phase abandonnée porte une raison courte sur la même ligne. Plusieurs phases ne portent `[~]` en même temps que si elles
-sont réellement menées en parallèle. Quand la session expose un outil de liste de tâches, la liste y est tenue et cet
-outil l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se valent.
+phase abandonnée s'accompagne d'une raison courte sur la même ligne. Plusieurs phases ne sont marquées `[~]` en même
+temps que si elles sont réellement menées en parallèle. Quand la session expose un outil de liste de tâches, la liste y
+est tenue et cet outil l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se valent.
 
 **Tâches**
 
@@ -80,7 +80,7 @@ livraison.
 - **GitHub CLI** authentifié, pour un projet GitHub seulement : `gh auth status`. Non authentifié → l'utilisateur lance
   lui-même `gh auth login`.
 - **Skill `pull-request`**, employée à la phase 3 : `{AGENT_DIR}/skills/pull-request/SKILL.md` doit exister et, sans
-  dépôt distant, porter la section « 8. Merger localement ». Absente → s'arrêter et indiquer comment l'installer ou la
+  dépôt distant, contenir la section « 8. Merger localement ». Absente → s'arrêter et indiquer comment l'installer ou la
   mettre à jour : `python scripts/install.py apply --all --tool pull-request` depuis un clone d'ia-tools, à défaut, une
   copie de son dossier sous `{AGENT_DIR}/skills/`.
 
@@ -146,8 +146,8 @@ Le champ `etape` aiguille la suite ; le présenter à l'utilisateur avant d'agir
 
 Relever en outre `distant`, `prefixe_tag`, `proposition`, `rubriques_inconnues`, `liens`, `workflow_release`,
 `fichiers_version`, `base`, `publication` et `git_dir`. `base : indeterminee` → demander la branche par défaut à
-l'utilisateur, puis passer `--base` à chaque appel suivant du script. `publication` portant la mention « a confirmer par
-les regles du projet » → la branche de publication est celle que désignent ces règles, à défaut celle que donne le
+l'utilisateur, puis passer `--base` à chaque appel suivant du script. `publication` assortie de la mention « a confirmer
+par les regles du projet » → la branche de publication est celle que désignent ces règles, à défaut celle que donne le
 script ; si elle diffère de celle que donne le script, passer `--publication <branche>` à chaque appel suivant du
 script.
 
@@ -251,7 +251,7 @@ git tag -a <tag> <sha> -m "<tag>"
 git push origin <tag>
 ```
 
-Sans dépôt distant, le tag porte les notes de la version, faute de Release, et n'est pas poussé. Écrire d'abord les
+Sans dépôt distant, le tag contient les notes de la version, faute de Release, et n'est pas poussé. Écrire d'abord les
 notes, précédées du tag en titre, puis les présenter avec le tag et le `sha` avant de demander l'accord. Le script les
 écrit en UTF-8 — une redirection de Windows PowerShell 5.1 écrirait de l'UTF-16 —, et `--cleanup=verbatim` conserve les
 lignes de titre `###`, que git prendrait pour des commentaires et retirerait :

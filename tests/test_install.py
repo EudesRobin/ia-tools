@@ -257,10 +257,10 @@ def actions_of(target: Path, agent: str = "claude", kind: str = "outil",
             if a["type"] == kind and a["optionnel"] == optional]
 
 
-# Les assertions sur le contenu d'un fichier portent un message court : un
-# echec ne doit pas recopier le fichier dans la sortie.
+# Les assertions sur le contenu d'un fichier sont assorties d'un message
+# court : un echec ne doit pas recopier le fichier dans la sortie.
 
-# Fichier de plus de 400 lignes portant un placeholder {AGENT_DIR} : un audit
+# Fichier de plus de 400 lignes contenant un placeholder {AGENT_DIR} : un audit
 # qui en recopierait le contenu se verrait.
 BIG = f"{TOOL}/reference-adb.md"
 

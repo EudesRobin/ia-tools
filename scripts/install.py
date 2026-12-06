@@ -19,7 +19,7 @@ cible locale, puis ecrit ce que l'utilisateur a confirme :
   retire      outil supprime du depot, present en local
               et egal a une revision anterieure        -> sauvegarder, supprimer
 
-Un outil retire modifie localement, peut-etre porte desormais par un autre
+Un outil retire modifie localement, peut-etre fourni desormais par un autre
 depot, est laisse en place et signale.
 
 Deux commandes. 'audit' (defaut) n'ecrit rien et affiche un resume court : une
@@ -1088,7 +1088,7 @@ def build_actions(reports: dict[str, dict]) -> list[dict]:
     """Une action par outil a ecrire, une par hook distribue dont
     l'enregistrement est absent ou perime et, quand la cle statusLine est
     absente ou designe un autre script, une par status line a enregistrer.
-    Chacune porte
+    Chacune comporte
     un identifiant court tire de l'etat examine : il change des que la cible
     change, si bien qu'un identifiant perime est refuse sans qu'aucun etat soit
     stocke."""

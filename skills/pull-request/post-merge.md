@@ -7,10 +7,10 @@ les worktrees et supprimer les branches locales mergées. Le merge lui-même res
 
 Le nettoyage post-merge se déroule en cinq phases, décrites dans les sections numérotées qui suivent. Avant toute
 action, ouvrir la liste ci-dessous, puis la réafficher en entier à chaque changement d'état. Les marqueurs sont `[ ]`
-non commencée, `[~]` en cours, `[x]` terminée et `[-]` abandonnée ; une phase abandonnée porte une raison courte sur la
-même ligne. Plusieurs phases ne portent `[~]` en même temps que si elles sont réellement menées en parallèle. Quand la
-session expose un outil de liste de tâches, la liste y est tenue et cet outil l'affiche ; sinon, elle est écrite dans la
-réponse. Les deux formes se valent.
+non commencée, `[~]` en cours, `[x]` terminée et `[-]` abandonnée ; une phase abandonnée s'accompagne d'une raison
+courte sur la même ligne. Plusieurs phases ne sont marquées `[~]` en même temps que si elles sont réellement menées en
+parallèle. Quand la session expose un outil de liste de tâches, la liste y est tenue et cet outil l'affiche ; sinon,
+elle est écrite dans la réponse. Les deux formes se valent.
 
 **Tâches**
 
@@ -34,7 +34,7 @@ par défaut. `protegees` cite les branches protégées du dépôt GitHub, par ex
 une PR de publication : le script ne les classe jamais, et elles ne sont pas supprimées. Relever :
 
 - `branche : (HEAD detachee)` → s'arrêter et signaler le HEAD détaché à l'utilisateur : un changement de branche
-  abandonnerait les commits qui ne sont portés par aucune branche.
+  abandonnerait les commits qu'aucune branche ne contient.
 - Valeur de `modifications` autre que `0 indexee(s), 0 non indexee(s), 0 non suivie(s)` → s'arrêter et présenter les
   modifications à l'utilisateur : un changement de branche les emporterait ou échouerait.
 - `base_extraite : <chemin>` → la branche par défaut est extraite dans un autre worktree, où sa mise à jour doit se

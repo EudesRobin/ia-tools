@@ -129,7 +129,7 @@ jamais examiné. Une sauvegarde impossible laisse la cible intacte et figure par
 devenus vides sont supprimés.
 
 Un outil retiré dont un fichier local ne correspond à aucune révision du dépôt — édition locale, ou outil désormais
-porté par un autre dépôt — est laissé en place et signalé pour information. La reconnaissance d'un outil retiré exige
+fourni par un autre dépôt — est laissé en place et signalé pour information. La reconnaissance d'un outil retiré exige
 l'historique git du dépôt ([PREREQUIS.md](PREREQUIS.md#git)) ; `--tool` n'examine aucun outil retiré.
 
 ### Rapport du script
@@ -228,7 +228,7 @@ filtre de Claude Code. Pour Claude Code, la commande enregistrée lance le scrip
 slashs (`C:/chemin/vers/script.ps1`), avec l'interpréteur `pwsh` s'il est présent, sinon `powershell`, et les options
 `-NoProfile -NonInteractive -ExecutionPolicy Bypass -File` ([§6](#6-status-lines)) : Claude Code passe la commande à Git
 Bash quand Git Bash est installé, et Git Bash traite l'antislash comme un caractère d'échappement ; Windows accepte le
-slash comme séparateur. Pour Copilot CLI, qui lance ses hooks par PowerShell, l'entrée ne porte que la clé
+slash comme séparateur. Pour Copilot CLI, qui lance ses hooks par PowerShell, l'entrée ne contient que la clé
 `powershell` : cette clé lance le script par l'opérateur `&`, dans la session PowerShell de l'agent hôte, sans démarrer
 d'interpréteur supplémentaire, et le désigne par son chemin absolu, écrit avec des antislashs, séparateur natif de
 Windows. Dans le fichier JSON, chaque antislash est doublé (`C:\\chemin\\vers\\script.ps1`) : `install.py` double ces

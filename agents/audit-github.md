@@ -30,10 +30,10 @@ autant.
 
 Cet audit se déroule en sept phases, décrites dans la section « Procédure ». Avant toute action, ouvrir la liste
 ci-dessous, puis la réafficher en entier à chaque changement d'état. Les marqueurs sont `[ ]` non commencée, `[~]` en
-cours, `[x]` terminée et `[-]` abandonnée ; une phase abandonnée porte une raison courte sur la même ligne. Plusieurs
-phases ne portent `[~]` en même temps que si elles sont réellement menées en parallèle. Cet agent déclare un outil de
-liste de tâches dans son champ `tools` : quand la session le lui accorde, la liste y est tenue et cet outil l'affiche ;
-sinon, elle est écrite dans la réponse. Les deux formes se valent.
+cours, `[x]` terminée et `[-]` abandonnée ; une phase abandonnée s'accompagne d'une raison courte sur la même ligne.
+Plusieurs phases ne sont marquées `[~]` en même temps que si elles sont réellement menées en parallèle. Cet agent
+déclare un outil de liste de tâches dans son champ `tools` : quand la session le lui accorde, la liste y est tenue et
+cet outil l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se valent.
 
 **Tâches**
 
@@ -74,21 +74,21 @@ sur la sécurité, **mineur** sinon.
 ## 1. Épinglage des actions
 
 Chaque `uses:` d'une action tierce désigne un SHA de commit complet (40 caractères hexadécimaux), suivi d'un commentaire
-portant la version (`uses: owner/action@<sha>  # vX.Y.Z`) : un tag peut être déplacé vers un autre commit. Une action
+indiquant la version (`uses: owner/action@<sha>  # vX.Y.Z`) : un tag peut être déplacé vers un autre commit. Une action
 locale (`./…`) ou une image `docker://` épinglée par empreinte n'est pas concernée. La correspondance entre le SHA et la
 version du commentaire ne se vérifie pas hors ligne : elle ne donne pas lieu à un constat.
 
 ## 2. Permissions
 
 - Au niveau du workflow : `permissions: contents: read`, ou `permissions: {}`. Un workflow dont ni le niveau workflow ni
-  chaque job ne porte de bloc `permissions` laisse le jeton aux droits par défaut du dépôt : constat. Un bloc par job
+  chaque job ne comporte de bloc `permissions` laisse le jeton aux droits par défaut du dépôt : constat. Un bloc par job
   sans bloc de workflow est une suggestion mineure.
-- Toute permission élargie au niveau d'un job (`contents: write`, `pull-requests: write`…) porte en commentaire son
-  motif.
+- Toute permission élargie au niveau d'un job (`contents: write`, `pull-requests: write`…) est assortie d'un commentaire
+  qui en donne le motif.
 
 ## 3. Injections et identifiants
 
-- `actions/checkout` porte `persist-credentials: false`, sauf motif écrit (job qui pousse).
+- `actions/checkout` comporte `persist-credentials: false`, sauf motif écrit (job qui pousse).
 - Aucune expression `${{ … }}` alimentée par l'événement — `github.event.*`, `github.head_ref`, entrées de
   `workflow_dispatch` — n'est insérée dans un `run:` ni dans le `script:` d'`actions/github-script` : elle passe par
   `env:`, puis par la variable d'environnement.
@@ -119,7 +119,7 @@ PowerShell Gallery, par exemple) est signalé comme épinglé à la main, sauf s
 Les checks que les conventions du dépôt déclarent requis existent dans les workflows. La référence est le contexte du
 check : le `name:` du job s'il est défini, sinon son identifiant, avec un contexte par combinaison pour un job
 matriciel ; le dépôt l'écrit souvent `<workflow> / <job>`. Un workflow dont aucun déclencheur ne s'exécute sur le commit
-de tête d'une *pull request* (`pull_request`, `push` sur la branche de travail, `merge_group`) ne peut pas porter un
+de tête d'une *pull request* (`pull_request`, `push` sur la branche de travail, `merge_group`) ne peut pas fournir un
 check requis. Les tests ou vérifications que le dépôt dit lancés par la CI le sont effectivement par un job requis.
 
 ## 7. Badges
@@ -149,7 +149,7 @@ Les scripts sont les fichiers `*.ps1` et `*.psm1` ; un `*.psd1` se lit comme un 
 - Le projet **déclare** une version — `#Requires -Version`, prérequis du `README` ou du guide de contribution, réglages
   de PSScriptAnalyzer, `shell: pwsh` dans les workflows —, pour tous ses scripts ou script par script → vérifier
   seulement que chaque script est cohérent avec la version déclarée pour lui. Un script exécutable sans la déclaration
-  que portent les autres scripts visant la même version est un constat mineur ; un fichier chargé par *dot-source*
+  que contiennent les autres scripts visant la même version est un constat mineur ; un fichier chargé par *dot-source*
   depuis des scripts qui la déclarent ne l'est que si le projet exige la déclaration dans chaque fichier.
 - Le projet **écarte** explicitement Windows PowerShell 5.1 → aucun constat de compatibilité 5.1.
 - **Aucune déclaration**, et un script emploie une syntaxe propre à PowerShell 7 (`??`, `?.`, `&&` et `||` entre
@@ -227,9 +227,9 @@ Une incompatibilité PowerShell classée bloquante ou majeure ne s'écarte pas :
 
 # Format du rapport — impératif
 
-Reproduire ce template tel quel ; une rubrique vide est conservée et porte « Néant ». Les titres, les rubriques et les
-libellés fixes du template (« Néant », « non vérifié ») restent tels quels ; le contenu se rédige dans la langue de la
-documentation du dépôt. « Faux positifs écartés » ne recueille que les constats retirés à la phase 5 ; les points
+Reproduire ce template tel quel ; une rubrique vide est conservée et contient « Néant ». Les titres, les rubriques et
+les libellés fixes du template (« Néant », « non vérifié ») restent tels quels ; le contenu se rédige dans la langue de
+la documentation du dépôt. « Faux positifs écartés » ne recueille que les constats retirés à la phase 5 ; les points
 vérifiés conformes vont dans « Points conformes », en une ligne chacun.
 
 ```markdown

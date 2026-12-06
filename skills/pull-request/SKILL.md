@@ -65,9 +65,9 @@ Cas d'usage et suivi :
 
 Pour la livraison complète, ouvrir la liste ci-dessous avant toute action, puis la réafficher en entier à chaque
 changement d'état. Les marqueurs sont `[ ]` non commencée, `[~]` en cours, `[x]` terminée et `[-]` abandonnée ; une
-phase abandonnée porte une raison courte sur la même ligne. Plusieurs phases ne portent `[~]` en même temps que si elles
-sont réellement menées en parallèle. Quand la session expose un outil de liste de tâches, la liste y est tenue et cet
-outil l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se valent.
+phase abandonnée s'accompagne d'une raison courte sur la même ligne. Plusieurs phases ne sont marquées `[~]` en même
+temps que si elles sont réellement menées en parallèle. Quand la session expose un outil de liste de tâches, la liste y
+est tenue et cet outil l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se valent.
 
 **Tâches**
 
@@ -210,12 +210,12 @@ Le template de PR du projet est donné par `templates_pr`. Plusieurs templates d
 demander à l'utilisateur lequel employer.
 
 - **Template trouvé** — impératif : en conserver toutes les sections et leur ordre, les remplir à partir des commits et
-  du diff de la branche. Une section sans objet porte « Sans objet » ; elle n'est pas supprimée. Une case à cocher dont
-  le point est sans objet est retirée si le template ou les conventions du projet le prévoient ; sinon elle reste vide,
-  et la description indique que son point est sans objet. Une case n'est cochée que si le point a été effectivement
-  vérifié. Les cas essayés en situation réelle et approuvés par l'utilisateur au cours de la session s'ajoutent à la
-  section de vérification, à la suite des cases du template, même si le template ne les prévoit pas : un cas par ligne,
-  scénario puis résultat observé. Un cas non essayé ou non approuvé ne figure jamais dans cette section.
+  du diff de la branche. Une section sans objet contient « Sans objet » ; elle n'est pas supprimée. Une case à cocher
+  dont le point est sans objet est retirée si le template ou les conventions du projet le prévoient ; sinon elle reste
+  vide, et la description indique que son point est sans objet. Une case n'est cochée que si le point a été
+  effectivement vérifié. Les cas essayés en situation réelle et approuvés par l'utilisateur au cours de la session
+  s'ajoutent à la section de vérification, à la suite des cases du template, même si le template ne les prévoit pas : un
+  cas par ligne, scénario puis résultat observé. Un cas non essayé ou non approuvé ne figure jamais dans cette section.
 - **Aucun template** — employer [template-pr.md](template-pr.md), template indicatif à adapter. Proposer à l'utilisateur
   de le versionner dans le projet sous `.github/pull_request_template.md` ; après accord, l'écrire et le committer à
   part, avant la publication.
