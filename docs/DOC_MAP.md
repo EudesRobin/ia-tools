@@ -8,7 +8,7 @@ ce n'est pas du contexte facultatif.
 Certaines lignes pointent vers une **règle impérative**, à suivre obligatoirement ; les autres pointent vers des
 sections de contexte, à consulter au besoin — explication des règles, prérequis, état des contrôles. La documentation
 propre à une skill ou à un agent donné se trouve à côté de l'outil qu'elle décrit, pas ici (voir
-[CONVENTIONS.md §6](CONVENTIONS.md#6-checklist--ajouter-un-document-de-fond)).
+[CONVENTIONS.md §6](CONVENTIONS.md#6-checklist--ajouter-un-document-normatif)).
 
 ## Sections à consulter
 
@@ -24,7 +24,7 @@ propre à une skill ou à un agent donné se trouve à côté de l'outil qu'elle
 | Choisir un terme, ou hésiter sur un mot                                                                                             | [VOCABULARY.md](VOCABULARY.md#sommaire) — **à suivre obligatoirement**                                                  |
 | Renvoyer à une section, rédiger un sommaire ou une table de routage                                                                 | [CONVENTIONS.md §1.10](CONVENTIONS.md#110-renvois-à-une-section) — **à suivre obligatoirement**                         |
 | Lire dans un outil une valeur spécifique à l'utilisateur — paramètre utilisateur                                                    | [CONVENTIONS.md §1.11](CONVENTIONS.md#111-paramètres-utilisateur) — **à suivre obligatoirement**                        |
-| Ajouter ou reprendre un document de fond sous `docs/`                                                                               | [CONVENTIONS.md §6](CONVENTIONS.md#6-checklist--ajouter-un-document-de-fond) — **checklist à dérouler**                 |
+| Ajouter ou reprendre un document normatif sous `docs/`                                                                              | [CONVENTIONS.md §6](CONVENTIONS.md#6-checklist--ajouter-un-document-normatif) — **checklist à dérouler**                |
 | Modifier un template d'`examples/` — instructions globales, fichiers de paramètres                                                  | [CONVENTIONS.md §1.8](CONVENTIONS.md#18-règles-dupliquées-à-tenir-synchrones) — **à suivre obligatoirement**            |
 | Ajouter ou modifier un script d'outillage sous `scripts/` ou un test sous `tests/`                                                  | [CONVENTIONS.md §7](CONVENTIONS.md#7-scripts-doutillage-du-dépôt-scripts-et-tests-tests) — **à suivre obligatoirement** |
 | Comprendre les hooks du dépôt, leur enregistrement pour chaque agent hôte, et distinguer un hook distribué d'un hook local au dépôt | [hooks/README.md](../hooks/README.md)                                                                                   |
@@ -57,5 +57,5 @@ fait pas partie de la chaîne d'instructions.
 
 Si une tâche n'est couverte ni par une ligne ci-dessus, ni par une règle de [AGENTS.md](../AGENTS.md), ne pas deviner en
 silence. Signaler le manque à l'utilisateur et proposer où définir la règle absente — une nouvelle ligne dans cette
-table, une nouvelle règle dans `AGENTS.md`, ou un nouveau document de fond selon
-[CONVENTIONS.md §6](CONVENTIONS.md#6-checklist--ajouter-un-document-de-fond) — avant de poursuivre.
+table, une nouvelle règle dans `AGENTS.md`, ou un nouveau document normatif selon
+[CONVENTIONS.md §6](CONVENTIONS.md#6-checklist--ajouter-un-document-normatif) — avant de poursuivre.
