@@ -82,7 +82,7 @@ de Copilot CLI.
 {
   "includeCoAuthoredBy": false,
   "defaultPermissionMode": "assisted",
-  "model": "gpt-6.2-sol",
+  "model": "auto",
   "effortLevel": "high",
   "transcriptView": "concise"
 }
@@ -92,7 +92,7 @@ de Copilot CLI.
 |-------------------------|------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `includeCoAuthoredBy`   | `false`          | retire la ligne `Co-authored-by` ajoutée par défaut aux commits de l'agent                                                                                                                |
 | `defaultPermissionMode` | `"assisted"`     | mode d'autorisation des nouvelles sessions interactives : revue par le modèle des requêtes éligibles, proche du mode `auto` de Claude Code ; autres valeurs : `"manual"` et `"allow-all"` |
-| `model`                 | `"gpt-6.2-sol"`  | modèle de démarrage, désigné par son identifiant ; `"auto"` laisse Copilot CLI choisir parmi les modèles disponibles ; la commande `/model` écrit cette clé                               |
+| `model`                 | `"auto"`         | modèle choisi par Copilot CLI parmi ceux disponibles, ce qui suit l'arrivée de nouveaux modèles sans modifier le réglage ; la commande `/model` écrit cette clé                           |
 | `effortLevel`           | `"high"`         | effort de raisonnement, de `"none"` à `"max"` selon le modèle ; `"medium"` par défaut pour la plupart des modèles                                                                         |
 | `transcriptView`        | `"concise"`      | regroupe l'activité des outils en résumés dépliables ; la rédaction des réponses reste inchangée                                                                                          |
 
