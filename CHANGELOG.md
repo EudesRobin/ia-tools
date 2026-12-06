@@ -7,6 +7,8 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 
 ## [Non publié]
 
+## [2.4.0] - 2026-12-06
+
 ### 🚀 Nouveautés
 
 - Skill `rapport-conso` : rapport de consommation par modèle de Claude Code ou de Copilot CLI, calculé à partir de
@@ -444,18 +446,19 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 - `scripts/validate.py`, ses tests, l'intégration continue et les hooks git `pre-commit` et `commit-msg`, pour
   contribuer au dépôt.
 
-[Non publié]: https://github.com/EudesRobin/ia-tools/compare/2.3.0...HEAD [2.3.0]:
-https://github.com/EudesRobin/ia-tools/compare/2.2.0...2.3.0 [2.2.0]:
-https://github.com/EudesRobin/ia-tools/compare/2.1.0...2.2.0 [2.1.0]:
-https://github.com/EudesRobin/ia-tools/compare/2.0.0...2.1.0 [2.0.0]:
-https://github.com/EudesRobin/ia-tools/compare/1.8.0...2.0.0 [1.8.0]:
-https://github.com/EudesRobin/ia-tools/compare/1.7.0...1.8.0 [1.7.0]:
-https://github.com/EudesRobin/ia-tools/compare/1.6.0...1.7.0 [1.6.0]:
-https://github.com/EudesRobin/ia-tools/compare/1.5.0...1.6.0 [1.5.0]:
-https://github.com/EudesRobin/ia-tools/compare/1.4.1...1.5.0 [1.4.1]:
-https://github.com/EudesRobin/ia-tools/compare/1.4.0...1.4.1 [1.4.0]:
-https://github.com/EudesRobin/ia-tools/compare/1.3.0...1.4.0 [1.3.0]:
-https://github.com/EudesRobin/ia-tools/compare/1.2.0...1.3.0 [1.2.0]:
-https://github.com/EudesRobin/ia-tools/compare/1.1.0...1.2.0 [1.1.0]:
-https://github.com/EudesRobin/ia-tools/compare/1.0.0...1.1.0 [1.0.0]:
-https://github.com/EudesRobin/ia-tools/releases/tag/1.0.0
+[Non publié]: https://github.com/EudesRobin/ia-tools/compare/2.4.0...HEAD
+[2.4.0]: https://github.com/EudesRobin/ia-tools/compare/2.3.0...2.4.0
+[2.3.0]: https://github.com/EudesRobin/ia-tools/compare/2.2.0...2.3.0
+[2.2.0]: https://github.com/EudesRobin/ia-tools/compare/2.1.0...2.2.0
+[2.1.0]: https://github.com/EudesRobin/ia-tools/compare/2.0.0...2.1.0
+[2.0.0]: https://github.com/EudesRobin/ia-tools/compare/1.8.0...2.0.0
+[1.8.0]: https://github.com/EudesRobin/ia-tools/compare/1.7.0...1.8.0
+[1.7.0]: https://github.com/EudesRobin/ia-tools/compare/1.6.0...1.7.0
+[1.6.0]: https://github.com/EudesRobin/ia-tools/compare/1.5.0...1.6.0
+[1.5.0]: https://github.com/EudesRobin/ia-tools/compare/1.4.1...1.5.0
+[1.4.1]: https://github.com/EudesRobin/ia-tools/compare/1.4.0...1.4.1
+[1.4.0]: https://github.com/EudesRobin/ia-tools/compare/1.3.0...1.4.0
+[1.3.0]: https://github.com/EudesRobin/ia-tools/compare/1.2.0...1.3.0
+[1.2.0]: https://github.com/EudesRobin/ia-tools/compare/1.1.0...1.2.0
+[1.1.0]: https://github.com/EudesRobin/ia-tools/compare/1.0.0...1.1.0
+[1.0.0]: https://github.com/EudesRobin/ia-tools/releases/tag/1.0.0
