@@ -7,6 +7,10 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 
 ## [Non publié]
 
+### 📝 Documentation
+
+- Skill `pull-request` : le terme « worktree » remplace « arbre de travail », conformément au vocabulaire du dépôt.
+
 ## [2.4.0] - 2026-12-06
 
 ### 🚀 Nouveautés

@@ -50,7 +50,7 @@ bloquer, l'installation n'exigeant que Python.
 
 Le rendu est la source apres substitution des placeholders {NOM_VARIABLE}
 (docs/SETUP.md#1-agents-h%C3%B4tes-cibles-et-placeholders). La comparaison normalise les fins de ligne ; l'ecriture
-recopie les octets du rendu, ce qui preserve celles de l'arbre de travail.
+recopie les octets du rendu, ce qui preserve celles du worktree.
 
 Un hook distribue (DISTRIBUTED_HOOKS) s'installe en deux temps : copie de son
 dossier, puis enregistrement, action distincte que --all inclut. Pour Claude
@@ -521,7 +521,7 @@ def render(raw: bytes, subs: dict[str, str]) -> bytes:
 def normalize(raw: bytes) -> bytes:
     """Forme de comparaison : fins de ligne unifiees, BOM et blancs de fin otes.
 
-    L'arbre de travail est en CRLF sous Windows (core.autocrlf) alors que
+    Le worktree est en CRLF sous Windows (core.autocrlf) alors que
     'git show' produit du LF : sans cette normalisation, tout fichier serait
     signale en ecart.
     """
