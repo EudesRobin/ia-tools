@@ -149,16 +149,18 @@ propre fichier d'entrée, et `AGENTS.md` doit être atteint depuis chacun d'eux.
 paramètres et d'enregistrement, comme celle de l'activation des hooks git, s'explique par les lecteurs de ses copies :
 qui installe lit `SETUP.md`, qui écrit un hook lit `hooks/README.md`, qui contribue lit `CONTRIBUTING.md`, qui découvre
 le dépôt lit `README.md`, et chaque hook git rappelle la commande qui l'active. Les lignes du suivi des tâches, des
-conventions de commit, du registre, des termes anglais, de la commande d'enregistrement, de la grille de qualité et de
-la donnée sensible relèvent du [§1.7](#17-auto-suffisance-des-outils), comme la copie de la règle sur `settings.json`
-dans `STATUSLINE.md` : ni `docs/` ni `scripts/` ne sont distribués, et aucun outil ne peut y renvoyer. La ligne de la
-duplication entre outils en relève aussi : un outil ne s'appuie sur un autre outil que par une dépendance déclarée,
-jamais par un lien relatif ; sans dépendance, chacun porte sa copie. La consigne de transmettre l'ancre d'un lien figure
-dans le `HOOK.md` distribué, qui se suffit à lui-même, et dans le template d'instructions globales, que l'utilisateur
-reprend sans lire le hook. De même, les templates d'`examples/` se reprennent sans lecture de `docs/` : celui des
-instructions globales recopie la règle de suivi des tâches et les conventions de commit, celui des fichiers de
-paramètres la règle sur `settings.json`, et chacun énonce le lien entre la règle d'attribution d'IA et le réglage de
-l'agent hôte.
+conventions de commit, du registre, des tics de rédaction, des termes anglais, de la commande d'enregistrement, de la
+grille de qualité et de la donnée sensible relèvent du [§1.7](#17-auto-suffisance-des-outils), comme la copie de la
+règle sur `settings.json` dans `STATUSLINE.md` : ni `docs/` ni `scripts/` ne sont distribués, et aucun outil ne peut y
+renvoyer. La ligne de la duplication entre outils en relève aussi : un outil ne s'appuie sur un autre outil que par une
+dépendance déclarée, jamais par un lien relatif ; sans dépendance, chacun porte sa copie. La ligne des paramètres
+utilisateur en relève à double titre : chaque outil concerné énonce la règle d'accès dans sa documentation, et chaque
+script contient son propre code de lecture, que ni les autres outils ni `scripts/install.py` ne peuvent partager
+([§1.11](#111-paramètres-utilisateur)). La consigne de transmettre l'ancre d'un lien figure dans le `HOOK.md` distribué,
+qui se suffit à lui-même, et dans le template d'instructions globales, que l'utilisateur reprend sans lire le hook. De
+même, les templates d'`examples/` se reprennent sans lecture de `docs/` : celui des instructions globales recopie la
+règle de suivi des tâches et les conventions de commit, celui des fichiers de paramètres la règle sur `settings.json`,
+et chacun énonce le lien entre la règle d'attribution d'IA et le réglage de l'agent hôte.
 
 ### 1.9 Registre de rédaction
 
