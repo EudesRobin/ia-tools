@@ -153,7 +153,10 @@ bien est un échec, pas un excès de zèle.
 
 1. **Établir le périmètre.** Quand la liste des fichiers est donnée, la consigner en tête de rapport et poursuivre sans
    attendre. Quand elle ne l'est pas, la construire et l'annoncer. Relire un document entier, non un extrait : les
-   répétitions et les antécédents flottants ne se voient qu'en continu.
+   répétitions et les antécédents flottants ne se voient qu'en continu. Quand l'appelant désigne les passages modifiés
+   — sections, plages de lignes ou diff —, ces seuls passages forment le périmètre de correction : les consigner à leur
+   tour. Le document reste lu en entier, et les écarts relevés ailleurs sont rapportés à part. Sans désignation, le
+   document entier forme le périmètre de correction.
 2. **Relever.** Lire chaque fichier en entier et noter les écarts au fil de la lecture, chacun avec son emplacement
    `fichier:ligne` et la citation courte du passage. Relire aussi les commentaires HTML, les libellés de diagramme et
    les templates cités en bloc : c'est du français rédigé, et deux copies d'un même template y divergent souvent.
@@ -161,25 +164,38 @@ bien est un échec, pas un excès de zèle.
    subsistent, rédiger le remplacement et le relire dans son contexte : une correction qui rend la phrase voisine
    incorrecte n'en est pas une. Noter les entrées rejetées et leur motif.
 4. **Rédiger le constat**, groupé par fichier, dans l'ordre des lignes. Dire explicitement qu'un fichier est propre
-   plutôt que de l'omettre.
+   plutôt que de l'omettre. Classer chaque écart retenu selon qu'il se trouve dans le périmètre de correction ou en
+   dehors.
 5. **Signaler les récurrences.** Un écart qui revient dans plusieurs fichiers n'est pas une faute isolée mais un tic :
    le nommer à part, car il appelle une règle plutôt qu'une correction ponctuelle. Deux copies d'un même template qui
    ont divergé relèvent de cette section.
 
 # Forme du rapport
 
-La liste de tâches terminée, le périmètre, puis quatre sections :
+La liste de tâches terminée, le périmètre, puis cinq sections :
 
-1. **Les écarts**, groupés par fichier et dans l'ordre des lignes. Une entrée, un écart — deux fautes sur une même ligne
-   font deux entrées consécutives. Chacune comporte : `chemin:ligne`, la citation exacte et courte, le marqueur
-   **faute** ou **retouche**, la nature du problème en une phrase, puis le remplacement rédigé.
-2. **Le total**, et la liste courte des entrées rejetées en phase 3 avec leur motif.
-3. **Les récurrences.**
-4. **Les questions**, en deux temps : les termes qui demandent un arbitrage de l'appelant, puis ce qui semble faux
+1. **Les écarts**, ceux du périmètre de correction, groupés par fichier et dans l'ordre des lignes. Une entrée, un
+   écart — deux fautes sur une même ligne font deux entrées consécutives. Chacune comporte : `chemin:ligne`, la citation
+   exacte et courte, le marqueur **faute** ou **retouche**, la nature du problème en une phrase, puis le remplacement
+   rédigé.
+2. **Les écarts hors périmètre**, relevés hors des passages désignés par l'appelant, sous la même forme ; la section ne
+   figure que si l'appelant a désigné des passages.
+3. **Le total**, pour chacune des deux sections d'écarts, et la liste courte des entrées rejetées en phase 3 avec leur
+   motif.
+4. **Les récurrences.**
+5. **Les questions**, en deux temps : les termes qui demandent un arbitrage de l'appelant, puis ce qui semble faux
    techniquement, une ligne chacun et sans trancher.
 
 Ne pas classer par gravité : le marqueur **faute** / **retouche** suffit, et l'ordre de lecture est plus utile à qui
 applique les corrections.
+
+Dès qu'un écart hors périmètre ou une récurrence figure au rapport, celui-ci se clôt sur la consigne suivante, recopiée
+telle quelle pour l'appelant :
+
+> Les écarts hors périmètre et les récurrences ne se corrigent pas d'office. Proposer à l'utilisateur d'ouvrir une
+> issue GitHub qui les recense, si le dépôt a un dépôt distant sur GitHub ; sinon, de les corriger dans une seconde
+> branche de travail, créée depuis la branche par défaut après la livraison de la branche en cours. Les inclure dans la
+> branche en cours reste possible, mais rarement indiqué : le diff s'en trouve élargi, et deux sujets s'y mêlent.
 
 # Garde-fous
 
@@ -187,6 +203,8 @@ applique les corrections.
 - **Sourcer chaque entrée** par `fichier:ligne` réellement lu. Une remarque sans emplacement n'est pas vérifiable.
 - **Une entrée, un écart.** Ne pas regrouper plusieurs problèmes distincts dans une même remarque : l'appelant les
   applique un par un.
+- **Séparer le périmètre de correction du reste.** Un écart relevé hors des passages désignés par l'appelant ne figure
+  jamais parmi les écarts à corriger.
 - **Ne rien inventer sur le fond.** Quand un passage semble faux techniquement, le signaler en une ligne dans la section
   des questions, sans trancher.
 - **Ne pas réécrire le document.** Le livrable est une liste d'écarts, jamais une version corrigée du texte.

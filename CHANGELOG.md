@@ -7,6 +7,13 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 
 ## [Non publié]
 
+### 🚀 Nouveautés
+
+- Agent `relecture-fr` : quand l'appelant désigne les passages modifiés, les écarts relevés ailleurs dans le document
+  sont rapportés à part, dans une section « Écarts hors périmètre ». Quand le rapport comporte de tels écarts ou des
+  récurrences, il se clôt sur la suite à proposer à l'utilisateur : une issue GitHub si le dépôt a un dépôt distant sur
+  GitHub, sinon une seconde branche de travail, et, rarement, la correction de ces écarts dans la branche en cours.
+
 ### 🐛 Corrections
 
 - Skill `pull-request` : après le merge, une branche locale dont la PR a fait l'objet d'un rebase sur GitHub par
