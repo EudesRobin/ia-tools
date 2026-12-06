@@ -298,8 +298,8 @@ exécution à l'autre.
 - **Dire si le script se lance ou se lit** : « lancer `<script>` pour
   … » ou « lire `<script>` pour … ». Sans précision, le script est à lancer.
 - **Déclarer les dépendances logicielles.** Ne pas supposer en silence qu'un
-  paquet ou un programme est installé : l'outil énonce lui-même ce qu'il suppose
-  installé. [PREREQUIS.md](PREREQUIS.md) s'adresse à qui développe l'outil dans
+  paquet ou un programme est installé : l'outil énonce lui-même ce qu'il
+  requiert. [PREREQUIS.md](PREREQUIS.md) s'adresse à qui développe l'outil dans
   ce dépôt ; ni l'outil ni ses scripts n'y renvoient, car `docs/` n'est pas
   distribué ([CONVENTIONS.md §1.7](CONVENTIONS.md#17-auto-suffisance-des-outils)).
 - **Passer par un état intermédiaire contrôlable.** Pour une opération par lot,

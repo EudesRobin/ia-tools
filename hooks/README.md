@@ -17,8 +17,8 @@ Enregistré dans la table de routage : [DOC_MAP.md](../docs/DOC_MAP.md).
 agent hôte ([SETUP.md §5](../docs/SETUP.md#5-hooks)).
 `idea-save-actions` l'est aussi, mais seulement sur demande explicite : hook
 optionnel, il n'est pas inclus dans `apply --all` tant qu'il n'est pas
-installé. Il suppose le plugin d'IDE dont les sources se trouvent sous
-`ide-plugins/idea-save-actions/`, compilé et installé à part. `read-anchor` n'agit que si l'agent transmet
+installé. Il requiert le plugin `idea-save-actions`, à compiler et à installer à part ; ses
+sources se trouvent sous `ide-plugins/idea-save-actions/`. `read-anchor` n'agit que si l'agent transmet
 l'ancre à l'outil de lecture : la consigne à ajouter aux instructions globales
 figure dans le `HOOK.md` de `read-anchor` et dans le template indicatif
 [examples/instructions-globales.md](../examples/instructions-globales.md).

@@ -12,7 +12,7 @@ forme du code, optimisation des imports, réarrangement du code, etc. Avec lui,
 l'IDE qui a le projet ouvert applique, avant le commit, toutes les *Actions on
 Save* activées dans ce projet, quelles qu'elles soient.
 
-Ce hook est **optionnel** : il suppose un IDE JetBrains et un plugin compagnon,
+Ce hook est **optionnel** : il requiert un IDE JetBrains et le plugin `idea-save-actions`,
 et ne s'installe que sur demande explicite.
 
 ## Sommaire
