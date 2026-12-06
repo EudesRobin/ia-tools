@@ -80,9 +80,11 @@ version du commentaire ne se vérifie pas hors ligne : elle ne donne pas lieu à
 
 ## 2. Permissions
 
-- Au niveau du workflow : `permissions: contents: read`, ou `permissions: {}`. Un workflow dont ni le niveau workflow ni
-  chaque job ne comporte de bloc `permissions` laisse le jeton aux droits par défaut du dépôt : constat. Un bloc par job
-  sans bloc de workflow est une suggestion mineure.
+- Le workflow comporte, à son niveau, `permissions: contents: read` ou `permissions: {}`. Sans bloc `permissions` au
+  niveau du workflow, un job dépourvu de son propre bloc s'exécute avec un `GITHUB_TOKEN` doté des droits par défaut du
+  dépôt. Chaque job ainsi dépourvu de bloc fait l'objet d'un constat, même quand d'autres jobs du même workflow
+  comportent un bloc. Quand chaque job comporte son bloc, l'absence de bloc au niveau du workflow est une suggestion
+  mineure.
 - Toute permission élargie au niveau d'un job (`contents: write`, `pull-requests: write`…) est assortie d'un commentaire
   qui en donne le motif.
 
@@ -268,10 +270,10 @@ vérifiés conformes vont dans « Points conformes », en une ligne chacun.
 
 Gravité : **bloquant** pour un secret exposé ou exposable — secret écrit en clair, secret affiché, artefact qui le
 capture, expression de l'événement insérée dans un `run:`, `pull_request_target` qui exécute le code proposé ;
-**majeur** pour une action tierce épinglée par tag, un workflow sans bloc `permissions`, une permission élargie sans
-motif, un checkout qui conserve les identifiants sans motif, un check déclaré requis qui n'existe pas, un écosystème
-présent sans Dependabot ; **mineur** pour le reste — commentaire de version absent, `cooldown` absent, badge cassé,
-analyseur absent, constats PowerShell.
+**majeur** pour une action tierce épinglée par tag, un job sans bloc `permissions` propre dans un workflow sans bloc à
+son niveau, une permission élargie sans motif, un checkout qui conserve les identifiants sans motif, un check déclaré
+requis qui n'existe pas, un écosystème présent sans Dependabot ; **mineur** pour le reste — commentaire de version
+absent, `cooldown` absent, badge cassé, analyseur absent, constats PowerShell.
 
 Le lot est présenté comme proposé, jamais comme fait.
 

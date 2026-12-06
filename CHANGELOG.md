@@ -32,6 +32,10 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 - Skills, agents et hooks : « porter » au sens de contenir cède la place à « contenir », « comporter » ou à un verbe
   plus précis, règle de suivi des tâches comprise : une phase abandonnée « s'accompagne d'une raison courte » et une
   phase en cours « est marquée `[~]` » (#113).
+- Agent `audit-github` : la règle du bloc `permissions` se lit sans ambiguïté. Sans bloc au niveau du workflow, tout job
+  dépourvu de son propre bloc donne lieu à un constat, même quand d'autres jobs en comportent un ; l'absence de bloc au
+  niveau du workflow, quand chaque job a le sien, reste une suggestion mineure. La gravité « majeur » vise un job
+  dépourvu de bloc propre, et non plus « un workflow sans bloc » (#115).
 
 ## [2.4.0] - 2026-12-06
 
