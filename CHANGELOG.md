@@ -36,6 +36,8 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
   dépourvu de son propre bloc donne lieu à un constat, même quand d'autres jobs en comportent un ; l'absence de bloc au
   niveau du workflow, quand chaque job a le sien, reste une suggestion mineure. La gravité « majeur » vise un job
   dépourvu de bloc propre, et non plus « un workflow sans bloc » (#115).
+- Skill `clean-android-tv` : la phase 4 et le template du journal nomment le journal (« Le journal suit le template du
+  journal »), là où les pronoms « Il », « l' » et « le » admettaient deux antécédents (#116).
 
 ## [2.4.0] - 2026-12-06
 

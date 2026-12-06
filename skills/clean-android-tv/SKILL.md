@@ -142,10 +142,11 @@ Codes de sortie : `0` aucun écart constaté ; `1` écart constaté, détaillé 
 4. **Consigner l'inventaire restaurable.** Le journal `<appareil>-<AAAA-MM-JJ>.md`, écrit par `snapshot`, indique dans
    son nom le constructeur et le modèle en kebab-case (`tcl-percee-tv`), pour que les journaux de deux appareils traités
    le même jour ne se confondent pas ; les relevés bruts sont rangés dans le dossier `<appareil>-<AAAA-MM-JJ>-releves/`
-   voisin. Il suit le [template du journal](#template-du-journal--impératif) : sortie brute de `pm list packages -e`
-   **avant** toute modification, état initial de la phase 3, tableau « paquet ou réglage / action / restauration ». Y
-   compléter la ligne des processus résidents. Sans le script, l'écrire à la main selon le même template. Ce journal est
-   la garantie de réversibilité : ne pas passer à la phase suivante sans qu'il existe.
+   voisin. Le journal suit le [template du journal](#template-du-journal--impératif) : sortie brute de
+   `pm list packages -e` **avant** toute modification, état initial de la phase 3, tableau « paquet ou réglage /
+   action / restauration ». Compléter dans le journal la ligne des processus résidents. Sans le script, écrire le
+   journal à la main selon le même template. Ce journal est la garantie de réversibilité : ne pas passer à la phase
+   suivante sans qu'il existe.
 5. **Classer et proposer.** Classer chaque paquet selon [paquets.md](paquets.md#sommaire), et identifier un paquet
    inconnu par les commandes du [§ 7](reference-adb.md#7-identifier-un-paquet-inconnu). Écrire le lot dans la section
    `## Lot` du journal selon le [template du lot](#template-du-lot--impératif), une ligne par paquet, avec son rôle réel
@@ -188,7 +189,8 @@ Codes de sortie : `0` aucun écart constaté ; `1` écart constaté, détaillé 
 ### Template du journal — impératif
 
 Reproduire ce template tel quel ; une rubrique sans objet contient « Néant ». `snapshot` écrit le journal selon ce
-template ; `check-plan` et `compare` le relisent d'après ses rubriques ; une ligne qui contient encore `<` est ignorée.
+template ; `check-plan` et `compare` relisent le journal d'après ses rubriques ; une ligne qui contient encore `<` est
+ignorée.
 
 ````markdown
 # Intervention <appareil> — <AAAA-MM-JJ>
