@@ -16,12 +16,12 @@ dans le fichier lié depuis les tableaux ci-dessous.
 
 ### Skills
 
-| Skill                                                    | Rôle                                                                                                                                                                                      |
-|----------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`clean-android-tv`](./skills/clean-android-tv/SKILL.md) | Rend un téléviseur ou un boîtier Android TV plus réactif par adb, en désactivant de façon réversible les applications préinstallées inutilisées.                                          |
-| [`pull-request`](./skills/pull-request/SKILL.md)         | Crée la branche de travail, committe, pousse et ouvre ou met à jour la *pull request* GitHub, ou merge en local dans un dépôt sans dépôt distant ; nettoie le dépôt local après le merge. |
-| [`release`](./skills/release/SKILL.md)                   | Publie une version selon le versionnage sémantique : clôt la version dans le journal des modifications, livre cette clôture, pose le tag annoté et vérifie la Release.                    |
-| [`setup-harness`](./skills/setup-harness/SKILL.md)       | Ajoute la section « Harnais » — lancer / tester / vérifier — dans le fichier d'instructions d'un projet tiers.                                                                            |
+| Skill                                                    | Rôle                                                                                                                                                                                           |
+|----------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`clean-android-tv`](./skills/clean-android-tv/SKILL.md) | Rend un téléviseur ou un boîtier Android TV plus réactif par adb, en désactivant de façon réversible les applications préinstallées inutilisées.                                               |
+| [`pull-request`](./skills/pull-request/SKILL.md)         | Crée la branche de travail, committe, pousse et ouvre ou met à jour la *pull request* (PR) GitHub, ou merge en local dans un dépôt sans dépôt distant ; nettoie le dépôt local après le merge. |
+| [`release`](./skills/release/SKILL.md)                   | Publie une version selon le versionnage sémantique : clôt la version dans le journal des modifications, livre cette clôture, pose le tag annoté et vérifie la Release.                         |
+| [`setup-harness`](./skills/setup-harness/SKILL.md)       | Ajoute la section « Harnais » — lancer / tester / vérifier — dans le fichier d'instructions d'un projet tiers.                                                                                 |
 
 ### Agents
 
@@ -57,22 +57,22 @@ Un outil peut en employer un autre du dépôt plutôt que d'en recopier la
 logique ; ce tableau est la carte des dépendances entre outils
 ([CONVENTIONS.md §1.7](./docs/CONVENTIONS.md#17-auto-suffisance-des-outils)).
 
-| Outil                                  | Dépend de      | Pour                                                                         |
-|----------------------------------------|----------------|------------------------------------------------------------------------------|
-| [`release`](./skills/release/SKILL.md) | `pull-request` | livrer la clôture de la version par une *pull request* ou par un merge local |
+| Outil                                  | Dépend de      | Usage                                                            |
+|----------------------------------------|----------------|------------------------------------------------------------------|
+| [`release`](./skills/release/SKILL.md) | `pull-request` | livrer la clôture de la version par une PR ou par un merge local |
 
 ## Prérequis
 
-| Prérequis                                                                           | Nécessaire pour                                                                             |
-|-------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------|
-| Un agent hôte : Claude Code ou Copilot CLI                                          | utiliser les outils installés                                                               |
-| Python ≥ 3.11                                                                       | `scripts/install.py` et les scripts embarqués des skills                                    |
-| Git (`git`), et le dépôt obtenu par `git clone`                                     | `scripts/install.py` ; les skills `pull-request` et `release` ; le hook `idea-save-actions` |
-| `adb` (platform-tools)                                                              | la skill `clean-android-tv`                                                                 |
-| GitHub CLI (`gh`), authentifié                                                      | les skills `pull-request` et `release`                                                      |
-| PowerShell 5.1 (intégré à Windows) ou 7 (`pwsh`)                                    | la status line `usage-session` et les hooks `read-anchor` et `idea-save-actions`            |
-| IDE JetBrains avec serveur MCP et plugin compagnon ; JDK 25 pour compiler ce plugin | le hook `idea-save-actions`                                                                 |
-| `pyyaml` et PowerShell 7 (`pwsh`)                                                   | contribuer au dépôt : `scripts/validate.py` et le hook `validate-tool`                      |
+| Prérequis                                                                         | Usage                                                                                                        |
+|-----------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
+| Un agent hôte : Claude Code ou Copilot CLI                                        | utiliser les outils installés                                                                                |
+| Python ≥ 3.11                                                                     | lancer `scripts/install.py` et les scripts embarqués des skills                                              |
+| Git (`git`), et le dépôt obtenu par `git clone`                                   | lancer `scripts/install.py` ; employer les skills `pull-request` et `release` et le hook `idea-save-actions` |
+| `adb` (platform-tools)                                                            | employer la skill `clean-android-tv`                                                                         |
+| GitHub CLI (`gh`), authentifié                                                    | employer les skills `pull-request` et `release`                                                              |
+| PowerShell 5.1 (intégré à Windows) ou 7 (`pwsh`)                                  | employer la status line `usage-session` et les hooks `read-anchor` et `idea-save-actions`                    |
+| IDE JetBrains avec serveur MCP et plugin associé ; JDK 25 pour compiler ce plugin | employer le hook `idea-save-actions`                                                                         |
+| `pyyaml` et PowerShell 7 (`pwsh`)                                                 | contribuer au dépôt : lancer `scripts/validate.py` ; employer le hook `validate-tool`                        |
 
 Versions requises, commandes de vérification et d'installation :
 [PREREQUIS.md](./docs/PREREQUIS.md).
@@ -110,7 +110,7 @@ manuelle et instructions globales attendues par certains outils :
 Les instructions du dépôt sont dans [AGENTS.md](./AGENTS.md) ;
 [DOC_MAP.md](./docs/DOC_MAP.md) rattache chaque tâche à la section qui la régit.
 Les règles d'écriture des outils sont dans [CONVENTIONS.md](./docs/CONVENTIONS.md#sommaire).
-Branche protégée, commits, *pull requests*, validateur, tests et publication des
+Branche protégée, commits, PR, validateur, tests et publication des
 versions : [CONTRIBUTING.md](./docs/CONTRIBUTING.md#sommaire). Activer une fois
 par clone les hooks git, qui refusent un commit tant que le validateur est en
 échec ou que le message de commit est non conforme :

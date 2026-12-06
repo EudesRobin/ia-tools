@@ -8,7 +8,7 @@ locale est sauvegardée, puis remplacée par la version du dépôt ([§2](#2-pro
 Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 
 > **Prérequis système** (Python ≥ 3.11, Git, `adb`, PowerShell, bibliothèque
-> `pyyaml`) — dépendances logicielles que supposent installées certaines skills,
+> `pyyaml`) — dépendances logicielles que requièrent certaines skills,
 > la status line `usage-session` et l'outillage du dépôt : voir
 > [PREREQUIS.md](PREREQUIS.md). Python et Git sont nécessaires à
 > l'installation décrite ci-dessous ; les autres ne concernent qu'une skill, une
@@ -290,7 +290,7 @@ aussi les doubler.
 
 Un hook déclaré **optionnel** (clé `optional` de `DISTRIBUTED_HOOKS`) ne
 s'installe que sur demande explicite de l'utilisateur ; c'est le cas de
-`idea-save-actions`, qui suppose un IDE JetBrains et un plugin compagnon. Tant
+`idea-save-actions`, qui requiert un IDE JetBrains et un plugin associé. Tant
 que ni ses fichiers ni son enregistrement ne sont présents pour un agent hôte,
 il est à l'état `optionnel` : l'audit le signale dans une section à part, sous
 un identifiant, sans en faire une anomalie, et `apply --all` l'ignore, sauf
@@ -351,9 +351,9 @@ clé.
   Code ; commandes `/skills` et `/agent` de Copilot CLI.
 - Hooks : tester le déclenchement réel dans une nouvelle session. La présence
   du script et de son enregistrement ne prouve pas que le hook fonctionne.
-- Instructions globales : un outil peut supposer une consigne dans les
+- Instructions globales : un outil peut requérir une consigne dans les
   instructions globales de l'agent hôte, comme le hook `read-anchor`, qui n'agit
-  que si l'agent transmet l'ancre d'un lien à l'outil de lecture. Le `HOOK.md`
+  que si l'agent hôte transmet l'ancre d'un lien à l'outil de lecture. Le `HOOK.md`
   ou le `SKILL.md` de l'outil donne cette consigne ; le template indicatif
   [examples/instructions-globales.md](../examples/instructions-globales.md) la
   réunit avec d'autres règles d'usage général, à reprendre à la main dans

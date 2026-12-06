@@ -761,7 +761,7 @@ class TestDependencies(unittest.TestCase):
         text = DEPS_README.format(tool="a", dep="b") + "| [`a`](x) | `c`, `b` | y |\n\n## Suite\n| [`z`](x) | `w` | hors section |\n"
         self.assertEqual(self.install.declared_dependencies(text), {"a": ["b", "c"]})
         self.assertEqual(self.install.declared_dependencies("# Sans carte\n"), {})
-        empty = "## Dépendances entre outils\n\n| Outil | Dépend de | Pour |\n|---|---|---|\n"
+        empty = "## Dépendances entre outils\n\n| Outil | Dépend de | Usage |\n|---|---|---|\n"
         self.assertEqual(self.install.declared_dependencies(empty), {})
 
     def test_with_dependencies_transitive_and_cycle(self):
@@ -771,7 +771,7 @@ class TestDependencies(unittest.TestCase):
 
 
 PREREQ_README = (
-    "# Depot\n\n## Prérequis\n\n| Prérequis | Nécessaire pour |\n|---|---|\n"
+    "# Depot\n\n## Prérequis\n\n| Prérequis | Usage |\n|---|---|\n"
     "| Python ≥ 3.10 | la skill `a` |\n"
     "| Git (`git`) | les skills `a` et `b` |\n"
     "| PowerShell 5.1 ou 7 (`pwsh`) | la status line `c` |\n"
@@ -844,7 +844,7 @@ class TestPrerequisites(unittest.TestCase):
 
 
 DEPS_README = (
-    "# Depot\n\n## Dépendances entre outils\n\n| Outil | Dépend de | Pour |\n|---|---|---|\n"
+    "# Depot\n\n## Dépendances entre outils\n\n| Outil | Dépend de | Usage |\n|---|---|---|\n"
     "| [`{tool}`](x) | `{dep}` | essai |\n"
 )
 

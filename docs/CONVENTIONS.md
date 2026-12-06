@@ -317,7 +317,7 @@ les sections utiles dans l'ordre d'exécution.
 - **`## Suivi de progression`** — section placée en tête du corps et avant la
   procédure, pour une skill de trois étapes ou plus ; sa forme et son ordre
   interne sont fixés par [qualite-outils.md §5](qualite-outils.md#5-procédures-et-suivi-de-progression).
-- **`## Prérequis`** — ce que la skill suppose installé, énoncé dans la skill
+- **`## Prérequis`** — ce que la skill requiert, énoncé dans la skill
   elle-même ; ni la skill ni ses scripts ne renvoient vers
   [PREREQUIS.md](PREREQUIS.md), qui s'adresse à qui développe l'outil dans ce
   dépôt et n'est pas distribué ([§1.7](#17-auto-suffisance-des-outils)).
@@ -442,7 +442,7 @@ Pas de front-matter. Sections attendues :
   s'écrivent au format de Claude Code (`PreToolUse`, `Read`), que Copilot CLI
   accepte aussi ; le script reçoit le nom de l'agent hôte par un paramètre
   `-Agent` et produit la sortie propre à chacun.
-- **Hook optionnel.** Un hook distribué qui suppose un logiciel tiers absent
+- **Hook optionnel.** Un hook distribué qui requiert un logiciel tiers absent
   de la plupart des environnements, comme un IDE, est déclaré avec
   `"optional": True` dans `DISTRIBUTED_HOOKS` : `scripts/install.py` ne
   l'installe que sur demande explicite de l'utilisateur, puis le met à jour

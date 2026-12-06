@@ -1,6 +1,6 @@
 # PREREQUIS — outils système (hors agents hôtes)
 
-Outils **système** supposés présents par certaines skills, par la status line
+Outils **système** requis par certaines skills, par la status line
 `usage-session` et par l'outillage du dépôt. Distincts des outils installés (voir [SETUP.md](SETUP.md#sommaire)) : ce sont des
 binaires ou des paquets système, pas
 des fichiers copiés vers `{AGENT_DIR}`.
@@ -36,7 +36,7 @@ gestionnaire de paquets sur un autre système.
 | Bibliothèques Python   | `scripts/validate.py`, `zizmor` (modification d'un workflow, CI)                                                                                                                | `pip show <nom>`                 | voir [Bibliothèques Python](#bibliothèques-python) |
 | `adb` (platform-tools) | `clean-android-tv`                                                                                                                                                              | `adb version`                    | `winget install Google.PlatformTools`              |
 | PowerShell 7 (`pwsh`)  | hook `validate-tool` (contribution au dépôt) ; status line `usage-session`, à défaut de PowerShell 5.1                                                                          | `pwsh --version`                 | `winget install Microsoft.PowerShell`              |
-| IDE JetBrains, JDK 25  | hook optionnel `idea-save-actions` : IDE de build 263 ou ultérieur, serveur MCP activé, plugin compagnon ; JDK 25 pour compiler ce plugin                                       | `java -version`                  | voir [IDE JetBrains](#ide-jetbrains)               |
+| IDE JetBrains, JDK 25  | hook optionnel `idea-save-actions` : IDE de build 263 ou ultérieur, serveur MCP activé, plugin associé ; JDK 25 pour compiler ce plugin                                         | `java -version`                  | voir [IDE JetBrains](#ide-jetbrains)               |
 
 ## Procédure
 
@@ -60,7 +60,7 @@ winget contient le numéro de version : lancer `winget search Python.Python`
 pour trouver la version mineure la plus récente, ou, à défaut, employer
 `Python.Python.3.14`. Cocher
 `Add python.exe to PATH` en cas d'installation manuelle : les scripts
-supposent `python` accessible sans chemin absolu.
+requièrent que `python` soit accessible sans chemin absolu.
 
 ### Git
 
@@ -121,7 +121,7 @@ s'exécute sous PowerShell 7 ou sous PowerShell 5.1, intégré à Windows :
 Requis par le seul hook optionnel
 [`idea-save-actions`](../hooks/idea-save-actions/HOOK.md#installation) : un IDE JetBrains
 de build 263 ou ultérieur (IntelliJ IDEA 2026.3, par exemple), dont le serveur
-MCP intégré est activé, et le plugin compagnon compilé depuis
+MCP intégré est activé, et le plugin associé compilé depuis
 `ide-plugins/idea-save-actions/` par `gradlew buildPlugin`, qui exige un JDK 25
 (`winget install EclipseAdoptium.Temurin.25.JDK`). La procédure figure dans le
 `HOOK.md` du hook.

@@ -49,7 +49,7 @@ def replace_once(rel: str, before: str, after: str):
 
 # En-tete et separateur du tableau de la carte des dependances dans README.md,
 # cellules alignees ou non.
-DEPS_HEADER_RE = re.compile(r"^\|\s*Outil\s*\|\s*Dépend de\s*\|\s*Pour\s*\|\n\|[-:| ]+\|\n", re.M)
+DEPS_HEADER_RE = re.compile(r"^\|\s*Outil\s*\|\s*Dépend de\s*\|\s*Usage\s*\|\n\|[-:| ]+\|\n", re.M)
 
 
 def add_dependency_row(row: str):

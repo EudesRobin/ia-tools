@@ -169,8 +169,8 @@ par l'enregistrement et choisit la forme de la sortie.
   d'un fichier Markdown ; le démarrage du script reste un coût, réduit par
   l'appel dans la session PowerShell de l'agent hôte, qui évite un nouvel
   interpréteur.
-- **La clé `powershell` de Copilot CLI** suppose une stratégie d'exécution qui
-  admet les scripts locaux, comme `RemoteSigned`, défaut de PowerShell 7 sous
+- **La clé `powershell` de Copilot CLI** requiert une stratégie d'exécution qui
+  admet les scripts locaux, comme `RemoteSigned`, valeur par défaut de PowerShell 7 sous
   Windows.
 - **La suppression du script ne retire pas l'enregistrement.** Pour
   désinstaller le hook, retirer aussi son entrée de `~/.claude/settings.json`

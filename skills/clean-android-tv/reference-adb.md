@@ -128,7 +128,7 @@ d'attaque ; proposer de désinstaller cette application une fois l'intervention
 terminée.
 
 Les applications qui amorcent elles-mêmes un shell par le débogage sans fil
-supposent Android 11 ou une version postérieure.
+requièrent Android 11 ou une version postérieure.
 
 ## 4. Connexion
 

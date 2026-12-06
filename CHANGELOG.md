@@ -16,7 +16,7 @@ la numérotation des versions et la liste des rubriques sont décrites dans
   hook joint l'IDE par son serveur MCP intégré, sans port supposé, et ne
   sollicite que l'instance dont un projet ouvert contient le dépôt ; sans IDE
   joignable, une note s'ajoute à la session et le commit suit son cours. Le
-  hook suppose le plugin compagnon `ide-plugins/idea-save-actions/`, à compiler et à
+  hook requiert le plugin associé `ide-plugins/idea-save-actions/`, à compiler et à
   installer dans l'IDE.
 - `scripts/install.py` : un hook déclaré optionnel n'est installé que sur
   demande explicite (`apply --confirm <id>`, ou `apply --all --tool <nom>`) ;
@@ -25,10 +25,10 @@ la numérotation des versions et la liste des rubriques sont décrites dans
 - Hook `read-anchor`, pour Claude Code et Copilot CLI : la lecture d'un document
   par un lien vers une section (`fichier.md#section`) est restreinte à cette
   section, sous-sections comprises ; une ancre introuvable laisse lire le
-  fichier entier. Le hook suppose que l'agent transmette l'ancre à l'outil de
-  lecture, consigne donnée dans son `HOOK.md`.
+  fichier entier. Le hook requiert que l'agent hôte transmette l'ancre à l'outil de
+  lecture, consigne donnée dans le `HOOK.md` de `read-anchor`.
 - `examples/instructions-globales.md` : template indicatif d'instructions
-  globales, qui porte cette consigne et d'autres règles d'usage général ; il
+  globales, qui comporte cette consigne et d'autres règles d'usage général ; il
   n'est ni installé ni mis à jour par `scripts/install.py`.
 
 ### 🔄 Modifications
@@ -96,6 +96,11 @@ la numérotation des versions et la liste des rubriques sont décrites dans
 - `read-anchor` : la consigne à donner à l'agent couvre aussi le lien vers une
   section du même document (`#section`), dont l'agent complète la cible par le
   chemin du document ; le hook ne traite pas un lien sans nom de fichier.
+- Un prérequis est désigné par « requérir », non plus par « supposer », dans
+  `audit-outil`, `read-anchor`, `clean-android-tv` (`reference-adb.md`) et la
+  documentation ; « plugin associé » remplace « plugin compagnon » pour le
+  plugin d'IDE du hook `idea-save-actions`. Le tableau des prérequis du README
+  indique l'usage de chaque prérequis par un verbe d'action.
 
 ### 🧹 Maintenance
 
