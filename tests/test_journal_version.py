@@ -665,7 +665,7 @@ class JournalVersionTest(unittest.TestCase):
         self.assertEqual(self.field(out, "sur_base"), "non (absent de master)")
 
     def test_check_blocks_uncommitted_changes(self):
-        # Cas construit pour echouer : cloture ecrite dans la copie de travail, jamais committee.
+        # Cas construit pour echouer : cloture ecrite dans le worktree, jamais committee.
         empty = CLOSED.replace("### 🚀 Nouveautés\n\n- Outil A.\n\n### 🐛 Corrections\n\n- Correction B.\n\n## [1.4.1]",
                                "## [1.4.1]", 1)
         empty = empty.replace("## [1.5.0] - 2026-10-12\n\n", "## [1.5.0] - 2026-10-12\n\n### 🚀 Nouveautés\n\n- Outil A.\n\n", 1)

@@ -664,7 +664,7 @@ def check(repo: Repo, version: str) -> tuple[list[tuple[str, str]], bool]:
         blockers.append(f"branche courante differente de {target}")
     sha = repo.git.value("rev-parse", "HEAD") or ""
     lines.append(("sha", sha))
-    # Le journal lu est celui de la copie de travail : il doit etre celui de HEAD.
+    # Le journal lu est celui du worktree : il doit etre celui de HEAD.
     code, out, _ = repo.git.run("status", "--porcelain", "--untracked-files=no")
     pending = [line[3:] for line in (out if code == 0 else "").splitlines() if line.strip()]
     if pending:
