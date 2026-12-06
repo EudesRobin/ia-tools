@@ -127,8 +127,10 @@ le hook est installé.
   Sujet à l'impératif ou nominal, sans point final. Corps facultatif, réservé au « pourquoi » que le sujet n'exprime
   pas ; jamais une paraphrase du diff.
 - Tout message commence par un préfixe de classification suivi de `:`, pris dans cette liste et aucune autre : `feat`
-  nouvelle capacité, `fix` correction de comportement, `chore` entretien, `docs` documentation seule, `refactor` sans
-  changement de comportement, `test` vérifications, `build` outillage ou installation, `revert` annulation d'un commit.
+  nouvelle capacité, `fix` correction de comportement, `chore` entretien, `docs` texte destiné au seul lecteur humain,
+  `refactor` sans changement de comportement, `test` vérifications, `build` outillage ou installation, `revert`
+  annulation d'un commit. La modification d'instructions exécutées par un agent se classe d'après son effet (`feat`,
+  `fix` ou `refactor`), jamais `docs`.
 - La skill `pull-request`, si elle est installée, mène la livraison — branche, commit, push, *pull request* — en
   appliquant ces règles.
 

@@ -14,30 +14,36 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
   récurrences, il se clôt sur la suite à proposer à l'utilisateur : une issue GitHub si le dépôt a un dépôt distant sur
   GitHub, sinon une seconde branche de travail, et, rarement, la correction de ces écarts dans la branche en cours.
 
+### 🔄 Modifications
+
+- Skill `pull-request` : dans les conventions par défaut, la modification des instructions exécutées par un agent se
+  classe d'après son effet — `feat`, `fix` ou `refactor` — et non plus sous `docs`, réservé au texte destiné au seul
+  lecteur humain.
+
 ### 🐛 Corrections
 
 - Skill `pull-request` : après le merge, une branche locale dont la PR a fait l'objet d'un rebase sur GitHub par
   « Update branch » n'est plus classée `divergente`. Quand chacun de ses commits a son équivalent, de même contenu, dans
-  la PR mergée, elle est classée `equivalente` et supprimable comme une branche `identique` ; pour une branche
+  la PR mergée, la branche est classée `equivalente` et supprimable comme une branche `identique` ; pour une branche
   `divergente`, `commits_locaux` ne compte plus que les commits sans équivalent dans la PR (#107).
-
-### 📝 Documentation
-
-- Skill `pull-request` : le terme « worktree » remplace « arbre de travail », conformément au vocabulaire du dépôt.
 - Skill `release` : l'intitulé de la phase 7 et la description se lisent « vérifier la Release ou, dans un dépôt sans
   dépôt distant, le tag », sans l'ambiguïté de « le tag sans dépôt distant ».
-- Skill `release` : le terme « worktree » remplace « copie de travail », conformément au vocabulaire du dépôt (#111).
 - Skill `release` : la description nomme l'objet livré, « livrer cette clôture », là où le pronom « la » admettait deux
   antécédents (#112).
-- Skills, agents et hooks : « porter » au sens de contenir cède la place à « contenir », « comporter » ou à un verbe
-  plus précis, règle de suivi des tâches comprise : une phase abandonnée « s'accompagne d'une raison courte » et une
-  phase en cours « est marquée `[~]` » (#113).
 - Agent `audit-github` : la règle du bloc `permissions` se lit sans ambiguïté. Sans bloc au niveau du workflow, tout job
   dépourvu de son propre bloc donne lieu à un constat, même quand d'autres jobs en comportent un ; l'absence de bloc au
   niveau du workflow, quand chaque job a le sien, reste une suggestion mineure. La gravité « majeur » vise un job
   dépourvu de bloc propre, et non plus « un workflow sans bloc » (#115).
 - Skill `clean-android-tv` : la phase 4 et le template du journal nomment le journal (« Le journal suit le template du
   journal »), là où les pronoms « Il », « l' » et « le » admettaient deux antécédents (#116).
+
+### 🧹 Maintenance
+
+- Skill `pull-request` : le terme « worktree » remplace « arbre de travail », conformément au vocabulaire du dépôt.
+- Skill `release` : le terme « worktree » remplace « copie de travail », conformément au vocabulaire du dépôt (#111).
+- Skills, agents et hooks : « porter » au sens de contenir cède la place à « contenir », « comporter » ou à un verbe
+  plus précis, règle de suivi des tâches comprise : une phase abandonnée « s'accompagne d'une raison courte » et une
+  phase en cours « est marquée `[~]` » (#113).
 
 ## [2.4.0] - 2026-12-06
 

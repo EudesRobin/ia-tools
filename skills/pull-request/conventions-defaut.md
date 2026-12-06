@@ -14,12 +14,16 @@ règle du projet ou des instructions globales les remplace, point par point.
   | `feat`     | nouvelle capacité                               |
   | `fix`      | correction de comportement                      |
   | `chore`    | entretien                                       |
-  | `docs`     | documentation seule                             |
+  | `docs`     | texte destiné au seul lecteur humain            |
   | `refactor` | restructuration sans changement de comportement |
   | `test`     | vérifications                                   |
   | `build`    | outillage ou installation                       |
   | `revert`   | annulation d'un commit                          |
 
+- Les instructions d'une skill ou d'un agent, exécutées par l'agent hôte, ne sont pas de la documentation : leur
+  modification se classe d'après son effet sur l'agent hôte, `feat` pour une capacité ou un comportement nouveaux, `fix`
+  pour une erreur ou une ambiguïté susceptible d'égarer l'agent hôte, `refactor` pour une reformulation sans changement
+  de comportement.
 - Sujet à l'impératif ou nominal, sans point final.
 - Corps facultatif, réservé au « pourquoi » que le sujet n'exprime pas ; jamais une paraphrase du diff.
 - Aucune attribution d'outil d'IA : ni `Co-Authored-By` désignant un agent, ni « Generated with », ni équivalent.
