@@ -55,14 +55,19 @@ brut de tokens est dominé par les lectures de cache.
 
   ccusage n'est jamais lancé par `npx` ni par le tag npm `@latest` : une
   version n'est installée qu'à la demande de l'utilisateur.
-- **Paramètres locaux**, pour le seul rapport depuis la réinitialisation
-  hebdomadaire — l'utilisateur renseigne lui-même les clés suivantes dans
-  `~/ia-tools-config/local-config.json`, objet JSON de paires clé-valeur :
+- **Paramètres utilisateur**, pour le seul rapport depuis la réinitialisation
+  hebdomadaire : voir la section [Paramètres utilisateur](#paramètres-utilisateur).
 
-  | Clé                         | Format attendu                           |
-  |-----------------------------|------------------------------------------|
-  | `rapport-conso.jour_reset`  | jour de la semaine, `lundi` à `dimanche` |
-  | `rapport-conso.heure_reset` | heure locale au format `HH:MM`           |
+## Paramètres utilisateur
+
+Pour le rapport depuis la réinitialisation hebdomadaire, le script lit les clés suivantes dans
+`~/ia-tools-config/local-config.json`. L'installation ajoute chaque clé absente avec une valeur provisoire, que
+l'utilisateur remplace lui-même par sa valeur.
+
+| Clé                         | Format attendu                           |
+|-----------------------------|------------------------------------------|
+| `rapport-conso.jour_reset`  | jour de la semaine, `lundi` à `dimanche` |
+| `rapport-conso.heure_reset` | heure locale au format `HH:MM`           |
 
 ## Utilisation
 
@@ -96,8 +101,8 @@ Une date sans année désigne la plus récente qui ne dépasse pas aujourd'hui.
    tableaux et la note qui les suit, sans en réécrire ni en résumer aucun
    élément.
     - Code de sortie `1` ou `2` : restituer le message d'erreur tel quel ; pour
-      un paramètre local absent ou invalide, rappeler la clé et le format
-      attendu, d'après le tableau des prérequis.
+      un paramètre utilisateur absent ou invalide, rappeler la clé et le format
+      attendu, d'après le tableau de la section [Paramètres utilisateur](#paramètres-utilisateur).
     - Ligne `MISE_A_JOUR_DISPONIBLE installee=<x> disponible=<y>` en tête de
       sortie : demander à l'utilisateur s'il souhaite mettre ccusage à jour, en
       lui donnant le lien des notes de version,

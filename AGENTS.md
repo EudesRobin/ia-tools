@@ -34,7 +34,9 @@ conduit en trois temps :
    supprime les fichiers ajoutés localement et les outils retirés restés
    intacts, soit sur les seuls identifiants que l'utilisateur retient ; une
    demande qui prescrit déjà `apply --all` vaut accord ; `--all` enregistre
-   aussi les hooks distribués, en mergeant leur seule entrée ; la clé
+   aussi les hooks distribués, en mergeant leur seule entrée, et ajoute les
+   clés de paramètres utilisateur absentes avec une valeur provisoire, sans
+   qu'aucune valeur déjà renseignée soit affichée ni lue par l'agent ; la clé
    `statusLine`, que `--all` n'écrit jamais, exige en outre l'accord explicite
    de l'utilisateur sur son identifiant ; il en va de même d'un hook
    optionnel non installé, que `--all` ignore ;

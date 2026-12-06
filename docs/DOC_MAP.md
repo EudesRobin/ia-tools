@@ -25,7 +25,7 @@ qu'elle décrit, pas ici (voir [CONVENTIONS.md §6](CONVENTIONS.md#6-checklist--
 | Rédiger un document, quel qu'il soit — niveau de langue, forme des énoncés                                                          | [CONVENTIONS.md §1.9](CONVENTIONS.md#19-registre-de-rédaction) — **à suivre obligatoirement**                           |
 | Choisir un terme, ou hésiter sur un mot                                                                                             | [VOCABULARY.md](VOCABULARY.md#sommaire) — **à suivre obligatoirement**                                                  |
 | Renvoyer à une section, rédiger un sommaire ou une table de routage                                                                 | [CONVENTIONS.md §1.10](CONVENTIONS.md#110-renvois-à-une-section) — **à suivre obligatoirement**                         |
-| Lire dans un outil une valeur propre à l'utilisateur — paramètre local                                                              | [CONVENTIONS.md §1.11](CONVENTIONS.md#111-paramètres-locaux) — **à suivre obligatoirement**                             |
+| Lire dans un outil une valeur spécifique à l'utilisateur — paramètre utilisateur                                                    | [CONVENTIONS.md §1.11](CONVENTIONS.md#111-paramètres-utilisateur) — **à suivre obligatoirement**                        |
 | Ajouter ou reprendre un document de fond sous `docs/`                                                                               | [CONVENTIONS.md §6](CONVENTIONS.md#6-checklist--ajouter-un-document-de-fond) — **checklist à dérouler**                 |
 | Ajouter ou modifier un script d'outillage sous `scripts/` ou un test sous `tests/`                                                  | [CONVENTIONS.md §7](CONVENTIONS.md#7-scripts-doutillage-du-dépôt-scripts-et-tests-tests) — **à suivre obligatoirement** |
 | Comprendre les hooks du dépôt, leur enregistrement pour chaque agent hôte, et distinguer un hook distribué d'un hook local au dépôt | [hooks/README.md](../hooks/README.md)                                                                                   |
@@ -38,7 +38,7 @@ qu'elle décrit, pas ici (voir [CONVENTIONS.md §6](CONVENTIONS.md#6-checklist--
 
 Un lien lu avec son ancre ne charge que la section qu'elle désigne. Un document
 long s'ouvre sur un sommaire de même forme que cette table : un lien vers
-`#sommaire` en fait lire le sommaire, puis la seule section utile
+`#sommaire` fait lire le sommaire du document, puis la seule section dont la tâche a besoin
 ([CONVENTIONS.md §1.10](CONVENTIONS.md#110-renvois-à-une-section)).
 
 Les sections de [CONVENTIONS.md](CONVENTIONS.md#sommaire) fixent l'arborescence

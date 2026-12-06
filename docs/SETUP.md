@@ -25,7 +25,7 @@ Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 | Installer et enregistrer un hook                            | [§5 Hooks](#5-hooks)                                                               |
 | Installer et enregistrer une status line                    | [§6 Status lines](#6-status-lines)                                                 |
 | Vérifier l'installation                                     | [§7 Après installation](#7-après-installation)                                     |
-| Renseigner les paramètres locaux d'un outil                 | [§8 Paramètres locaux](#8-paramètres-locaux)                                       |
+| Renseigner les paramètres utilisateur d'un outil            | [§8 Paramètres utilisateur](#8-paramètres-utilisateur)                             |
 
 ## 1. Agents hôtes, cibles et placeholders
 
@@ -171,11 +171,11 @@ n'examine aucun outil retiré.
   section propose l'enregistrement de chaque hook distribué absent ou périmé,
   sous son propre identifiant, inclus dans `--all` ([§5](#5-hooks)) ; une autre, chaque
   hook optionnel non installé, sous un identifiant, jamais inclus dans `--all`
-  ([§5](#5-hooks)) ; une autre encore,
-  l'enregistrement de la clé `statusLine`, sous un identifiant par status line ([§6](#6-status-lines)). Suivent, pour
-  information, les
-  fichiers
-  illisibles, les fichiers d'enregistrement de hook illisibles, les outils
+  ([§5](#5-hooks)) ; une autre, l'ajout des clés de paramètres utilisateur absentes, sous un seul identifiant, inclus
+  dans `--all` ([§8](#8-paramètres-utilisateur)) ; une dernière, l'enregistrement de la clé `statusLine`, sous un
+  identifiant
+  par status line ([§6](#6-status-lines)). Suivent, pour information, les fichiers illisibles, le fichier de paramètres
+  utilisateur illisible, les fichiers d'enregistrement de hook illisibles, les outils
   retirés laissés en place, les échecs d'écriture,
   l'indisponibilité de l'historique git et les prérequis système absents du
   PATH pour les outils examinés, puis la commande `apply` à lancer.
@@ -366,24 +366,31 @@ clé.
   sans redémarrage. Vérifier qu'elle apparaît et que ses valeurs sont
   renseignées.
 
-## 8. Paramètres locaux
+## 8. Paramètres utilisateur
 
-Un outil qui a besoin d'une valeur propre à l'utilisateur la lit dans un
-fichier commun à Claude Code et à Copilot CLI, que l'installation ne crée ni ne
-modifie ([CONVENTIONS.md §1.11](CONVENTIONS.md#111-paramètres-locaux)) :
+Un outil qui a besoin d'une valeur spécifique à l'utilisateur la lit dans un fichier commun à Claude Code et à Copilot
+CLI ([CONVENTIONS.md §1.11](CONVENTIONS.md#111-paramètres-utilisateur)) :
 
 ```text
 ~/ia-tools-config/local-config.json
 ```
 
-L'utilisateur crée ce fichier lui-même, sous la forme d'un objet JSON de paires
-clé-valeur, et y renseigne les clés que la documentation de chaque outil énumère :
+Ce fichier est un objet JSON de paires clé-valeur. À chaque installation ou mise à jour, `scripts/install.py` sonde la
+seule présence des clés que déclarent les outils examinés, dans la section « Paramètres utilisateur » de leur
+documentation. L'audit nomme chaque clé absente, avec l'outil qui la lit et le format attendu, sans jamais afficher de
+valeur ; `apply --all`, ou `--confirm` avec l'identifiant du bloc « parametres utilisateur a initialiser », crée le
+fichier au besoin et y ajoute chaque clé absente avec une valeur provisoire de la forme suivante :
 
 ```json
 {
-  "<outil>.<clé>": "<valeur>"
+  "<outil>.<clé>": "<a renseigner : format attendu>"
 }
 ```
+
+Les clés déjà présentes ne sont pas modifiées, et un fichier illisible est signalé puis laissé intact. L'utilisateur
+remplace ensuite chaque valeur provisoire par sa valeur ; tant qu'il ne l'a pas fait, le script de l'outil la refuse
+comme
+une valeur invalide et rappelle la clé et le format attendu.
 
 Seul le script de l'outil lit ce fichier ; l'agent ne l'ouvre jamais. Pour
 Claude Code, une règle de refus dans `~/.claude/settings.json` interdit en outre cet

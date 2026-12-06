@@ -21,7 +21,7 @@ ou copilot (Copilot CLI). --depuis-reset ne vaut que pour claude.
 Options de test : --ccusage <executable>, --npm <executable> (par defaut :
 cherches dans le PATH) ; un executable .py est lance par l'interpreteur courant.
 
-Parametres locaux lus dans ~/ia-tools-config/local-config.json (ou le fichier
+Parametres utilisateur lus dans ~/ia-tools-config/local-config.json (ou le fichier
 designe par la variable d'environnement IA_TOOLS_CONFIG) :
     rapport-conso.jour_reset   jour de la reinitialisation hebdomadaire
                                (lundi ... dimanche)
@@ -29,7 +29,7 @@ designe par la variable d'environnement IA_TOOLS_CONFIG) :
 Leur valeur n'est jamais affichee.
 
 Codes de sortie : 0 rapport produit ; 1 argument invalide, ccusage en echec ou
-sortie illisible ; 2 anomalie d'environnement (ccusage absent, parametre local
+sortie illisible ; 2 anomalie d'environnement (ccusage absent, parametre utilisateur
 absent ou invalide).
 
 Python >= 3.11, bibliotheque standard seule.
@@ -167,23 +167,23 @@ def update_line(ccusage: list[str], npm_exe: str | None) -> str | None:
             + " disponible=" + fmt(map(str, available)))
 
 
-# --------------------------------------------------------- parametres locaux
+# --------------------------------------------------------- parametres utilisateur
 
 def local_param(key: str, expected: str) -> str:
-    """Valeur d'un parametre local. Aucun message ne contient la valeur ni le
+    """Valeur d'un parametre utilisateur. Aucun message ne contient la valeur ni le
     contenu du fichier."""
     path = Path(os.environ.get(CONFIG_ENV) or CONFIG_DEFAULT)
     if not path.is_file():
-        raise EnvError(f"fichier des parametres locaux absent : {path} ; "
+        raise EnvError(f"fichier des parametres utilisateur absent : {path} ; "
                        f"y renseigner la cle \"{key}\" ({expected})")
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError):
-        raise EnvError(f"fichier des parametres locaux illisible : {path} ; "
+        raise EnvError(f"fichier des parametres utilisateur illisible : {path} ; "
                        "attendu : un objet JSON cle - valeur") from None
     value = data.get(key) if isinstance(data, dict) else None
     if not isinstance(value, str) or not value.strip():
-        raise EnvError(f"parametre local absent : cle \"{key}\" ({expected}) "
+        raise EnvError(f"parametre utilisateur absent : cle \"{key}\" ({expected}) "
                        f"dans {path}")
     return value.strip()
 
@@ -195,10 +195,10 @@ def last_reset(now: dt.datetime) -> dt.datetime:
     key_day, key_hour = KEY_DAY, KEY_HOUR
     day = local_param(KEY_DAY, day_expected).lower()
     if day not in DAYS:
-        raise EnvError(f"parametre local invalide : cle \"{key_day}\" ({day_expected})")
+        raise EnvError(f"parametre utilisateur invalide : cle \"{key_day}\" ({day_expected})")
     m = HOUR_RE.match(local_param(KEY_HOUR, hour_expected))
     if not m:
-        raise EnvError(f"parametre local invalide : cle \"{key_hour}\" ({hour_expected})")
+        raise EnvError(f"parametre utilisateur invalide : cle \"{key_hour}\" ({hour_expected})")
     back = (now.weekday() - DAYS.index(day)) % 7
     reset = dt.datetime.combine(now.date() - dt.timedelta(days=back),
                                 dt.time(int(m.group(1)), int(m.group(2))))

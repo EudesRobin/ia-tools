@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tests de skills/rapport-conso/rapport_conso.py, sans ccusage ni npm : un
 faux ccusage rejoue une sortie JSON enregistree, un faux npm annonce une
-version, et IA_TOOLS_CONFIG designe un fichier de parametres locaux de test.
+version, et IA_TOOLS_CONFIG designe un fichier de parametres utilisateur de test.
 Chaque controle est observe en echec sur un cas construit pour echouer
 (AGENTS.md, DoD des scripts).
 
@@ -384,6 +384,18 @@ class Reset(Base):
         r = self.run_script("--depuis-reset")
         self.assert_env_error_without_value(r)
         self.assertIn("invalide", r.stderr)
+
+    def test_install_template_rejected(self):
+        """Valeur provisoire ecrite par scripts/install.py : refusee comme invalide,
+        cle et format rappeles, valeur jamais restituee."""
+        template = "<a renseigner : jour de la semaine, lundi à dimanche>"
+        self.write_config({"rapport-conso.jour_reset": template,
+                           "rapport-conso.heure_reset": "10:00"})
+        r = self.run_script("--depuis-reset")
+        self.assertEqual(r.returncode, 2, r.stdout)
+        self.assertIn("rapport-conso.jour_reset", r.stderr)
+        self.assertIn("invalide", r.stderr)
+        self.assertNotIn("a renseigner", r.stdout + r.stderr)
 
     def test_invalid_hour_not_printed(self):
         self.write_config({"rapport-conso.jour_reset": "samedi",
