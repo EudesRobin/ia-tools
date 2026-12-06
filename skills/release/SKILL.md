@@ -3,14 +3,14 @@ name: release
 description: >-
   Publier une version d'un projet GitHub ou d'un dépôt git sans dépôt
   distant : choisir le numéro selon le versionnage sémantique, clore la section
-  non publiée du journal des modifications, la livrer par une pull request ou
-  par un merge local, ouvrir la PR de publication de la branche d'intégration
-  vers la branche de publication quand le projet les distingue, puis poser le
-  tag annoté après le merge et vérifier la Release ou, dans un dépôt sans
-  dépôt distant, le tag. À utiliser quand l'utilisateur demande de publier une
-  version, de faire ou de préparer une nouvelle release, de poser un tag de
-  version, de mettre à jour le changelog pour une version, ou de reprendre une
-  publication après le merge de sa PR.
+  non publiée du journal des modifications, livrer cette clôture par une pull
+  request ou par un merge local, ouvrir la PR de publication de la branche
+  d'intégration vers la branche de publication quand le projet les distingue,
+  puis poser le tag annoté après le merge et vérifier la Release ou, dans un
+  dépôt sans dépôt distant, le tag. À utiliser quand l'utilisateur demande de
+  publier une version, de faire ou de préparer une nouvelle release, de poser
+  un tag de version, de mettre à jour le changelog pour une version, ou de
+  reprendre une publication après le merge de sa PR.
 allowed-tools:
   - Read
   - Grep
