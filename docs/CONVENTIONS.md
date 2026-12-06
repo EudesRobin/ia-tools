@@ -176,12 +176,12 @@ Cette règle s'applique à **tout** ce qui est écrit dans ce dépôt : document
   « Ce que », « Ce qui », « Quand », « Où », « Pourquoi » ou « Comment ».
 - **Tout en français.** Un document rédigé en français le reste, même si la demande est formulée dans une autre langue ;
   un nouveau document s'écrit en français.
-- **Lignes de 120 colonnes.** Dans un fichier Markdown, les lignes d'un paragraphe ou d'un élément de liste se coupent à
-  120 colonnes au plus, valeur de la marge droite de l'IDE, et chacune est remplie au maximum. Un paragraphe modifié se
-  recoupe en entier, de sorte qu'aucune ligne coupée prématurément ne subsiste. Un lien, cible comprise, et un code
+- **Lignes de 120 caractères.** Dans un fichier Markdown, les lignes d'un paragraphe ou d'un élément de liste se coupent
+  à 120 caractères au plus, valeur de la marge droite de l'IDE, et chacune est remplie au maximum. Un paragraphe modifié
+  se recoupe en entier, de sorte qu'aucune ligne coupée prématurément ne subsiste. Un lien, cible comprise, et un code
   entre backticks ne se coupent jamais : le retour à la ligne se place avant eux. Aucune ligne ne s'achève sur `«` ni ne
   commence par `»`, `:`, `;`, `?` ou `!`. Un paragraphe ou un élément de liste qu'un lien ou un code fait dépasser 120
-  colonnes s'entoure des marqueurs `<!-- @formatter:off -->` et `<!-- @formatter:on -->`. Tableaux et blocs de code ne
+  caractères s'entoure des marqueurs `<!-- @formatter:off -->` et `<!-- @formatter:on -->`. Tableaux et blocs de code ne
   sont pas concernés.
 
 Les outils de ce dépôt servent plusieurs agents hôtes — Claude Code et Copilot CLI. Écrire « l'agent » pour désigner
