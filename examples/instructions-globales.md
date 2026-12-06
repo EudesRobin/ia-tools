@@ -45,16 +45,17 @@ Le template des instructions globales commence sous la ligne qui suit.
 
 ## Portée
 
-Les règles qui suivent s'appliquent dans toute session, quel que soit le projet ouvert, et prévalent sur toute
-configuration de projet ou tout template de skill qui entrerait en contradiction avec elles.
+Les règles de ce fichier s'appliquent dans toute session, quel que soit le projet ouvert. En cas de contradiction, elles
+prévalent sur les instructions d'un projet ou d'une skill, sauf sur les points qu'elles laissent au projet : langue
+des commits, manière de vérifier une modification.
 
 ## Espace de travail
 
-Espace de travail : `<chemin de l'espace de travail>`. Chaque projet porte son propre fichier d'instructions, qui fait
-autorité dans son dossier :
+Les projets se trouvent sous `<chemin de l'espace de travail>`. Le fichier d'instructions de chaque projet régit ce qui
+lui est propre, dans la limite de la section « Portée » :
 
-- `<projet>/` — <objet du projet> ;
-- `<projet>/` — <objet du projet>.
+- `<projet>/` — `<objet du projet>` ;
+- `<projet>/` — `<objet du projet>`.
 
 ## Posture des réponses
 
