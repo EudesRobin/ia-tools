@@ -150,7 +150,7 @@ DISTRIBUTED_DIRS = ("skills", "agents", "hooks", "statuslines")
 STATUSLINE_FILES = ("STATUSLINE.md", "statusline.ps1")
 
 # Cles de front-matter admises (CONVENTIONS.md sections 2.1 et 4.1).
-SKILL_KEYS = {"name", "description", "allowed-tools"}
+SKILL_KEYS = {"name", "description", "allowed-tools", "model"}
 AGENT_KEYS = {"name", "description", "tools", "model"}
 TOOL_NAME_RE = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
 
@@ -497,6 +497,30 @@ def check_placeholders(errors: list[str]) -> None:
         found = set(PLACEHOLDER_RE.findall(read(path) or ""))
         for ph in sorted(found - declared):
             errors.append(f"{rel} : placeholder non declare dans install.py '{ph}'")
+
+
+def check_local_keys(errors: list[str]) -> None:
+    """Une cle de parametre utilisateur se declare prefixee du nom de l'outil, entre
+    backticks, dans la section 'Parametres utilisateur' de ses documents : sans ce
+    prefixe, install.py ne la proposerait pas a l'initialisation
+    (docs/CONVENTIONS.md#111-param%C3%A8tres-utilisateur)."""
+    try:
+        install = load_install()
+    except Exception as exc:
+        errors.append(f"scripts/install.py : inutilisable ({exc})")
+        return
+    for path in tracked_files():
+        rel = path.relative_to(ROOT).as_posix()
+        if path.suffix != ".md" or rel.split("/", 1)[0] not in DISTRIBUTED_DIRS:
+            continue
+        tool = install.tool_of(rel)
+        for cells in install.table_rows(read(path) or "", install.LOCAL_KEYS_HEADING):
+            first = cells[0]
+            if not first.startswith("`"):
+                continue  # en-tete et separateur
+            m = install.LOCAL_KEY_RE.fullmatch(first)
+            if not m or m.group(1) != tool:
+                errors.append(f"{rel} : cle de parametre utilisateur sans le prefixe '{tool}.' : {first.strip('`')}")
 
 
 def check_scripts_and_config(errors: list[str]) -> None:
@@ -1181,6 +1205,7 @@ def main() -> int:
     check_hooks(errors)
     check_changelog(errors)
     check_placeholders(errors)
+    check_local_keys(errors)
     check_scripts_and_config(errors)
     check_ci_tests(errors)
 

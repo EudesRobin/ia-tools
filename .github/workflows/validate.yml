@@ -45,6 +45,7 @@ jobs:
       adb_tv: ${{ steps.diff.outputs.adb_tv }}
       etat_depot: ${{ steps.diff.outputs.etat_depot }}
       journal_version: ${{ steps.diff.outputs.journal_version }}
+      rapport_conso: ${{ steps.diff.outputs.rapport_conso }}
       read_anchor: ${{ steps.diff.outputs.read_anchor }}
       idea_save_actions: ${{ steps.diff.outputs.idea_save_actions }}
       statusline: ${{ steps.diff.outputs.statusline }}
@@ -70,6 +71,7 @@ jobs:
             "adb_tv:skills/clean-android-tv/"
             "etat_depot:skills/pull-request/"
             "journal_version:skills/release/"
+            "rapport_conso:skills/rapport-conso/"
             "read_anchor:hooks/read-anchor/"
             "idea_save_actions:hooks/idea-save-actions/"
             "statusline:statuslines/"
@@ -171,6 +173,8 @@ jobs:
         run: python tests/test_etat_depot.py
       - if: ${{ !cancelled() && needs.changes.outputs.journal_version == 'true' }}
         run: python tests/test_journal_version.py
+      - if: ${{ !cancelled() && needs.changes.outputs.rapport_conso == 'true' }}
+        run: python tests/test_rapport_conso.py
 
   # Check requis : passe si aucun job n'est en echec ni annule ; un job non
   # execute, faute de modification de son perimetre, ne le fait pas echouer.

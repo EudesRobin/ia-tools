@@ -20,6 +20,7 @@ dans le fichier lié depuis les tableaux ci-dessous.
 |----------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`clean-android-tv`](./skills/clean-android-tv/SKILL.md) | Rend un téléviseur ou un boîtier Android TV plus réactif par adb, en désactivant de façon réversible les applications préinstallées inutilisées.                                               |
 | [`pull-request`](./skills/pull-request/SKILL.md)         | Crée la branche de travail, committe, pousse et ouvre ou met à jour la *pull request* (PR) GitHub, ou merge en local dans un dépôt sans dépôt distant ; nettoie le dépôt local après le merge. |
+| [`rapport-conso`](./skills/rapport-conso/SKILL.md)       | Calcule, à partir de ccusage, les tokens par type et la part de chaque modèle dans la consommation de Claude Code ou de Copilot CLI, sur un jour, une période ou la semaine du quota.          |
 | [`release`](./skills/release/SKILL.md)                   | Publie une version selon le versionnage sémantique : clôt la version dans le journal des modifications, livre cette clôture, pose le tag annoté et vérifie la Release.                         |
 | [`setup-harness`](./skills/setup-harness/SKILL.md)       | Ajoute la section « Harnais » — lancer / tester / vérifier — dans le fichier d'instructions d'un projet tiers.                                                                                 |
 
@@ -63,16 +64,17 @@ logique ; ce tableau est la carte des dépendances entre outils
 
 ## Prérequis
 
-| Prérequis                                                                         | Usage                                                                                                        |
-|-----------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
-| Un agent hôte : Claude Code ou Copilot CLI                                        | utiliser les outils installés                                                                                |
-| Python ≥ 3.11                                                                     | lancer `scripts/install.py` et les scripts embarqués des skills                                              |
-| Git (`git`), et le dépôt obtenu par `git clone`                                   | lancer `scripts/install.py` ; employer les skills `pull-request` et `release` et le hook `idea-save-actions` |
-| `adb` (platform-tools)                                                            | employer la skill `clean-android-tv`                                                                         |
-| GitHub CLI (`gh`), authentifié                                                    | employer les skills `pull-request` et `release`                                                              |
-| PowerShell 5.1 (intégré à Windows) ou 7 (`pwsh`)                                  | employer la status line `usage-session` et les hooks `read-anchor` et `idea-save-actions`                    |
+| Prérequis                                                                                     | Usage                                                                                                        |
+|-----------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
+| Un agent hôte : Claude Code ou Copilot CLI                                                    | utiliser les outils installés                                                                                |
+| Python ≥ 3.11                                                                                 | lancer `scripts/install.py` et les scripts embarqués des skills                                              |
+| Git (`git`), et le dépôt obtenu par `git clone`                                               | lancer `scripts/install.py` ; employer les skills `pull-request` et `release` et le hook `idea-save-actions` |
+| `adb` (platform-tools)                                                                        | employer la skill `clean-android-tv`                                                                         |
+| ccusage (`ccusage`), installé par npm (Node.js)                                               | employer la skill `rapport-conso`                                                                            |
+| GitHub CLI (`gh`), authentifié                                                                | employer les skills `pull-request` et `release`                                                              |
+| PowerShell 5.1 (intégré à Windows) ou 7 (`pwsh`)                                              | employer la status line `usage-session` et les hooks `read-anchor` et `idea-save-actions`                    |
 | IDE JetBrains avec serveur MCP et plugin `idea-save-actions` ; JDK 25 pour compiler ce plugin | employer le hook `idea-save-actions`                                                                         |
-| `pyyaml` et PowerShell 7 (`pwsh`)                                                 | contribuer au dépôt : lancer `scripts/validate.py` ; employer le hook `validate-tool`                        |
+| `pyyaml` et PowerShell 7 (`pwsh`)                                                             | contribuer au dépôt : lancer `scripts/validate.py` ; employer le hook `validate-tool`                        |
 
 Versions requises, commandes de vérification et d'installation :
 [PREREQUIS.md](./docs/PREREQUIS.md).

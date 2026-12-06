@@ -293,6 +293,21 @@ qui :
 - fait demander la valeur à l'utilisateur pour que l'agent la recopie ;
 - laisse un script embarqué imprimer, journaliser ou renvoyer la valeur.
 
+Un **paramètre utilisateur** est une valeur spécifique à l'utilisateur, renseignée
+dans `~/ia-tools-config/local-config.json`. Qu'il s'agisse ou non d'une donnée
+sensible, l'agent ne manipule jamais ce fichier ni ses valeurs : seul le
+script de l'outil le lit et emploie la valeur au sein de son propre processus,
+sans la transmettre ; le script ne renvoie à l'agent qu'un statut — paramètre présent,
+absent ou invalide, avec le nom de la clé et le format attendu. La valeur
+n'apparaît ainsi ni dans le contexte de l'agent, ni dans l'historique de la
+session. Constituent un écart :
+
+- une instruction qui fait ouvrir, lire, rechercher, modifier ou afficher ce
+  fichier par l'agent, ou écrire l'une de ses valeurs dans une commande ;
+- un message de script qui restitue une valeur ou le contenu du fichier ;
+- un outil qui lit un paramètre utilisateur sans que ses règles interdisent
+  expressément à l'agent l'accès à ce fichier.
+
 Le correctif type est un script qui lit la donnée à sa source — variable
 d'environnement, gestionnaire d'identifiants, fichier hors du dépôt —,
 l'emploie, et ne transmet qu'un statut, un code de sortie ou une valeur masquée.

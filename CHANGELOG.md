@@ -10,6 +10,25 @@ la numérotation des versions et la liste des rubriques sont décrites dans
 
 ### 🚀 Nouveautés
 
+- Skill `rapport-conso` : rapport de consommation par modèle de Claude Code
+  ou de Copilot CLI, calculé à partir de ccusage, depuis la réinitialisation
+  hebdomadaire du quota Claude, sur un jour ou depuis une date. Il donne, par
+  modèle, les tokens d'entrée, de sortie, d'écriture et de lecture de cache,
+  la part des tokens avec et sans lecture de cache, le coût (prix de l'API
+  pour Claude Code, crédits IA pour Copilot CLI) et la part de ce coût.
+  Installée pour un agent hôte, la skill rapporte par défaut la consommation
+  de cet agent. La skill requiert ccusage, installé par npm ; le script
+  signale une version plus récente sans l'installer et désactive durablement
+  la télémétrie de ccusage quand elle est active. La skill s'exécute sous
+  Haiku quand elle est invoquée par `/rapport-conso` dans Claude Code.
+- Paramètres utilisateur : les valeurs spécifiques à l'utilisateur dont un outil a besoin se renseignent dans
+  `~/ia-tools-config/local-config.json`, commun à Claude Code et à Copilot CLI, que seuls les scripts lisent
+  (`docs/SETUP.md`, section 8). Un outil déclare ses clés dans une section « Paramètres utilisateur » de sa
+  documentation ; à l'installation ou à la mise à jour, `scripts/install.py` nomme les clés absentes, sans afficher
+  aucune valeur, et `apply --all` les ajoute avec une valeur provisoire, sans modifier les clés présentes.
+- Le champ `model` est admis dans le front-matter d'une skill.
+- Placeholder `{AGENT_HOTE}`, remplacé à l'installation par `claude` ou
+  `copilot` selon l'agent hôte visé.
 - Hook optionnel `idea-save-actions`, pour Claude Code et Copilot CLI : avant un
   commit git lancé par l'agent, l'IDE JetBrains qui a le projet ouvert applique
   ses *Actions on Save* aux fichiers du commit, qui sont remis dans l'index. Le

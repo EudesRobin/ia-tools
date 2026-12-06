@@ -110,10 +110,12 @@ echec) et qu'aucun conflit ni echec d'ecriture ne reste chez aucun agent hote,
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
+import unicodedata
 from datetime import datetime
 from pathlib import Path
 
@@ -193,8 +195,20 @@ PREREQUISITE_COMMANDS = {
     "git": ("git",),
     "gh": ("gh",),
     "adb": ("adb",),
+    "ccusage": ("ccusage",),
     "pwsh": ("pwsh", "powershell"),
 }
+
+# Parametres utilisateur (docs/CONVENTIONS.md#111-param%C3%A8tres-utilisateur) : fichier
+# commun aux agents hotes, hors du depot et des dossiers installes. Un outil
+# declare ses cles dans la section LOCAL_KEYS_HEADING de ses documents, dans un
+# tableau cle | format attendu ; la cle est prefixee du nom de l'outil.
+# install.py y sonde la seule presence des cles : aucune valeur n'est affichee.
+LOCAL_CONFIG_ENV = "IA_TOOLS_CONFIG"
+LOCAL_CONFIG_DEFAULT = "~/ia-tools-config/local-config.json"
+LOCAL_KEYS_HEADING = "## Paramètres utilisateur"
+LOCAL_KEY_RE = re.compile(r"`([a-z0-9][a-z0-9-]*)\.([a-z0-9_]+)`")
+LOCAL_TEMPLATE = "<a renseigner : {}>"
 
 # Perimetres reserves a certains agents hotes ; les autres les ignorent.
 # scripts/validate.py n'admet sous statuslines/ que les dossiers declares ici.
@@ -259,7 +273,7 @@ def variables(agent: str, target_root: Path, target_given: bool) -> dict[str, st
     et jamais un chemin local en dur (docs/CONVENTIONS.md#12-aucun-chemin-local-en-dur).
     """
     agent_dir = target_root.as_posix() if target_given else AGENTS[agent]["root"]
-    return {"{AGENT_DIR}": agent_dir}
+    return {"{AGENT_DIR}": agent_dir, "{AGENT_HOTE}": agent}
 
 
 def is_agent_file(rel: Path) -> bool:
@@ -343,6 +357,105 @@ def missing_prerequisites(reports: dict[str, dict]) -> dict[str, list[str]]:
         if needing and not any(shutil.which(c) for c in PREREQUISITE_COMMANDS[command]):
             missing[command] = needing
     return missing
+
+
+def declared_local_keys(text: str, tool: str) -> dict[str, str]:
+    """Cles de parametres utilisateur declarees dans ce texte pour cet outil : cle
+    -> format attendu, sans backticks. Une cle sans le prefixe de l'outil est
+    ignoree ; scripts/validate.py la signale."""
+    keys = {}
+    for cells in table_rows(text, LOCAL_KEYS_HEADING):
+        m = LOCAL_KEY_RE.fullmatch(cells[0])
+        if m and m.group(1) == tool:
+            keys[f"{m.group(1)}.{m.group(2)}"] = cells[1].replace("`", "")
+    return keys
+
+
+def local_keys(reports: dict[str, dict]) -> dict[str, tuple[str, str]]:
+    """Cles declarees par les outils examines -> (outil, format attendu) ; un
+    outil retire du depot ou optionnel non installe n'est pas compte."""
+    keys: dict[str, tuple[str, str]] = {}
+    for r in reports.values():
+        for f in r["per_file"]:
+            tool = tool_of(f["source"])
+            if r["outils"].get(tool) in (None, "retire", "optionnel"):
+                continue
+            src = ROOT / f["source"]
+            if src.suffix != ".md" or not src.is_file():
+                continue
+            text = src.read_text(encoding="utf-8")
+            for key, fmt in declared_local_keys(text, tool).items():
+                keys[key] = (tool, fmt)
+    return dict(sorted(keys.items()))
+
+
+def local_config_path() -> Path:
+    env = os.environ.get(LOCAL_CONFIG_ENV)
+    return Path(env) if env else Path.home() / "ia-tools-config" / "local-config.json"
+
+
+def local_config_display() -> str:
+    """Chemin affiche : la forme portable par defaut, le chemin reel quand
+    IA_TOOLS_CONFIG designe un autre fichier."""
+    return str(local_config_path()) if os.environ.get(LOCAL_CONFIG_ENV) else LOCAL_CONFIG_DEFAULT
+
+
+def read_local_config(path: Path) -> tuple[dict | None, bytes | None]:
+    """Objet du fichier, ou None s'il est illisible ; brut du fichier, ou None
+    s'il est absent. Les valeurs restent dans ce processus."""
+    raw = read_bytes(path)
+    if raw is None:
+        return ({} if not path.exists() else None), None
+    try:
+        data = json.loads(raw.decode("utf-8-sig"))
+    except (ValueError, UnicodeDecodeError):
+        return None, raw
+    return (data if isinstance(data, dict) else None), raw
+
+
+def local_config_state(keys: dict[str, tuple[str, str]]) -> dict:
+    """Etat du fichier de parametres utilisateur, sans aucune valeur : 'sans_objet'
+    (aucune cle declaree), 'complet', 'a_initialiser' (cles absentes nommees)
+    ou 'illisible'."""
+    path = local_config_path()
+    state = {"fichier": str(path), "manquantes": [], "digest": ""}
+    if not keys:
+        return state | {"etat": "sans_objet"}
+    data, raw = read_local_config(path)
+    if data is None:
+        return state | {"etat": "illisible"}
+    missing = [k for k in keys if k not in data]
+    return state | {
+        "etat": "a_initialiser" if missing else "complet",
+        "manquantes": missing,
+        "digest": digest(raw),
+    }
+
+
+def init_local_config(keys: dict[str, tuple[str, str]], missing: list[str]) -> list[str] | None:
+    """Ajoute les cles absentes avec leur valeur provisoire, sans toucher aux autres, puis
+    relit le fichier : cles ajoutees, ou None si l'ecriture a echoue ou si une
+    valeur existante a change. Aucune sauvegarde : elle recopierait les valeurs
+    de l'utilisateur."""
+    path = local_config_path()
+    data, _ = read_local_config(path)
+    if data is None:
+        return None
+    before = dict(data)
+    added = [k for k in missing if k not in data]
+    for key in added:
+        data[key] = LOCAL_TEMPLATE.format(keys[key][1])
+    tmp = path.with_name(path.name + ".tmp")
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        tmp.replace(path)
+    except OSError:
+        return None
+    after, _ = read_local_config(path)
+    if after is None or any(after.get(k) != v for k, v in before.items()):
+        return None
+    return added if all(k in after for k in added) else None
 
 
 def git_history() -> bool:
@@ -1019,6 +1132,14 @@ def build_actions(reports: dict[str, dict]) -> list[dict]:
                     "fichier": sl["fichier"], "cle": fragment, "optionnel": False,
                     "key": f"{agent}|statusLine|{name}|{current}",
                 })
+    params = local_config_state(local_keys(reports))
+    if params["etat"] == "a_initialiser":
+        actions.append({
+            "type": "parametres", "agent": "tous", "outil": "", "etat": "a_initialiser",
+            "fichier": local_config_display(), "cles": params["manquantes"], "optionnel": False,
+            "editions": [],
+            "key": "parametres|" + ",".join(params["manquantes"]) + "|" + params["digest"],
+        })
     for length in (4, 6, 8, 40):
         ids = [hashlib.sha1(a["key"].encode("utf-8")).hexdigest()[:length] for a in actions]
         if len(set(ids)) == len(ids):
@@ -1196,7 +1317,7 @@ def shown_deletions(action: dict) -> list[str]:
 
 
 def print_summary(reports: dict[str, dict], actions: list[dict], args: argparse.Namespace,
-                  missing: dict[str, list[str]], history: bool) -> None:
+                  missing: dict[str, list[str]], history: bool, params_state: str) -> None:
     """Resume court : une ligne par agent hote, une ligne par outil a ecrire,
     jamais le contenu d'un fichier."""
     for agent, r in reports.items():
@@ -1212,6 +1333,7 @@ def print_summary(reports: dict[str, dict], actions: list[dict], args: argparse.
     optional = [a for a in actions if a["type"] == "outil" and a["optionnel"]]
     regs = [a for a in actions if a["type"] == "hook" and not a["optionnel"]]
     keys = [a for a in actions if a["type"] == "statusline"]
+    params = [a for a in actions if a["type"] == "parametres"]
     if tool_actions:
         print("\na faire (--all, ou --confirm <id>,...) :")
         for a in tool_actions:
@@ -1230,6 +1352,16 @@ def print_summary(reports: dict[str, dict], actions: list[dict], args: argparse.
                 print(f"        entree {a['evenement']} ecrite dans {a['fichier']}, sauvegarde au prealable")
             else:
                 print(f"        {a['fichier']} cree")
+    if params:
+        catalog = local_keys(reports)
+        print("\nparametres utilisateur a initialiser (--all, ou --confirm <id>,...) :")
+        for a in params:
+            print(f"  {a['id']}  {a['fichier']} : {len(a['cles'])} cle(s) absente(s), "
+                  "ajoutee(s) avec une valeur provisoire, que l'utilisateur remplace par sa valeur")
+            for key in a["cles"]:
+                tool, fmt = catalog.get(key, ("?", "?"))
+                plain = unicodedata.normalize("NFKD", fmt).encode("ascii", "ignore").decode()
+                print(f"        {key} ({tool}) : {plain}")
     if optional:
         print("\noutils optionnels, sur demande explicite de l'utilisateur, jamais inclus dans --all :")
         for a in optional:
@@ -1266,6 +1398,11 @@ def print_summary(reports: dict[str, dict], actions: list[dict], args: argparse.
                 f"{agent} : statusLine illisible, {sl['fichier']} n'est pas du JSON valide ; "
                 "rien n'y sera ecrit"
             )
+    if params_state == "illisible":
+        notes.append(
+            f"parametres utilisateur : {local_config_display()} illisible (JSON objet attendu) ; "
+            "aucune cle n'y sera ajoutee"
+        )
     if not history:
         notes.append(
             "historique git indisponible (git absent ou depot hors clone git) : une "
@@ -1285,7 +1422,7 @@ def print_summary(reports: dict[str, dict], actions: list[dict], args: argparse.
     command = f"python scripts/install.py apply{command_options(args)}"
     ident = keys[0]["id"] if len(keys) == 1 else "<id>"
     optional_ident = optional[0]["id"] if len(optional) == 1 else "<id>"
-    if tool_actions or regs:
+    if tool_actions or regs or params:
         print(f"\ncommande : {command} --all")
         if keys:
             print(f"cle statusLine, sur accord explicite : ajouter --confirm {ident}")
@@ -1368,6 +1505,9 @@ def main() -> int:
     actions = build_actions(reports)
     remaining = actions
     missing, history = missing_prerequisites(reports), git_history()
+    params = local_config_state(local_keys(reports))
+    params_added: list[str] = []
+    params_failed = False
 
     if args.command == "apply":
         chosen, error = parse_confirm(args.confirm, actions)
@@ -1377,6 +1517,11 @@ def main() -> int:
         stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
         for agent, r in reports.items():
             apply_agent(agent, r, actions, chosen, args.all, stamp, named)
+        for a in actions:
+            if a["type"] == "parametres" and (args.all or a["id"] in chosen):
+                added_keys = init_local_config(local_keys(reports), a["cles"])
+                params_failed = added_keys is None
+                params_added = added_keys or []
         after = {agent: examine(agent, args, scopes) for agent in agents}
         remaining = build_actions(after)
         for agent, r in after.items():
@@ -1384,7 +1529,12 @@ def main() -> int:
 
     failures = sum(len(r["echecs"]) for r in reports.values())
     conflicts = sum(len(a["editions"]) for a in remaining if a["type"] == "outil")
-    red = bool(conflicts or failures or validation == "echec")
+    red = bool(conflicts or failures or params_failed or validation == "echec")
+    # Etat du fichier de parametres utilisateur : noms de cles seulement, jamais de valeur.
+    params_report = {
+        "fichier": local_config_display(), "etat": params["etat"],
+        "manquantes": params["manquantes"], "ajoutees": params_added, "echec": params_failed,
+    }
 
     if args.json:
         keys = (
@@ -1400,6 +1550,7 @@ def main() -> int:
                     "dependances_ajoutees": added,
                     "historique_git": history,
                     "prerequis_absents": missing,
+                    "parametres_utilisateur": params_report,
                     "agents": {
                         agent: {k: r[k] for k in keys} for agent, r in reports.items()
                     },
@@ -1433,11 +1584,17 @@ def main() -> int:
             if r["sauvegarde"]:
                 line += f" ; sauvegarde : {r['sauvegarde']}"
             print(line)
+        if params_added:
+            print(f"parametres utilisateur : {len(params_added)} cle(s) ajoutee(s) avec une valeur provisoire "
+                  f"a renseigner dans {local_config_display()} : {', '.join(params_added)}")
+        if params_failed:
+            print(f"parametres utilisateur : ecriture impossible ou divergente dans {local_config_display()}")
         print("\napres apply :")
-        print_summary(after, remaining, args, missing, history)
+        print_summary(after, remaining, args, missing, history,
+                      local_config_state(local_keys(after))["etat"])
     else:
         print()
-        print_summary(reports, remaining, args, missing, history)
+        print_summary(reports, remaining, args, missing, history, params["etat"])
     return 1 if red else 0
 
 

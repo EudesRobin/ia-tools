@@ -48,6 +48,25 @@ OPTIONAL = "idea-save-actions"
 OPTIONAL_DIR = f"hooks/{OPTIONAL}/"
 OPTIONAL_SCRIPT = f"{OPTIONAL_DIR}{OPTIONAL}.ps1"
 
+# Fichier de parametres utilisateur des tests (IA_TOOLS_CONFIG) : jamais le fichier
+# reel de l'utilisateur. Il est initialise une fois par setUpModule, pour que
+# les audits des autres classes n'aient aucune cle a proposer.
+_CONFIG_TMP = tempfile.TemporaryDirectory()
+os.environ["IA_TOOLS_CONFIG"] = str(Path(_CONFIG_TMP.name) / "local-config.json")
+
+
+def setUpModule():
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "install.py"),
+             "--agent", "claude", "--target", tmp, "apply", "--all"],
+            cwd=ROOT, capture_output=True, stdin=subprocess.DEVNULL,
+        )
+
+
+def tearDownModule():
+    _CONFIG_TMP.cleanup()
+
 
 def run_install(agent: str, target: Path, *options: str) -> tuple[int, dict]:
     r = subprocess.run(
@@ -73,6 +92,14 @@ class TestInstall(unittest.TestCase):
 
     def tearDown(self):
         self._tmp.cleanup()
+
+    def test_host_placeholder(self):
+        """{AGENT_HOTE} vaut l'identifiant de l'agent hote vise."""
+        install = load_install()
+        for agent in AGENTS:
+            with self.subTest(agent):
+                subs = install.variables(agent, self.tmp, True)
+                self.assertEqual(subs.get("{AGENT_HOTE}"), agent)
 
     def test_empty_target_then_idempotent(self):
         for agent in AGENTS:
@@ -278,7 +305,7 @@ class TestAuditApply(unittest.TestCase):
     def test_audit_is_short_and_without_content(self):
         # Prerequis fournis : la longueur ne depend pas de la machine.
         bin_dir = self.tmp / "bin"
-        for command in ("adb", "gh", "pwsh"):
+        for command in ("adb", "ccusage", "gh", "pwsh"):
             provide(bin_dir, command)
         env = dict(os.environ, PATH=str(bin_dir) + os.pathsep + os.environ.get("PATH", ""))
         r = run_text("claude", self.target, env=env)
@@ -847,6 +874,99 @@ DEPS_README = (
     "# Depot\n\n## Dépendances entre outils\n\n| Outil | Dépend de | Usage |\n|---|---|---|\n"
     "| [`{tool}`](x) | `{dep}` | essai |\n"
 )
+
+
+# Cles declarees par rapport-conso dans sa section « Paramètres utilisateur ».
+KEY_DAY = "rapport-conso.jour_reset"
+KEY_HOUR = "rapport-conso.heure_reset"
+SECRET = "VALEUR-PRIVEE-7319"
+
+
+class TestLocalConfig(unittest.TestCase):
+    """Cles de parametres utilisateur declarees par les outils examines et absentes
+    du fichier : sondees par le script, proposees par l'audit sans aucune
+    valeur, ajoutees par --all avec une valeur provisoire, valeurs existantes intactes."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+        self.target = self.tmp / "claude"
+        self.config = self.tmp / "cfg" / "local-config.json"
+        self.env = dict(os.environ, IA_TOOLS_CONFIG=str(self.config))
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def call(self, *options: str, as_json: bool = True) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "install.py"), "--agent", "claude",
+             "--target", str(self.target), *(["--json"] if as_json else []), *options],
+            cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+            stdin=subprocess.DEVNULL, env=self.env,
+        )
+
+    def params_actions(self, *options: str) -> list[dict]:
+        r = self.call(*options)
+        return [a for a in json.loads(r.stdout)["actions"] if a["type"] == "parametres"]
+
+    def test_absent_file_initialized_with_templates(self):
+        found = self.params_actions()
+        self.assertEqual(len(found), 1, found)
+        self.assertEqual(found[0]["cles"], sorted([KEY_DAY, KEY_HOUR]))
+        text = self.call(as_json=False)
+        self.assertIn(KEY_DAY, text.stdout)
+        self.assertIn(found[0]["id"], text.stdout)
+        # IA_TOOLS_CONFIG defini : le fichier reellement vise est nomme.
+        self.assertIn(str(self.config), text.stdout)
+        self.assertFalse(self.config.exists(), "l'audit a ecrit")
+        self.call("apply", "--all")
+        data = json.loads(self.config.read_text(encoding="utf-8"))
+        self.assertEqual(sorted(data), sorted([KEY_DAY, KEY_HOUR]))
+        for value in data.values():
+            self.assertTrue(value.startswith("<a renseigner : "), value)
+        self.assertEqual(self.params_actions(), [])
+
+    def test_existing_values_kept_and_never_shown(self):
+        self.config.parent.mkdir()
+        original = {"autre-outil.cle": SECRET, KEY_DAY: SECRET}
+        self.config.write_text(json.dumps(original), encoding="utf-8")
+        found = self.params_actions()
+        self.assertEqual([a["cles"] for a in found], [[KEY_HOUR]])
+        for r in (self.call(as_json=False), self.call(), self.call("apply", "--all", as_json=False)):
+            self.assertNotIn(SECRET, r.stdout + r.stderr)
+        data = json.loads(self.config.read_text(encoding="utf-8"))
+        self.assertEqual(list(data)[:2], list(original))
+        self.assertEqual({k: data[k] for k in original}, original)
+        self.assertIn(KEY_HOUR, data)
+
+    def test_unreadable_file_untouched(self):
+        self.config.parent.mkdir()
+        raw = b"{ pas du json " + SECRET.encode()
+        self.config.write_bytes(raw)
+        self.assertEqual(self.params_actions(), [])
+        r = self.call(as_json=False)
+        self.assertIn("illisible", r.stdout)
+        self.assertNotIn(SECRET, r.stdout + r.stderr)
+        self.call("apply", "--all")
+        self.assertEqual(self.config.read_bytes(), raw)
+
+    def test_stale_id_refused(self):
+        ident = self.params_actions()[0]["id"]
+        self.config.parent.mkdir()
+        self.config.write_text(json.dumps({KEY_DAY: "lundi"}), encoding="utf-8")
+        r = self.call("apply", "--confirm", ident, as_json=False)
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertEqual(json.loads(self.config.read_text(encoding="utf-8")), {KEY_DAY: "lundi"})
+
+    def test_confirm_id_alone(self):
+        ident = self.params_actions()[0]["id"]
+        r = self.call("apply", "--confirm", ident, as_json=False)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue(self.config.is_file())
+        self.assertFalse((self.target / "skills").exists(), "outils installes sans accord")
+
+    def test_keys_of_unexamined_tool_ignored(self):
+        self.assertEqual(self.params_actions("--tool", "clean-android-tv"), [])
 
 
 if __name__ == "__main__":
