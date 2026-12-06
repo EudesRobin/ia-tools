@@ -19,34 +19,27 @@ allowed-tools:
 
 # Configurer le harnais d'un projet
 
-Amorce la section « Harnais » du fichier d'instructions **du projet** (pas des
-instructions globales de l'utilisateur) : le bloc lancer / tester / vérifier qui
-permet de prouver qu'un changement fonctionne réellement, plutôt que de conclure
+Amorce la section « Harnais » du fichier d'instructions **du projet** (pas des instructions globales de l'utilisateur) :
+le bloc lancer / tester / vérifier qui permet de prouver qu'un changement fonctionne réellement, plutôt que de conclure
 sur la seule absence d'erreur.
 
 **Fichier cible**, par ordre de préférence :
 
-- `AGENTS.md` à la racine du projet, s'il existe : c'est le fichier commun aux
-  agents hôtes ;
-- à défaut, le fichier d'instructions de l'agent hôte qui exécute la skill :
-  `CLAUDE.md` pour Claude Code, `.github/copilot-instructions.md` pour Copilot
-  CLI ;
-- si `AGENTS.md` est absent et que seul existe le fichier d'un autre agent
-  hôte, ce fichier ou un nouvel `AGENTS.md` : signaler la situation et
-  soumettre ce choix à l'utilisateur en phase 3 ;
+- `AGENTS.md` à la racine du projet, s'il existe : c'est le fichier commun aux agents hôtes ;
+- à défaut, le fichier d'instructions de l'agent hôte qui exécute la skill : `CLAUDE.md` pour Claude Code,
+  `.github/copilot-instructions.md` pour Copilot CLI ;
+- si `AGENTS.md` est absent et que seul existe le fichier d'un autre agent hôte, ce fichier ou un nouvel `AGENTS.md` :
+  signaler la situation et soumettre ce choix à l'utilisateur en phase 3 ;
 - si le fichier retenu se réduit à un renvoi, le fichier visé par ce renvoi.
 
 ## Suivi de progression — impératif
 
-La configuration du harnais se déroule en cinq phases, décrites dans la section
-« Instructions ». Avant toute action, ouvrir la liste ci-dessous, puis la
-réafficher en entier à chaque changement d'état. Les marqueurs sont `[ ]` non
-commencée, `[~]` en cours, `[x]` terminée et `[-]` abandonnée ; une phase
-abandonnée porte une raison courte sur la même ligne. Plusieurs phases ne
-portent `[~]` en même temps que si elles sont réellement menées en parallèle.
-Quand la session expose un outil de liste de tâches, la liste y est tenue et cet
-outil l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se
-valent.
+La configuration du harnais se déroule en cinq phases, décrites dans la section « Instructions ». Avant toute action,
+ouvrir la liste ci-dessous, puis la réafficher en entier à chaque changement d'état. Les marqueurs sont `[ ]` non
+commencée, `[~]` en cours, `[x]` terminée et `[-]` abandonnée ; une phase abandonnée porte une raison courte sur la même
+ligne. Plusieurs phases ne portent `[~]` en même temps que si elles sont réellement menées en parallèle. Quand la
+session expose un outil de liste de tâches, la liste y est tenue et cet outil l'affiche ; sinon, elle est écrite dans la
+réponse. Les deux formes se valent.
 
 **Tâches**
 
@@ -56,37 +49,29 @@ valent.
 - [ ] Phase 4 : écrire le bloc dans le fichier cible du projet
 - [ ] Phase 5 : vérifier l'écriture dans le fichier cible
 
-La phase 3 est une vérification : elle ne passe à `[x]` que sur l'accord
-explicite de l'utilisateur, pas sur la présentation du bloc. Sans accord, ne pas
-passer à la phase 4. La phase 5 est une vérification : elle ne passe à `[x]`
+La phase 3 est une vérification : elle ne passe à `[x]` que sur l'accord explicite de l'utilisateur, pas sur la
+présentation du bloc. Sans accord, ne pas passer à la phase 4. La phase 5 est une vérification : elle ne passe à `[x]`
 qu'après relecture du fichier écrit, le résultat étant nommé
 (`[x] Phase 5 : vérifier l'écriture dans le fichier cible — section unique, reste du fichier inchangé`).
 
 ## Instructions
 
 1. **Détecter la stack et le fichier cible** du projet courant :
-    - retenir d'abord les commandes que le projet déclare lui-même, dans cet
-      ordre : CI (`.github/workflows/`, `.gitlab-ci.yml`…),
-      cibles d'un `Makefile`, `scripts` de `package.json`, `README` ou
-      `CONTRIBUTING` ;
-    - à défaut, les déduire du manifeste (`pyproject.toml`, `Cargo.toml`,
-      `go.mod`, `pom.xml`, `build.gradle`…), en employant le wrapper présent (`gradlew`, `mvnw`) et le gestionnaire de
-      paquets désigné par le
-      lockfile ;
-    - repérer l'information utile par une recherche ciblée (bloc `"scripts"`,
-      `spring-boot-starter`) plutôt que de lire un manifeste en entier ;
-    - plusieurs stacks (front-end et back-end, monorepo) → une ligne par
-      composant sous chaque rubrique du bloc (**Lancer**, **Tester**, **Vérifier**) ;
-    - rien de reconnu → demander à l'utilisateur comment ce projet se lance et
-      se teste ;
-    - déterminer le fichier cible (voir ci-dessus) et y lire toute section
-      `## Harnais` ou section équivalente déjà présente.
+    - retenir d'abord les commandes que le projet déclare lui-même, dans cet ordre : CI (`.github/workflows/`,
+      `.gitlab-ci.yml`…), cibles d'un `Makefile`, `scripts` de `package.json`, `README` ou `CONTRIBUTING` ;
+    - à défaut, les déduire du manifeste (`pyproject.toml`, `Cargo.toml`, `go.mod`, `pom.xml`, `build.gradle`…), en
+      employant le wrapper présent (`gradlew`, `mvnw`) et le gestionnaire de paquets désigné par le lockfile ;
+    - repérer l'information utile par une recherche ciblée (bloc `"scripts"`, `spring-boot-starter`) plutôt que de lire
+      un manifeste en entier ;
+    - plusieurs stacks (front-end et back-end, monorepo) → une ligne par composant sous chaque rubrique du bloc
+      (**Lancer**, **Tester**, **Vérifier**) ;
+    - rien de reconnu → demander à l'utilisateur comment ce projet se lance et se teste ;
+    - déterminer le fichier cible (voir ci-dessus) et y lire toute section `## Harnais` ou section équivalente déjà
+      présente.
 
-2. **Proposer** le fichier cible et un bloc Harnais rempli avec les commandes
-   détectées, à partir du template ci-dessous — **impératif** : reproduire sa
-   structure et son paragraphe final tels quels, ne remplacer que les valeurs
-   `<…>`. Si une section Harnais existe déjà, présenter la différence avec
-   elle.
+2. **Proposer** le fichier cible et un bloc Harnais rempli avec les commandes détectées, à partir du template ci-dessous
+   — **impératif** : reproduire sa structure et son paragraphe final tels quels, ne remplacer que les valeurs `<…>`. Si
+   une section Harnais existe déjà, présenter la différence avec elle.
 
    ```markdown
    ## Harnais — boucle de vérification
@@ -106,12 +91,10 @@ qu'après relecture du fichier écrit, le résultat étant nommé
    observé.
    ```
 
-   Pour **Vérifier**, ne pas se contenter de « les tests passent » : décrire
-   comment observer le comportement réel (parcourir le scénario concerné — page
-   dans le navigateur, appel API, sortie CLI sur un cas concret).
+   Pour **Vérifier**, ne pas se contenter de « les tests passent » : décrire comment observer le comportement réel
+   (parcourir le scénario concerné — page dans le navigateur, appel API, sortie CLI sur un cas concret).
 
-   Exemple — projet avec `pyproject.toml`, point d'entrée `outil` et dossier
-   `tests/` :
+   Exemple — projet avec `pyproject.toml`, point d'entrée `outil` et dossier `tests/` :
 
    ```markdown
    - **Lancer** : `python -m outil convertir exemple.csv`
@@ -120,41 +103,32 @@ qu'après relecture du fichier écrit, le résultat étant nommé
      `exemple.json` contient une entrée par ligne du fichier source
    ```
 
-   Le paragraphe final du template est un **DoD (*Definition of Done*) formulé
-   comme une boucle de vérification** : le reproduire tel quel, ne pas le réduire à une simple consigne
-   « vérifier avant de conclure ».
+   Le paragraphe final du template est un **DoD (*Definition of Done*) formulé comme une boucle de vérification** : le
+   reproduire tel quel, ne pas le réduire à une simple consigne « vérifier avant de conclure ».
 
-3. **Obtenir l'accord explicite** de l'utilisateur sur les commandes et le
-   fichier cible avant d'écrire le bloc — corriger les commandes ou le fichier cible si
-   l'utilisateur les juge faux ou incomplets.
+3. **Obtenir l'accord explicite** de l'utilisateur sur les commandes et le fichier cible avant d'écrire le bloc —
+   corriger les commandes ou le fichier cible si l'utilisateur les juge faux ou incomplets.
 
-4. **Écrire** le bloc dans le fichier cible du projet, sans jamais réécrire en
-   entier un fichier existant :
-    - Fichier déjà présent → ajouter ou mettre à jour uniquement la section
-      `## Harnais — boucle de vérification`, sans modifier le reste du fichier.
-    - Aucun fichier d'instructions dans le projet → créer celui de l'agent hôte
-      avec uniquement cette section.
+4. **Écrire** le bloc dans le fichier cible du projet, sans jamais réécrire en entier un fichier existant :
+    - Fichier déjà présent → ajouter ou mettre à jour uniquement la section `## Harnais — boucle de vérification`, sans
+      modifier le reste du fichier.
+    - Aucun fichier d'instructions dans le projet → créer celui de l'agent hôte avec uniquement cette section.
 
-5. **Vérifier l'écriture.** Relire le fichier cible : la section
-   `## Harnais — boucle de vérification` y figure une seule fois, avec les
-   commandes validées en phase 3, et le reste du fichier est inchangé, ce que
-   montre `git diff -- <fichier>` quand le projet est versionné. Écart →
-   corriger le fichier, puis reprendre cette vérification. Indiquer ensuite à
-   l'utilisateur le fichier modifié, en précisant que ce harnais vaut pour ce
-   seul projet.
+5. **Vérifier l'écriture.** Relire le fichier cible : la section `## Harnais — boucle de vérification` y figure une
+   seule fois, avec les commandes validées en phase 3, et le reste du fichier est inchangé, ce que montre
+   `git diff -- <fichier>` quand le projet est versionné. Écart → corriger le fichier, puis reprendre cette
+   vérification. Indiquer ensuite à l'utilisateur le fichier modifié, en précisant que ce harnais vaut pour ce seul
+   projet.
 
 ## Règles
 
 - Ne jamais écrire dans les instructions globales de l'utilisateur (`{AGENT_DIR}/…`) : le harnais vit dans le projet.
 - Ne rien écrire sans l'accord explicite obtenu en phase 3.
-- Ne modifier que la section `## Harnais — boucle de vérification` du fichier
-  cible.
-- Nommer une variable d'environnement nécessaire au lancement, jamais sa
-  valeur.
+- Ne modifier que la section `## Harnais — boucle de vérification` du fichier cible.
+- Nommer une variable d'environnement nécessaire au lancement, jamais sa valeur.
 
 ## Limites
 
-- Les commandes proposées sont lues dans le projet, pas exécutées : la skill
-  ne garantit pas qu'elles passent.
-- Une section de vérification déjà présente sous un autre titre n'est reconnue
-  que si l'agent la repère à la lecture du fichier cible.
+- Les commandes proposées sont lues dans le projet, pas exécutées : la skill ne garantit pas qu'elles passent.
+- Une section de vérification déjà présente sous un autre titre n'est reconnue que si l'agent la repère à la lecture du
+  fichier cible.

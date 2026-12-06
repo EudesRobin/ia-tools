@@ -1,18 +1,19 @@
 # ia-tools
 
+<!-- @formatter:off -->
 [![CI](https://github.com/EudesRobin/ia-tools/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/EudesRobin/ia-tools/actions/workflows/validate.yml)
 [![Dependabot](https://img.shields.io/badge/Dependabot-actif-025E8C?logo=dependabot)](./.github/dependabot.yml)
+<!-- @formatter:on -->
 
-Outils pour agents de code — **skills**, **agents**, **hooks** et **status
-lines** — rédigés en français et publiés sous licence MIT. Le dépôt les
-versionne ; un script les installe ou les met à jour pour **Claude Code**
-(`~/.claude/`) et pour **Copilot CLI** (`~/.copilot/`). Les changements de
-chaque version sont décrits dans le [journal des modifications](./CHANGELOG.md).
+Outils pour agents de code — **skills**, **agents**, **hooks** et **status lines** — rédigés en français et publiés sous
+licence MIT. Le dépôt les versionne ; un script les installe ou les met à jour pour **Claude Code** (`~/.claude/`) et
+pour **Copilot CLI** (`~/.copilot/`). Les changements de chaque version sont décrits dans le
+[journal des modifications](./CHANGELOG.md).
 
 ## Outils
 
-Chaque outil est décrit en détail — fichiers embarqués, prérequis, paramètres —
-dans le fichier lié depuis les tableaux ci-dessous.
+Chaque outil est décrit en détail — fichiers embarqués, prérequis, paramètres — dans le fichier lié depuis les tableaux
+ci-dessous.
 
 ### Skills
 
@@ -26,8 +27,8 @@ dans le fichier lié depuis les tableaux ci-dessous.
 
 ### Agents
 
-Chaque agent produit un constat sourcé et, le cas échéant, un lot de
-modifications proposées ; aucun ne modifie lui-même de fichier.
+Chaque agent produit un constat sourcé et, le cas échéant, un lot de modifications proposées ; aucun ne modifie lui-même
+de fichier.
 
 | Agent                                      | Rôle                                                                                                                                          |
 |--------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
@@ -54,9 +55,8 @@ Les status lines sont propres à Claude Code.
 
 ## Dépendances entre outils
 
-Un outil peut en employer un autre du dépôt plutôt que d'en recopier la
-logique ; ce tableau est la carte des dépendances entre outils
-([CONVENTIONS.md §1.7](./docs/CONVENTIONS.md#17-auto-suffisance-des-outils)).
+Un outil peut en employer un autre du dépôt plutôt que d'en recopier la logique ; ce tableau est la carte des
+dépendances entre outils ([CONVENTIONS.md §1.7](./docs/CONVENTIONS.md#17-auto-suffisance-des-outils)).
 
 | Outil                                  | Dépend de      | Usage                                                            |
 |----------------------------------------|----------------|------------------------------------------------------------------|
@@ -76,17 +76,14 @@ logique ; ce tableau est la carte des dépendances entre outils
 | IDE JetBrains avec serveur MCP et plugin `idea-save-actions` ; JDK 25 pour compiler ce plugin | employer le hook `idea-save-actions`                                                                         |
 | `pyyaml` et PowerShell 7 (`pwsh`)                                                             | contribuer au dépôt : lancer `scripts/validate.py` ; employer le hook `validate-tool`                        |
 
-Versions requises, commandes de vérification et d'installation :
-[PREREQUIS.md](./docs/PREREQUIS.md).
+Versions requises, commandes de vérification et d'installation : [PREREQUIS.md](./docs/PREREQUIS.md).
 
 ## Installation
 
-Un clone extrait la branche par défaut, `develop`, qui contient les changements
-pas encore publiés. La dernière version publiée est celle de la branche
-`main`, à extraire par `git switch main` avant l'installation.
+Un clone extrait la branche par défaut, `develop`, qui contient les changements pas encore publiés. La dernière version
+publiée est celle de la branche `main`, à extraire par `git switch main` avant l'installation.
 
-Le plus simple est de confier l'installation à l'agent hôte, dans une session
-ouverte à la racine du dépôt :
+Le plus simple est de confier l'installation à l'agent hôte, dans une session ouverte à la racine du dépôt :
 
 ```text
 Installe ou mets à jour les outils de ce dépôt : lance
@@ -103,19 +100,16 @@ python scripts/install.py apply --all           # installe ou met à jour, pour 
 python scripts/install.py apply --confirm <id>,...  # les seuls outils retenus dans l'audit
 ```
 
-Options du script, hooks optionnels, activation d'une status line, copie
-manuelle et instructions globales attendues par certains outils :
-[SETUP.md](./docs/SETUP.md#sommaire).
+Options du script, hooks optionnels, activation d'une status line, copie manuelle et instructions globales attendues par
+certains outils : [SETUP.md](./docs/SETUP.md#sommaire).
 
 ## Contribuer
 
-Les instructions du dépôt sont dans [AGENTS.md](./AGENTS.md) ;
-[DOC_MAP.md](./docs/DOC_MAP.md) rattache chaque tâche à la section qui la régit.
-Les règles d'écriture des outils sont dans [CONVENTIONS.md](./docs/CONVENTIONS.md#sommaire).
-Branche protégée, commits, PR, validateur, tests et publication des
-versions : [CONTRIBUTING.md](./docs/CONTRIBUTING.md#sommaire). Activer une fois
-par clone les hooks git, qui refusent un commit tant que le validateur est en
-échec ou que le message de commit est non conforme :
+Les instructions du dépôt sont dans [AGENTS.md](./AGENTS.md) ; [DOC_MAP.md](./docs/DOC_MAP.md) rattache chaque tâche à
+la section qui la régit. Les règles d'écriture des outils sont dans [CONVENTIONS.md](./docs/CONVENTIONS.md#sommaire).
+Branche protégée, commits, PR, validateur, tests et publication des versions :
+[CONTRIBUTING.md](./docs/CONTRIBUTING.md#sommaire). Activer une fois par clone les hooks git, qui refusent un commit
+tant que le validateur est en échec ou que le message de commit est non conforme :
 
 ```powershell
 git config core.hooksPath .githooks

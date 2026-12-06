@@ -260,7 +260,8 @@ def actions_of(target: Path, agent: str = "claude", kind: str = "outil",
 # Les assertions sur le contenu d'un fichier portent un message court : un
 # echec ne doit pas recopier le fichier dans la sortie.
 
-# Fichier de plus de 500 lignes portant un placeholder {AGENT_DIR}.
+# Fichier de plus de 400 lignes portant un placeholder {AGENT_DIR} : un audit
+# qui en recopierait le contenu se verrait.
 BIG = f"{TOOL}/reference-adb.md"
 
 
@@ -276,7 +277,7 @@ class TestAuditApply(unittest.TestCase):
         run_install("claude", self.target, "apply", "--all")
         self.big = self.target / BIG
         lines = self.big.read_text(encoding="utf-8").splitlines(True)
-        self.assertGreater(len(lines), 500)
+        self.assertGreater(len(lines), 400)
         lines[10] = "ligne editee a la main, marqueur-local\n"
         self.local = "".join(lines)
         self.big.write_text(self.local, encoding="utf-8")

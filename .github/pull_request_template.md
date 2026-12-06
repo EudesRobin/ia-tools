@@ -22,7 +22,9 @@
 
 Essais validés :
 
-- <!-- Cas essayé en situation réelle et approuvé par l'utilisateur au cours de la session, en plus des cases ci-dessus : scénario, puis résultat observé. Un cas par ligne ; retirer « Essais validés » et sa liste si aucun cas n'a été à la fois essayé et approuvé. -->
+- <!-- Cas essayé en situation réelle et approuvé par l'utilisateur au cours de la session, en plus des cases
+  ci-dessus : scénario, puis résultat observé. Un cas par ligne ; retirer « Essais validés » et sa liste si aucun cas
+  n'a été à la fois essayé et approuvé. -->
 
 Détail :
 
