@@ -1,16 +1,14 @@
 # Table de routage de la documentation
 
-L'autorité de routage de ce dépôt : chaque tâche est rattachée à la section
-qui la régit, et cette table indique la conduite à tenir quand aucune ligne ne
-couvre la tâche. [AGENTS.md](../AGENTS.md), atteint par chaque agent hôte —
-directement ou par un fichier de renvoi —, en impose la lecture : cette table
-fait partie de la chaîne d'instructions ; ce n'est pas du contexte facultatif.
+L'autorité de routage de ce dépôt : chaque tâche est rattachée à la section qui la régit, et cette table indique la
+conduite à tenir quand aucune ligne ne couvre la tâche. [AGENTS.md](../AGENTS.md), atteint par chaque agent hôte —
+directement ou par un fichier de renvoi —, en impose la lecture : cette table fait partie de la chaîne d'instructions ;
+ce n'est pas du contexte facultatif.
 
-Certaines lignes pointent vers une **règle impérative**, à suivre
-obligatoirement ; les autres pointent vers des sections de contexte, à
-consulter au besoin — explication des règles, prérequis, état des contrôles. La
-documentation propre à une skill ou à un agent donné se trouve à côté de l'outil
-qu'elle décrit, pas ici (voir [CONVENTIONS.md §6](CONVENTIONS.md#6-checklist--ajouter-un-document-de-fond)).
+Certaines lignes pointent vers une **règle impérative**, à suivre obligatoirement ; les autres pointent vers des
+sections de contexte, à consulter au besoin — explication des règles, prérequis, état des contrôles. La documentation
+propre à une skill ou à un agent donné se trouve à côté de l'outil qu'elle décrit, pas ici (voir
+[CONVENTIONS.md §6](CONVENTIONS.md#6-checklist--ajouter-un-document-de-fond)).
 
 ## Sections à consulter
 
@@ -36,34 +34,27 @@ qu'elle décrit, pas ici (voir [CONVENTIONS.md §6](CONVENTIONS.md#6-checklist--
 | Publier une version du dépôt — choisir son numéro, poser son tag                                                                    | [CONTRIBUTING.md §4](CONTRIBUTING.md#4-publier-une-version) — **procédure à suivre**                                    |
 | Vérifier ou installer un prérequis système (Python, Git, bibliothèques, `adb`, `gh`, `pwsh`)                                        | [PREREQUIS.md](PREREQUIS.md)                                                                                            |
 
-Un lien lu avec son ancre ne charge que la section qu'elle désigne. Un document
-long s'ouvre sur un sommaire de même forme que cette table : un lien vers
-`#sommaire` fait lire le sommaire du document, puis la seule section dont la tâche a besoin
-([CONVENTIONS.md §1.10](CONVENTIONS.md#110-renvois-à-une-section)).
+Un lien lu avec son ancre ne charge que la section qu'elle désigne. Un document long s'ouvre sur un sommaire de même
+forme que cette table : un lien vers `#sommaire` fait lire le sommaire du document, puis la seule section dont la tâche
+a besoin ([CONVENTIONS.md §1.10](CONVENTIONS.md#110-renvois-à-une-section)).
 
-Les sections de [CONVENTIONS.md](CONVENTIONS.md#sommaire) fixent l'arborescence
-et le nommage, la structure de `SKILL.md`, de `HOOK.md`, de `STATUSLINE.md` et
-des fichiers d'agent, le front-matter, le moindre privilège sur l'accès aux
-outils, le traitement des secrets et des chemins locaux, ainsi que les
-checklists d'enregistrement. `CONVENTIONS.md` prévaut sur tout template par défaut
-avec lequel il entrerait en contradiction.
+Les sections de [CONVENTIONS.md](CONVENTIONS.md#sommaire) fixent l'arborescence et le nommage, la structure de
+`SKILL.md`, de `HOOK.md`, de `STATUSLINE.md` et des fichiers d'agent, le front-matter, le moindre privilège sur l'accès
+aux outils, le traitement des secrets et des chemins locaux, ainsi que les checklists d'enregistrement. `CONVENTIONS.md`
+prévaut sur tout template par défaut avec lequel il entrerait en contradiction.
 
-[qualite-outils.md](qualite-outils.md#sommaire) se place en dessous : il traite
-de la **qualité** d'un outil — concision, découpage, latitude laissée à
-l'agent, suivi de progression — là où `CONVENTIONS.md` traite de sa **structure**. À lire quand la question est « cet
-outil est-il bien écrit ? »
-et non « où va ce fichier ? ». `CONVENTIONS.md` l'emporte sur tout point où les
-deux divergent ; ces divergences sont recensées au
+[qualite-outils.md](qualite-outils.md#sommaire) se place en dessous : il traite de la **qualité** d'un outil —
+concision, découpage, latitude laissée à l'agent, suivi de progression — là où `CONVENTIONS.md` traite de sa
+**structure**. À lire quand la question est « cet outil est-il bien écrit ? » et non « où va ce fichier ? ».
+`CONVENTIONS.md` l'emporte sur tout point où les deux divergent ; ces divergences sont recensées au
 [§10 de qualite-outils.md](qualite-outils.md#10-écarts-locaux--où-conventionsmd-prévaut).
 
-L'inventaire de ce que fait chaque outil figure dans [README.md](../README.md),
-qui s'adresse à un lecteur humain et ne fait pas partie de la chaîne
-d'instructions.
+L'inventaire de ce que fait chaque outil figure dans [README.md](../README.md), qui s'adresse à un lecteur humain et ne
+fait pas partie de la chaîne d'instructions.
 
 ## Tâche non couverte
 
-Si une tâche n'est couverte ni par une ligne ci-dessus, ni par une règle de
-[AGENTS.md](../AGENTS.md), ne pas deviner en silence. Signaler le manque à
-l'utilisateur et proposer où définir la règle absente — une nouvelle ligne dans
-cette table, une nouvelle règle dans `AGENTS.md`, ou un nouveau document de fond
-selon [CONVENTIONS.md §6](CONVENTIONS.md#6-checklist--ajouter-un-document-de-fond) — avant de poursuivre.
+Si une tâche n'est couverte ni par une ligne ci-dessus, ni par une règle de [AGENTS.md](../AGENTS.md), ne pas deviner en
+silence. Signaler le manque à l'utilisateur et proposer où définir la règle absente — une nouvelle ligne dans cette
+table, une nouvelle règle dans `AGENTS.md`, ou un nouveau document de fond selon
+[CONVENTIONS.md §6](CONVENTIONS.md#6-checklist--ajouter-un-document-de-fond) — avant de poursuivre.

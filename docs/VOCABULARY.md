@@ -1,12 +1,10 @@
 # Vocabulaire
 
-Les termes retenus pour ce dépôt, et ceux à ne pas employer. Ce document fait
-autorité : quand un terme figure ici, c'est celui-là qu'on emploie, dans la
-documentation comme dans les messages produits par les outils.
+Les termes retenus pour ce dépôt, et ceux à ne pas employer. Ce document fait autorité : quand un terme figure ici,
+c'est celui-là qu'on emploie, dans la documentation comme dans les messages produits par les outils.
 
-La colonne « À ne pas employer » n'est pas décorative. Elle recense des
-formulations qui ont été essayées puis écartées ; sans elle, ces formulations
-reviennent.
+La colonne « À ne pas employer » n'est pas décorative. Elle recense des formulations qui ont été essayées puis
+écartées ; sans elle, ces formulations reviennent.
 
 Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 
@@ -25,25 +23,22 @@ Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 
 ## 1. Principe sur les termes anglais
 
-Un terme anglais s'écrit tel quel lorsqu'il est **couramment employé en français
-technique** — *hook*, *skill*, *front-matter*, *pull request*, *merge*, *shell*, *flag*, *root*, *cache*, *swap*,
-*headless*, *payload*. Ne pas lui imposer une
-traduction française rare, qui obscurcit au lieu de clarifier.
+Un terme anglais s'écrit tel quel lorsqu'il est **couramment employé en français technique** — *hook*, *skill*,
+*front-matter*, *pull request*, *merge*, *shell*, *flag*, *root*, *cache*, *swap*, *headless*, *payload*. Ne pas lui
+imposer une traduction française rare, qui obscurcit au lieu de clarifier.
 
-La règle vaut aussi contre les traductions qui **existent** mais ne s'emploient
-pas : *flag* ne devient ni « drapeau », calque raide, ni « indicateur », exact
-mais jamais employé spontanément. Dans le doute sur un terme technique, garder
+La règle vaut aussi contre les traductions qui **existent** mais ne s'emploient pas : *flag* ne devient ni « drapeau »,
+calque raide, ni « indicateur », exact mais jamais employé spontanément. Dans le doute sur un terme technique, garder
 l'anglais et poser la question plutôt que de trancher pour une traduction.
 
-Inversement, ne pas employer d'anglicisme quand le mot français est courant :
-on écrit « contrôle », pas « gate » ; « dérive », pas « drift ».
+Inversement, ne pas employer d'anglicisme quand le mot français est courant : on écrit « contrôle », pas « gate » ;
+« dérive », pas « drift ».
 
-Les termes anglais retenus s'écrivent **en minuscules** et prennent la marque
-française du pluriel : « des hooks », « trois skills », pas « des Hooks ».
+Les termes anglais retenus s'écrivent **en minuscules** et prennent la marque française du pluriel : « des hooks »,
+« trois skills », pas « des Hooks ».
 
-L'abréviation *vs* est **admise** : elle est entrée dans l'usage français et
-reste plus lisible que « face à » ou « par rapport à » dans une comparaison
-dense. Ne pas la remplacer dans les documents qui l'emploient.
+L'abréviation *vs* est **admise** : elle est entrée dans l'usage français et reste plus lisible que « face à » ou « par
+rapport à » dans une comparaison dense. Ne pas la remplacer dans les documents qui l'emploient.
 
 ## 2. Harnais et vérification
 
@@ -85,7 +80,7 @@ dense. Ne pas la remplacer dans les documents qui l'emploient.
 | **ligne coupée**          | Dans un document à largeur fixe, chacune des lignes sur lesquelles se répartit une phrase ou une entrée.                                                                                                                                                                                              | « ligne de suite », « ligne de continuation »                                                                  |
 | **recoller**              | Rattacher une ligne coupée à la précédente, pour un affichage qui reproduit chaque retour à la ligne : notes d'une Release, description d'une PR. Des notes ainsi traitées sont dites « recollées ».                                                                                                  | « joindre », « jonction », « unwrap »                                                                          |
 | **retour à la ligne**     | Le passage à la ligne suivante dans le texte source ; il est « forcé » quand Markdown le conserve à l'affichage (deux espaces ou `\` en fin de ligne).                                                                                                                                                | « saut de ligne »                                                                                              |
-| **largeur fixe**          | Se dit d'un document dont les lignes sont coupées à un nombre fixe de caractères.                                                                                                                                                                                                                     | « replié », « wrappé »                                                                                         |
+| **largeur fixe**          | Se dit d'un document dont les lignes sont coupées à un nombre fixe de caractères.                                                                                                                                                                                                                     | « replié », « wrappé » ; « colonnes » pour exprimer une largeur, qui se compte en caractères                   |
 
 ## 4. Outils
 
@@ -141,12 +136,10 @@ dense. Ne pas la remplacer dans les documents qui l'emploient.
 
 ## 6. Domaines couverts par les skills
 
-Une skill introduit le vocabulaire de son domaine. Les termes qui y ont fait
-l'objet d'une correction rejoignent ce document, au même titre que les autres :
-`docs/` n'étant pas distribué, la skill ne peut pas renvoyer ici
-([CONVENTIONS.md §1.7](CONVENTIONS.md#17-auto-suffisance-des-outils)), mais
-c'est la relecture du dépôt qui doit empêcher la formulation écartée de
-revenir.
+Une skill introduit le vocabulaire de son domaine. Les termes qui y ont fait l'objet d'une correction rejoignent ce
+document, au même titre que les autres : `docs/` n'étant pas distribué, la skill ne peut pas renvoyer ici
+([CONVENTIONS.md §1.7](CONVENTIONS.md#17-auto-suffisance-des-outils)), mais c'est la relecture du dépôt qui doit
+empêcher la formulation écartée de revenir.
 
 | Terme retenu                                                                              | Sens                                                                                                                                                                                                                                                                                                                                                                                                                                      | À ne pas employer                                                                                                                                                                                                                  |
 |-------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -168,8 +161,7 @@ revenir.
 
 ## 7. Tics de rédaction
 
-Des tournures qui ne sont pas des termes, mais qui reviennent et qu'il faut
-couper à la relecture.
+Des tournures qui ne sont pas des termes, mais qui reviennent et qu'il faut couper à la relecture.
 
 | À éviter                                                                                                                                                                                                          | Pourquoi                                                                                                                                                                                                                                                                                                        | À employer                                                                                                                                                                                                  |
 |-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -190,7 +182,6 @@ couper à la relecture.
 
 ## 8. Ajouter un terme
 
-Un terme rejoint ce document dès qu'il a fait l'objet d'une hésitation ou d'une
-correction — c'est précisément ce qui le rend utile. Renseigner les trois
-colonnes, y compris les formulations écartées, puis, dans le même changement,
-reprendre les documents qui emploient encore l'ancienne forme.
+Un terme rejoint ce document dès qu'il a fait l'objet d'une hésitation ou d'une correction — c'est précisément ce qui le
+rend utile. Renseigner les trois colonnes, y compris les formulations écartées, puis, dans le même changement, reprendre
+les documents qui emploient encore l'ancienne forme.
