@@ -35,8 +35,11 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
   (`fichier.md#section`) est restreinte à cette section, sous-sections comprises ; une ancre introuvable laisse lire le
   fichier entier. Le hook requiert que l'agent hôte transmette l'ancre à l'outil de lecture, consigne donnée dans le
   `HOOK.md` de `read-anchor`.
-- `examples/instructions-globales.md` : template indicatif d'instructions globales, qui comporte cette consigne et
-  d'autres règles d'usage général ; il n'est ni installé ni mis à jour par `scripts/install.py`.
+- `examples/instructions-globales.md` : template indicatif des instructions globales de Claude Code et de Copilot CLI ;
+  il comporte cette consigne et d'autres règles d'usage général. `examples/fichiers-de-parametres.md` : template
+  indicatif des réglages de chaque agent hôte — retrait de l'attribution d'IA des commits, mode d'autorisation, modèle
+  et effort, style de sortie, compaction, limites de lecture et de sortie de commande. Ni l'un ni l'autre n'est installé
+  ou mis à jour par `scripts/install.py`.
 
 ### 🔄 Modifications
 

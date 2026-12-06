@@ -56,9 +56,10 @@ d'outils de Claude Code aux siens et ignore `allowed-tools`. Seul le nom du fich
 **Non distribué.** `docs/`, `README.md`, `AGENTS.md`, `CLAUDE.md`, `scripts/`, `tests/`, `examples/`, `.claude/`,
 `.github/`, `hooks/README.md` et `hooks/validate-tool/` régissent le dépôt lui-même ou s'adressent à son lecteur, et ne
 sont jamais copiés vers `{AGENT_DIR}`. Le hook `validate-tool` est délibérément **local au dépôt** — voir
-[hooks/validate-tool/HOOK.md](../hooks/validate-tool/HOOK.md). Le modèle
-[examples/instructions-globales.md](../examples/instructions-globales.md) est indicatif : il se reprend à la main dans
-les instructions globales de l'agent hôte ([§7](#7-après-installation)).
+[hooks/validate-tool/HOOK.md](../hooks/validate-tool/HOOK.md). Les templates
+[examples/instructions-globales.md](../examples/instructions-globales.md) et
+[examples/fichiers-de-parametres.md](../examples/fichiers-de-parametres.md) sont indicatifs : ils se reprennent à la
+main dans les instructions globales et dans le fichier de paramètres de l'agent hôte ([§7](#7-après-installation)).
 
 ### Placeholders substitués à l'installation
 
@@ -289,6 +290,10 @@ option, PowerShell 5.1 refuse le script. Une mise à jour du script ne demande a
   `SKILL.md` de l'outil donne cette consigne ; le template indicatif
   [examples/instructions-globales.md](../examples/instructions-globales.md) la réunit avec d'autres règles d'usage
   général, à reprendre à la main dans `~/.claude/CLAUDE.md` ou `~/.copilot/copilot-instructions.md`.
+- Fichier de paramètres : le template indicatif
+  [examples/fichiers-de-parametres.md](../examples/fichiers-de-parametres.md) propose, pour chaque agent hôte, des
+  réglages à merger clé par clé dans `~/.claude/settings.json` ou `~/.copilot/settings.json` : le retrait de
+  l'attribution d'IA des commits, puis des préférences données en exemple.
 - Status line : elle s'affiche au rafraîchissement suivant de la barre d'état, sans redémarrage. Vérifier qu'elle
   apparaît et que ses valeurs sont renseignées.
 
