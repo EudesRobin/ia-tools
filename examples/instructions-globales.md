@@ -111,7 +111,8 @@ le hook est installé.
   - [ ] Étape non commencée
 
   Les deux suivis se valent ; aucun n'est un repli.
-- La réponse finale d'une tâche suivie se clôt sur la liste terminée, pour que le dernier rendu montre l'état final.
+- La réponse finale d'une tâche suivie se clôt sur la liste terminée, pour que le dernier affichage montre l'état
+  final.
 - La liste est un artefact de travail, pas un résumé : elle n'est jamais reconstituée à la fin d'une tâche qui n'a pas
   été suivie pendant son déroulement.
 
