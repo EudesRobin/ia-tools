@@ -334,8 +334,17 @@ def head_comparison(git: Runner, branch: str, sha: str, prs: list[tuple[int, str
         return number, f"head=divergente pr_head={short} commits_locaux=indetermine"
     if git.run("merge-base", "--is-ancestor", sha, oid)[0] == 0:
         return number, f"head=en_retard pr_head={short}"
-    ahead = git.value("rev-list", "--count", f"{oid}..refs/heads/{branch}") or "indetermine"
-    return number, f"head=divergente pr_head={short} commits_locaux={ahead}"
+    # git cherry compare les commits par leur contenu (patch-id) : une ligne
+    # « - » designe un commit local dont un equivalent figure dans la PR, par
+    # exemple apres un rebase de la branche sur GitHub (Update branch) ; une
+    # ligne « + », un commit local absent de la PR.
+    code, out, _ = git.run("cherry", oid, f"refs/heads/{branch}")
+    if code != 0:
+        return number, f"head=divergente pr_head={short} commits_locaux=indetermine"
+    missing = sum(1 for line in out.splitlines() if line.startswith("+"))
+    if missing == 0:
+        return number, f"head=equivalente pr_head={short}"
+    return number, f"head=divergente pr_head={short} commits_locaux={missing}"
 
 
 def post_merge_state(git: Runner, gh: Runner) -> list[tuple[str, str]]:

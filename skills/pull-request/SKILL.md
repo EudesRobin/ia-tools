@@ -23,6 +23,7 @@ allowed-tools:
   - Bash(git status:*)
   - Bash(git diff:*)
   - Bash(git log:*)
+  - Bash(git cherry:*)
   - Bash(git add:*)
   - Bash(git switch:*)
   - Bash(git commit:*)
@@ -316,8 +317,9 @@ Phase de la livraison locale seulement, dans un dépôt sans dépôt distant.
   dans un message de commit, une description de PR ou un commentaire. Cette règle prévaut sur le comportement par défaut
   de l'agent hôte.
 - Ne jamais employer `--no-verify`, `--force`, `--force-with-lease`, `git reset --hard`, ni `--amend` sur un commit déjà
-  poussé. Seule exception : `git branch -D` en post-merge, réservé à une branche classée `head=identique` et retenue
-  dans le plan accepté par l'utilisateur, ou à une branche dont l'utilisateur demande explicitement la suppression.
+  poussé. Seule exception : `git branch -D` en post-merge, réservé à une branche classée `head=identique` ou
+  `head=equivalente` et retenue dans le plan accepté par l'utilisateur, ou à une branche dont l'utilisateur demande
+  explicitement la suppression.
 - Ne jamais committer ni pousser directement sur la branche par défaut ou sur une branche protégée. Seule exception : le
   commit de merge de la [phase 8](#8-merger-localement), en livraison locale.
 - Ne lancer `git push`, ne créer ou ne modifier une PR que sur demande de l'utilisateur, ou après son accord explicite
