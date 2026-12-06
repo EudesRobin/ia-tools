@@ -46,8 +46,8 @@ Le template des instructions globales commence sous la ligne qui suit.
 ## Portée
 
 Les règles de ce fichier s'appliquent dans toute session, quel que soit le projet ouvert. En cas de contradiction, elles
-prévalent sur les instructions d'un projet ou d'une skill, sauf sur les points qu'elles laissent au projet : langue
-des commits, manière de vérifier une modification.
+prévalent sur les instructions d'un projet ou d'une skill, sauf sur les points qu'elles laissent au projet : langue des
+commits, manière de vérifier une modification.
 
 ## Espace de travail
 
