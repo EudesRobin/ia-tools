@@ -557,12 +557,11 @@ n'est pas terminé tant que tout ceci n'est pas fait :
   l'action s'écrit à l'infinitif et dont le lien vise la section concernée ([§1.10](#110-renvois-à-une-section)).
 - [ ] S'il dépasse 100 lignes, il s'ouvre sur un **sommaire** complet, de même forme que la table de routage
   ([§1.10](#110-renvois-à-une-section)).
-- [ ] Il est **atteint par la table**. `DOC_MAP.md` est le point de routage par intention, et tout nouveau document
-  normatif y est enregistré. `AGENTS.md` ne renvoie directement à un document normatif que lorsqu'une de ses propres
-  règles en dépend — c'est le cas de `CONVENTIONS.md`, cité par le DoD (*Definition of Done*) et par la règle de
-  registre, de `VOCABULARY.md`, cité par le DoD, de `SETUP.md`, cité par la règle d'installation, et de
-  `CONTRIBUTING.md`, cité par la règle git. **Ne pas ajouter à `AGENTS.md` de liste parallèle à celle de la table** :
-  c'est ce que cette exigence prévient, pas le lien ponctuel et justifié.
+- [ ] **Aucune liste parallèle dans `AGENTS.md`.** `AGENTS.md` ne renvoie directement à un document normatif que
+  lorsqu'une de ses propres règles en dépend — c'est le cas de `CONVENTIONS.md`, cité par le DoD (*Definition of Done*)
+  et par la règle de registre, de `VOCABULARY.md`, cité par le DoD, de `SETUP.md`, cité par la règle d'installation, et
+  de `CONTRIBUTING.md`, cité par la règle git. Un tel renvoi, ponctuel et justifié, est admis ; une liste parallèle à
+  celle de la table ne l'est pas.
 - [ ] Il porte son **lien de retour**, sous son introduction :
   `Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).`
 - [ ] Le **registre de rédaction** ([§1.9](#19-registre-de-rédaction)) est respecté.
