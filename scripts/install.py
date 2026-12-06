@@ -193,6 +193,7 @@ PREREQUISITE_COMMANDS = {
     "git": ("git",),
     "gh": ("gh",),
     "adb": ("adb",),
+    "ccusage": ("ccusage",),
     "pwsh": ("pwsh", "powershell"),
 }
 
@@ -259,7 +260,7 @@ def variables(agent: str, target_root: Path, target_given: bool) -> dict[str, st
     et jamais un chemin local en dur (docs/CONVENTIONS.md#12-aucun-chemin-local-en-dur).
     """
     agent_dir = target_root.as_posix() if target_given else AGENTS[agent]["root"]
-    return {"{AGENT_DIR}": agent_dir}
+    return {"{AGENT_DIR}": agent_dir, "{AGENT_HOTE}": agent}
 
 
 def is_agent_file(rel: Path) -> bool:

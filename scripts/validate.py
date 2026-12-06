@@ -150,7 +150,7 @@ DISTRIBUTED_DIRS = ("skills", "agents", "hooks", "statuslines")
 STATUSLINE_FILES = ("STATUSLINE.md", "statusline.ps1")
 
 # Cles de front-matter admises (CONVENTIONS.md sections 2.1 et 4.1).
-SKILL_KEYS = {"name", "description", "allowed-tools"}
+SKILL_KEYS = {"name", "description", "allowed-tools", "model"}
 AGENT_KEYS = {"name", "description", "tools", "model"}
 TOOL_NAME_RE = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
 

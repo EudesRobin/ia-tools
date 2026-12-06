@@ -293,6 +293,15 @@ qui :
 - fait demander la valeur à l'utilisateur pour que l'agent la recopie ;
 - laisse un script embarqué imprimer, journaliser ou renvoyer la valeur.
 
+Un **paramètre local** — valeur propre à l'utilisateur, renseignée dans
+`~/ia-tools-config/local-config.json` — suit la même règle, qu'il soit
+sensible ou non : seul un script de l'outil lit ce fichier, et ce script ne transmet
+qu'un statut, avec le nom de la clé et le format attendu. Relever toute
+instruction qui fait ouvrir, lire, rechercher, modifier ou afficher ce
+fichier par l'agent, ou écrire l'une de ses valeurs dans une commande, tout
+message de script qui restitue une valeur ou le contenu du fichier, et tout
+outil lecteur dont les règles n'interdisent pas expressément cet accès.
+
 Le correctif type est un script qui lit la donnée à sa source — variable
 d'environnement, gestionnaire d'identifiants, fichier hors du dépôt —,
 l'emploie, et ne transmet qu'un statut, un code de sortie ou une valeur masquée.

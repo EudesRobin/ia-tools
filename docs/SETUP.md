@@ -25,6 +25,7 @@ Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 | Installer et enregistrer un hook                            | [§5 Hooks](#5-hooks)                                                               |
 | Installer et enregistrer une status line                    | [§6 Status lines](#6-status-lines)                                                 |
 | Vérifier l'installation                                     | [§7 Après installation](#7-après-installation)                                     |
+| Renseigner les paramètres locaux d'un outil                 | [§8 Paramètres locaux](#8-paramètres-locaux)                                       |
 
 ## 1. Agents hôtes, cibles et placeholders
 
@@ -72,9 +73,10 @@ contenu d'un fichier du dépôt et celui de sa cible locale. Le dépôt contient
 placeholders `{NOM_VARIABLE}` que l'installation remplace par la valeur propre à
 l'agent hôte visé.
 
-| Placeholder   | Valeur                                                                                                                 |
-|---------------|------------------------------------------------------------------------------------------------------------------------|
-| `{AGENT_DIR}` | `~/.claude` pour Claude Code, `~/.copilot` pour Copilot CLI ; le chemin absolu de la cible quand `--target` est fourni |
+| Placeholder    | Valeur                                                                                                                 |
+|----------------|------------------------------------------------------------------------------------------------------------------------|
+| `{AGENT_DIR}`  | `~/.claude` pour Claude Code, `~/.copilot` pour Copilot CLI ; le chemin absolu de la cible quand `--target` est fourni |
+| `{AGENT_HOTE}` | `claude` pour Claude Code, `copilot` pour Copilot CLI, selon l'agent hôte pour lequel le fichier est installé          |
 
 Tout placeholder ajouté se déclare dans la fonction `variables()` de
 `scripts/install.py`, sans quoi il n'est pas substitué. La forme `<...>`
@@ -109,7 +111,8 @@ dans la carte de [README.md](../README.md#dépendances-entre-outils)
 ainsi ajoutée. `--target` permet de viser une autre racine que `{AGENT_DIR}` et
 n'est admis qu'avec un seul agent hôte. Une cible dont le chemin contient une
 espace oblige à appeler les scripts embarqués par un chemin entre guillemets,
-forme que ne couvre plus la règle `allowed-tools` de leur skill ([CONVENTIONS.md §2.4](CONVENTIONS.md#24-fichiers-embarqués)). `--json`
+forme que ne couvre plus la règle `allowed-tools` de leur skill
+([CONVENTIONS.md §2.4](CONVENTIONS.md#24-fichiers-embarqués)). `--json`
 produit la même sortie au
 format JSON. Les options `--apply`, `--outil` et `--diff` sont retirées depuis
 la version 2.0.0 : le script les refuse et indique ce qui en tient lieu.
@@ -169,7 +172,8 @@ n'examine aucun outil retiré.
   sous son propre identifiant, inclus dans `--all` ([§5](#5-hooks)) ; une autre, chaque
   hook optionnel non installé, sous un identifiant, jamais inclus dans `--all`
   ([§5](#5-hooks)) ; une autre encore,
-  l'enregistrement de la clé `statusLine`, sous un identifiant par status line ([§6](#6-status-lines)). Suivent, pour information, les
+  l'enregistrement de la clé `statusLine`, sous un identifiant par status line ([§6](#6-status-lines)). Suivent, pour
+  information, les
   fichiers
   illisibles, les fichiers d'enregistrement de hook illisibles, les outils
   retirés laissés en place, les échecs d'écriture,
@@ -361,3 +365,42 @@ clé.
 - Status line : elle s'affiche au rafraîchissement suivant de la barre d'état,
   sans redémarrage. Vérifier qu'elle apparaît et que ses valeurs sont
   renseignées.
+
+## 8. Paramètres locaux
+
+Un outil qui a besoin d'une valeur propre à l'utilisateur la lit dans un
+fichier commun à Claude Code et à Copilot CLI, que l'installation ne crée ni ne
+modifie ([CONVENTIONS.md §1.11](CONVENTIONS.md#111-paramètres-locaux)) :
+
+```text
+~/ia-tools-config/local-config.json
+```
+
+L'utilisateur crée ce fichier lui-même, sous la forme d'un objet JSON de paires
+clé-valeur, et y renseigne les clés que la documentation de chaque outil énumère :
+
+```json
+{
+  "<outil>.<clé>": "<valeur>"
+}
+```
+
+Seul le script de l'outil lit ce fichier ; l'agent ne l'ouvre jamais. Pour
+Claude Code, une règle de refus dans `~/.claude/settings.json` interdit en outre cet
+accès aux outils de lecture et d'écriture de fichiers ; elle ne couvre pas une
+commande shell. N'y merger que la clé `permissions.deny`, sans
+écraser le fichier :
+
+```json
+{
+  "permissions": {
+    "deny": [
+      "Read(~/ia-tools-config/**)",
+      "Edit(~/ia-tools-config/**)"
+    ]
+  }
+}
+```
+
+Copilot CLI n'offre pas de règle équivalente : seule l'interdiction écrite
+dans chaque outil s'applique.

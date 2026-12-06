@@ -25,6 +25,7 @@ qu'elle décrit, pas ici (voir [CONVENTIONS.md §6](CONVENTIONS.md#6-checklist--
 | Rédiger un document, quel qu'il soit — niveau de langue, forme des énoncés                                                          | [CONVENTIONS.md §1.9](CONVENTIONS.md#19-registre-de-rédaction) — **à suivre obligatoirement**                           |
 | Choisir un terme, ou hésiter sur un mot                                                                                             | [VOCABULARY.md](VOCABULARY.md#sommaire) — **à suivre obligatoirement**                                                  |
 | Renvoyer à une section, rédiger un sommaire ou une table de routage                                                                 | [CONVENTIONS.md §1.10](CONVENTIONS.md#110-renvois-à-une-section) — **à suivre obligatoirement**                         |
+| Lire dans un outil une valeur propre à l'utilisateur — paramètre local                                                              | [CONVENTIONS.md §1.11](CONVENTIONS.md#111-paramètres-locaux) — **à suivre obligatoirement**                             |
 | Ajouter ou reprendre un document de fond sous `docs/`                                                                               | [CONVENTIONS.md §6](CONVENTIONS.md#6-checklist--ajouter-un-document-de-fond) — **checklist à dérouler**                 |
 | Ajouter ou modifier un script d'outillage sous `scripts/` ou un test sous `tests/`                                                  | [CONVENTIONS.md §7](CONVENTIONS.md#7-scripts-doutillage-du-dépôt-scripts-et-tests-tests) — **à suivre obligatoirement** |
 | Comprendre les hooks du dépôt, leur enregistrement pour chaque agent hôte, et distinguer un hook distribué d'un hook local au dépôt | [hooks/README.md](../hooks/README.md)                                                                                   |
@@ -49,8 +50,8 @@ avec lequel il entrerait en contradiction.
 
 [qualite-outils.md](qualite-outils.md#sommaire) se place en dessous : il traite
 de la **qualité** d'un outil — concision, découpage, latitude laissée à
-l'agent, suivi de progression — là où `CONVENTIONS.md` traite de sa
-**structure**. À lire quand la question est « cet outil est-il bien écrit ? »
+l'agent, suivi de progression — là où `CONVENTIONS.md` traite de sa **structure**. À lire quand la question est « cet
+outil est-il bien écrit ? »
 et non « où va ce fichier ? ». `CONVENTIONS.md` l'emporte sur tout point où les
 deux divergent ; ces divergences sont recensées au
 [§10 de qualite-outils.md](qualite-outils.md#10-écarts-locaux--où-conventionsmd-prévaut).

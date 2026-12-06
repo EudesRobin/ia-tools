@@ -1,7 +1,8 @@
 # PREREQUIS — outils système (hors agents hôtes)
 
 Outils **système** requis par certaines skills, par la status line
-`usage-session` et par l'outillage du dépôt. Distincts des outils installés (voir [SETUP.md](SETUP.md#sommaire)) : ce sont des
+`usage-session` et par l'outillage du dépôt. Distincts des outils installés (voir [SETUP.md](SETUP.md#sommaire)) : ce
+sont des
 binaires ou des paquets système, pas
 des fichiers copiés vers `{AGENT_DIR}`.
 
@@ -35,19 +36,20 @@ gestionnaire de paquets sur un autre système.
 | GitHub CLI (`gh`)      | `pull-request` (PR, nettoyage post-merge), `release` (CI, Release)                                                                                                              | `gh --version`, `gh auth status` | `winget install GitHub.cli`                        |
 | Bibliothèques Python   | `scripts/validate.py`, `zizmor` (modification d'un workflow, CI)                                                                                                                | `pip show <nom>`                 | voir [Bibliothèques Python](#bibliothèques-python) |
 | `adb` (platform-tools) | `clean-android-tv`                                                                                                                                                              | `adb version`                    | `winget install Google.PlatformTools`              |
+| ccusage (`ccusage`)    | `rapport-conso` (`rapport_conso.py`)                                                                                                                                            | `ccusage --version`              | voir [ccusage](#ccusage)                           |
 | PowerShell 7 (`pwsh`)  | hook `validate-tool` (contribution au dépôt) ; status line `usage-session`, à défaut de PowerShell 5.1                                                                          | `pwsh --version`                 | `winget install Microsoft.PowerShell`              |
-| IDE JetBrains, JDK 25  | hook optionnel `idea-save-actions` : IDE de build 263 ou ultérieur, serveur MCP activé, plugin `idea-save-actions` ; JDK 25 pour compiler ce plugin                                         | `java -version`                  | voir [IDE JetBrains](#ide-jetbrains)               |
+| IDE JetBrains, JDK 25  | hook optionnel `idea-save-actions` : IDE de build 263 ou ultérieur, serveur MCP activé, plugin `idea-save-actions` ; JDK 25 pour compiler ce plugin                             | `java -version`                  | voir [IDE JetBrains](#ide-jetbrains)               |
 
 ## Procédure
 
 1. Vérifier chaque outil (colonne « Vérifier »). Lister ce qui manque.
    L'audit de `scripts/install.py` signale déjà, parmi les commandes `git`,
-   `gh`, `adb`, et `pwsh` ou `powershell`, celles qui sont absentes du PATH et
+   `gh`, `adb`, `ccusage`, et `pwsh` ou `powershell`, celles qui sont absentes du PATH et
    dont dépendent les outils du dépôt qu'il examine. Il ne contrôle ni la
    version de Python, ni l'authentification de `gh`, ni les bibliothèques
    Python.
 2. Demander l'accord avant d'installer. Ne jamais réinstaller un outil présent.
-3. Après l'installation d'un binaire (Python, Git, adb, gh, pwsh) : rouvrir le terminal
+3. Après l'installation d'un binaire (Python, Git, adb, ccusage, gh, pwsh) : rouvrir le terminal
    pour rafraîchir le PATH, puis revérifier.
 
 ## Détails
@@ -98,6 +100,21 @@ ne voit pas `adb` et doit être rouvert.
 `platform-tools` laisse un second binaire, souvent d'une version différente, ce
 qui provoque une erreur de correspondance entre client et serveur adb. Contrôler
 avec `where.exe adb` et retirer l'entrée surnuméraire.
+
+### ccusage
+
+ccusage s'installe par npm, qui requiert Node.js (`winget install
+OpenJS.NodeJS.LTS`), avec la commande suivante :
+
+```bash
+npm install -g ccusage
+```
+
+Pour mettre ccusage à jour, désigner la version par son numéro exact, après lecture de
+ses notes de version (<https://github.com/ccusage/ccusage/releases>) :
+`npm install -g ccusage@<version>`. La télémétrie de ccusage, envoi quotidien de
+données anonymes de mesure d'audience, est active par défaut ;
+`ccusage telemetry disable` la désactive durablement, ce que la skill `rapport-conso` fait à sa première exécution.
 
 ### GitHub CLI
 

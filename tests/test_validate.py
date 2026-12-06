@@ -84,6 +84,9 @@ CASES = [
     ("placeholder non declare", append_to("skills/setup-harness/SKILL.md", "\n{INCONNU}\n"), "placeholder non declare"),
     ("name different du dossier", replace_once("skills/setup-harness/SKILL.md", "name: setup-harness", "name: autre"), "name='autre'"),
     ("cle de front-matter inconnue", replace_once("agents/audit-docs.md", "tools:", "modele: x\ntools:"), "cle de front-matter non prevue"),
+    ("cle de front-matter inconnue dans une skill",
+     replace_once("skills/setup-harness/SKILL.md", "description: >-", "modele: x\ndescription: >-"),
+     "cle de front-matter non prevue 'modele'"),
     ("tools d'agent absent", replace_once("agents/audit-docs.md", "tools: Read, Grep, Glob, TodoWrite\n", ""), "champ 'tools'"),
     ("outil hors inventaire", append_to("skills/neuve/SKILL.md", "---\nname: neuve\ndescription: Test.\n---\n"), "absent de l'inventaire"),
     ("syntaxe Python", append_to("scripts/install.py", "\ndef (:\n"), "erreur de syntaxe"),
@@ -195,6 +198,12 @@ class TestValidate(unittest.TestCase):
             append_to("skills/setup-harness/SKILL.md", "\nVoir la skill `pull-request`.\n")(d)
             add_dependency_row("| [`setup-harness`](./skills/setup-harness/SKILL.md) | `pull-request` | x |\n")(d)
         r = self.run_validate(declared)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_skill_model_passes(self):
+        """Le champ model est admis dans le front-matter d'une skill."""
+        r = self.run_validate(replace_once("skills/setup-harness/SKILL.md",
+                                           "description: >-", "model: haiku\ndescription: >-"))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_anchor_targets_pass(self):

@@ -74,6 +74,14 @@ class TestInstall(unittest.TestCase):
     def tearDown(self):
         self._tmp.cleanup()
 
+    def test_host_placeholder(self):
+        """{AGENT_HOTE} vaut l'identifiant de l'agent hote vise."""
+        install = load_install()
+        for agent in AGENTS:
+            with self.subTest(agent):
+                subs = install.variables(agent, self.tmp, True)
+                self.assertEqual(subs.get("{AGENT_HOTE}"), agent)
+
     def test_empty_target_then_idempotent(self):
         for agent in AGENTS:
             with self.subTest(agent):
@@ -278,7 +286,7 @@ class TestAuditApply(unittest.TestCase):
     def test_audit_is_short_and_without_content(self):
         # Prerequis fournis : la longueur ne depend pas de la machine.
         bin_dir = self.tmp / "bin"
-        for command in ("adb", "gh", "pwsh"):
+        for command in ("adb", "ccusage", "gh", "pwsh"):
             provide(bin_dir, command)
         env = dict(os.environ, PATH=str(bin_dir) + os.pathsep + os.environ.get("PATH", ""))
         r = run_text("claude", self.target, env=env)

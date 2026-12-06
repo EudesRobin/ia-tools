@@ -23,6 +23,7 @@ Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 | Appliquer les règles communes à tout outil — nommage, chemins, secrets, dépendances | [§1 Règles d'or](#1-règles-dor) — **à suivre obligatoirement**                                                          |
 | Rédiger un document ou un outil — niveau de langue, titres                          | [§1.9 Registre de rédaction](#19-registre-de-rédaction) — **à suivre obligatoirement**                                  |
 | Renvoyer à une section, rédiger un sommaire                                         | [§1.10 Renvois à une section](#110-renvois-à-une-section) — **à suivre obligatoirement**                                |
+| Lire une valeur propre à l'utilisateur                                              | [§1.11 Paramètres locaux](#111-paramètres-locaux) — **à suivre obligatoirement**                                        |
 | Écrire ou modifier une skill                                                        | [§2 Skills](#2-skills-skillsnomskillmd) — **à suivre obligatoirement**                                                  |
 | Écrire ou modifier un hook ou une status line                                       | [§3 Hooks et status lines](#3-hooks-hooksnomhookmd--script-et-status-lines) — **à suivre obligatoirement**              |
 | Écrire ou modifier un agent                                                         | [§4 Agents](#4-agents-agentsnommd) — **à suivre obligatoirement**                                                       |
@@ -92,6 +93,9 @@ pas dans le dépôt. Le cas type est un fichier de notes qu'un agent crée et ti
 à jour sous `{AGENT_DIR}/agents/docs/<nom>/` : il est absent d'un environnement
 neuf, et l'installation ne doit ni le créer, ni l'écraser, ni le supprimer.
 `.gitignore` doit couvrir toute production de ce type.
+
+Les valeurs propres à l'utilisateur dont un outil a besoin restent de même hors
+du dépôt et hors du dossier installé : ce sont des paramètres locaux ([§1.11](#111-paramètres-locaux)).
 
 ### 1.5 Aucune attribution d'outil d'IA
 
@@ -163,6 +167,7 @@ est modifiée, **mettre à jour toutes ses copies dans le même changement** :
 | Consigne de transmettre l'ancre d'un lien à l'outil de lecture                                                                                                                                                                                                                                                                                             | [hooks/read-anchor/HOOK.md](../hooks/read-anchor/HOOK.md#instruction-à-donner-à-lagent) et [examples/instructions-globales.md](../examples/instructions-globales.md)                                                           |
 | Grille de qualité d'un outil — règles de [qualite-outils.md §1](qualite-outils.md#1-contraintes-de-chargement) à [§9](qualite-outils.md#9-évaluation-et-itération) et [§12](qualite-outils.md#12-ensemble-doutils-liés), dont la délégation à un script et la cohérence d'un ensemble d'outils liés, et checklist du [§11](qualite-outils.md#11-checklist) | [docs/qualite-outils.md](qualite-outils.md#sommaire) et [agents/audit-outil.md](../agents/audit-outil.md)                                                                                                                      |
 | Donnée sensible tenue hors du contexte de l'agent                                                                                                                                                                                                                                                                                                          | ce document [§1.3](#13-aucun-secret-dans-le-dépôt), [agents/audit-outil.md](../agents/audit-outil.md) et [agents/audit-github.md](../agents/audit-github.md)                                                                   |
+| Règle d'accès aux paramètres locaux — fichier lu par le seul script de l'outil, valeur jamais transmise à l'agent — et fonction de lecture de ce fichier                                                                                                                                                                                                   | ce document [§1.11](#111-paramètres-locaux), [SETUP.md §8](SETUP.md#8-paramètres-locaux), [agents/audit-outil.md](../agents/audit-outil.md) et chaque outil qui lit un paramètre local, dans ses règles et dans son script     |
 | Duplication entre outils exclue des constats, sauf dans un dépôt qui admet la dépendance entre outils                                                                                                                                                                                                                                                      | [agents/audit-outil.md](../agents/audit-outil.md) et [agents/audit-docs.md](../agents/audit-docs.md)                                                                                                                           |
 
 La ligne relative à la lecture d'`AGENTS.md` s'explique par le chargement des
@@ -265,6 +270,44 @@ fichier long sans sommaire ou dont le sommaire omet une section de niveau 2
 et, dans un script ou un workflow, un renvoi à une section sans ancre ou vers une ancre introuvable. La
 longueur des sections n'est pas contrôlée.
 
+### 1.11 Paramètres locaux
+
+Un **paramètre local** est une valeur propre à l'utilisateur dont un outil a
+besoin à l'exécution : jour de réinitialisation d'un quota, identifiant d'un
+compte, adresse d'un appareil. Il n'est ni versionné ni installé. Tous les
+outils le lisent au même emplacement, commun aux agents hôtes :
+
+```text
+~/ia-tools-config/local-config.json
+```
+
+- **Format.** Un objet JSON plat, composé de paires clé-valeur. Chaque clé est préfixée par le
+  nom de l'outil qui la lit : `"rapport-conso.jour_reset": "samedi"`.
+- **Lecture par un script seul.** Seul un script de l'outil lit ce fichier :
+  script Python embarqué d'une skill ([§2.4](#24-fichiers-embarqués)), script
+  PowerShell d'un hook ou d'une status line. Le script emploie la valeur dans
+  sa propre logique et ne transmet à l'agent qu'un statut — paramètre présent,
+  absent ou invalide, avec le nom de la clé et le format attendu —, jamais la
+  valeur ni le contenu du fichier.
+- **Aucun accès de l'agent.** Un outil ne prescrit jamais à l'agent d'ouvrir,
+  de lire, de rechercher, de modifier ou d'afficher ce fichier, ni d'écrire
+  l'une de ses valeurs dans une commande ; ses règles le lui interdisent
+  expressément. L'interdiction vaut pour toute valeur, sensible ou non :
+  aucune n'entre ainsi dans le contexte, ni dans l'historique de la session ([§1.3](#13-aucun-secret-dans-le-dépôt)).
+- **Renseignement par l'utilisateur.** L'utilisateur crée et remplit le
+  fichier lui-même. La documentation de l'outil donne, pour chaque clé, son nom
+  et le format attendu, jamais une valeur réelle. `scripts/install.py` ne crée,
+  ne lit ni ne modifie ce fichier.
+- **Fichier de test.** La variable d'environnement `IA_TOOLS_CONFIG`, quand
+  elle est définie, désigne un autre fichier : les tests l'emploient et ne
+  lisent jamais le fichier réel.
+- **Lecteur propre à chaque outil.** Chaque script contient sa propre fonction de
+  lecture, en application du [§1.7](#17-auto-suffisance-des-outils) ; cette
+  duplication est déclarée au [§1.8](#18-règles-dupliquées-à-tenir-synchrones).
+
+Pour Claude Code, une règle de refus dans `~/.claude/settings.json` renforce
+l'interdiction ([SETUP.md §8](SETUP.md#8-paramètres-locaux)).
+
 ---
 
 ## 2. Skills (`skills/<nom>/SKILL.md`)
@@ -277,9 +320,10 @@ name: ma-skill          # OBLIGATOIRE — kebab-case, identique au nom du dossie
 description: >-         # OBLIGATOIRE — voir ci-dessous
   Ce que fait la skill, en une phrase. À utiliser quand l'utilisateur
   demande « … », fournit « … », ou pour « … ».
-allowed-tools:          # FACULTATIF — moindre privilège, voir §2.2
+allowed-tools: # FACULTATIF — moindre privilège, voir §2.2
   - Read
   - Bash(git status:*)
+model: haiku            # FACULTATIF — voir ci-dessous
 ---
 ```
 
@@ -298,6 +342,13 @@ allowed-tools:          # FACULTATIF — moindre privilège, voir §2.2
   toute nouvelle skill dont le périmètre d'outils est identifiable. Ce champ n'est
   appliqué que par Claude Code ; Copilot CLI l'ignore, si bien qu'il ne remplace
   pas les garde-fous énoncés dans le corps de la skill.
+- **`model`** — facultatif. Modèle sous lequel Claude Code exécute la skill
+  quand l'utilisateur l'invoque par `/<nom>` ; quand l'agent la déclenche de
+  lui-même, la session garde son modèle. Copilot CLI ignore ce champ. Le
+  renseigner par un alias générique — `haiku`, `sonnet` — qui désigne
+  toujours la dernière version du modèle, et non par un identifiant daté.
+  Ce champ convient à une skill dont le travail du modèle est mineur, le calcul
+  étant confié à un script.
 
 ### 2.2 `allowed-tools` — moindre privilège
 
@@ -325,7 +376,8 @@ les sections utiles dans l'ordre d'exécution.
 - **`## Instructions`** — le cœur, en **étapes numérotées**, dans l'ordre
   d'exécution. Chaque étape est impérative et se suffit à elle-même. Une skill
   de **trois étapes ou plus** prescrit en outre de suivre ces étapes dans la
-  liste de tâches de la session, selon le protocole de suivi de progression ([qualite-outils.md §5.2](qualite-outils.md#52-protocole-de-suivi-de-progression)) : elle fournit sa propre liste de
+  liste de tâches de la session, selon le protocole de suivi de progression
+  ([qualite-outils.md §5.2](qualite-outils.md#52-protocole-de-suivi-de-progression)) : elle fournit sa propre liste de
   phases sous l'en-tête `**Tâches**` plutôt que de réénoncer la règle. Ce
   qu'elle reprend du protocole se **recopie** dans la skill, adapté à sa
   procédure : le [§1.7](#17-auto-suffisance-des-outils) interdit de renvoyer par
@@ -383,8 +435,7 @@ dans une f-string : l'éviter.
 Pas de front-matter. Sections attendues :
 
 - Titre `# Hook — <nom>` et un paragraphe indiquant ce qui le déclenche.
-- **`## Sommaire`** — quand le fichier dépasse 100 lignes
-  ([§1.10](#110-renvois-à-une-section)).
+- **`## Sommaire`** — quand le fichier dépasse 100 lignes ([§1.10](#110-renvois-à-une-section)).
 - **`## Fonctionnement`** — comportement, et surtout, dans une sous-section **`### Hors périmètre`**, ce qu'il ne fait
   délibérément pas.
 - **`## Installation`** — signaler qu'un hook s'installe en deux temps : copie
@@ -607,13 +658,13 @@ Un outil n'est pas terminé tant que tout ceci n'est pas fait :
 
 Un document de fond énonce des règles du dépôt — conventions, procédures — ou en
 explique le *pourquoi* (harnais, injection de contexte, stratégie de modèles…).
-Ce n'est pas un outil : aucune règle des [§1.1](#11-arborescence-et-nommage) à [§4](#4-agents-agentsnommd) ne s'y applique, hormis le
+Ce n'est pas un outil : aucune règle des [§1.1](#11-arborescence-et-nommage) à [§4](#4-agents-agentsnommd) ne s'y
+applique, hormis le
 registre de rédaction. Il n'est pas terminé tant que tout ceci n'est pas fait :
 
 - [ ] Il est **enregistré dans [DOC_MAP.md](DOC_MAP.md)**, dans la table
   « Sections à consulter », par une ligne dont l'action s'écrit à l'infinitif
-  et dont le lien vise la section utile
-  ([§1.10](#110-renvois-à-une-section)).
+  et dont le lien vise la section utile ([§1.10](#110-renvois-à-une-section)).
 - [ ] S'il dépasse 100 lignes, il s'ouvre sur un **sommaire** complet, de même
   forme que la table de routage ([§1.10](#110-renvois-à-une-section)).
 - [ ] Il est **atteint par la table**. `DOC_MAP.md` est le point de routage par
@@ -641,15 +692,18 @@ délibérément.
 ## 7. Scripts d'outillage du dépôt (`scripts/`) et tests (`tests/`)
 
 Un script de `scripts/` n'est **pas un outil** : il n'est jamais distribué vers
-`{AGENT_DIR}` et aucune règle des [§1.1](#11-arborescence-et-nommage) à [§4](#4-agents-agentsnommd) ne s'y applique, hormis les règles
+`{AGENT_DIR}` et aucune règle des [§1.1](#11-arborescence-et-nommage) à [§4](#4-agents-agentsnommd) ne s'y applique,
+hormis les règles
 d'or [§1.2](#12-aucun-chemin-local-en-dur), [§1.3](#13-aucun-secret-dans-le-dépôt),
 [§1.5](#15-aucune-attribution-doutil-dia) et le registre de rédaction. Il sert à l'entretien du dépôt
 lui-même. `validate.py` contrôle les sources ; `install.py` mène
 l'installation ([SETUP.md §2](SETUP.md#2-procédure-dinstallation)) ; `check_commit_msg.py` contrôle les
 messages de commit pour le hook git `commit-msg` et pour la CI,
-qui lui soumet en outre le titre et la description d'une PR ([CONTRIBUTING.md §3](CONTRIBUTING.md#3-vérifications-mécaniques)) ; `changelog.py`
+qui lui soumet en outre le titre et la description d'une PR
+([CONTRIBUTING.md §3](CONTRIBUTING.md#3-vérifications-mécaniques)) ; `changelog.py`
 contrôle le journal des
-modifications et en extrait la section d'une version ([CONTRIBUTING.md §4.2](CONTRIBUTING.md#42-journal-des-modifications)).
+modifications et en extrait la section d'une version
+([CONTRIBUTING.md §4.2](CONTRIBUTING.md#42-journal-des-modifications)).
 
 Les tests `test_*.py` se trouvent sous `tests/`, jamais sous `scripts/`, qui ne
 contient que les scripts d'outillage décrits ci-dessus ; `scripts/validate.py`
