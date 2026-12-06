@@ -47,7 +47,7 @@ modification comme faite. Ne jamais contourner l'échec d'un contrôle en suppri
   ([CONVENTIONS.md §1.9](./docs/CONVENTIONS.md#19-registre-de-rédaction)) et le vocabulaire
   ([VOCABULARY.md](./docs/VOCABULARY.md#sommaire)) sont respectés ; le document a été relu par l'agent `relecture-fr` et
   les écarts signalés ont été corrigés. Pour un nouveau fichier sous `docs/`, la checklist
-  [CONVENTIONS.md §6](./docs/CONVENTIONS.md#6-checklist--ajouter-un-document-de-fond) est en outre déroulée.
+  [CONVENTIONS.md §6](./docs/CONVENTIONS.md#6-checklist--ajouter-un-document-normatif) est en outre déroulée.
 - **Skill, agent, hook, status line** — `python scripts/validate.py` passe et la checklist
   [CONVENTIONS.md §5](./docs/CONVENTIONS.md#5-checklist--ajouter-un-outil) est entièrement cochée ; pour une status
   line, `python tests/test_statusline.py` passe également.

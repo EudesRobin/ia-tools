@@ -26,7 +26,7 @@ Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 | Écrire ou modifier un hook ou une status line                                       | [§3 Hooks et status lines](#3-hooks-hooksnomhookmd--script-et-status-lines) — **à suivre obligatoirement**              |
 | Écrire ou modifier un agent                                                         | [§4 Agents](#4-agents-agentsnommd) — **à suivre obligatoirement**                                                       |
 | Terminer l'ajout d'un outil                                                         | [§5 Checklist — ajouter un outil](#5-checklist--ajouter-un-outil) — **checklist à dérouler**                            |
-| Ajouter ou reprendre un document de fond                                            | [§6 Checklist — ajouter un document de fond](#6-checklist--ajouter-un-document-de-fond) — **checklist à dérouler**      |
+| Ajouter ou reprendre un document normatif                                           | [§6 Checklist — ajouter un document normatif](#6-checklist--ajouter-un-document-normatif) — **checklist à dérouler**    |
 | Écrire un script d'outillage ou un test                                             | [§7 Scripts d'outillage et tests](#7-scripts-doutillage-du-dépôt-scripts-et-tests-tests) — **à suivre obligatoirement** |
 | Comparer les types d'outils                                                         | [§8 Référence rapide](#8-référence-rapide)                                                                              |
 
@@ -162,7 +162,7 @@ l'agent hôte.
 
 ### 1.9 Registre de rédaction
 
-Cette règle s'applique à **tout** ce qui est écrit dans ce dépôt : documentation d'outil, documents de fond,
+Cette règle s'applique à **tout** ce qui est écrit dans ce dépôt : documentation d'outil, documents normatifs,
 `README.md`, `AGENTS.md` et ses renvois, ce fichier compris.
 
 - **Français formel et neutre.** Pas de langage familier, pas de réflexion à voix haute, pas de commentaire sur la
@@ -173,7 +173,7 @@ Cette règle s'applique à **tout** ce qui est écrit dans ce dépôt : document
 - **Termes précis.** Le vocabulaire du projet est fixé par [VOCABULARY.md](VOCABULARY.md#sommaire), qui fait autorité :
   s'y reporter avant d'introduire un terme, et y ajouter tout terme ayant fait l'objet d'une hésitation. Le traitement
   des termes anglais obéit au principe de [VOCABULARY.md §1](VOCABULARY.md#1-principe-sur-les-termes-anglais).
-- **Exemples d'une règle générale.** Dans un document de fond, une règle ne prend pour exemple ni un outil du dépôt,
+- **Exemples d'une règle générale.** Dans un document normatif, une règle ne prend pour exemple ni un outil du dépôt,
   dont l'évolution est indépendante de celle de la règle, ni un cas emprunté à un domaine étranger au dépôt. Elle
   s'énonce sans exemple quand elle reste claire ; sinon, elle s'illustre par un exemple générique, ou par une valeur de
   la forme `<...>` comme `<script>`. Un outil n'est nommé que pour préciser en quoi il fait exception, comme au
@@ -546,9 +546,9 @@ Un outil n'est pas terminé tant que tout ceci n'est pas fait :
   ([qualite-outils.md §5](qualite-outils.md#5-procédures-et-suivi-de-progression)).
 - [ ] **`python scripts/validate.py` passe.**
 
-## 6. Checklist — ajouter un document de fond
+## 6. Checklist — ajouter un document normatif
 
-Un document de fond énonce des règles du dépôt — conventions, procédures — ou en explique le *pourquoi* (harnais,
+Un document normatif énonce des règles du dépôt — conventions, procédures — ou en explique le *pourquoi* (harnais,
 injection de contexte, stratégie de modèles…). Ce n'est pas un outil : aucune règle des
 [§1.1](#11-arborescence-et-nommage) à [§4](#4-agents-agentsnommd) ne s'y applique, hormis le registre de rédaction. Il
 n'est pas terminé tant que tout ceci n'est pas fait :
@@ -557,12 +557,11 @@ n'est pas terminé tant que tout ceci n'est pas fait :
   l'action s'écrit à l'infinitif et dont le lien vise la section concernée ([§1.10](#110-renvois-à-une-section)).
 - [ ] S'il dépasse 100 lignes, il s'ouvre sur un **sommaire** complet, de même forme que la table de routage
   ([§1.10](#110-renvois-à-une-section)).
-- [ ] Il est **atteint par la table**. `DOC_MAP.md` est le point de routage par intention, et tout nouveau document de
-  fond y entre. `AGENTS.md` ne renvoie directement à un document de fond que lorsqu'une de ses propres règles en dépend
-  — c'est le cas de `CONVENTIONS.md`, cité par le DoD (*Definition of Done*) et par la règle de registre, de
-  `VOCABULARY.md`, cité par le DoD, de `SETUP.md`, cité par la règle d'installation, et de `CONTRIBUTING.md`, cité par
-  la règle git. **Ne pas ajouter à `AGENTS.md` de liste parallèle à celle de la table** : c'est ce que cette exigence
-  prévient, pas le lien ponctuel et justifié.
+- [ ] **Aucune liste parallèle dans `AGENTS.md`.** `AGENTS.md` ne renvoie directement à un document normatif que
+  lorsqu'une de ses propres règles en dépend — c'est le cas de `CONVENTIONS.md`, cité par le DoD (*Definition of Done*)
+  et par la règle de registre, de `VOCABULARY.md`, cité par le DoD, de `SETUP.md`, cité par la règle d'installation, et
+  de `CONTRIBUTING.md`, cité par la règle git. Un tel renvoi, ponctuel et justifié, est admis ; une liste parallèle à
+  celle de la table ne l'est pas.
 - [ ] Il porte son **lien de retour**, sous son introduction :
   `Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).`
 - [ ] Le **registre de rédaction** ([§1.9](#19-registre-de-rédaction)) est respecté.
