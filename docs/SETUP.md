@@ -290,7 +290,7 @@ aussi les doubler.
 
 Un hook déclaré **optionnel** (clé `optional` de `DISTRIBUTED_HOOKS`) ne
 s'installe que sur demande explicite de l'utilisateur ; c'est le cas de
-`idea-save-actions`, qui requiert un IDE JetBrains et un plugin associé. Tant
+`idea-save-actions`, qui requiert un IDE JetBrains et le plugin `idea-save-actions`. Tant
 que ni ses fichiers ni son enregistrement ne sont présents pour un agent hôte,
 il est à l'état `optionnel` : l'audit le signale dans une section à part, sous
 un identifiant, sans en faire une anomalie, et `apply --all` l'ignore, sauf

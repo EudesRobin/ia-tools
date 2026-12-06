@@ -71,7 +71,7 @@ logique ; ce tableau est la carte des dépendances entre outils
 | `adb` (platform-tools)                                                            | employer la skill `clean-android-tv`                                                                         |
 | GitHub CLI (`gh`), authentifié                                                    | employer les skills `pull-request` et `release`                                                              |
 | PowerShell 5.1 (intégré à Windows) ou 7 (`pwsh`)                                  | employer la status line `usage-session` et les hooks `read-anchor` et `idea-save-actions`                    |
-| IDE JetBrains avec serveur MCP et plugin associé ; JDK 25 pour compiler ce plugin | employer le hook `idea-save-actions`                                                                         |
+| IDE JetBrains avec serveur MCP et plugin `idea-save-actions` ; JDK 25 pour compiler ce plugin | employer le hook `idea-save-actions`                                                                         |
 | `pyyaml` et PowerShell 7 (`pwsh`)                                                 | contribuer au dépôt : lancer `scripts/validate.py` ; employer le hook `validate-tool`                        |
 
 Versions requises, commandes de vérification et d'installation :

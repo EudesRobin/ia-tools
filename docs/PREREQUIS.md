@@ -36,7 +36,7 @@ gestionnaire de paquets sur un autre système.
 | Bibliothèques Python   | `scripts/validate.py`, `zizmor` (modification d'un workflow, CI)                                                                                                                | `pip show <nom>`                 | voir [Bibliothèques Python](#bibliothèques-python) |
 | `adb` (platform-tools) | `clean-android-tv`                                                                                                                                                              | `adb version`                    | `winget install Google.PlatformTools`              |
 | PowerShell 7 (`pwsh`)  | hook `validate-tool` (contribution au dépôt) ; status line `usage-session`, à défaut de PowerShell 5.1                                                                          | `pwsh --version`                 | `winget install Microsoft.PowerShell`              |
-| IDE JetBrains, JDK 25  | hook optionnel `idea-save-actions` : IDE de build 263 ou ultérieur, serveur MCP activé, plugin associé ; JDK 25 pour compiler ce plugin                                         | `java -version`                  | voir [IDE JetBrains](#ide-jetbrains)               |
+| IDE JetBrains, JDK 25  | hook optionnel `idea-save-actions` : IDE de build 263 ou ultérieur, serveur MCP activé, plugin `idea-save-actions` ; JDK 25 pour compiler ce plugin                                         | `java -version`                  | voir [IDE JetBrains](#ide-jetbrains)               |
 
 ## Procédure
 
@@ -121,7 +121,7 @@ s'exécute sous PowerShell 7 ou sous PowerShell 5.1, intégré à Windows :
 Requis par le seul hook optionnel
 [`idea-save-actions`](../hooks/idea-save-actions/HOOK.md#installation) : un IDE JetBrains
 de build 263 ou ultérieur (IntelliJ IDEA 2026.3, par exemple), dont le serveur
-MCP intégré est activé, et le plugin associé compilé depuis
+MCP intégré est activé, et le plugin `idea-save-actions` compilé depuis
 `ide-plugins/idea-save-actions/` par `gradlew buildPlugin`, qui exige un JDK 25
 (`winget install EclipseAdoptium.Temurin.25.JDK`). La procédure figure dans le
 `HOOK.md` du hook.

@@ -16,7 +16,7 @@ la numérotation des versions et la liste des rubriques sont décrites dans
   hook joint l'IDE par son serveur MCP intégré, sans port supposé, et ne
   sollicite que l'instance dont un projet ouvert contient le dépôt ; sans IDE
   joignable, une note s'ajoute à la session et le commit suit son cours. Le
-  hook requiert le plugin associé `ide-plugins/idea-save-actions/`, à compiler et à
+  hook requiert le plugin `idea-save-actions` (`ide-plugins/idea-save-actions/`), à compiler et à
   installer dans l'IDE.
 - `scripts/install.py` : un hook déclaré optionnel n'est installé que sur
   demande explicite (`apply --confirm <id>`, ou `apply --all --tool <nom>`) ;
@@ -98,8 +98,8 @@ la numérotation des versions et la liste des rubriques sont décrites dans
   chemin du document ; le hook ne traite pas un lien sans nom de fichier.
 - Un prérequis est désigné par « requérir », non plus par « supposer », dans
   `audit-outil`, `read-anchor`, `clean-android-tv` (`reference-adb.md`) et la
-  documentation ; « plugin associé » remplace « plugin compagnon » pour le
-  plugin d'IDE du hook `idea-save-actions`. Le tableau des prérequis du README
+  documentation ; le plugin d'IDE du hook `idea-save-actions` est désigné par
+  son nom, et non plus comme « plugin compagnon ». Le tableau des prérequis du README
   indique l'usage de chaque prérequis par un verbe d'action.
 
 ### 🧹 Maintenance
