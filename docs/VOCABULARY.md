@@ -1,7 +1,8 @@
 # Vocabulaire
 
 Les termes retenus pour ce dépôt, et ceux à ne pas employer. Ce document fait autorité : quand un terme figure ici,
-c'est celui-là qu'on emploie, dans la documentation comme dans les messages produits par les outils.
+c'est celui-là qu'on emploie, dans la documentation, dans les messages produits par les outils comme dans les réponses
+que l'agent adresse à l'utilisateur.
 
 La colonne « À ne pas employer » n'est pas décorative. Elle recense des formulations qui ont été essayées puis
 écartées ; sans elle, ces formulations reviennent.

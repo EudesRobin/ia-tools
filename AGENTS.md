@@ -72,4 +72,5 @@ livraison.
 
 Toute documentation et toute skill de ce dépôt sont rédigées en français, dans un registre formel et factuel, y compris
 dans un nouveau fichier et quelle que soit la langue de la demande
-([CONVENTIONS.md §1.9](./docs/CONVENTIONS.md#19-registre-de-rédaction)).
+([CONVENTIONS.md §1.9](./docs/CONVENTIONS.md#19-registre-de-rédaction)). Le vocabulaire fixé par
+[VOCABULARY.md](./docs/VOCABULARY.md#sommaire) s'applique aussi aux réponses que l'agent adresse à l'utilisateur.
