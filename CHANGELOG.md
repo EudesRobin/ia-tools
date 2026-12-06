@@ -19,6 +19,12 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 - Skill `pull-request` : le terme « worktree » remplace « arbre de travail », conformément au vocabulaire du dépôt.
 - Skill `release` : l'intitulé de la phase 7 et la description se lisent « vérifier la Release ou, dans un dépôt sans
   dépôt distant, le tag », sans l'ambiguïté de « le tag sans dépôt distant ».
+- Skill `release` : le terme « worktree » remplace « copie de travail », conformément au vocabulaire du dépôt (#111).
+- Skill `release` : la description nomme l'objet livré, « livrer cette clôture », là où le pronom « la » admettait deux
+  antécédents (#112).
+- Skills, agents et hooks : « porter » au sens de contenir cède la place à « contenir », « comporter » ou à un verbe
+  plus précis, règle de suivi des tâches comprise : une phase abandonnée « s'accompagne d'une raison courte » et une
+  phase en cours « est marquée `[~]` » (#113).
 
 ## [2.4.0] - 2026-12-06
 

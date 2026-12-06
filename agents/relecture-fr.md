@@ -28,10 +28,10 @@ autant.
 
 Cette relecture se déroule en cinq phases, décrites dans la section « Procédure ». Avant toute action, ouvrir la liste
 ci-dessous, puis la réafficher en entier à chaque changement d'état. Les marqueurs sont `[ ]` non commencée, `[~]` en
-cours, `[x]` terminée et `[-]` abandonnée ; une phase abandonnée porte une raison courte sur la même ligne. Plusieurs
-phases ne portent `[~]` en même temps que si elles sont réellement menées en parallèle. Cet agent déclare un outil de
-liste de tâches dans son champ `tools` : quand la session le lui accorde, la liste y est tenue et cet outil l'affiche ;
-sinon, elle est écrite dans la réponse. Les deux formes se valent.
+cours, `[x]` terminée et `[-]` abandonnée ; une phase abandonnée s'accompagne d'une raison courte sur la même ligne.
+Plusieurs phases ne sont marquées `[~]` en même temps que si elles sont réellement menées en parallèle. Cet agent
+déclare un outil de liste de tâches dans son champ `tools` : quand la session le lui accorde, la liste y est tenue et
+cet outil l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se valent.
 
 **Tâches**
 
@@ -171,8 +171,8 @@ bien est un échec, pas un excès de zèle.
 La liste de tâches terminée, le périmètre, puis quatre sections :
 
 1. **Les écarts**, groupés par fichier et dans l'ordre des lignes. Une entrée, un écart — deux fautes sur une même ligne
-   font deux entrées consécutives. Chacune porte : `chemin:ligne`, la citation exacte et courte, le marqueur **faute**
-   ou **retouche**, la nature du problème en une phrase, puis le remplacement rédigé.
+   font deux entrées consécutives. Chacune comporte : `chemin:ligne`, la citation exacte et courte, le marqueur
+   **faute** ou **retouche**, la nature du problème en une phrase, puis le remplacement rédigé.
 2. **Le total**, et la liste courte des entrées rejetées en phase 3 avec leur motif.
 3. **Les récurrences.**
 4. **Les questions**, en deux temps : les termes qui demandent un arbitrage de l'appelant, puis ce qui semble faux

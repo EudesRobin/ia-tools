@@ -153,7 +153,7 @@ conventions de commit, du registre, des tics de rédaction, des termes anglais, 
 grille de qualité et de la donnée sensible relèvent du [§1.7](#17-auto-suffisance-des-outils), comme la copie de la
 règle sur `settings.json` dans `STATUSLINE.md` : ni `docs/` ni `scripts/` ne sont distribués, et aucun outil ne peut y
 renvoyer. La ligne de la duplication entre outils en relève aussi : un outil ne s'appuie sur un autre outil que par une
-dépendance déclarée, jamais par un lien relatif ; sans dépendance, chacun porte sa copie. La ligne des paramètres
+dépendance déclarée, jamais par un lien relatif ; sans dépendance, chacun contient sa copie. La ligne des paramètres
 utilisateur en relève à double titre : chaque outil concerné énonce la règle d'accès dans sa documentation, et chaque
 script contient son propre code de lecture, que ni les autres outils ni `scripts/install.py` ne peuvent partager
 ([§1.11](#111-paramètres-utilisateur)). La consigne de transmettre l'ancre d'un lien figure dans le `HOOK.md` distribué,
@@ -205,12 +205,12 @@ grâce au hook `read-anchor`. Ces règles s'appliquent à tout fichier du dépô
 
 - **Lien vers une section, jamais de § nu.** Un renvoi à une section est un lien vers son ancre :
   `[§1.7](#17-auto-suffisance-des-outils)` dans le même document,
-  `[CONVENTIONS.md §1.9](CONVENTIONS.md#19-registre-de-rédaction)` vers un autre. Une plage porte un lien sur chacune de
-  ses bornes : `[§1](#1-règles-dor) à [§4](#4-agents-agentsnommd)`. Une section non numérotée est désignée par son
+  `[CONVENTIONS.md §1.9](CONVENTIONS.md#19-registre-de-rédaction)` vers un autre. Une plage comporte un lien sur chacune
+  de ses bornes : `[§1](#1-règles-dor) à [§4](#4-agents-agentsnommd)`. Une section non numérotée est désignée par son
   titre. Le signe § ne figure hors d'un lien que dans du code.
-- **Lien vers la section concernée.** Un lien qui ne vise qu'une section porte l'ancre de celle-ci. Un lien sans ancre
-  vise le fichier entier, que l'agent lit alors d'un bloc ; un lien vers `#sommaire` lui fait lire le sommaire, puis la
-  seule section dont la tâche a besoin.
+- **Lien vers la section concernée.** Un lien qui ne vise qu'une section contient l'ancre de celle-ci. Un lien sans
+  ancre vise le fichier entier, que l'agent lit alors d'un bloc ; un lien vers `#sommaire` lui fait lire le sommaire,
+  puis la seule section dont la tâche a besoin.
 - **Sommaire d'un fichier long.** Un fichier Markdown lu à la demande — document de `docs/`, fichier embarqué d'un
   outil, `HOOK.md`, `STATUSLINE.md` — de plus de 100 lignes s'ouvre, après son introduction, sur une section
   `## Sommaire` qui renvoie à chacune de ses sections de niveau 2. En sont exemptés `SKILL.md` et les fichiers d'agent,
@@ -218,8 +218,8 @@ grâce au hook `read-anchor`. Ces règles s'appliquent à tout fichier du dépô
   « Suivi de progression » ; ainsi que `AGENTS.md`, `CLAUDE.md`, `README.md` et `CHANGELOG.md`.
 - **Un seul modèle de table pour la table de routage et les sommaires.** Deux colonnes, « Action » et « Section à
   consulter ». L'action s'écrit à l'infinitif (« Ajouter ou modifier une skill ») ; la section à consulter est un lien
-  vers son ancre, suivi, quand la section porte une règle impérative, de la mention « — **à suivre obligatoirement** »,
-  « — **checklist à dérouler** » ou « — **procédure à suivre** ».
+  vers son ancre, suivi, quand la section contient une règle impérative, de la mention « — **à suivre
+  obligatoirement** », « — **checklist à dérouler** » ou « — **procédure à suivre** ».
 - **Sections courtes.** Une section de plus de 50 lignes sans sous-section se découpe en sous-sections regroupées par
   thème, pour qu'un lien vise une portion de 20 à 40 lignes.
 - **Renvoi depuis un script ou un workflow.** Dans un commentaire, une docstring ou un message, un renvoi à une section
@@ -352,7 +352,7 @@ par l'installation ([PREREQUIS.md](PREREQUIS.md)). Il suit les règles du
 [§7](#7-scripts-doutillage-du-dépôt-scripts-et-tests-tests) sur les identifiants, les messages sans accents, la sortie
 compacte et les codes de sortie `0` / `1` / `2`.
 
-La skill autorise le script dans `allowed-tools` par une règle portant son chemin complet, où seuls les arguments
+La skill autorise le script dans `allowed-tools` par une règle contenant son chemin complet, où seuls les arguments
 varient : `Bash(python {AGENT_DIR}/skills/<nom>/<script>.py *)`, à laquelle s'ajoute la règle `Bash(python --version)`
 pour la vérification du prérequis. Claude Code compare le texte littéral de la commande à cette règle, sans développer
 de chemin : la skill prescrit donc d'écrire l'appel exactement sous la forme
@@ -564,7 +564,7 @@ n'est pas terminé tant que tout ceci n'est pas fait :
   et par la règle de registre, de `VOCABULARY.md`, cité par le DoD, de `SETUP.md`, cité par la règle d'installation, et
   de `CONTRIBUTING.md`, cité par la règle git. Un tel renvoi, ponctuel et justifié, est admis ; une liste parallèle à
   celle de la table ne l'est pas.
-- [ ] Il porte son **lien de retour**, sous son introduction :
+- [ ] Il contient son **lien de retour**, sous son introduction :
   `Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).`
 - [ ] Le **registre de rédaction** ([§1.9](#19-registre-de-rédaction)) est respecté.
 
@@ -617,7 +617,7 @@ tests comme aux scripts.
 - **Sortie compacte.** Un récapitulatif par classe, le détail seulement pour ce qui appelle une suite. Un contrôle
   verbeux encombre le contexte et cesse d'être relancé.
 - **Codes de sortie `0` / `1` / `2`** : `0` le contrôle passe, `1` contrôle en échec ou erreur d'usage, `2` anomalie
-  d'environnement — dépendance logicielle absente —, distincte d'un défaut du travail produit. Le code de sortie porte
+  d'environnement — dépendance logicielle absente —, distincte d'un défaut du travail produit. Le code de sortie donne
   le verdict : l'agent n'a pas à relire la sortie pour savoir s'il reste quelque chose à faire.
 
 ### 7.3 Dépendances et DoD

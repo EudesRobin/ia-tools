@@ -13,7 +13,7 @@ Verifie, avant une installation (docs/SETUP.md) ou un commit :
   - le corps de chaque SKILL.md et de chaque fichier d'agent compte moins de
     500 lignes ;
   - tout lien Markdown relatif, en ligne ou de reference, mene a un fichier
-    existant, et vers une ancre de section existante quand le lien en porte
+    existant, et vers une ancre de section existante quand le lien en comporte
     une ; une ancre seule (#section) doit exister dans le fichier lui-meme ;
     ancres reconnues comme par le hook read-anchor : titres ATX et setext,
     ancres explicites <a id|name>, hors blocs de code et front-matter ;
@@ -34,7 +34,7 @@ Verifie, avant une installation (docs/SETUP.md) ou un commit :
     agents/docs/<nom>/ —, faute de quoi il ne mene nulle part une fois l'outil
     installe (docs/CONVENTIONS.md#17-auto-suffisance-des-outils) ;
   - tout document de docs/ (recursif) est enregistre dans docs/DOC_MAP.md
-    et porte son lien de retour ; toute entree de la table pointe vers un
+    et contient son lien de retour ; toute entree de la table pointe vers un
     fichier existant ;
   - tout fichier Markdown suivi par git est reference par au moins un lien
     relatif depuis un autre fichier Markdown du depot (hors points d'entree et
@@ -43,7 +43,7 @@ Verifie, avant une installation (docs/SETUP.md) ou un commit :
     (C:\\Users\\<user reel>, C:/Users/<user>, /home/<user>, /Users/<user>) —
     seuls les placeholders {...} et les valeurs a renseigner <...> sont
     admis ; un fichier texte illisible en UTF-8 est signale, non ignore ;
-  - le front-matter ne porte que les cles prevues (docs/CONVENTIONS.md#21-front-matter et
+  - le front-matter ne contient que les cles prevues (docs/CONVENTIONS.md#21-front-matter et
     docs/CONVENTIONS.md#41-front-matter),
     et tout agent declare 'tools' par des noms simples ;
   - tout outil figure dans l'inventaire de README.md (CONVENTIONS.md
@@ -72,7 +72,7 @@ Verifie, avant une installation (docs/SETUP.md) ou un commit :
     est absent) ;
   - les fichiers d'entree propres a chaque agent hote (CLAUDE.md,
     .github/copilot-instructions.md) existent et renvoient vers AGENTS.md ;
-  - tout outil multi-etapes porte la regle de suivi des taches : en-tete
+  - tout outil multi-etapes contient la regle de suivi des taches : en-tete
     **Taches** et marqueurs [ ] [~] [x] [-] (docs/qualite-outils.md#5-proc%C3%A9dures-et-suivi-de-progression) ;
   - CHANGELOG.md respecte la structure controlee par scripts/changelog.py.
 
@@ -187,14 +187,14 @@ CODE_SPAN_RE = re.compile(r"(`+[^`]*`+)")
 LINK_TEXT_RE = re.compile(r"!?\[([^\]]*)\]\([^)]*\)")
 
 # Renvois a une section (docs/CONVENTIONS.md#110-renvois-%C3%A0-une-section).
-# Lien en ligne dont la cible porte une ancre : son texte peut citer un §.
+# Lien en ligne dont la cible contient une ancre : son texte peut citer un §.
 ANCHORED_LINK_RE = re.compile(r"!?\[[^\]]*\]\([^)\s#]*#[^)\s]+(?:\s+\"[^\"]*\")?\)")
 SECTION_SIGN_RE = re.compile(r"§+\s?\d+(?:\.\d+)*")
 # Fichier Markdown lu a la demande et plus long que ce seuil : il ouvre sur un
 # titre "## Sommaire" qui renvoie a chacune de ses sections de niveau 2.
 SOMMAIRE_MIN_LINES = 100
 SOMMAIRE_TITLE = "Sommaire"
-# Procedure a appliquer integralement, lue d'un bloc : elle porte sa section
+# Procedure a appliquer integralement, lue d'un bloc : elle contient sa section
 # de suivi de progression (docs/qualite-outils.md#54-emplacement-de-la-section-de-suivi).
 PROCEDURE_TITLE_RE = re.compile(r"Suivi de progression\b")
 # Fichiers Markdown charges en entier par l'agent hote ou lus par un humain :
@@ -236,12 +236,12 @@ NUMBERED_STEP_RE = re.compile(r"^ {0,3}\d+\.\s+\S", re.MULTILINE)
 # fait sur une forme normalisee, comme pour BACKLINK_RE.
 PROGRESS_HEADING_RE = re.compile(r"\*\*T.ches\*\*")
 
-# Les quatre marqueurs d'etat, exhaustifs et non negociables. Un outil qui porte
-# la regle les nomme tous, y compris [-] qui n'apparait pas dans une liste
-# initiale mais doit etre connu de l'agent qui abandonne une etape.
+# Les quatre marqueurs d'etat, exhaustifs et non negociables. Un outil qui
+# contient la regle les nomme tous, y compris [-] qui n'apparait pas dans une
+# liste initiale mais doit etre connu de l'agent qui abandonne une etape.
 PROGRESS_MARKERS = ("[ ]", "[~]", "[x]", "[-]")
 
-# Un outil qui evoque le suivi doit le porter en entier, meme si sa procedure
+# Un outil qui evoque le suivi doit le contenir en entier, meme si sa procedure
 # n'est pas numerotee : c'est ce qui attrape une regle enoncee a moitie.
 PROGRESS_MENTION_RE = re.compile(
     r"suivi de progression|suivi des t.ches|liste de t.ches", re.IGNORECASE
@@ -253,7 +253,7 @@ PROGRESS_SCAN_EXCLUDE: set[str] = set()
 DOCS_DIR = "docs"
 DOC_MAP = "DOC_MAP.md"
 BACKLINK_MARKER = "Enregistre dans la table de routage"
-# Le marqueur reel porte des accents ; on compare sur une forme normalisee.
+# Le marqueur reel contient des accents ; on compare sur une forme normalisee.
 BACKLINK_RE = re.compile(
     r"Enregistr.\s+dans\s+la\s+table\s+de\s+routage", re.IGNORECASE
 )
@@ -431,8 +431,8 @@ def check_changelog(errors: list[str]) -> None:
 
 
 def check_statuslines(errors: list[str]) -> None:
-    """Une status line vit sous statuslines/<agent hote>/<nom>/ et porte son
-    document et son script. Seuls les agents hotes que install.py dote de status
+    """Une status line vit sous statuslines/<agent hote>/<nom>/ et contient
+    son document et son script. Seuls les agents hotes que install.py dote de status
     lines sont admis : un autre dossier ne serait jamais installe."""
     try:
         hosts = load_install().SCOPE_AGENTS["statusline"]
@@ -453,7 +453,7 @@ def check_statuslines(errors: list[str]) -> None:
 
 
 def check_hooks(errors: list[str]) -> None:
-    """Un hook vit sous hooks/<nom>/ et porte HOOK.md. Un hook distribue est
+    """Un hook vit sous hooks/<nom>/ et contient HOOK.md. Un hook distribue est
     declare dans DISTRIBUTED_HOOKS de scripts/install.py, qui l'enregistre, et
     son script existe, et sa cle optional, si elle figure, est un booleen ; un
     hook local au depot figure dans LOCAL_SOURCES."""
@@ -628,7 +628,7 @@ def check_body_size(errors: list[str]) -> None:
 
 
 def check_progress_tracking(errors: list[str]) -> None:
-    """Un outil multi-etapes doit porter la regle de suivi des taches.
+    """Un outil multi-etapes doit contenir la regle de suivi des taches.
 
     Ne controle que la presence de la regle dans l'outil, pas la facon dont une
     session s'y tient : rien ici ne peut l'observer.
@@ -893,7 +893,7 @@ def check_sommaire(errors: list[str]) -> None:
         found = sommaire_section(text)
         if found is None:
             n = len(text.splitlines())
-            # Une procedure a appliquer integralement, qui porte son propre
+            # Une procedure a appliquer integralement, qui contient son propre
             # suivi de progression, se lit d'un bloc : pas de sommaire.
             procedure = any(PROCEDURE_TITLE_RE.match(h) for _, h, _ in scan_markdown(text)[0])
             if n > SOMMAIRE_MIN_LINES and not procedure:

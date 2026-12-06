@@ -120,9 +120,9 @@ séquence comporte une vérification que l'agent tend à sauter, prescrit à l'a
 
 1. **Ouvrir la liste avant la première action** de la procédure, une ligne par étape, formulée à l'impératif. Les
    marqueurs sont exactement `[ ]` non commencée, `[~]` en cours, `[x]` terminée, `[-]` abandonnée ; une étape
-   abandonnée porte une raison courte sur la même ligne. Une étape porte `[~]` dès que son travail est engagé, et
-   plusieurs peuvent le porter en même temps lorsqu'elles sont réellement menées en parallèle — le marqueur décrit ce
-   qui est en cours, pas une intention.
+   abandonnée s'accompagne d'une raison courte sur la même ligne. Une étape est marquée `[~]` dès que son travail est
+   engagé, et plusieurs peuvent l'être en même temps lorsqu'elles sont réellement menées en parallèle — le marqueur
+   décrit ce qui est en cours, pas une intention.
 
 2. **Réafficher la liste entière à chaque changement d'état** : une étape démarre, une étape se termine, une étape est
    ajoutée après avoir été découverte en cours de route, une étape est abandonnée. Plusieurs changements survenant dans
@@ -173,11 +173,11 @@ section qui les décrit (« Procédure » pour un agent, « Instructions » pour
 Cet audit se déroule en sept phases, décrites dans la section « Procédure ».
 Avant toute action, ouvrir la liste ci-dessous, puis la réafficher en entier à
 chaque changement d'état. Les marqueurs sont `[ ]` non commencée, `[~]` en
-cours, `[x]` terminée et `[-]` abandonnée ; une phase abandonnée porte une
-raison courte sur la même ligne. Plusieurs phases ne portent `[~]` en même temps
-que si elles sont réellement menées en parallèle. Quand la session expose un
-outil de liste de tâches, la liste y est tenue et cet outil l'affiche ; sinon,
-elle est écrite dans la réponse. Les deux formes se valent.
+cours, `[x]` terminée et `[-]` abandonnée ; une phase abandonnée s'accompagne
+d'une raison courte sur la même ligne. Plusieurs phases ne sont marquées `[~]`
+en même temps que si elles sont réellement menées en parallèle. Quand la session
+expose un outil de liste de tâches, la liste y est tenue et cet outil
+l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se valent.
 ```
 
 Un agent, dont le champ `tools` déclare l'outil de liste de tâches, remplace la phrase sur la session par celle-ci :
@@ -241,8 +241,8 @@ affiché, et garantit la constance d'une exécution à l'autre.
   donnée sensible est en jeu ([CONVENTIONS.md §1.3](CONVENTIONS.md#13-aucun-secret-dans-le-dépôt)).
 - **Résoudre plutôt que renvoyer à l'agent.** Traiter les cas d'erreur dans le script — fichier absent, autorisation
   refusée — au lieu de laisser remonter une exception que l'agent devra interpréter.
-- **Aucune constante injustifiée.** Chaque délai, chaque nombre de tentatives, chaque seuil porte un commentaire qui
-  explique sa valeur. Une valeur que l'auteur ne sait pas justifier est une valeur sur laquelle l'agent ne peut pas
+- **Aucune constante injustifiée.** Chaque délai, chaque nombre de tentatives, chaque seuil est assorti d'un commentaire
+  qui explique sa valeur. Une valeur que l'auteur ne sait pas justifier est une valeur sur laquelle l'agent ne peut pas
   raisonner non plus.
 - **Dire si le script se lance ou se lit** : « lancer `<script>` pour … » ou « lire `<script>` pour … ». Sans précision,
   le script est à lancer.
@@ -326,9 +326,9 @@ vérifie mécaniquement ; leur application ne repose que sur la prose de ce docu
 - [ ] La terminologie est constante et conforme à [VOCABULARY.md](VOCABULARY.md#sommaire).
 - [ ] Les exemples sont concrets plutôt qu'abstraits.
 - [ ] La latitude laissée à l'agent correspond à la fragilité de la tâche.
-- [ ] Les procédures sont numérotées et portent une condition de sortie.
-- [ ] **[mécanique]** Un outil multi-étapes porte l'en-tête `**Tâches**` et les quatre marqueurs `[ ]` `[~]` `[x]` `[-]`
-  ([§5](#5-procédures-et-suivi-de-progression)).
+- [ ] Les procédures sont numérotées et comportent une condition de sortie.
+- [ ] **[mécanique]** Un outil multi-étapes comporte l'en-tête `**Tâches**` et les quatre marqueurs `[ ]` `[~]` `[x]`
+  `[-]` ([§5](#5-procédures-et-suivi-de-progression)).
 - [ ] La liste de phases fournie par l'outil correspond réellement à sa procédure, et l'omission du suivi, quand elle a
   lieu, est délibérée et assumée.
 
@@ -350,7 +350,7 @@ vérifie mécaniquement ; leur application ne repose que sur la prose de ce docu
 - [ ] Chaque fichier partagé n'est écrit que par un seul outil, et aucune étape n'est orpheline ni décrite des deux
   côtés de façon divergente.
 - [ ] Quand plusieurs `description` couvrent la même demande, le point d'entrée est désigné : les autres outils le
-  nomment dans leur `description` et portent une consigne de renvoi vers lui.
+  nomment dans leur `description` et comportent une consigne de renvoi vers lui.
 - [ ] Quand une procédure fait intervenir plusieurs outils, elle est suivie dans une seule liste de tâches, et ce qu'un
   outil transmet au suivant est désigné de la même façon dans les deux outils.
 - [ ] Chaque outil n'a que les accès que son rôle exige.
@@ -373,7 +373,7 @@ qui s'appliquent à chaque outil de l'ensemble ; la donnée sensible relève de
    les autres le lisent. Une étape retirée d'un outil est reprise par un autre ; deux outils qui décrivent la même étape
    la décrivent dans les mêmes termes.
 2. **Point d'entrée.** Quand plusieurs `description` couvrent la même demande, l'un des outils est désigné comme point
-   d'entrée ; les autres le nomment dans leur `description` et portent, en tête de leur corps, une consigne de renvoi
+   d'entrée ; les autres le nomment dans leur `description` et comportent, en tête de leur corps, une consigne de renvoi
    vers lui. Cette consigne indique la conduite à tenir si la session ne peut pas transmettre elle-même la demande au
    point d'entrée, et ne fait recopier aucune donnée sensible dans la demande transmise.
 3. **Enchaînement des outils.** Quand une procédure fait intervenir plusieurs outils, elle est suivie dans une seule

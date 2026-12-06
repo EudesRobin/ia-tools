@@ -12,7 +12,7 @@ C'est ce qui fait passer le validateur du statut de contrôle que l'on peut oubl
   `CLAUDE_PROJECT_DIR`, à défaut le répertoire courant.
 - **Le validateur passe** → code de sortie 0, sans affichage. Le tour se termine normalement.
 - **Le validateur est en échec** → le hook écrit sur la sortie standard l'objet JSON
-  `{"decision": "block", "reason": "…"}`, qui porte les écarts, et se termine avec le code 0. Les deux agents hôtes
+  `{"decision": "block", "reason": "…"}`, qui contient les écarts, et se termine avec le code 0. Les deux agents hôtes
   reconnaissent cette forme : l'agent reçoit les écarts et reprend la main pour les corriger.
 
 ### Hors périmètre
@@ -61,8 +61,8 @@ répertoire courant.
 - **Il ne couvre que ce que `validate.py` sait contrôler**, dont la liste, qui fait autorité, figure dans le docstring
   de `scripts/validate.py` ([CONTRIBUTING.md §3](../../docs/CONTRIBUTING.md#3-vérifications-mécaniques)). Le registre de
   rédaction reste une règle en prose, non vérifiable mécaniquement.
-- **Le suivi des tâches n'est contrôlé que sur le texte de l'outil.** Le validateur vérifie qu'un outil *porte* la règle
-  — en-tête et marqueurs — jamais qu'une session s'y tient. Il repère les outils par leur procédure numérotée ou par la
-  mention du suivi dans leur corps : un outil multi-étapes qui ne présente ni l'un ni l'autre lui échappe.
+- **Le suivi des tâches n'est contrôlé que sur le texte de l'outil.** Le validateur vérifie qu'un outil *contient* la
+  règle — en-tête et marqueurs — jamais qu'une session s'y tient. Il repère les outils par leur procédure numérotée ou
+  par la mention du suivi dans leur corps : un outil multi-étapes qui ne présente ni l'un ni l'autre lui échappe.
 - Les messages sont écrits **sans accents** : ils transitent par la console, dont l'encodage par défaut sous Windows les
   corromprait.

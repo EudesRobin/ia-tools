@@ -30,10 +30,10 @@ autant.
 
 Cet audit se déroule en sept phases, décrites dans la section « Procédure ». Avant toute action, ouvrir la liste
 ci-dessous, puis la réafficher en entier à chaque changement d'état. Les marqueurs sont `[ ]` non commencée, `[~]` en
-cours, `[x]` terminée et `[-]` abandonnée ; une phase abandonnée porte une raison courte sur la même ligne. Plusieurs
-phases ne portent `[~]` en même temps que si elles sont réellement menées en parallèle. Cet agent déclare un outil de
-liste de tâches dans son champ `tools` : quand la session le lui accorde, la liste y est tenue et cet outil l'affiche ;
-sinon, elle est écrite dans la réponse. Les deux formes se valent.
+cours, `[x]` terminée et `[-]` abandonnée ; une phase abandonnée s'accompagne d'une raison courte sur la même ligne.
+Plusieurs phases ne sont marquées `[~]` en même temps que si elles sont réellement menées en parallèle. Cet agent
+déclare un outil de liste de tâches dans son champ `tools` : quand la session le lui accorde, la liste y est tenue et
+cet outil l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se valent.
 
 **Tâches**
 
@@ -192,8 +192,8 @@ conventions de nommage du projet plutôt que de la recopier telle quelle.
 
 # Format du rapport — impératif
 
-Reproduire ce template tel quel ; une rubrique vide est conservée et porte « Néant ». Rédiger le rapport dans la langue
-de la documentation auditée, et ne jamais proposer de traduire un document existant.
+Reproduire ce template tel quel ; une rubrique vide est conservée et contient « Néant ». Rédiger le rapport dans la
+langue de la documentation auditée, et ne jamais proposer de traduire un document existant.
 
 ```markdown
 **Tâches**

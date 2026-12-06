@@ -53,7 +53,7 @@ démarrage : il doit alors rester désactivé, et sa réactivation impose de rel
 ## 2. Couche constructeur
 
 Les paquets préfixés par le constructeur — `com.sony.`, `com.philips.`, `com.nvidia.`, `com.tcl.`, `com.hisense.`,
-`com.xiaomi.`, `com.mediatek.` — ne se classent pas d'avance. Certains portent le pilotage du tuner, du rétroéclairage
+`com.xiaomi.`, `com.mediatek.` — ne se classent pas d'avance. Certains assurent le pilotage du tuner, du rétroéclairage
 ou des entrées HDMI et sont donc critiques ; d'autres ne sont que des applications d'accompagnement.
 
 La répartition est toujours la même : **couche matérielle critique — chaîne vidéo et entrées sur un téléviseur,
@@ -97,7 +97,7 @@ que `pm enable` le réactive le jour où une mise à jour est attendue.
 
 ### Paquets restés sous un nom de développement
 
-Un appareil peut embarquer des paquets nommés `com.example.*`, signés avec la clé de plateforme et portant le flag
+Un appareil peut embarquer des paquets nommés `com.example.*`, signés avec la clé de plateforme et dotés du flag
 `PERSISTENT`. Ce nommage résulte d'une négligence du constructeur : ces paquets appartiennent au système d'origine. Leur
 rôle n'étant pas établi et le système les maintenant délibérément actifs, les laisser activés : le gain de mémoire
 attendu ne justifie pas le risque. `dumpsys package <PAQUET>` confirme le `sharedUser=android.uid.system` et les flags
@@ -105,8 +105,8 @@ de `pkgFlags`.
 
 ### Exemple : NVIDIA Shield sous Android 11
 
-Le Shield est un boîtier, sans tuner ni entrée HDMI : la couche constructeur porte ici la télécommande Bluetooth,
-l'audio, les mises à jour du système et un ensemble d'applications d'accompagnement.
+Le Shield est un boîtier, sans tuner ni entrée HDMI : la couche constructeur prend ici en charge la télécommande
+Bluetooth, l'audio, les mises à jour du système et un ensemble d'applications d'accompagnement.
 
 | Paquet NVIDIA                                                                                                                                                                                                                                                                                                                                                                                               | Classement                                                                                                                                  |
 |-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|

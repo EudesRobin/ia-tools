@@ -164,7 +164,7 @@ class Report(Base):
         self.assertIn("abonnements Claude Pro, Max et Team ne facturent pas a l'usage", out)
         self.assertIn("Source : journaux de Claude Code", out)
         self.assertLess(out.index("Periode :"), out.index("Source :"))
-        # Chaque tableau porte son titre, le detail des tokens avant les parts.
+        # Chaque tableau comporte son titre, le detail des tokens avant les parts.
         self.assertLess(out.index("**Tokens par type**"), out.index("| Entree"))
         self.assertLess(out.index("| Entree"), out.index("**Parts et cout estime**"))
         self.assertLess(out.index("**Parts et cout estime**"), out.index("| % tokens"))
