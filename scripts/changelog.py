@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Journal des modifications CHANGELOG.md (docs/CONTRIBUTING.md section 4).
+"""Journal des modifications CHANGELOG.md (docs/CONTRIBUTING.md#4-publier-une-version).
 Outillage du depot, jamais installe.
 
 Trois modes :
   (sans option)            controle la structure de CHANGELOG.md ;
   --version X.Y.Z          affiche la section de cette version (notes de la
-                           Release GitHub) ;
+                           Release GitHub), lignes coupees recollees ;
   --require-entry BASE..HEAD refuse une plage qui modifie skills/, agents/,
                            hooks/, statuslines/ ou scripts/install.py sans
                            modifier CHANGELOG.md
@@ -17,7 +17,7 @@ valides et non croissantes ; rubriques '### ' prises dans ALLOWED_HEADINGS, dans
 ordre, sans doublon, chacune avec au moins une entree '- '.
 
 Les messages sont volontairement sans accents : ce script s'affiche dans une
-console PowerShell (docs/PREREQUIS.md, section « Encodage de la console »).
+console PowerShell (docs/PREREQUIS.md#encodage-de-la-console).
 
 Usage : python scripts/changelog.py [--version X.Y.Z | --require-entry BASE..HEAD]
 Code de sortie : 0 si conforme, 1 sinon ou sur erreur d'usage, 2 si git est
@@ -34,7 +34,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 FILENAME = "CHANGELOG.md"
 
-# Rubriques admises, dans l'ordre impose (docs/CONTRIBUTING.md section 4.2).
+# Rubriques admises, dans l'ordre impose (docs/CONTRIBUTING.md#42-journal-des-modifications).
 ALLOWED_HEADINGS = (
     "💥 Action requise",
     "🚀 Nouveautés",
@@ -50,6 +50,11 @@ UNRELEASED = "Non publié"
 
 VERSION_RE = re.compile(r"^## \[(?P<name>[^\]]+)\](?: - (?P<date>\S+))?\s*$")
 NUMBER_RE = re.compile(r"^\d+\.\d+\.\d+$")
+
+# Notes d'une version : debut de bloc Markdown, jamais recolle a la ligne
+# precedente, et delimiteur de bloc de code.
+BLOCK_START_RE = re.compile(r"^(?:[-*+] |\d+[.)] |#|>|\||```|~~~)")
+FENCE_RE = re.compile(r"^\s*(?:```|~~~)")
 
 # Chemins dont la modification exige une entree du journal.
 WATCHED_PATHS = ("skills/", "agents/", "hooks/", "statuslines/", "scripts/install.py")
@@ -126,11 +131,34 @@ def heading_issues(s: dict) -> list[str]:
     return out
 
 
+def unwrap(text: str) -> str:
+    """Recolle chaque ligne coupee d'un texte Markdown a la precedente : GitHub
+    affiche chaque retour a la ligne d'une Release. Une ligne vide, un debut de
+    bloc (entree de liste, titre, citation, ligne de tableau, bloc de code), le
+    contenu d'un bloc de code et la ligne qui suit un retour a la ligne force
+    restent a leur place. Meme regle que skills/release/journal_version.py."""
+    out: list[str] = []
+    fence = False
+    for line in text.split("\n"):
+        stripped = line.strip()
+        if FENCE_RE.match(line):
+            fence = not fence
+        elif not fence and stripped and out:
+            prev = out[-1]
+            if (prev.strip() and not prev.lstrip().startswith(("#", "|")) and not FENCE_RE.match(prev)
+                    and not prev.endswith(("  ", "\\")) and not BLOCK_START_RE.match(stripped)):
+                out[-1] = f"{prev.rstrip()} {stripped}"
+                continue
+        out.append(line)
+    return "\n".join(out)
+
+
 def version_notes(text: str, version: str) -> str | None:
-    """Corps de la section d'une version, sans lignes vides de bord."""
+    """Corps de la section d'une version, sans lignes vides de bord et avec ses
+    lignes coupees recollees."""
     for s in parse_sections(text):
         if s["name"] == version:
-            return "\n".join(l for _, l in s["body"]).strip()
+            return unwrap("\n".join(l for _, l in s["body"]).strip())
     return None
 
 
@@ -166,7 +194,7 @@ def main() -> int:
         if tools and FILENAME not in changed:
             print(
                 f"changelog.py : {len(tools)} fichier(s) d'outil modifie(s) sans entree dans "
-                f"{FILENAME} (docs/CONTRIBUTING.md section 4.2) : {', '.join(tools[:5])}",
+                f"{FILENAME} (docs/CONTRIBUTING.md#42-journal-des-modifications) : {', '.join(tools[:5])}",
                 file=sys.stderr,
             )
             return 1

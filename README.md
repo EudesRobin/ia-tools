@@ -1,189 +1,89 @@
 # ia-tools
 
+<!-- @formatter:off -->
 [![CI](https://github.com/EudesRobin/ia-tools/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/EudesRobin/ia-tools/actions/workflows/validate.yml)
 [![Dependabot](https://img.shields.io/badge/Dependabot-actif-025E8C?logo=dependabot)](./.github/dependabot.yml)
+<!-- @formatter:on -->
 
-Outils pour agents de code — **skills**, **agents**, **hooks** et **status
-lines** — rédigés en français et publiés sous licence MIT. Le dépôt les
-versionne ; un script les installe ou les met à jour pour **Claude Code**
-(`~/.claude/`) et pour **Copilot CLI** (`~/.copilot/`). Les changements de
-chaque version sont décrits dans le [journal des modifications](./CHANGELOG.md).
+Outils pour agents de code — **skills**, **agents**, **hooks** et **status lines** — rédigés en français et publiés sous
+licence MIT. Le dépôt les versionne ; un script les installe ou les met à jour pour **Claude Code** (`~/.claude/`) et
+pour **Copilot CLI** (`~/.copilot/`). Les changements de chaque version sont décrits dans le
+[journal des modifications](./CHANGELOG.md).
 
 ## Outils
 
+Chaque outil est décrit en détail — fichiers embarqués, prérequis, paramètres — dans le fichier lié depuis les tableaux
+ci-dessous.
+
 ### Skills
 
-| Skill | Ce qu'elle fait |
-|---|---|
-| [`clean-android-tv`](./skills/clean-android-tv/SKILL.md) | Rend un téléviseur ou un boîtier Android TV plus réactif par adb : libère la mémoire vive en désactivant les applications préinstallées inutilisées, de façon réversible, et vérifie qu'une intervention antérieure tient toujours. Embarque `reference-adb.md`, `paquets.md` et `adb_tv.py`, script de relevés en lecture seule. |
-| [`pull-request`](./skills/pull-request/SKILL.md) | Crée la branche de travail, y committe les modifications, la pousse, puis ouvre ou met à jour la *pull request* GitHub par `gh` ; dans un dépôt sans dépôt distant, merge la branche de travail sur la branche par défaut. Applique les conventions et le template de PR du projet. Après le merge de la PR, nettoie le dépôt local : branche par défaut mise à jour, worktrees retirés, branches mergées supprimées, branches protégées conservées. Embarque `conventions-defaut.md` et `template-pr.md`, appliqués quand le projet ne déclare ni conventions ni template de PR ; `post-merge.md`, déroulé du nettoyage post-merge ; `etat_depot.py`, script en lecture seule qui relève l'état du dépôt. |
-| [`release`](./skills/release/SKILL.md) | Publie une version d'un projet GitHub ou d'un dépôt sans dépôt distant : propose le numéro de version selon le versionnage sémantique, à partir du journal des modifications au format Keep a Changelog, clôt la version dans le journal et livre cette clôture par une *pull request* ou par un merge local, ouvre la PR de publication de la branche d'intégration vers la branche de publication quand le projet les distingue, puis pose le tag annoté après le merge et vérifie la Release ou, dans un dépôt sans dépôt distant, le tag. Embarque `journal_version.py`, script qui relève l'état du journal et des tags, clôt la version et en extrait les notes. |
-| [`setup-harness`](./skills/setup-harness/SKILL.md) | Ajoute la section « Harnais » — lancer / tester / vérifier — dans le fichier d'instructions d'un projet tiers (`AGENTS.md`, à défaut celui de l'agent hôte). |
+| Skill                                                    | Rôle                                                                                                                                                                                           |
+|----------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`clean-android-tv`](./skills/clean-android-tv/SKILL.md) | Rend un téléviseur ou un boîtier Android TV plus réactif par adb, en désactivant de façon réversible les applications préinstallées inutilisées.                                               |
+| [`pull-request`](./skills/pull-request/SKILL.md)         | Crée la branche de travail, committe, pousse et ouvre ou met à jour la *pull request* (PR) GitHub, ou merge en local dans un dépôt sans dépôt distant ; nettoie le dépôt local après le merge. |
+| [`rapport-conso`](./skills/rapport-conso/SKILL.md)       | Calcule, à partir de ccusage, les tokens par type et la part de chaque modèle dans la consommation de Claude Code ou de Copilot CLI, sur un jour, une période ou la semaine du quota.          |
+| [`release`](./skills/release/SKILL.md)                   | Publie une version selon le versionnage sémantique : clôt la version dans le journal des modifications, livre cette clôture, pose le tag annoté et vérifie la Release.                         |
+| [`setup-harness`](./skills/setup-harness/SKILL.md)       | Ajoute la section « Harnais » — lancer / tester / vérifier — dans le fichier d'instructions d'un projet tiers.                                                                                 |
 
 ### Agents
 
-| Agent | Ce qu'il fait |
-|---|---|
-| [`audit-docs`](./agents/audit-docs.md) | Audite la structure documentaire d'un projet : accessibilité des règles, duplication, solidité du harnais. Produit un constat étayé et un lot de modifications à appliquer ; n'écrit rien lui-même. |
-| [`audit-github`](./agents/audit-github.md) | Audite l'hygiène GitHub d'un dépôt : épinglage des actions, permissions, injections et fuites possibles dans les workflows, Dependabot, checks requis, badges, version de PowerShell déclarée — la compatibilité PowerShell ne donne lieu qu'à des avertissements. Les réglages du dépôt sur GitHub (protection de branche, rulesets) se lisent dans la sortie de `gh api` que l'appelant fournit. Rend un constat sourcé `fichier:ligne` et un lot de modifications proposées ; n'écrit rien lui-même. |
-| [`audit-outil`](./agents/audit-outil.md) | Audite une skill, un agent, un hook ou une status line : qualité d'écriture, étapes à confier à un script pour réduire le coût en tokens, données sensibles exposées au contexte de l'agent. Rend un constat sourcé `fichier:ligne` et un lot de modifications proposées ; n'écrit rien lui-même. |
-| [`relecture-fr`](./agents/relecture-fr.md) | Relit un document français dans un contexte neuf et y relève les calques de l'anglais, les pronoms sans antécédent, les fautes d'accord et les écarts de registre. Rend un constat sourcé `fichier:ligne` ; n'écrit rien lui-même. |
+Chaque agent produit un constat sourcé et, le cas échéant, un lot de modifications proposées ; aucun ne modifie lui-même
+de fichier.
+
+| Agent                                      | Rôle                                                                                                                                          |
+|--------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
+| [`audit-docs`](./agents/audit-docs.md)     | Audite la structure documentaire d'un projet : accessibilité des règles, duplication, solidité du harnais.                                    |
+| [`audit-github`](./agents/audit-github.md) | Audite l'hygiène GitHub d'un dépôt : workflows, Dependabot, checks requis, protection de branche, badges.                                     |
+| [`audit-outil`](./agents/audit-outil.md)   | Audite une skill, un agent, un hook ou une status line, seul ou avec les outils liés : qualité d'écriture, coût en tokens, données sensibles. |
+| [`relecture-fr`](./agents/relecture-fr.md) | Relit un document français : calques de l'anglais, pronoms sans antécédent, fautes d'accord, écarts de registre.                              |
 
 ### Hooks
 
-| Hook | Ce qu'il fait |
-|---|---|
-| [`validate-tool`](./hooks/validate-tool/HOOK.md) | Lance `scripts/validate.py` en fin de tour et empêche l'agent de rendre la main tant que le validateur est en échec, sous Claude Code comme sous Copilot CLI. **Local au dépôt**, non distribué. |
+| Hook                                                     | Rôle                                                                                                                                                                    |
+|----------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`idea-save-actions`](./hooks/idea-save-actions/HOOK.md) | Applique, avant un commit lancé par l'agent, les *Actions on Save* de l'IDE JetBrains qui a le projet ouvert. **Optionnel** : installé sur demande explicite seulement. |
+| [`read-anchor`](./hooks/read-anchor/HOOK.md)             | Restreint la lecture d'un document Markdown à la section que désigne l'ancre d'un lien (`fichier.md#section`).                                                          |
+| [`validate-tool`](./hooks/validate-tool/HOOK.md)         | Empêche l'agent de rendre la main tant que `scripts/validate.py` est en échec. **Local au dépôt**, non distribué.                                                       |
 
 ### Status lines
 
-Chaque status line est propre à un agent hôte, nommé dans son chemin :
-`statuslines/claude/` pour Claude Code, seul agent hôte concerné aujourd'hui.
+Les status lines sont propres à Claude Code.
 
-| Status line | Ce qu'elle affiche |
-|---|---|
-| [`usage-session`](./statuslines/claude/usage-session/STATUSLINE.md) | Modèle, effort, remplissage du contexte en pourcentage et en tokens, puis quotas de l'abonnement sur 5 h et sur 7 jours ou, en facturation API, coût estimé de la session, sur une ligne alignée à droite. Script PowerShell sans appel au modèle : aucun token consommé. |
+| Status line                                                         | Affichage                                                                                                                |
+|---------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------|
+| [`usage-session`](./statuslines/claude/usage-session/STATUSLINE.md) | Modèle, effort, remplissage du contexte, puis quotas de l'abonnement ou coût estimé de la session, sans appel au modèle. |
 
 ## Dépendances entre outils
 
-Un outil peut s'appuyer sur un autre outil du dépôt plutôt que d'en recopier la
-logique : l'outil dépendant vérifie la présence de l'outil employé et s'arrête
-si celui-ci est absent. Ce tableau est la carte de ces dépendances :
-`scripts/validate.py` la compare aux références réelles entre outils, et
-L'option `--tool` de `scripts/install.py` inclut aussi les dépendances de
-l'outil demandé.
+Un outil peut en employer un autre du dépôt plutôt que d'en recopier la logique ; ce tableau est la carte des
+dépendances entre outils ([CONVENTIONS.md §1.7](./docs/CONVENTIONS.md#17-auto-suffisance-des-outils)).
 
-| Outil | Dépend de | Pour |
-|---|---|---|
-| [`release`](./skills/release/SKILL.md) | `pull-request` | livrer la clôture de la version par une *pull request* ou par un merge local |
-
-## Arborescence
-
-```
-ia-tools/
-├── AGENTS.md            instructions du dépôt, seule autorité
-├── CLAUDE.md            renvoi vers AGENTS.md (point d'entrée de Claude Code)
-├── README.md            ce fichier
-├── CHANGELOG.md         journal des modifications, une section par version
-├── LICENSE              licence MIT
-├── requirements-dev.txt  dépendances Python épinglées pour contribuer
-├── docs/                règles d'écriture, installation (SETUP.md), prérequis
-├── skills/              une skill par sous-dossier
-├── agents/              un agent par fichier ; agents/docs/<nom>/ pour ses références
-├── hooks/               un hook par sous-dossier ; hooks/README.md décrit leur enregistrement
-├── statuslines/claude/  une status line par sous-dossier, propre à Claude Code
-├── scripts/             outillage du dépôt (réservé au développement, non installé)
-│   ├── validate.py      validateur des sources
-│   ├── install.py       installation des outils pour chaque agent hôte
-│   ├── check_commit_msg.py  contrôle des messages de commit
-│   └── changelog.py     contrôle du journal des modifications, notes d'une version
-├── tests/               tests des scripts, des scripts embarqués et des status lines
-├── .githooks/           hooks git pre-commit et commit-msg (à activer dans chaque clone)
-├── .claude/             configuration Claude Code du dépôt (enregistrement du hook local)
-└── .github/             renvoi pour Copilot (copilot-instructions.md),
-                         enregistrement du hook local (hooks/), intégration
-                         continue (workflows/) et Dependabot (dependabot.yml)
-```
+| Outil                                  | Dépend de      | Usage                                                            |
+|----------------------------------------|----------------|------------------------------------------------------------------|
+| [`release`](./skills/release/SKILL.md) | `pull-request` | livrer la clôture de la version par une PR ou par un merge local |
 
 ## Prérequis
 
-| Prérequis | Nécessaire pour |
-|---|---|
-| Un agent hôte : Claude Code ou Copilot CLI | utiliser les outils installés |
-| Python ≥ 3.11 | lancer `scripts/install.py`, le script `adb_tv.py` de la skill `clean-android-tv`, le script `etat_depot.py` de la skill `pull-request` et le script `journal_version.py` de la skill `release` |
-| Git (`git`), et le dépôt obtenu par `git clone` | reconnaître une installation obsolète ou un outil retiré, que `scripts/install.py` ne distingue pas d'une édition locale sans l'historique git ; les skills `pull-request` et `release` |
-| `adb` (platform-tools) | la skill `clean-android-tv` |
-| GitHub CLI (`gh`), authentifié | la skill `pull-request`, pour pousser la branche et ouvrir une PR, puis nettoyer le dépôt local en post-merge ; la skill `release`, pour vérifier l'intégration continue, puis créer et vérifier la Release |
-| PowerShell 5.1 (intégré à Windows) ou 7 (`pwsh`) | la status line `usage-session` |
-| `pyyaml` et PowerShell 7 (`pwsh`) | contribuer au dépôt : `scripts/validate.py` et hook `validate-tool` |
+| Prérequis                                                                                     | Usage                                                                                                        |
+|-----------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
+| Un agent hôte : Claude Code ou Copilot CLI                                                    | utiliser les outils installés                                                                                |
+| Python ≥ 3.11                                                                                 | lancer `scripts/install.py` et les scripts embarqués des skills                                              |
+| Git (`git`), et le dépôt obtenu par `git clone`                                               | lancer `scripts/install.py` ; employer les skills `pull-request` et `release` et le hook `idea-save-actions` |
+| `adb` (platform-tools)                                                                        | employer la skill `clean-android-tv`                                                                         |
+| ccusage (`ccusage`), installé par npm (Node.js)                                               | employer la skill `rapport-conso`                                                                            |
+| GitHub CLI (`gh`), authentifié                                                                | employer les skills `pull-request` et `release`                                                              |
+| PowerShell 5.1 (intégré à Windows) ou 7 (`pwsh`)                                              | employer la status line `usage-session` et les hooks `read-anchor` et `idea-save-actions`                    |
+| IDE JetBrains avec serveur MCP et plugin `idea-save-actions` ; JDK 25 pour compiler ce plugin | employer le hook `idea-save-actions`                                                                         |
+| `pyyaml` et PowerShell 7 (`pwsh`)                                                             | contribuer au dépôt : lancer `scripts/validate.py` ; employer le hook `validate-tool`                        |
 
-Ce tableau sert aussi de carte à `scripts/install.py` : chaque commande qu'il
-reconnaît (`git`, `gh`, `adb`, `pwsh`), nommée entre backticks dans la première
-colonne, est requise par chaque outil nommé entre backticks dans la seconde ;
-PowerShell 5.1 (`powershell`) tient lieu de `pwsh`. L'audit signale les
-commandes absentes du PATH pour les outils examinés. Commandes de vérification
-et d'installation : [PREREQUIS.md](./docs/PREREQUIS.md).
+Versions requises, commandes de vérification et d'installation : [PREREQUIS.md](./docs/PREREQUIS.md).
 
 ## Installation
 
-Un clone extrait la branche par défaut, `develop`, qui porte les changements
-pas encore publiés. La dernière version publiée est celle de la branche
-`main`, à extraire par `git switch main` avant l'installation.
+Un clone extrait la branche par défaut, `develop`, qui contient les changements pas encore publiés. La dernière version
+publiée est celle de la branche `main`, à extraire par `git switch main` avant l'installation.
 
-### Par le script
-
-```powershell
-python scripts/install.py                  # audit : résumé court, n'écrit rien
-python scripts/install.py apply --all      # installe ou met à jour, pour les deux agents hôtes
-python scripts/install.py apply --all --agent copilot            # un seul agent hôte
-python scripts/install.py apply --all --tool clean-android-tv    # un seul outil et ses dépendances
-python scripts/install.py apply --confirm <id>,...              # les seuls outils retenus
-```
-
-L'audit donne, pour chaque agent hôte, le nombre d'outils dans chaque état — à
-jour, à installer, à mettre à jour, en conflit —, puis une ligne par outil à
-écrire, sous un identifiant court, et la commande `apply` à lancer. Le script
-valide d'abord les sources du dépôt et n'écrit rien si la validation échoue ;
-chaque fichier écrit est relu et comparé à la version du dépôt, placeholders
-substitués.
-
-Une installation locale obsolète est remplacée par la version du dépôt. Le
-dépôt l'emporte aussi sur un fichier modifié à la main, signalé en conflit :
-`apply` le sauvegarde sous `{AGENT_DIR}/.ia-tools-backup/`, puis le remplace par
-la version du dépôt. Un fichier ajouté à la main dans le dossier d'un outil du
-dépôt, ou un outil retiré du dépôt resté intact, est sauvegardé de la même
-façon, puis supprimé ; un outil retiré modifié localement est laissé en place.
-Le script n'écrit dans `~/.claude/settings.json` que la clé `statusLine`, et
-seulement après confirmation par l'utilisateur de l'identifiant proposé : une
-status line copiée par `apply --all` reste inactive tant que cette clé n'est
-pas enregistrée ([ci-dessous](#activer-une-status-line)).
-Procédure détaillée : [SETUP.md](./docs/SETUP.md).
-
-Sans le script, un outil s'installe par simple copie, avec les outils dont il
-dépend ([carte](#dépendances-entre-outils)) : le dossier
-`skills/<nom>/` sous `{AGENT_DIR}/skills/`, le fichier `agents/<nom>.md` sous
-`{AGENT_DIR}/agents/` — renommé `<nom>.agent.md` pour Copilot CLI —, le dossier
-`statuslines/claude/<nom>/` sous `~/.claude/statuslines/`. `{AGENT_DIR}` vaut
-`~/.claude` pour Claude Code et `~/.copilot` pour Copilot CLI. Une copie
-manuelle ne remplace pas les placeholders `{…}` qu'un outil pourrait contenir :
-le script reste la méthode de référence. Une skill ou un agent apparaît à la
-session suivante ; une status line, au rafraîchissement qui suit
-l'enregistrement de sa clé `statusLine`.
-
-### Activer une status line
-
-Une status line est facultative. `install.py apply --all` copie son script avec
-les autres outils, mais Claude Code ne l'affiche qu'une fois la clé
-`statusLine` enregistrée dans `~/.claude/settings.json`, et `--all` n'écrit
-jamais cette clé.
-
-1. Lancer l'audit :
-
-   ```powershell
-   python scripts/install.py --scope statusline --agent claude
-   ```
-
-   Si la clé `statusLine` est absente ou désigne un autre script, la sortie
-   propose son enregistrement sous un identifiant, dans une section distincte.
-   Une clé déjà présente désigne alors une autre status line : ne la remplacer
-   que si cette status line n'est plus souhaitée.
-2. Lancer `python scripts/install.py apply --confirm <id>`, où `<id>` est
-   l'identifiant que propose l'audit. Le script installe la status line,
-   sauvegarde `settings.json` sous `~/.claude/.ia-tools-backup/`, puis n'écrit
-   dans `settings.json` que la clé `statusLine`, sans toucher aux autres clés.
-3. La status line apparaît au rafraîchissement suivant, sans redémarrage.
-
-Retirer la clé `statusLine` désactive la status line. Ce qu'elle affiche et ses
-paramètres sont décrits dans son
-[STATUSLINE.md](./statuslines/claude/usage-session/STATUSLINE.md).
-
-### Par un prompt
-
-Dans une session de l'agent hôte ouverte à la racine du dépôt, le prompt
-ci-dessous suffit : la sortie du script indique à l'agent chaque commande à
-lancer, sans qu'il ait à lire `docs/SETUP.md` ni le contenu des fichiers
-comparés. Un modèle moins coûteux, choisi par `/model`, permet de mener
-l'installation.
+Le plus simple est de confier l'installation à l'agent hôte, dans une session ouverte à la racine du dépôt :
 
 ```text
 Installe ou mets à jour les outils de ce dépôt : lance
@@ -192,41 +92,27 @@ Installe ou mets à jour les outils de ce dépôt : lance
 dépôt remplace la version locale, qui est sauvegardée.
 ```
 
-Pour épargner un outil, demander à l'agent d'attendre l'accord de l'utilisateur
-avant `apply`, puis citer les identifiants des outils à écrire : l'agent lance
-`apply --confirm <id>,...`.
+Les mêmes commandes se lancent aussi à la main :
 
-L'audit signale aussi les prérequis système absents du PATH pour les outils
-examinés, sans rien installer : [PREREQUIS.md](./docs/PREREQUIS.md) donne la
-commande d'installation de chacun.
+```powershell
+python scripts/install.py                       # audit : résumé court, n'écrit rien
+python scripts/install.py apply --all           # installe ou met à jour, pour les deux agents hôtes
+python scripts/install.py apply --confirm <id>,...  # les seuls outils retenus dans l'audit
+```
+
+Options du script, hooks optionnels, activation d'une status line, copie manuelle et instructions globales attendues par
+certains outils : [SETUP.md](./docs/SETUP.md#sommaire).
 
 ## Contribuer
 
-Les instructions du dépôt sont dans [AGENTS.md](./AGENTS.md). Les règles
-d'écriture des outils sont dans [CONVENTIONS.md](./docs/CONVENTIONS.md) ;
-[DOC_MAP.md](./docs/DOC_MAP.md) rattache chaque tâche au document qui la régit.
-Branche protégée, commits, *pull requests*, contrôles automatiques et
-publication des versions : [CONTRIBUTING.md](./docs/CONTRIBUTING.md). Activer
-une fois par clone les hooks git, qui refusent un commit tant que le validateur
-est en échec ou que le message de commit est non conforme :
+Les instructions du dépôt sont dans [AGENTS.md](./AGENTS.md) ; [DOC_MAP.md](./docs/DOC_MAP.md) rattache chaque tâche à
+la section qui la régit. Les règles d'écriture des outils sont dans [CONVENTIONS.md](./docs/CONVENTIONS.md#sommaire).
+Branche protégée, commits, PR, validateur, tests et publication des versions :
+[CONTRIBUTING.md](./docs/CONTRIBUTING.md#sommaire). Activer une fois par clone les hooks git, qui refusent un commit
+tant que le validateur est en échec ou que le message de commit est non conforme :
 
 ```powershell
 git config core.hooksPath .githooks
-```
-
-Le hook `validate-tool` lance aussi le validateur en fin de tour d'une session
-ouverte dans le dépôt. Lancement manuel du validateur et des tests :
-
-```powershell
-python scripts/validate.py
-python tests/test_validate.py
-python tests/test_check_commit_msg.py
-python tests/test_changelog.py
-python tests/test_install.py
-python tests/test_statusline.py
-python tests/test_adb_tv.py
-python tests/test_etat_depot.py
-python tests/test_journal_version.py
 ```
 
 ## Licence

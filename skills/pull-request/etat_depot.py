@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Etat du depot git pour la skill pull-request, en lecture seule.
+"""Etat du depot git pour la skill pull-request, en lecture seule sauf --cleanup.
 
 Lance la sequence fixe des commandes git (et gh avec --github), repere les
 fichiers de conventions et les templates de PR, et n'affiche qu'une ligne
@@ -7,8 +7,11 @@ fichiers de conventions et les templates de PR, et n'affiche qu'une ligne
 contenu d'un fichier : un fichier sensible modifie est signale par son nom.
 
 Usage :
-    python etat_depot.py [--github | --post-merge] [--base <branche>]
+    python etat_depot.py [--github | --post-merge | --cleanup] [--base <branche>]
                          [--git <executable>] [--gh <executable>]
+
+--cleanup est le seul mode qui ecrit : il supprime du dossier git les
+fichiers de travail de la skill (WORK_FILES), et eux seuls, puis les nomme.
 
 --github ajoute les verifications propres a la livraison complete : gh
 present et authentifie, depot GitHub, branche par defaut, PR de la branche.
@@ -73,6 +76,10 @@ EXAMPLE_SUFFIXES = (".example", ".sample", ".dist", ".template")
 # est classee non mergee.
 MERGED_PR_LIMIT = 100
 
+# Fichiers de travail que la skill ecrit dans le dossier git (messages de
+# commit et de merge, titre et description de PR), supprimes par --cleanup.
+WORK_FILES = ("COMMIT_MSG.txt", "MERGE_COMMIT_MSG.txt", "PR_BODY.md", "PR_TITLE.txt")
+
 EXIT_OK, EXIT_USAGE, EXIT_ENV = 0, 1, 2
 
 
@@ -81,7 +88,7 @@ class EnvError(Exception):
 
 
 class Runner:
-    """Lance un executable (git ou gh) et rend sa sortie standard."""
+    """Lance un executable (git ou gh) et renvoie sa sortie standard."""
 
     def __init__(self, exe: str, name: str):
         self.name = name
@@ -124,7 +131,7 @@ def is_sensitive(path: str) -> bool:
 
 
 def parse_porcelain(text: str) -> tuple[int, int, int, list[str]]:
-    """Compte indexes, non indexes et non suivis ; rend les chemins touches."""
+    """Compte indexes, non indexes et non suivis ; renvoie les chemins touches."""
     staged = unstaged = untracked = 0
     paths: list[str] = []
     for line in text.splitlines():
@@ -387,6 +394,25 @@ def post_merge_state(git: Runner, gh: Runner) -> list[tuple[str, str]]:
     return lines
 
 
+def cleanup(git: Runner) -> list[tuple[str, str]]:
+    """Supprime les fichiers de travail de la skill, et eux seuls."""
+    git_dir_raw = git.value("rev-parse", "--absolute-git-dir")
+    if not git_dir_raw:
+        raise EnvError("le dossier courant n'est pas dans un depot git")
+    git_dir = Path(git_dir_raw)
+    removed: list[str] = []
+    for name in WORK_FILES:
+        path = git_dir / name
+        if not path.is_file():
+            continue
+        try:
+            path.unlink()
+        except OSError as exc:
+            raise EnvError(f"{path.as_posix()} : suppression impossible ({exc.strerror})")
+        removed.append(name)
+    return [("git_dir", git_dir.as_posix()), ("supprimes", ", ".join(removed) or "aucun")]
+
+
 def first_line(text: str) -> str:
     return (text.strip().splitlines() or [""])[0][:160]
 
@@ -473,16 +499,21 @@ def main(argv: list[str] | None = None) -> int:
                       help="ajouter gh : authentification, depot, PR de la branche")
     mode.add_argument("--post-merge", action="store_true",
                       help="apres le merge : branches locales mergees et worktrees")
+    mode.add_argument("--cleanup", action="store_true",
+                      help="supprimer du dossier git les fichiers de travail de la skill")
     p.add_argument("--base", help="branche cible de la PR (defaut : branche par defaut)")
     p.add_argument("--git", default="git", help="executable git (defaut : git du PATH)")
     p.add_argument("--gh", default="gh", help="executable gh (defaut : gh du PATH)")
     args = p.parse_args(argv)
-    if args.base and args.post_merge:
-        p.error("--base ne s'emploie pas avec --post-merge")
+    if args.base and (args.post_merge or args.cleanup):
+        p.error("--base ne s'emploie pas avec --post-merge ni --cleanup")
     try:
         git = Runner(args.git, "git")
-        gh = Runner(args.gh, "gh") if args.github or args.post_merge else None
-        lines = post_merge_state(git, gh) if args.post_merge else collect(git, gh, args.base)
+        if args.cleanup:
+            lines = cleanup(git)
+        else:
+            gh = Runner(args.gh, "gh") if args.github or args.post_merge else None
+            lines = post_merge_state(git, gh) if args.post_merge else collect(git, gh, args.base)
     except EnvError as exc:
         print(f"erreur : {exc}", file=sys.stderr)
         return EXIT_ENV

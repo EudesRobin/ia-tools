@@ -1,6 +1,6 @@
 name: Proposition
 description: Proposer un nouvel outil, ou une nouvelle fonctionnalité pour un outil existant.
-labels: ["enhancement"]
+labels: [ "enhancement" ]
 body:
   - type: textarea
     id: besoin

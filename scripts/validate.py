@@ -15,10 +15,24 @@ Verifie, avant une installation (docs/SETUP.md) ou un commit :
   - tout lien Markdown relatif, en ligne ou de reference, mene a un fichier
     existant, et vers une ancre de section existante quand le lien en porte
     une ; une ancre seule (#section) doit exister dans le fichier lui-meme ;
+    ancres reconnues comme par le hook read-anchor : titres ATX et setext,
+    ancres explicites <a id|name>, hors blocs de code et front-matter ;
+  - aucun titre de section ni en-tete de colonne d'un fichier Markdown, hors
+    CHANGELOG.md, n'est redige en proposition calquee sur l'anglais
+    (« Ce qu'il fait », « Quand y recourir ») : groupe nominal attendu
+    (docs/CONVENTIONS.md#19-registre-de-r%C3%A9daction) ;
+  - tout renvoi a une section d'un fichier Markdown, hors CHANGELOG.md, est un
+    lien vers son ancre : aucun § hors d'un tel lien, sauf dans du code ;
+    tout fichier Markdown lu a la demande de plus de SOMMAIRE_MIN_LINES
+    lignes, hors procedure lue d'un bloc (titre "Suivi de progression"),
+    ouvre sur un titre "## Sommaire" qui renvoie a chacune de ses sections de
+    niveau 2 ; dans un script ou un workflow (hors tests/), un renvoi a une
+    section s'ecrit <chemin>.md#<ancre>, vers un fichier et une ancre existants
+    (docs/CONVENTIONS.md#110-renvois-%C3%A0-une-section) ;
   - tout lien relatif d'un outil distribue (skill, agent, status line) reste
     dans le dossier de l'outil — pour un agent, son fichier et
     agents/docs/<nom>/ —, faute de quoi il ne mene nulle part une fois l'outil
-    installe (CONVENTIONS.md 1.7) ;
+    installe (docs/CONVENTIONS.md#17-auto-suffisance-des-outils) ;
   - tout document de docs/ (recursif) est enregistre dans docs/DOC_MAP.md
     et porte son lien de retour ; toute entree de la table pointe vers un
     fichier existant ;
@@ -29,7 +43,8 @@ Verifie, avant une installation (docs/SETUP.md) ou un commit :
     (C:\\Users\\<user reel>, C:/Users/<user>, /home/<user>, /Users/<user>) —
     seuls les placeholders {...} et les valeurs a renseigner <...> sont
     admis ; un fichier texte illisible en UTF-8 est signale, non ignore ;
-  - le front-matter ne porte que les cles prevues (CONVENTIONS.md 2.1 et 4.1),
+  - le front-matter ne porte que les cles prevues (docs/CONVENTIONS.md#21-front-matter et
+    docs/CONVENTIONS.md#41-front-matter),
     et tout agent declare 'tools' par des noms simples ;
   - tout outil figure dans l'inventaire de README.md (CONVENTIONS.md
     section 5) ;
@@ -37,16 +52,20 @@ Verifie, avant une installation (docs/SETUP.md) ou un commit :
     <nom>, {AGENT_DIR}/agents/<nom>, skill `<nom>`, agent `<nom>`) est
     declaree dans la carte des dependances de README.md, et toute ligne de la
     carte correspond a une reference reelle entre outils existants
-    (CONVENTIONS.md 1.7) ;
+    (docs/CONVENTIONS.md#17-auto-suffisance-des-outils) ;
   - une status line vit sous statuslines/<agent hote>/<nom>/, pour un agent
     hote dote de status lines dans scripts/install.py (SCOPE_AGENTS), et
     contient STATUSLINE.md et statusline.ps1 ;
+  - un hook vit sous hooks/<nom>/ et contient HOOK.md ; il est soit local au
+    depot (LOCAL_SOURCES de scripts/install.py), soit declare dans
+    DISTRIBUTED_HOOKS avec un script existant, et toute declaration a son
+    dossier ;
   - tout placeholder {NOM} d'un outil distribue est declare dans
     scripts/install.py, faute de quoi il serait installe tel quel ;
   - les tests test_*.py vivent sous tests/, jamais sous scripts/ ;
   - chaque tests/test_*.py est lance par un step 'python tests/<nom>' de
     .github/workflows/validate.yml, et tout test qu'il lance existe
-    (docs/CONTRIBUTING.md section 3) ;
+    (docs/CONTRIBUTING.md#3-v%C3%A9rifications-m%C3%A9caniques) ;
   - les scripts Python compilent, les enregistrements du hook sont du JSON
     valide et designent un script existant, les scripts PowerShell de hooks/
     et de statuslines/ sont syntaxiquement corrects (controle saute si pwsh
@@ -54,12 +73,12 @@ Verifie, avant une installation (docs/SETUP.md) ou un commit :
   - les fichiers d'entree propres a chaque agent hote (CLAUDE.md,
     .github/copilot-instructions.md) existent et renvoient vers AGENTS.md ;
   - tout outil multi-etapes porte la regle de suivi des taches : en-tete
-    **Taches** et marqueurs [ ] [~] [x] [-] (docs/qualite-outils.md section 5) ;
+    **Taches** et marqueurs [ ] [~] [x] [-] (docs/qualite-outils.md#5-proc%C3%A9dures-et-suivi-de-progression) ;
   - CHANGELOG.md respecte la structure controlee par scripts/changelog.py.
 
 Les messages sont volontairement sans accents : ce script s'affiche dans une
 console PowerShell, dont l'encodage par defaut corrompt les caracteres accentues
-(voir docs/PREREQUIS.md, section « Encodage de la console »).
+(voir docs/PREREQUIS.md#encodage-de-la-console).
 
 Dans l'integration continue (GITHUB_ACTIONS=true), chaque ecart est aussi emis
 en annotation GitHub, rattachee au fichier et a la ligne qu'il cite.
@@ -76,6 +95,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 try:
     import yaml
@@ -92,18 +112,18 @@ ROOT = Path(__file__).resolve().parent.parent
 
 FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?\n)---\s*\n", re.DOTALL)
 
-# Contraintes de chargement du front-matter (docs/qualite-outils.md, section 1).
+# Contraintes de chargement du front-matter (docs/qualite-outils.md#1-contraintes-de-chargement).
 # Un outil qui les enfreint est ignore silencieusement, sans message d'erreur.
 NAME_MAX_LEN = 64
 DESCRIPTION_MAX_LEN = 1024
 NAME_RE = re.compile(r"[a-z0-9-]+")
 
-# Corps de moins de 500 lignes (docs/qualite-outils.md, section 3) : au-dela, le
+# Corps de moins de 500 lignes (docs/qualite-outils.md#3-d%C3%A9coupage--limiter-la-longueur-du-document-canonique) : au-dela, le
 # detail se repartit dans des fichiers embarques plutot que de gonfler le document canonique.
 BODY_MAX_LINES = 500
 
 # Balise XML : volontairement etroit — le nom d'element doit commencer par une
-# minuscule. Un placeholder <NOM_VARIABLE> (CONVENTIONS.md 1.2) est en
+# minuscule. Un placeholder <NOM_VARIABLE> (docs/CONVENTIONS.md#12-aucun-chemin-local-en-dur) est en
 # majuscules et ne doit pas etre signale ici.
 XML_TAG_RE = re.compile(r"</?[a-z][a-z0-9]*(\s[^>]*)?/?>")
 
@@ -126,15 +146,15 @@ LOCAL_PATH_PATTERNS = [
 PLACEHOLDER_RE = re.compile(r"\{[A-Z][A-Z0-9_]*\}")
 DISTRIBUTED_DIRS = ("skills", "agents", "hooks", "statuslines")
 
-# Fichiers obligatoires d'une status line (CONVENTIONS.md section 5).
+# Fichiers obligatoires d'une status line (docs/CONVENTIONS.md#5-checklist--ajouter-un-outil).
 STATUSLINE_FILES = ("STATUSLINE.md", "statusline.ps1")
 
 # Cles de front-matter admises (CONVENTIONS.md sections 2.1 et 4.1).
-SKILL_KEYS = {"name", "description", "allowed-tools"}
+SKILL_KEYS = {"name", "description", "allowed-tools", "model"}
 AGENT_KEYS = {"name", "description", "tools", "model"}
 TOOL_NAME_RE = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
 
-# Workflow d'integration continue qui lance chaque test (CONTRIBUTING.md section 3).
+# Workflow d'integration continue qui lance chaque test (docs/CONTRIBUTING.md#3-v%C3%A9rifications-m%C3%A9caniques).
 CI_WORKFLOW = ".github/workflows/validate.yml"
 CI_TEST_RUN_RE = re.compile(r"\bpython\s+tests/(test_\w+\.py)\b")
 
@@ -146,8 +166,46 @@ UTF8_REQUIRED = {".md", ".py", ".ps1", ".json"}
 # Chemins relatifs a la racine, pas des noms de base.
 PATH_SCAN_EXCLUDE = {"scripts/validate.py", "tests/test_validate.py"}
 
-# Titre Markdown : "#{1,6} texte".
-HEADING_RE = re.compile(r"^(#{1,6})\s+(.*)$", re.MULTILINE)
+# Cibles d'ancre d'un document Markdown, comme hooks/read-anchor/read-anchor.ps1 :
+# titres ATX et setext, ancres explicites <a id="..."> ou <a name="...">, hors
+# front-matter YAML de tete et blocs de code delimites.
+FRONT_MATTER_END_RE = re.compile(r"^(---|\.\.\.)\s*$")
+FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+ATX_RE = re.compile(r"^ {0,3}(#{1,6})\s+(.*?)(?:\s+#+)?\s*$")
+SETEXT_RE = re.compile(r"^ {0,3}(=+|-+)\s*$")
+# Debut de bloc qui n'est pas un paragraphe : son soulignement n'en fait pas un titre.
+NOT_PARAGRAPH_RE = re.compile(r"^ {0,3}([-*+]|\d+[.)])(\s|$)|^ {0,3}>|^ {0,3}\||^ {4}")
+TABLE_ROW_RE = re.compile(r"^ {0,3}\|")
+TABLE_SEPARATOR_RE = re.compile(r"^ {0,3}\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$")
+# Titre ou en-tete de colonne redige en proposition, apres une numerotation eventuelle.
+PROPOSITION_TITLE_RE = re.compile(
+    r"^(?:\d+(?:\.\d+)*\.?\s+)?(?:Ce qu|Ce que|Ce qui|Quand |Où |Pourquoi |Comment )")
+HTML_ANCHOR_RE = re.compile(r"""<a\s[^>]*?\b(?:id|name)\s*=\s*["']([^"']+)["']""")
+HTML_TAG_RE = re.compile(r"<[^>]*>")
+# Code entre accents graves : ses balises apparentes sont du texte, gardees dans le slug.
+CODE_SPAN_RE = re.compile(r"(`+[^`]*`+)")
+LINK_TEXT_RE = re.compile(r"!?\[([^\]]*)\]\([^)]*\)")
+
+# Renvois a une section (docs/CONVENTIONS.md#110-renvois-%C3%A0-une-section).
+# Lien en ligne dont la cible porte une ancre : son texte peut citer un §.
+ANCHORED_LINK_RE = re.compile(r"!?\[[^\]]*\]\([^)\s#]*#[^)\s]+(?:\s+\"[^\"]*\")?\)")
+SECTION_SIGN_RE = re.compile(r"§+\s?\d+(?:\.\d+)*")
+# Fichier Markdown lu a la demande et plus long que ce seuil : il ouvre sur un
+# titre "## Sommaire" qui renvoie a chacune de ses sections de niveau 2.
+SOMMAIRE_MIN_LINES = 100
+SOMMAIRE_TITLE = "Sommaire"
+# Procedure a appliquer integralement, lue d'un bloc : elle porte sa section
+# de suivi de progression (docs/qualite-outils.md#54-emplacement-de-la-section-de-suivi).
+PROCEDURE_TITLE_RE = re.compile(r"Suivi de progression\b")
+# Fichiers Markdown charges en entier par l'agent hote ou lus par un humain :
+# hors du controle du sommaire.
+SOMMAIRE_EXEMPT = {"README.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md"}
+# Scripts et workflows : un renvoi a une section d'un fichier Markdown s'ecrit
+# <chemin>.md#<ancre>, chemin depuis le dossier du script ou depuis la racine.
+SCRIPT_SUFFIXES = {".py", ".ps1", ".yml", ".yaml"}
+SCRIPT_SCAN_EXCLUDE_DIRS = ("tests/",)
+SCRIPT_MD_ANCHOR_RE = re.compile(r"([\w./-]*\w\.md)#([\w%-]+)")
+SCRIPT_MD_SECTION_RE = re.compile(r"([\w./-]*\w\.md),?\s+(?:section\b|§|\d+(?:\.\d+)*\b)")
 
 # Fichiers Markdown exemptes du controle "aucun document orphelin" :
 # points d'entree lus automatiquement (jamais navigues depuis un autre .md),
@@ -160,11 +218,11 @@ ORPHAN_SCAN_EXCLUDE = {
 }
 
 # Instructions canoniques et fichiers d'entree propres a chaque agent hote, qui
-# doivent y renvoyer (AGENTS.md, section « Lecture prealable obligatoire »).
+# doivent y renvoyer (AGENTS.md#lecture-pr%C3%A9alable-obligatoire).
 CANONICAL_INSTRUCTIONS = "AGENTS.md"
 ENTRY_REDIRECTS = ("CLAUDE.md", ".github/copilot-instructions.md")
 
-# Suivi des taches (docs/qualite-outils.md, section 5). Le seuil est celui du
+# Suivi des taches (docs/qualite-outils.md#5-proc%C3%A9dures-et-suivi-de-progression). Le seuil est celui du
 # declencheur de la regle elle-meme : trois etapes distinctes ou plus. En deca,
 # le formalisme couterait plus qu'il ne rapporte et la regle ne s'applique pas.
 PROGRESS_MIN_STEPS = 3
@@ -183,8 +241,8 @@ PROGRESS_HEADING_RE = re.compile(r"\*\*T.ches\*\*")
 # initiale mais doit etre connu de l'agent qui abandonne une etape.
 PROGRESS_MARKERS = ("[ ]", "[~]", "[x]", "[-]")
 
-# Un outil qui evoque le suivi doit le porter en entier, meme si son deroule
-# n'est pas numerote : c'est ce qui attrape une regle enoncee a moitie.
+# Un outil qui evoque le suivi doit le porter en entier, meme si sa procedure
+# n'est pas numerotee : c'est ce qui attrape une regle enoncee a moitie.
 PROGRESS_MENTION_RE = re.compile(
     r"suivi de progression|suivi des t.ches|liste de t.ches", re.IGNORECASE
 )
@@ -329,7 +387,7 @@ def check_keys(label: str, fm: dict, allowed: set[str], errors: list[str]) -> No
 
 
 def check_inventory(errors: list[str]) -> None:
-    """CONVENTIONS.md section 5 : tout outil figure dans l'inventaire du README."""
+    """docs/CONVENTIONS.md#5-checklist--ajouter-un-outil : tout outil figure dans l'inventaire du README."""
     readme = read(ROOT / "README.md") or ""
     tools = [("agents", p.stem) for p in sorted((ROOT / "agents").glob("*.md"))]
     for kind in ("skills", "hooks"):
@@ -394,6 +452,37 @@ def check_statuslines(errors: list[str]) -> None:
                     errors.append(f"statuslines/{d.name}/{tool.name}/{name} manquant")
 
 
+def check_hooks(errors: list[str]) -> None:
+    """Un hook vit sous hooks/<nom>/ et porte HOOK.md. Un hook distribue est
+    declare dans DISTRIBUTED_HOOKS de scripts/install.py, qui l'enregistre, et
+    son script existe, et sa cle optional, si elle figure, est un booleen ; un
+    hook local au depot figure dans LOCAL_SOURCES."""
+    try:
+        install = load_install()
+        declared, local = install.DISTRIBUTED_HOOKS, install.LOCAL_SOURCES
+    except Exception as exc:
+        errors.append(f"scripts/install.py : DISTRIBUTED_HOOKS inutilisable ({exc})")
+        return
+    for d in sorted(p for p in (ROOT / "hooks").glob("*/") if p.is_dir()):
+        rel = f"hooks/{d.name}"
+        if not (d / "HOOK.md").is_file():
+            errors.append(f"{rel}/HOOK.md manquant")
+        if rel in local:
+            continue
+        if d.name not in declared:
+            errors.append(
+                f"{rel} : hook ni declare dans DISTRIBUTED_HOOKS ni local (LOCAL_SOURCES) "
+                "de scripts/install.py ; il ne serait jamais enregistre"
+            )
+        elif not (d / declared[d.name]["script"]).is_file():
+            errors.append(f"{rel}/{declared[d.name]['script']} manquant (DISTRIBUTED_HOOKS)")
+    for name, spec in sorted(declared.items()):
+        if "optional" in spec and not isinstance(spec["optional"], bool):
+            errors.append(f"scripts/install.py : DISTRIBUTED_HOOKS['{name}']['optional'] doit etre un booleen")
+    for name in sorted(set(declared) - {p.name for p in (ROOT / "hooks").glob("*/")}):
+        errors.append(f"scripts/install.py : hook declare sans dossier hooks/{name}/")
+
+
 def check_placeholders(errors: list[str]) -> None:
     """Un placeholder non declare dans install.py serait installe tel quel."""
     try:
@@ -410,10 +499,34 @@ def check_placeholders(errors: list[str]) -> None:
             errors.append(f"{rel} : placeholder non declare dans install.py '{ph}'")
 
 
+def check_local_keys(errors: list[str]) -> None:
+    """Une cle de parametre utilisateur se declare prefixee du nom de l'outil, entre
+    backticks, dans la section 'Parametres utilisateur' de ses documents : sans ce
+    prefixe, install.py ne la proposerait pas a l'initialisation
+    (docs/CONVENTIONS.md#111-param%C3%A8tres-utilisateur)."""
+    try:
+        install = load_install()
+    except Exception as exc:
+        errors.append(f"scripts/install.py : inutilisable ({exc})")
+        return
+    for path in tracked_files():
+        rel = path.relative_to(ROOT).as_posix()
+        if path.suffix != ".md" or rel.split("/", 1)[0] not in DISTRIBUTED_DIRS:
+            continue
+        tool = install.tool_of(rel)
+        for cells in install.table_rows(read(path) or "", install.LOCAL_KEYS_HEADING):
+            first = cells[0]
+            if not first.startswith("`"):
+                continue  # en-tete et separateur
+            m = install.LOCAL_KEY_RE.fullmatch(first)
+            if not m or m.group(1) != tool:
+                errors.append(f"{rel} : cle de parametre utilisateur sans le prefixe '{tool}.' : {first.strip('`')}")
+
+
 def check_scripts_and_config(errors: list[str]) -> None:
     """Syntaxe des scripts, JSON des enregistrements, scripts references."""
     for path in sorted((ROOT / "scripts").glob("test_*.py")):
-        errors.append(f"scripts/{path.name} : test hors de tests/ (CONVENTIONS.md section 7)")
+        errors.append(f"scripts/{path.name} : test hors de tests/ (docs/CONVENTIONS.md#7-scripts-doutillage-du-d%C3%A9p%C3%B4t-scripts-et-tests-tests)")
     scripts = [*(ROOT / "scripts").glob("*.py"), *(ROOT / "tests").glob("*.py"), *(ROOT / "skills").rglob("*.py")]
     for path in sorted(scripts):
         try:
@@ -535,7 +648,7 @@ def check_progress_tracking(errors: list[str]) -> None:
             continue
 
         reason = (
-            f"deroule de {steps} etapes numerotees"
+            f"procedure de {steps} etapes numerotees"
             if steps >= PROGRESS_MIN_STEPS
             else "le corps evoque le suivi des taches"
         )
@@ -562,24 +675,113 @@ def markdown_links_with_lines(text: str) -> list[tuple[int, str]]:
 
 
 def slugify(heading: str) -> str:
-    """Reproduit l'algorithme d'ancres de GitHub : retire la ponctuation,
-    remplace chaque espace par un trait d'union sans fusionner les espaces
-    consecutifs (un tiret cadratin entoure d'espaces produit un double
-    tiret)."""
-    s = heading.strip().lower()
+    """Reproduit l'algorithme d'ancres de GitHub : retire les balises HTML
+    hors du code entre accents graves,
+    garde le texte des liens, retire la ponctuation, remplace chaque espace par
+    un trait d'union sans fusionner les espaces consecutifs (un tiret cadratin
+    entoure d'espaces produit un double tiret)."""
+    s = "".join(part if i % 2 else HTML_TAG_RE.sub("", part)
+                for i, part in enumerate(CODE_SPAN_RE.split(heading)))
+    s = LINK_TEXT_RE.sub(r"\1", s)
+    s = s.strip().lower()
     s = re.sub(r"[^\w\s-]", "", s, flags=re.UNICODE)
     return s.replace(" ", "-")
 
 
 def heading_anchors(text: str) -> set[str]:
+    """Ancres d'un document : slug de chaque titre, ATX ou setext, suffixe -1,
+    -2... en cas de doublon, et nom de chaque ancre explicite <a id|name>."""
+    titles, anchors, _ = scan_markdown(text)
+    anchors.update(slug for _, _, slug in heading_slugs(titles))
+    return anchors
+
+
+def heading_slugs(titles: list[tuple[int, str, int]]) -> list[tuple[int, int, str]]:
+    """(ligne, niveau, ancre) de chaque titre, suffixe -1, -2... en cas de
+    doublon, comme GitHub et le hook read-anchor."""
     slugs: dict[str, int] = {}
-    anchors: set[str] = set()
-    for _, heading in HEADING_RE.findall(text):
+    out = []
+    for lineno, heading, level in titles:
         base = slugify(heading)
         n = slugs.get(base, 0)
-        anchors.add(base if n == 0 else f"{base}-{n}")
+        out.append((lineno, level, base if n == 0 else f"{base}-{n}"))
         slugs[base] = n + 1
-    return anchors
+    return out
+
+
+def scan_markdown(text: str) -> tuple[list[tuple[int, str, int]], set[str], list[tuple[int, str]]]:
+    """Titres ATX et setext (ligne, texte, niveau), ancres explicites <a id|name> et
+    en-tetes de colonne des tableaux (ligne, texte), hors front-matter de tete
+    et blocs de code delimites."""
+    lines = text.splitlines()
+    titles: list[tuple[int, str, int]] = []
+    headers: list[tuple[int, str]] = []
+    anchors: set[str] = set()
+    start = 0
+    if lines and FRONT_MATTER_END_RE.match(lines[0]) and lines[0].startswith("-"):
+        start = next((j + 1 for j in range(1, len(lines)) if FRONT_MATTER_END_RE.match(lines[j])), 0)
+    fence = ""
+    para: list[str] | None = None  # paragraphe en cours, seul a pouvoir devenir un titre setext
+    in_block = False  # autre bloc (liste, citation, tableau, code indente) jusqu'a la ligne vide
+    for i in range(start, len(lines)):
+        line = lines[i]
+        m = FENCE_RE.match(line)
+        if m:
+            mark = m.group(1)
+            if not fence:
+                fence = mark
+            elif mark[0] == fence[0] and len(mark) >= len(fence):
+                fence = ""
+            para, in_block = None, False
+            continue
+        if fence:
+            continue
+        if not line.strip():
+            para, in_block = None, False
+            continue
+        anchors.update(HTML_ANCHOR_RE.findall(line))
+        heading = None
+        if (h := ATX_RE.match(line)):
+            heading, lineno, level = h.group(2), i + 1, len(h.group(1))
+        elif (u := SETEXT_RE.match(line)) and para:
+            heading, lineno = " ".join(s.strip() for s in para), i + 1 - len(para)
+            level = 1 if u.group(1)[0] == "=" else 2
+        if heading is not None:
+            titles.append((lineno, heading, level))
+            para = None
+            continue
+        if (TABLE_ROW_RE.match(line) and not in_block and i + 1 < len(lines)
+                and TABLE_SEPARATOR_RE.match(lines[i + 1])):
+            cells = line.strip().strip("|").split("|")
+            headers.extend((i + 1, c.strip()) for c in cells if c.strip())
+        if para is None and not in_block:
+            if NOT_PARAGRAPH_RE.match(line):
+                in_block = True
+            else:
+                para = []
+        if para is not None:
+            para.append(line)
+    return titles, anchors, headers
+
+
+def check_title_style(errors: list[str]) -> None:
+    """Titre de section ou en-tete de colonne en groupe nominal, jamais en
+    proposition calquee sur l'anglais : « Ce qu'il fait » (What it does),
+    « Quand y recourir » (When to use) (docs/CONVENTIONS.md#19-registre-de-r%C3%A9daction)."""
+    for path in tracked_files():
+        if path.suffix.lower() != ".md" or path.name == "CHANGELOG.md":
+            continue
+        text = read(path)
+        if text is None:
+            continue
+        rel = path.relative_to(ROOT).as_posix()
+        titles, _, headers = scan_markdown(text)
+        for line, title, _ in titles:
+            if PROPOSITION_TITLE_RE.match(title):
+                errors.append(f"{rel}:{line} : titre en proposition '{title}' (groupe nominal attendu)")
+        for line, cell in headers:
+            if PROPOSITION_TITLE_RE.match(cell):
+                errors.append(f"{rel}:{line} : en-tete de colonne en proposition '{cell}' (groupe nominal attendu)")
 
 
 def check_relative_links(errors: list[str]) -> None:
@@ -593,8 +795,9 @@ def check_relative_links(errors: list[str]) -> None:
         for line, target in markdown_links_with_lines(text):
             if EXTERNAL_LINK_RE.match(target) and not target.startswith("#"):
                 continue
-            # Separer une ancre eventuelle : chemin.md#section
+            # Separer une ancre eventuelle : <chemin>.md#<section>
             link_path, _, anchor = target.partition("#")
+            anchor = unquote(anchor)
             if not link_path:
                 if anchor not in heading_anchors(text):
                     errors.append(f"{rel}:{line} : ancre interne introuvable '{target}'")
@@ -607,6 +810,127 @@ def check_relative_links(errors: list[str]) -> None:
                 target_text = read(resolved)
                 if target_text is not None and anchor not in heading_anchors(target_text):
                     errors.append(f"{rel}:{line} : ancre introuvable '{target}'")
+
+
+def prose_lines(text: str) -> list[tuple[int, str]]:
+    """Lignes de prose (numero, texte) : hors front-matter de tete et blocs de
+    code delimites, code entre accents graves retire."""
+    lines = text.splitlines()
+    start = 0
+    if lines and FRONT_MATTER_END_RE.match(lines[0]) and lines[0].startswith("-"):
+        start = next((j + 1 for j in range(1, len(lines)) if FRONT_MATTER_END_RE.match(lines[j])), 0)
+    out = []
+    fence = ""
+    for i in range(start, len(lines)):
+        m = FENCE_RE.match(lines[i])
+        if m:
+            mark = m.group(1)
+            if not fence:
+                fence = mark
+            elif mark[0] == fence[0] and len(mark) >= len(fence):
+                fence = ""
+            continue
+        if not fence:
+            out.append((i + 1, CODE_SPAN_RE.sub("", lines[i])))
+    return out
+
+
+def check_section_refs(errors: list[str]) -> None:
+    """Un renvoi a une section est un lien vers son ancre, que le hook
+    read-anchor sait lire : jamais un § nu, ni un § place apres un lien sans
+    ancre (docs/CONVENTIONS.md#110-renvois-%C3%A0-une-section)."""
+    for path in tracked_files():
+        if path.suffix.lower() != ".md" or path.name == "CHANGELOG.md":
+            continue
+        text = read(path)
+        if text is None:
+            continue
+        rel = path.relative_to(ROOT).as_posix()
+        for line, prose in prose_lines(text):
+            for m in SECTION_SIGN_RE.finditer(ANCHORED_LINK_RE.sub("", prose)):
+                errors.append(f"{rel}:{line} : renvoi a une section sans lien vers son ancre '{m.group(0)}'")
+
+
+def sommaire_section(text: str) -> tuple[int, set[str], list[tuple[int, str]]] | None:
+    """Ligne du titre "## Sommaire", ancres internes qu'il lie et sections de
+    niveau 2 (ligne, ancre) du document ; None sans sommaire."""
+    titles, _, _ = scan_markdown(text)
+    slugs = heading_slugs(titles)
+    start = next((ln for (ln, title, lvl) in titles if lvl == 2 and title.strip() == SOMMAIRE_TITLE), None)
+    if start is None:
+        return None
+    end = next((ln for ln, lvl, _ in slugs if ln > start and lvl <= 2), None)
+    body = "\n".join(text.splitlines()[start:(end - 1) if end else None])
+    linked = {unquote(t[1:]) for t in markdown_links(body) if t.startswith("#")}
+    sections = [(ln, slug) for ln, lvl, slug in slugs if lvl == 2 and ln != start]
+    return start, linked, sections
+
+
+def in_sommaire_scope(rel: str) -> bool:
+    """Fichier Markdown lu a la demande : ni point d'entree, ni document
+    charge en entier par l'agent hote (SKILL.md, fichier d'agent)."""
+    if rel in SOMMAIRE_EXEMPT or rel.startswith(".github/"):
+        return False
+    parts = rel.split("/")
+    if parts[-1] == "SKILL.md" or (parts[0] == "agents" and len(parts) == 2):
+        return False
+    return True
+
+
+def check_sommaire(errors: list[str]) -> None:
+    """Un fichier Markdown lu a la demande et plus long que SOMMAIRE_MIN_LINES
+    ouvre sur un sommaire qui renvoie a chacune de ses sections de niveau 2 :
+    l'agent lit le sommaire, puis la seule section utile."""
+    for path in tracked_files():
+        if path.suffix.lower() != ".md":
+            continue
+        rel = path.relative_to(ROOT).as_posix()
+        if not in_sommaire_scope(rel):
+            continue
+        text = read(path)
+        if text is None:
+            continue
+        found = sommaire_section(text)
+        if found is None:
+            n = len(text.splitlines())
+            # Une procedure a appliquer integralement, qui porte son propre
+            # suivi de progression, se lit d'un bloc : pas de sommaire.
+            procedure = any(PROCEDURE_TITLE_RE.match(h) for _, h, _ in scan_markdown(text)[0])
+            if n > SOMMAIRE_MIN_LINES and not procedure:
+                errors.append(f"{rel} : sommaire absent ({n} lignes, titre '## {SOMMAIRE_TITLE}' attendu)")
+            continue
+        _, linked, sections = found
+        for line, slug in sections:
+            if slug not in linked:
+                errors.append(f"{rel}:{line} : section '#{slug}' absente du sommaire")
+
+
+def check_script_refs(errors: list[str]) -> None:
+    """Dans un script ou un workflow, un renvoi a une section s'ecrit
+    <chemin>.md#<ancre>, lisible tel quel par l'agent ; l'ancre est encodee
+    (%C3%A9) dans un fichier en ASCII. Le chemin part du dossier du script,
+    a defaut de la racine du depot ; le fichier et l'ancre doivent exister."""
+    for path in tracked_files():
+        rel = path.relative_to(ROOT).as_posix()
+        if rel.startswith(SCRIPT_SCAN_EXCLUDE_DIRS):
+            continue
+        if path.suffix.lower() not in SCRIPT_SUFFIXES and not rel.startswith(".githooks/"):
+            continue
+        text = read(path)
+        if text is None:
+            continue
+        for i, line in enumerate(text.splitlines(), 1):
+            for m in SCRIPT_MD_SECTION_RE.finditer(line):
+                errors.append(f"{rel}:{i} : renvoi a une section de '{m.group(1)}' sans ancre ('<chemin>.md#<ancre>' attendu)")
+            for m in SCRIPT_MD_ANCHOR_RE.finditer(line):
+                md, anchor = m.group(1), unquote(m.group(2))
+                target = next((c for c in (path.parent / md, ROOT / md) if c.is_file()), None)
+                if target is None:
+                    errors.append(f"{rel}:{i} : fichier introuvable '{md}'")
+                    continue
+                target_text = read(target)
+                if target_text is not None and anchor not in heading_anchors(target_text):
+                    errors.append(f"{rel}:{i} : ancre introuvable '{m.group(0)}'")
 
 
 def tool_scope(rel: str, sources: list[str]) -> tuple[str, ...] | None:
@@ -630,7 +954,7 @@ def tool_scope(rel: str, sources: list[str]) -> tuple[str, ...] | None:
 
 
 def check_tool_links(errors: list[str]) -> None:
-    """Un outil s'installe isolement (CONVENTIONS.md 1.7) : un lien relatif qui
+    """Un outil s'installe isolement (docs/CONVENTIONS.md#17-auto-suffisance-des-outils) : un lien relatif qui
     sort de son dossier mene a un fichier existant dans le depot, mais absent une
     fois l'outil installe."""
     try:
@@ -648,7 +972,7 @@ def check_tool_links(errors: list[str]) -> None:
             continue
         rel = path.relative_to(ROOT).as_posix()
         allowed = tool_scope(rel, sources)
-        if allowed is None:
+        if allowed is None or install.is_local_source(rel):
             continue
         text = read(path)
         if text is None:
@@ -669,11 +993,11 @@ def check_tool_links(errors: list[str]) -> None:
             ):
                 errors.append(
                     f"{rel}:{line} : lien '{target}' hors du dossier de l'outil, "
-                    f"introuvable une fois installe (CONVENTIONS.md 1.7)"
+                    f"introuvable une fois installe (docs/CONVENTIONS.md#17-auto-suffisance-des-outils)"
                 )
 
 
-# References d'un outil a un autre outil du depot (CONVENTIONS.md 1.7).
+# References d'un outil a un autre outil du depot (docs/CONVENTIONS.md#17-auto-suffisance-des-outils).
 TOOL_REFERENCE_RES = (
     re.compile(r"\{AGENT_DIR\}/(?:skills|agents)/([a-z0-9][a-z0-9-]*)"),
     re.compile(r"\b(?:skill|agent)\s+`([a-z0-9][a-z0-9-]*)`"),
@@ -682,7 +1006,7 @@ TOOL_TEXT_SUFFIXES = {".md", ".py", ".ps1"}
 
 
 def check_tool_dependencies(errors: list[str]) -> None:
-    """CONVENTIONS.md 1.7 : un outil qui s'appuie sur un autre outil du depot le
+    """docs/CONVENTIONS.md#17-auto-suffisance-des-outils : un outil qui s'appuie sur un autre outil du depot le
     declare dans la carte de README.md ; la carte ne declare que des
     dependances reelles, entre outils existants."""
     try:
@@ -719,7 +1043,7 @@ def check_tool_dependencies(errors: list[str]) -> None:
         if name not in declared.get(owner, []):
             errors.append(
                 f"{where} : '{owner}' s'appuie sur '{name}' sans le declarer dans "
-                "README.md, section Dependances entre outils (CONVENTIONS.md 1.7)"
+                "README.md#d%C3%A9pendances-entre-outils (docs/CONVENTIONS.md#17-auto-suffisance-des-outils)"
             )
     for owner, needed in sorted(declared.items()):
         for name in [owner, *needed]:
@@ -866,6 +1190,10 @@ def main() -> int:
     check_body_size(errors)
     check_progress_tracking(errors)
     check_relative_links(errors)
+    check_section_refs(errors)
+    check_sommaire(errors)
+    check_script_refs(errors)
+    check_title_style(errors)
     check_tool_links(errors)
     check_doc_map(errors)
     check_orphan_docs(errors)
@@ -874,8 +1202,10 @@ def main() -> int:
     check_inventory(errors)
     check_tool_dependencies(errors)
     check_statuslines(errors)
+    check_hooks(errors)
     check_changelog(errors)
     check_placeholders(errors)
+    check_local_keys(errors)
     check_scripts_and_config(errors)
     check_ci_tests(errors)
 

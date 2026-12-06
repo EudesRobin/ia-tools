@@ -8,13 +8,16 @@ locaux et distants, et GitHub par gh, puis, selon le mode :
   --close X.Y.Z        clot la section non publiee sous la version X.Y.Z, ouvre
                        une section non publiee vide, met a jour les liens de
                        comparaison et verifie la section close ;
-  --notes X.Y.Z        affiche le corps de la section X.Y.Z, ou l'ecrit en
-                       UTF-8 dans le fichier --output ;
+  --notes X.Y.Z        affiche le corps de la section X.Y.Z avec ses lignes
+                       coupees recollees, ou l'ecrit en UTF-8 dans le fichier
+                       --output ;
   --check X.Y.Z        verifie, avant le tag, la branche de publication, la
                        presence de la version, l'absence du tag et
                        l'integration continue du commit ;
   --release TAG        releve le workflow de release du commit tague et la
-                       Release GitHub.
+                       Release GitHub ;
+  --cleanup            supprime du dossier git les fichiers de travail de la
+                       skill (WORK_FILES), et eux seuls, sans lire le journal.
 
 La branche de publication porte les tags. C'est la branche par defaut, sauf
 quand celle-ci n'est ni main ni master et que main (a defaut master) existe :
@@ -26,14 +29,14 @@ Sans aucun depot distant, la reference est la branche par defaut locale (main,
 a defaut master) et les tags locaux : --check ne compare pas HEAD a origin et
 ne lit pas l'integration continue, et --release verifie le tag local (annote,
 present sur la branche de publication, message egal aux notes de la version,
-precedees ou non du tag en titre). Des depots distants sans origin sont
-refuses (code 1). Dans les deux cas, --check bloque sur une modification non
+recollees ou non, precedees ou non du tag en titre). Des depots distants sans
+origin sont refuses (code 1). Dans les deux cas, --check bloque sur une modification non
 committee d'un fichier suivi : le journal lu doit etre celui de HEAD.
 
 Usage :
     python journal_version.py [--close X.Y.Z [--date AAAA-MM-JJ]
                               | --notes X.Y.Z [--title <titre>] [--output <fichier>]
-                              | --check X.Y.Z | --release TAG]
+                              | --check X.Y.Z | --release TAG | --cleanup]
                               [--file <journal>] [--base <branche>]
                               [--publication <branche>] [--tag-prefix v|none]
 
@@ -65,6 +68,10 @@ from pathlib import Path
 CMD_TIMEOUT_S = 60
 FAKE_ENV = {"git": "JOURNAL_VERSION_FAKE_GIT", "gh": "JOURNAL_VERSION_FAKE_GH"}
 
+# Fichiers de travail que la skill ecrit dans le dossier git (PR de
+# publication, merge local, notes de version), supprimes par --cleanup.
+WORK_FILES = ("MERGE_COMMIT_MSG.txt", "PR_BODY.md", "PR_TITLE.txt", "RELEASE_NOTES.md")
+
 # Emplacements du journal, dans l'ordre de recherche.
 CHANGELOG_FILES = ("CHANGELOG.md", "docs/CHANGELOG.md", "CHANGES.md", "HISTORY.md")
 
@@ -89,6 +96,10 @@ TAG_RE = re.compile(r"^(?P<prefix>v?)(?P<num>\d+\.\d+\.\d+)$")
 LINK_RE = re.compile(r"^\[(?P<name>[^\]]+)\]:\s*(?P<url>\S+)\s*$")
 COMPARE_RE = re.compile(r"^(?P<head>\S+/compare/)(?P<prev>\S+?)\.\.\.HEAD$")
 ENTRY_RE = re.compile(r"^[-*] +\S")
+# Notes publiees : debut de bloc Markdown, jamais recolle a la ligne
+# precedente, et delimiteur de bloc de code.
+BLOCK_START_RE = re.compile(r"^(?:[-*+] |\d+[.)] |#|>|\||```|~~~)")
+FENCE_RE = re.compile(r"^\s*(?:```|~~~)")
 
 # Workflow de release : declencheur on.push.tags, et creation de la Release.
 ON_KEY_RE = re.compile(r"""^["']?on["']?\s*:""")
@@ -164,6 +175,28 @@ def heading_level(title: str) -> str | None:
     return next((lvl for lvl, names in HEADING_LEVELS.items() if key in names), None)
 
 
+def unwrap(text: str) -> str:
+    """Recolle chaque ligne coupee d'un texte Markdown a la precedente : GitHub
+    affiche chaque retour a la ligne d'une Release ou d'une description de PR.
+    Une ligne vide, un debut de bloc (entree de liste, titre, citation, ligne
+    de tableau, bloc de code), le contenu d'un bloc de code et la ligne qui
+    suit un retour a la ligne force restent a leur place."""
+    out: list[str] = []
+    fence = False
+    for line in text.split("\n"):
+        stripped = line.strip()
+        if FENCE_RE.match(line):
+            fence = not fence
+        elif not fence and stripped and out:
+            prev = out[-1]
+            if (prev.strip() and not prev.lstrip().startswith(("#", "|")) and not FENCE_RE.match(prev)
+                    and not prev.endswith(("  ", "\\")) and not BLOCK_START_RE.match(stripped)):
+                out[-1] = f"{prev.rstrip()} {stripped}"
+                continue
+        out.append(line)
+    return "\n".join(out)
+
+
 def version_key(num: str) -> tuple[int, int, int]:
     return tuple(int(x) for x in num.split("."))
 
@@ -234,12 +267,14 @@ class Journal:
         """Definition de lien d'un libelle ; la casse ne compte pas."""
         return next((l for l in self.links if l[1].casefold() == name.casefold()), None)
 
-    def notes(self, num: str) -> str:
+    def notes(self, num: str, joined: bool = True) -> str:
+        """Corps de la section d'une version, lignes coupees recollees sauf
+        demande contraire."""
         s = self.find(num)
         body = "\n".join(s["body"]).strip() if s else ""
         if not body:
             raise Refused(f"section '{num}' absente ou vide")
-        return body
+        return unwrap(body) if joined else body
 
 
 class Repo:
@@ -668,13 +703,14 @@ def local_tag(repo: Repo, tag: str, sha: str) -> tuple[list[tuple[str, str]], bo
     lines.append(("sur_base", "oui" if on_base else f"non (absent de {target or 'base indeterminee'})"))
     m = TAG_RE.match(tag)
     try:
-        notes = repo.journal.notes(m["num"]) if m else ""
+        # Un tag pose avant que les lignes coupees soient recollees contient des notes non recollees.
+        variants = {repo.journal.notes(m["num"], joined) for joined in (True, False)} if m else set()
     except Refused:
-        notes = ""
+        variants = set()
     message = (repo.git.value("tag", "-l", "--format=%(contents)", tag) or "").strip()
-    conform = bool(notes) and message in (notes, f"{tag}\n\n{notes}")
+    conform = any(message in (v, f"{tag}\n\n{v}") for v in variants)
     lines.append(("notes", "conformes" if conform else
-                  "differentes du journal" if notes else f"version {tag} absente du journal"))
+                  "differentes du journal" if variants else f"version {tag} absente du journal"))
     ok = annotated and on_base and conform
     lines.append(("verdict", "conforme" if ok else "ecart"))
     return lines, ok
@@ -712,6 +748,31 @@ class Parser(argparse.ArgumentParser):
         sys.exit(EXIT_FAIL)
 
 
+def cleanup(git: Runner) -> list[tuple[str, str]]:
+    """Supprime les fichiers de travail de la skill, et eux seuls."""
+    git_dir_raw = git.value("rev-parse", "--absolute-git-dir")
+    if not git_dir_raw:
+        raise EnvError("le dossier courant n'est pas dans un depot git")
+    git_dir = Path(git_dir_raw)
+    removed: list[str] = []
+    for name in WORK_FILES:
+        path = git_dir / name
+        if not path.is_file():
+            continue
+        try:
+            path.unlink()
+        except OSError as exc:
+            raise EnvError(f"{path.as_posix()} : suppression impossible ({exc.strerror})")
+        removed.append(name)
+    return [("git_dir", git_dir.as_posix()), ("supprimes", ", ".join(removed) or "aucun")]
+
+
+def emit(lines: list[tuple[str, str]]) -> None:
+    width = max(len(key) for key, _ in lines)
+    for key, value in lines:
+        print(f"{key.ljust(width)} : {value}")
+
+
 def main(argv: list[str] | None = None) -> int:
     p = Parser(description="Journal des modifications et version a publier (release)")
     mode = p.add_mutually_exclusive_group()
@@ -719,6 +780,8 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--notes", metavar="X.Y.Z", help="notes d'une version")
     mode.add_argument("--check", metavar="X.Y.Z", help="verifier la branche de publication avant le tag")
     mode.add_argument("--release", metavar="TAG", help="workflow de release et Release d'un tag")
+    mode.add_argument("--cleanup", action="store_true",
+                      help="supprimer du dossier git les fichiers de travail de la skill")
     p.add_argument("--date", default=datetime.date.today().isoformat(),
                    help="date de la version close (defaut : aujourd'hui)")
     p.add_argument("--output", help="avec --notes : fichier ecrit en UTF-8")
@@ -738,6 +801,10 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     code = EXIT_OK
     try:
+        if args.cleanup:
+            # Avant Repo : un journal absent ne bloque pas le nettoyage.
+            emit(cleanup(Runner("git")))
+            return EXIT_OK
         prefix = {"v": "v", "none": ""}.get(args.tag_prefix)
         repo = Repo(Runner("git"), Runner("gh", required=False), args.file, args.base, prefix,
                     args.publication)
@@ -770,9 +837,7 @@ def main(argv: list[str] | None = None) -> int:
     except Refused as exc:
         print(f"refus : {exc}", file=sys.stderr)
         return EXIT_FAIL
-    width = max(len(key) for key, _ in lines)
-    for key, value in lines:
-        print(f"{key.ljust(width)} : {value}")
+    emit(lines)
     return code
 
 

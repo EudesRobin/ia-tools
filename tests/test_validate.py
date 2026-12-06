@@ -2,18 +2,20 @@
 """Tests de scripts/validate.py : chaque controle est observe en echec sur un
 cas construit pour echouer, et le depot reel passe le validateur (AGENTS.md,
 DoD des scripts). Chaque cas opere sur une copie du depot dans un dossier
-temporaire.
+temporaire ; les cas construits pour echouer s'executent en parallele.
 
 Usage : python tests/test_validate.py
 Code de sortie : 0 si tout passe, 1 sinon.
 """
 
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -45,23 +47,49 @@ def replace_once(rel: str, before: str, after: str):
     return f
 
 
+# En-tete et separateur du tableau de la carte des dependances dans README.md,
+# cellules alignees ou non.
+DEPS_HEADER_RE = re.compile(r"^\|\s*Outil\s*\|\s*Dépend de\s*\|\s*Usage\s*\|\n\|[-:| ]+\|\n", re.M)
+
+
+def add_dependency_row(row: str):
+    """Ajoute une ligne en tete de la carte des dependances de README.md."""
+    def f(d: Path) -> None:
+        p = d / "README.md"
+        t = p.read_text(encoding="utf-8")
+        m = DEPS_HEADER_RE.search(t)
+        assert m, "en-tete de la carte des dependances absent de README.md"
+        p.write_text(t[:m.end()] + row + t[m.end():], encoding="utf-8")
+    return f
+
+
 # (nom, alteration, fragment attendu dans la sortie)
-# En-tete du tableau de la carte des dependances dans README.md.
-DEPS_HEADER = "| Outil | Dépend de | Pour |\n|---|---|---|\n"
 
 CASES = [
     ("ancre interne morte", append_to("docs/SETUP.md", "\n[x](#nulle-part)\n"), "ancre interne introuvable"),
     ("ancre externe morte", append_to("README.md", "\n[x](docs/SETUP.md#nulle-part)\n"), "ancre introuvable"),
+    ("ancre d'un titre en bloc de code",
+     append_to("docs/SETUP.md", "\n```\n## Dans un bloc\n```\n\n[x](#dans-un-bloc)\n"), "ancre interne introuvable"),
+    ("ancre d'un separateur pris pour un titre",
+     append_to("docs/SETUP.md", "\nPas un titre\n\n---\n\n[x](#pas-un-titre)\n"), "ancre interne introuvable"),
+    ("ancre d'un element de liste pris pour un titre",
+     append_to("docs/SETUP.md", "\n- Pas un titre\n---\n\n[x](#--pas-un-titre)\n"), "ancre interne introuvable"),
     ("lien relatif mort", append_to("README.md", "\n[x](./absent.md)\n"), "lien relatif mort"),
     ("lien de reference mort", append_to("README.md", "\n[r]: ./absent.md\n"), "lien relatif mort"),
     ("lien de skill hors de son dossier", append_to("skills/setup-harness/SKILL.md", "\n[x](../../docs/SETUP.md)\n"), "hors du dossier de l'outil"),
     ("lien d'agent hors de son perimetre", append_to("agents/audit-docs.md", "\n[x](../docs/SETUP.md)\n"), "hors du dossier de l'outil"),
     ("chemin Windows", append_to("README.md", "\nC:\\Users\\quelquun\\x\n"), "chemin local en dur"),
-    ("chemin a barres obliques", append_to("README.md", "\nC:/Users/quelquun/x\n"), "chemin local en dur"),
+    ("chemin avec des slashs", append_to("README.md", "\nC:/Users/quelquun/x\n"), "chemin local en dur"),
     ("chemin macOS", append_to("README.md", "\n/Users/quelquun/x\n"), "chemin local en dur"),
     ("placeholder non declare", append_to("skills/setup-harness/SKILL.md", "\n{INCONNU}\n"), "placeholder non declare"),
     ("name different du dossier", replace_once("skills/setup-harness/SKILL.md", "name: setup-harness", "name: autre"), "name='autre'"),
     ("cle de front-matter inconnue", replace_once("agents/audit-docs.md", "tools:", "modele: x\ntools:"), "cle de front-matter non prevue"),
+    ("cle de front-matter inconnue dans une skill",
+     replace_once("skills/setup-harness/SKILL.md", "description: >-", "modele: x\ndescription: >-"),
+     "cle de front-matter non prevue 'modele'"),
+    ("cle de parametre utilisateur sans le prefixe de l'outil",
+     replace_once("skills/rapport-conso/SKILL.md", "| `rapport-conso.jour_reset`  |", "| `autre.jour_reset`  |"),
+     "skills/rapport-conso/SKILL.md : cle de parametre utilisateur sans le prefixe 'rapport-conso.' : autre.jour_reset"),
     ("tools d'agent absent", replace_once("agents/audit-docs.md", "tools: Read, Grep, Glob, TodoWrite\n", ""), "champ 'tools'"),
     ("outil hors inventaire", append_to("skills/neuve/SKILL.md", "---\nname: neuve\ndescription: Test.\n---\n"), "absent de l'inventaire"),
     ("syntaxe Python", append_to("scripts/install.py", "\ndef (:\n"), "erreur de syntaxe"),
@@ -79,15 +107,46 @@ CASES = [
     ("status line hors inventaire", append_to("statuslines/claude/neuve/STATUSLINE.md", "# Status line\n"), "statuslines/claude/neuve : absent de l'inventaire"),
     ("script de status line manquant", lambda d: (d / "statuslines/claude/usage-session/statusline.ps1").unlink(), "statusline.ps1 manquant"),
     ("status line hors dossier d'agent hote", append_to("statuslines/neuve/STATUSLINE.md", "# Status line\n"), "statuslines/neuve : pas un dossier d'agent hote"),
+    ("hook ni distribue ni local", append_to("hooks/neuf/HOOK.md", "# Hook — neuf\n"),
+     "hooks/neuf : hook ni declare dans DISTRIBUTED_HOOKS ni local"),
+    ("HOOK.md manquant", lambda d: (d / "hooks/read-anchor/HOOK.md").unlink(), "hooks/read-anchor/HOOK.md manquant"),
+    ("script de hook distribue manquant", lambda d: (d / "hooks/read-anchor/read-anchor.ps1").unlink(),
+     "hooks/read-anchor/read-anchor.ps1 manquant (DISTRIBUTED_HOOKS)"),
+    ("hook declare sans dossier",
+     replace_once("scripts/install.py", 'DISTRIBUTED_HOOKS = {\n', 'DISTRIBUTED_HOOKS = {\n    "absent": {"script": "x.ps1"},\n'),
+     "hook declare sans dossier hooks/absent/"),
+    ("cle optional non booleenne", replace_once("scripts/install.py", '"optional": True', '"optional": "oui"'),
+     "['optional'] doit etre un booleen"),
+    ("lien de hook distribue hors de son dossier", append_to("hooks/read-anchor/HOOK.md", "\n[x](../../docs/SETUP.md)\n"),
+     "hors du dossier de l'outil"),
+    ("titre en proposition", append_to("docs/SETUP.md", "\n## Ce qu'il fait\n"), "titre en proposition"),
+    ("titre numerote en proposition", append_to("docs/SETUP.md", "\n## 9. Quand y recourir\n"), "titre en proposition"),
+    ("en-tete de colonne en proposition", append_to("docs/SETUP.md", "\n| Outil | Ce qu'il fait |\n|---|---|\n| a | b |\n"),
+     "en-tete de colonne en proposition"),
     ("document hors table", append_to("docs/NOUVEAU.md", "# Nouveau\n"), "non enregistre"),
     ("journal mal forme", replace_once("CHANGELOG.md", "### 🚀 Nouveautés", "### Divers"), "rubrique non prevue 'Divers'"),
     ("journal manquant", lambda d: (d / "CHANGELOG.md").unlink(), "CHANGELOG.md manquant"),
     ("fichier non UTF-8", lambda d: (d / "README.md").write_text("# Titre\n", encoding="utf-16"), "illisible en UTF-8"),
     ("dependance non declaree", append_to("skills/setup-harness/SKILL.md", "\nVoir la skill `pull-request`.\n"),
      "'setup-harness' s'appuie sur 'pull-request' sans le declarer"),
-    ("dependance perimee", replace_once("README.md", DEPS_HEADER, DEPS_HEADER + "| [`setup-harness`](./skills/setup-harness/SKILL.md) | `pull-request` | x |\n"),
+    ("dependance perimee", add_dependency_row("| [`setup-harness`](./skills/setup-harness/SKILL.md) | `pull-request` | x |\n"),
      "'setup-harness' -> 'pull-request' declare mais aucune reference"),
-    ("dependance vers un outil inconnu", replace_once("README.md", DEPS_HEADER, DEPS_HEADER + "| [`setup-harness`](./skills/setup-harness/SKILL.md) | `inexistant` | x |\n"),
+    ("renvoi a une section sans lien", append_to("docs/SETUP.md", "\nVoir le §2.\n"),
+     "renvoi a une section sans lien vers son ancre"),
+    ("renvoi a une section apres un lien sans ancre",
+     append_to("docs/SETUP.md", "\nVoir [CONVENTIONS.md](CONVENTIONS.md) §1.9.\n"),
+     "renvoi a une section sans lien vers son ancre"),
+    ("fichier long sans sommaire", append_to("hooks/validate-tool/HOOK.md", "\nLigne.\n" * 20), "sommaire absent"),
+    ("fichier embarque long sans sommaire",
+     append_to("skills/pull-request/conventions-defaut.md", "\nLigne.\n" * 100), "sommaire absent"),
+    ("section absente du sommaire", append_to("docs/SETUP.md", "\n## Section neuve\n"),
+     "section '#section-neuve' absente du sommaire"),
+    ("renvoi de script sans ancre", append_to("scripts/install.py", "\n# Voir docs/SETUP.md section 5.\n"),
+     "scripts/install.py:"),
+    ("renvoi de script vers une ancre introuvable",
+     append_to("hooks/read-anchor/read-anchor.ps1", "\n# docs/SETUP.md#nulle-part\n"),
+     "ancre introuvable 'docs/SETUP.md#nulle-part'"),
+    ("dependance vers un outil inconnu", add_dependency_row("| [`setup-harness`](./skills/setup-harness/SKILL.md) | `inexistant` | x |\n"),
      "outil inconnu 'inexistant'"),
 ]
 
@@ -126,9 +185,13 @@ class TestValidate(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_broken_cases_fail(self):
-        for name, alteration, expected in CASES:
+        # Cas independants (une copie du depot chacun) : executes en parallele,
+        # verifies dans l'ordre de CASES.
+        with ThreadPoolExecutor(max_workers=os.cpu_count()) as pool:
+            futures = [pool.submit(self.run_validate, alteration) for _, alteration, _ in CASES]
+        for (name, _, expected), future in zip(CASES, futures):
             with self.subTest(name):
-                r = self.run_validate(alteration)
+                r = future.result()  # une alteration en echec est rapportee dans son cas
                 self.assertEqual(r.returncode, 1, f"{name} : passe encore")
                 self.assertIn(expected, r.stdout, f"{name} : message attendu absent")
 
@@ -136,9 +199,51 @@ class TestValidate(unittest.TestCase):
         """Une reference a un autre outil, declaree dans la carte, est admise."""
         def declared(d: Path) -> None:
             append_to("skills/setup-harness/SKILL.md", "\nVoir la skill `pull-request`.\n")(d)
-            replace_once("README.md", DEPS_HEADER,
-                         DEPS_HEADER + "| [`setup-harness`](./skills/setup-harness/SKILL.md) | `pull-request` | x |\n")(d)
+            add_dependency_row("| [`setup-harness`](./skills/setup-harness/SKILL.md) | `pull-request` | x |\n")(d)
         r = self.run_validate(declared)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_skill_model_passes(self):
+        """Le champ model est admis dans le front-matter d'une skill."""
+        r = self.run_validate(replace_once("skills/setup-harness/SKILL.md",
+                                           "description: >-", "model: haiku\ndescription: >-"))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_anchor_targets_pass(self):
+        """Titre setext, ancre explicite, titre avec code et lien, ancre
+        encodee dans l'URL : cibles admises, comme par le hook read-anchor."""
+        def targets(d: Path) -> None:
+            append_to("docs/SETUP.md",
+                      "\nTitre souligné de test\n======================\n\n"
+                      "<a id=\"ancre-de-test\"></a>\n\n"
+                      "### Titre `a/<nom>/` [lien](../README.md)\n\n"
+                      "[a](#titre-souligné-de-test) [b](#ancre-de-test) [c](#titre-anom-lien)\n")(d)
+            append_to("README.md", "\n[d](docs/SETUP.md#titre-soulign%C3%A9-de-test)\n")(d)
+        r = self.run_validate(targets)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_section_refs_pass(self):
+        """Renvois admis : lien vers une ancre, § dans du code, plage dont
+        chaque borne est un lien, renvoi de script vers une ancre existante,
+        encodee ou non."""
+        def refs(d: Path) -> None:
+            append_to("docs/SETUP.md",
+                      "\n[§2](#2-procédure-dinstallation) et "
+                      "[CONVENTIONS.md §1.9](CONVENTIONS.md#19-registre-de-rédaction), "
+                      "`§3` ; [§1](#1-agents-hôtes-cibles-et-placeholders) à [§2](#2-procédure-dinstallation).\n\n"
+                      "```\nvoir §4\n```\n")(d)
+            append_to("scripts/install.py", "\n# docs/SETUP.md#5-hooks, docs/SETUP.md#2-proc%C3%A9dure-dinstallation\n")(d)
+        r = self.run_validate(refs)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_unanchored_link_and_procedure_pass(self):
+        """Un lien sans ancre vise le fichier entier ; une procedure qui porte
+        son suivi de progression se lit d'un bloc et se passe de sommaire."""
+        def plain(d: Path) -> None:
+            append_to("README.md", "\n[x](docs/SETUP.md)\n")(d)
+            append_to("skills/pull-request/conventions-defaut.md",
+                      "\n## Suivi de progression — impératif\n\n**Tâches**\n- [ ] Phase 1\n" + "\nLigne.\n" * 100)(d)
+        r = self.run_validate(plain)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_annotations(self):
