@@ -6,11 +6,11 @@ description: >-
   non publiée du journal des modifications, la livrer par une pull request ou
   par un merge local, ouvrir la PR de publication de la branche d'intégration
   vers la branche de publication quand le projet les distingue, puis poser le
-  tag annoté après le merge et vérifier la Release, ou le tag sans dépôt
-  distant. À utiliser quand l'utilisateur demande de publier une version, de
-  faire ou de préparer une nouvelle release, de poser un tag de version, de
-  mettre à jour le changelog pour une version, ou de reprendre une publication
-  après le merge de sa PR.
+  tag annoté après le merge et vérifier la Release ou, dans un dépôt sans
+  dépôt distant, le tag. À utiliser quand l'utilisateur demande de publier une
+  version, de faire ou de préparer une nouvelle release, de poser un tag de
+  version, de mettre à jour le changelog pour une version, ou de reprendre une
+  publication après le merge de sa PR.
 allowed-tools:
   - Read
   - Grep
@@ -60,12 +60,12 @@ outil l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se v
 - [ ] Phase 4 : ouvrir la PR de publication, après le merge
 - [ ] Phase 5 : vérifier la branche de publication après le merge
 - [ ] Phase 6 : poser le tag après accord, et le pousser s'il existe un dépôt distant
-- [ ] Phase 7 : vérifier la Release, ou le tag sans dépôt distant
+- [ ] Phase 7 : vérifier la Release ou, dans un dépôt sans dépôt distant, le tag
 
 Les phases 5 et 7 sont des vérifications : chacune n'est marquée `[x]` qu'avec sa preuve nommée :
 `[x] Phase 5 : vérifier la branche de publication après le merge — la CI passe, <sha>` d'après `--check`,
-`[x] Phase 7 : vérifier la Release, ou le tag sans dépôt distant — Release publiée, <URL>` d'après `--release`. Sans
-dépôt distant, ces preuves deviennent `— sans CI (aucun dépôt distant), <sha>` et
+`[x] Phase 7 : vérifier la Release ou, dans un dépôt sans dépôt distant, le tag — Release publiée, <URL>` d'après
+`--release`. Sans dépôt distant, ces preuves deviennent `— sans CI (aucun dépôt distant), <sha>` et
 `— tag annoté, notes conformes, <sha>`, et la publication n'est pas interrompue : la phase 3 s'achève par le merge
 local. Quand la branche de publication est la branche par défaut, la phase 4 passe à `[-] sans objet (branche unique)`.
 
