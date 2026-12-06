@@ -186,7 +186,7 @@ Sur une branche de travail existante, poursuivre sur celle-ci.
 2. Indexer les fichiers **nommément** : `git add <fichier>…`. Ne pas employer `git add -A` ni `git add .` sans avoir
    passé en revue chaque fichier. Ne jamais indexer un fichier cité par `sensibles` ni un fichier sans rapport avec la
    demande.
-3. Un commit par changement cohérent. Plusieurs changements indépendants dans l'arbre de travail → proposer à
+3. Un commit par changement cohérent. Plusieurs changements indépendants dans le worktree → proposer à
    l'utilisateur leur répartition en commits.
 4. Rédiger le message selon la convention déterminée, l'écrire dans `<git_dir>/COMMIT_MSG.txt`, puis committer depuis ce
    fichier. Un message passé en argument entre guillemets doubles serait altéré par le shell : une apostrophe inversée

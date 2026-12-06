@@ -262,7 +262,7 @@ def protected_branches(gh: Runner, name: str) -> list[str]:
 def parse_worktrees(text: str) -> list[dict]:
     """Worktrees de git worktree list --porcelain, le principal en premier :
     chemin, branche (None si HEAD detachee), verrouille, prunable. Le bloc
-    d'un depot nu, sans arbre de travail, est ignore."""
+    d'un depot nu, sans worktree, est ignore."""
     found: list[dict] = []
     for block in text.strip().split("\n\n"):
         tree = {"path": None, "branch": None, "locked": False, "prunable": False, "bare": False}
@@ -293,7 +293,7 @@ def merged_prs(gh: Runner) -> dict[str, list[tuple[int, str]]]:
 
 
 def status_counts(git: Runner, path: Path, ignored: bool = False) -> tuple[int, int, int, int]:
-    """Indexes, non indexes, non suivis et ignores d'un arbre de travail."""
+    """Indexes, non indexes, non suivis et ignores d'un worktree."""
     args = ["-C", path.as_posix(), "status", "--porcelain=v1", "--untracked-files=all"]
     if ignored:
         args.append("--ignored")
