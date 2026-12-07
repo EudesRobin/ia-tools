@@ -7,6 +7,8 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 
 ## [Non publié]
 
+## [2.5.0] - 2026-12-07
+
 ### 🚀 Nouveautés
 
 - Agent `relecture-fr` : quand l'appelant désigne les passages modifiés, les écarts relevés ailleurs dans le document
@@ -493,7 +495,8 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 - `scripts/validate.py`, ses tests, l'intégration continue et les hooks git `pre-commit` et `commit-msg`, pour
   contribuer au dépôt.
 
-[Non publié]: https://github.com/EudesRobin/ia-tools/compare/2.4.0...HEAD
+[Non publié]: https://github.com/EudesRobin/ia-tools/compare/2.5.0...HEAD
+[2.5.0]: https://github.com/EudesRobin/ia-tools/compare/2.4.0...2.5.0
 [2.4.0]: https://github.com/EudesRobin/ia-tools/compare/2.3.0...2.4.0
 [2.3.0]: https://github.com/EudesRobin/ia-tools/compare/2.2.0...2.3.0
 [2.2.0]: https://github.com/EudesRobin/ia-tools/compare/2.1.0...2.2.0
