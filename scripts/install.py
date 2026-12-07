@@ -6,12 +6,12 @@ Agents hotes pris en charge, dont la racine est notee {AGENT_DIR} :
   claude    ~/.claude     agent installe sous <nom>.md
   copilot   ~/.copilot    agent installe sous <nom>.agent.md
 
-Pour chaque agent hote, classe chaque fichier distribue par ce depot face a sa
-cible locale, puis ecrit ce que l'utilisateur a confirme :
+Pour chaque agent hote, classe chaque fichier distribue par ce depot face au
+fichier installe, puis ecrit ce que l'utilisateur a confirme :
 
-  absent      cible inexistante                        -> ecrire le rendu
-  identique   rendu == cible                           -> rien
-  obsolete    cible == rendu d'une revision anterieure,
+  absent      fichier installe inexistant              -> ecrire le rendu
+  identique   rendu == fichier installe                -> rien
+  obsolete    fichier installe == rendu d'une revision anterieure,
               ou source brute non substituee           -> ecrire le rendu
   conflit     ni l'un ni l'autre : edition locale       -> sauvegarder, ecrire le rendu
   local-seul  present seulement en local, dans le dossier
@@ -29,7 +29,7 @@ ceux-la. Le depot l'emporte : un outil n'admet aucune personnalisation hors des
 placeholders, et la version locale d'un conflit est sauvegardee sous
 {AGENT_DIR}/.ia-tools-backup/<horodatage>/ puis remplacee par le rendu. Un
 outil homonyme cree par l'utilisateur est remplace de meme. L'identifiant
-derive de l'etat examine : il change des que la cible change, et 'apply'
+derive de l'etat examine : il change des que le fichier installe change, et 'apply'
 refuse tout identifiant perime, sans qu'aucun etat soit stocke. 'apply' refait
 l'audit avant et apres ses ecritures. Aucune sortie ne cite le contenu d'un
 fichier.
@@ -268,7 +268,7 @@ HISTORY_MAX_REVS = 60
 def variables(agent: str, target_root: Path, target_given: bool) -> dict[str, str]:
     """Variables substituees a l'installation (docs/SETUP.md#1-agents-h%C3%B4tes-cibles-et-placeholders).
 
-    Seule difference legitime entre un fichier du depot et sa cible. Une
+    Seule difference legitime entre un fichier du depot et le fichier installe. Une
     variable ajoutee se declare ici, avec une valeur derivee de l'environnement
     et jamais un chemin local en dur (docs/CONVENTIONS.md#12-aucun-chemin-local-en-dur).
     """
@@ -289,7 +289,7 @@ def dest_rel(agent: str, src_rel: str, rel: Path) -> Path:
 
 
 def source_rel(agent: str, src_rel: str, rel: Path) -> Path | None:
-    """Correspondance inverse de dest_rel. None si la cible ne peut pas venir
+    """Correspondance inverse de dest_rel. None si le fichier installe ne peut pas venir
     d'une source (un <nom>.md local pour Copilot CLI, par exemple)."""
     if src_rel == "agents" and len(rel.parts) == 1:
         suffix = AGENTS[agent]["agent_suffix"]
@@ -625,11 +625,11 @@ def local_only(agent: str, scopes: list[str], target_root: Path) -> list[str]:
 
 def retired_tools(agent: str, scopes: list[str], target_root: Path,
                   subs: dict[str, str]) -> tuple[list[str], list[str]]:
-    """(fichiers locaux des outils retires restes intacts, noms des outils
+    """(fichiers installes des outils retires restes intacts, noms des outils
     retires modifies localement).
 
     Un outil retire a eu des fichiers dans l'historique du depot et n'en a plus
-    aucun. Il n'est intact que si chacun de ses fichiers locaux egale le rendu
+    aucun. Il n'est intact que si chacun de ses fichiers installes egale le rendu
     d'une revision d'un fichier supprime du depot. Sans git, aucun outil n'est
     reconnu comme retire.
     """
@@ -674,7 +674,7 @@ def retired_tools(agent: str, scopes: list[str], target_root: Path,
 
 
 def classify(source: str, src: Path, dst: Path, subs: dict[str, str]) -> tuple[str, bytes, bytes | None]:
-    """(classe, rendu, contenu local) d'un fichier source face a sa cible."""
+    """(classe, rendu, contenu local) d'un fichier source face au fichier installe."""
     raw = read_bytes(src)
     if raw is None:
         return "illisible", b"", read_bytes(dst)
@@ -691,7 +691,7 @@ def classify(source: str, src: Path, dst: Path, subs: dict[str, str]) -> tuple[s
 
 
 def write_checked(dst: Path, rendered: bytes) -> bool:
-    """Ecrit le rendu puis le relit : vrai seulement si la cible lui est identique."""
+    """Ecrit le rendu puis le relit : vrai seulement si le fichier installe lui est identique."""
     try:
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_bytes(rendered)
@@ -702,7 +702,7 @@ def write_checked(dst: Path, rendered: bytes) -> bool:
 
 
 def remove_checked(dst: Path) -> bool:
-    """Supprime la cible : vrai seulement si elle n'existe plus."""
+    """Supprime le fichier installe : vrai seulement s'il n'existe plus."""
     try:
         dst.unlink()
     except OSError:
@@ -727,7 +727,7 @@ def prune_empty(target_root: Path, removed: list[Path]) -> None:
 
 def backup(target_root: Path, stamp: str, dst: Path, local: bytes) -> Path | None:
     """Copie la version locale sous {AGENT_DIR}/.ia-tools-backup/<horodatage>/ ;
-    None si la copie est impossible, auquel cas la cible n'est pas ecrite."""
+    None si la copie est impossible, auquel cas le fichier installe n'est pas ecrit."""
     copy = target_root / BACKUP_DIR / stamp / dst.relative_to(target_root)
     try:
         copy.parent.mkdir(parents=True, exist_ok=True)
@@ -1089,8 +1089,8 @@ def build_actions(reports: dict[str, dict]) -> list[dict]:
     l'enregistrement est absent ou perime et, quand la cle statusLine est
     absente ou designe un autre script, une par status line a enregistrer.
     Chacune comporte
-    un identifiant court tire de l'etat examine : il change des que la cible
-    change, si bien qu'un identifiant perime est refuse sans qu'aucun etat soit
+    un identifiant court tire de l'etat examine : il change des que le fichier
+    installe change, si bien qu'un identifiant perime est refuse sans qu'aucun etat soit
     stocke."""
     actions = []
     for agent, r in reports.items():
@@ -1224,7 +1224,8 @@ def apply_agent(agent: str, r: dict, actions: list[dict], chosen: set[str],
     """Ecrit, chez un agent hote, les outils confirmes, et supprime leurs
     fichiers en local seul et les fichiers des outils retires. La version
     locale d'un conflit ou d'un fichier supprime est d'abord sauvegardee ; une
-    sauvegarde impossible laisse la cible intacte et compte comme un echec.
+    sauvegarde impossible laisse le fichier installe intact et compte comme un
+    echec.
     Un hook dont l'enregistrement est confirme, ou inclus par --all, et une
     status line dont la cle est confirmee sont installes, puis enregistres.
     Un outil optionnel absent n'est inclus par --all que s'il est nomme par
