@@ -2,8 +2,8 @@
 
 L'autorité de routage de ce dépôt : chaque tâche est rattachée à la section qui la régit, et cette table indique la
 conduite à tenir quand aucune ligne ne couvre la tâche. [AGENTS.md](../AGENTS.md), atteint par chaque agent hôte —
-directement ou par un fichier de renvoi —, en impose la lecture : cette table fait partie de la chaîne d'instructions ;
-ce n'est pas du contexte facultatif.
+directement ou par un fichier de renvoi —, impose la lecture de cette table : elle fait partie de la chaîne
+d'instructions ; ce n'est pas du contexte facultatif.
 
 Certaines lignes pointent vers une **règle impérative**, à suivre obligatoirement ; les autres pointent vers des
 sections de contexte, à consulter au besoin — explication des règles, prérequis, état des contrôles. La documentation
@@ -55,7 +55,7 @@ fait pas partie de la chaîne d'instructions.
 
 ## Tâche non couverte
 
-Si une tâche n'est couverte ni par une ligne ci-dessus, ni par une règle de [AGENTS.md](../AGENTS.md), ne pas deviner en
+Si une tâche n'est couverte ni par une ligne ci-dessus, ni par une règle d'[AGENTS.md](../AGENTS.md), ne pas deviner en
 silence. Signaler le manque à l'utilisateur et proposer où définir la règle absente — une nouvelle ligne dans cette
 table, une nouvelle règle dans `AGENTS.md`, ou un nouveau document normatif selon
 [CONVENTIONS.md §6](CONVENTIONS.md#6-checklist--ajouter-un-document-normatif) — avant de poursuivre.

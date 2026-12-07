@@ -11,7 +11,8 @@ nécessaires à l'installation par `scripts/install.py` ; les autres prérequis 
 ou la contribution au dépôt. Ne rien installer sans accord : d'abord **vérifier** ce qui manque, en dresser la liste,
 puis demander l'accord de l'utilisateur.
 
-Commandes ci-dessous pour **Windows** (`winget`, PowerShell). Adapter le gestionnaire de paquets sur un autre système.
+Commandes ci-dessous pour **Windows** (`winget`, PowerShell). Sur un autre système, remplacer `winget` par le
+gestionnaire de paquets de ce système.
 
 ## Sommaire
 
@@ -41,7 +42,7 @@ Commandes ci-dessous pour **Windows** (`winget`, PowerShell). Adapter le gestion
    parmi les commandes `git`, `gh`, `adb`, `ccusage`, et `pwsh` ou `powershell`, celles qui sont absentes du PATH et
    dont dépendent les outils du dépôt qu'il examine. Il ne contrôle ni la version de Python, ni l'authentification de
    `gh`, ni les bibliothèques Python.
-2. Demander l'accord avant d'installer. Ne jamais réinstaller un outil présent.
+2. Demander l'accord avant toute installation. Ne jamais réinstaller un outil présent.
 3. Après l'installation d'un binaire (Python, Git, adb, ccusage, gh, pwsh) : rouvrir le terminal pour rafraîchir le
    PATH, puis revérifier.
 
@@ -103,8 +104,8 @@ durablement, ce que la skill `rapport-conso` fait à sa première exécution.
 ### GitHub CLI
 
 Après l'installation, `gh` doit être authentifié auprès de GitHub : `gh auth status` le vérifie. La commande
-`gh auth login`, interactive, est lancée par l'utilisateur lui-même : un agent ne peut pas la mener à sa place. Le
-commit seul, sans push ni PR, n'exige pas `gh`.
+`gh auth login`, interactive, est lancée par l'utilisateur lui-même : un agent ne peut pas l'exécuter à la place de
+l'utilisateur. Le commit seul, sans push ni PR, n'exige pas `gh`.
 
 ### PowerShell 7
 
@@ -130,4 +131,4 @@ console :
 $env:PYTHONIOENCODING="utf-8"; $env:PYTHONUTF8="1"
 ```
 
-Ou écrire la sortie dans un fichier UTF-8.
+À défaut, écrire la sortie dans un fichier UTF-8.

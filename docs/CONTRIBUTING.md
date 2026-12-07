@@ -19,7 +19,7 @@ Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 
 ## 1. Hooks git
 
-Avant le premier commit dans un clone, vérifier que `git config core.hooksPath` renvoie `.githooks`, et, à défaut,
+Avant le premier commit dans un clone, vérifier que `git config core.hooksPath` affiche `.githooks`, et, à défaut,
 activer les hooks git :
 
 ```powershell
