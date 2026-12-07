@@ -68,8 +68,8 @@ Verifie, avant une installation (docs/SETUP.md) ou un commit :
     (docs/CONTRIBUTING.md#3-v%C3%A9rifications-m%C3%A9caniques) ;
   - les scripts Python compilent, les enregistrements du hook sont du JSON
     valide et designent un script existant, les scripts PowerShell de hooks/
-    et de statuslines/ sont syntaxiquement corrects (controle saute si pwsh
-    est absent) ;
+    et de statuslines/ sont en ASCII et syntaxiquement corrects (controle de
+    syntaxe saute si pwsh est absent) ;
   - les fichiers d'entree propres a chaque agent hote (CLAUDE.md,
     .github/copilot-instructions.md) existent et renvoient vers AGENTS.md ;
   - tout outil multi-etapes contient la regle de suivi des taches : en-tete
@@ -179,7 +179,7 @@ TABLE_ROW_RE = re.compile(r"^ {0,3}\|")
 TABLE_SEPARATOR_RE = re.compile(r"^ {0,3}\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$")
 # Titre ou en-tete de colonne redige en proposition, apres une numerotation eventuelle.
 PROPOSITION_TITLE_RE = re.compile(
-    r"^(?:\d+(?:\.\d+)*\.?\s+)?(?:Ce qu|Ce que|Ce qui|Quand |Où |Pourquoi |Comment )")
+    r"^(?:\d+(?:\.\d+)*\.?\s+)?(?:Ce qu|Ce que|Ce qui|(?:Quand|Où|Pourquoi|Comment)\b)")
 HTML_ANCHOR_RE = re.compile(r"""<a\s[^>]*?\b(?:id|name)\s*=\s*["']([^"']+)["']""")
 HTML_TAG_RE = re.compile(r"<[^>]*>")
 # Code entre accents graves : ses balises apparentes sont du texte, gardees dans le slug.
@@ -553,6 +553,13 @@ def check_scripts_and_config(errors: list[str]) -> None:
                 errors.append(f"{rel} : script de hook introuvable '{script}'")
     pwsh = shutil.which("pwsh")
     ps1 = sorted(f for d in ("hooks", "statuslines") for f in (ROOT / d).rglob("*.ps1"))
+    # PowerShell 5.1 lit un script sans BOM dans l'encodage ANSI : ASCII exige
+    # (docs/CONVENTIONS.md#323-compatibilit%C3%A9-powershell).
+    for path in ps1:
+        rel = path.relative_to(ROOT).as_posix()
+        for n, line in enumerate(path.read_bytes().splitlines(), 1):
+            if not line.isascii():
+                errors.append(f"{rel}:{n} : caractere non ASCII dans un script PowerShell")
     if pwsh and ps1:
         files = ",".join("'" + str(f).replace("'", "''") + "'" for f in ps1)
         cmd = (
@@ -1184,6 +1191,9 @@ def annotation(issue: str) -> str:
 
 
 def main() -> int:
+    # Un caractere que la sortie ne sait pas coder (pictogramme du journal sur une
+    # console cp1252) est echappe : l'ecart reste lisible au lieu d'une trace Python.
+    sys.stdout.reconfigure(errors="backslashreplace")
     errors: list[str] = []
     check_skills(errors)
     check_agents(errors)

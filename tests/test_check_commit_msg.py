@@ -14,6 +14,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
+# Variables GIT_* heritees d'un contexte git (hook, rebase --exec) : retirees, pour
+# que git agisse sur le depot temporaire du test et non sur le depot appelant.
+for _var in [v for v in os.environ if v.startswith("GIT_")]:
+    del os.environ[_var]
+
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "check_commit_msg.py"
 sys.path.insert(0, str(SCRIPT.parent))

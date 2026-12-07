@@ -1,13 +1,14 @@
 #Requires -Version 7
 <#
-    Hook Stop — lance scripts/validate.py en fin de tour et empeche de rendre la
+    Hook Stop - lance scripts/validate.py en fin de tour et empeche de rendre la
     main tant qu'il est en echec.
 
-    Contrairement aux hooks distribues (voir docs/CONVENTIONS.md#32-conventions-de-script),
+    Contrairement aux hooks distribues (voir docs/CONVENTIONS.md#321-comportement-%C3%A0-lex%C3%A9cution),
     celui-ci bloque volontairement : c'est son objet meme. Il est enregistre
     localement au depot, jamais dans la configuration globale d'un agent hote.
 
-    Contrat commun a Claude Code et a Copilot CLI (docs/CONVENTIONS.md#32-conventions-de-script) :
+    Contrat commun a Claude Code et a Copilot CLI
+    (docs/CONVENTIONS.md#322-contrat-dappel-et-d%C3%A9claration) :
       - payload JSON sur stdin (cwd, session_id, stop_hook_active) ;
       - code 0 sans sortie : rien a signaler, le tour se termine ;
       - code 0 et {"decision":"block","reason":...} sur stdout : bloquant, la
@@ -25,7 +26,13 @@
 
 Set-StrictMode -Version Latest
 
-# --- 1. Payload -------------------------------------------------------------
+# --- 1. Parametres ----------------------------------------------------------
+# Blocages consecutifs admis avant de rendre la main malgre l'echec (anti-boucle) :
+# trois tentatives de correction laissees a l'agent, sous le plafond de 8 que
+# Copilot CLI applique de son cote.
+$MaxBlocages = 3
+
+# --- 2. Payload -------------------------------------------------------------
 # Un stdin absent ou illisible ne doit pas faire echouer le hook.
 $payload = $null
 try {
@@ -43,11 +50,6 @@ function Get-PayloadField([string] $nom) {
     }
     return $null
 }
-
-# --- 2. Parametres ----------------------------------------------------------
-# Blocages consecutifs admis avant de rendre la main malgre l'echec (anti-boucle).
-# Copilot CLI plafonne de son cote a 8.
-$MaxBlocages = 3
 
 # --- 3. Racine du projet -----------------------------------------------------
 # Champ cwd du payload, fourni par les deux agents hotes ; a defaut,
@@ -97,15 +99,25 @@ if ($code -eq 2) {
     exit 1
 }
 
+# Un compteur illisible ou non numerique repart de zero.
 $n = 0
-if (Test-Path -LiteralPath $compteur) { $n = [int](Get-Content -LiteralPath $compteur -Raw) }
+if (Test-Path -LiteralPath $compteur) {
+    try { $n = [int](Get-Content -LiteralPath $compteur -Raw -ErrorAction Stop) } catch { $n = 0 }
+}
 if ($n -ge $MaxBlocages) {
     Remove-Item -LiteralPath $compteur -ErrorAction SilentlyContinue
     [Console]::Error.WriteLine(
         "validate-tool : validateur toujours en echec apres $MaxBlocages blocages, main rendue.")
     exit 1
 }
-Set-Content -LiteralPath $compteur -Value ($n + 1) -NoNewline
+# Sans compteur accessible en ecriture, l'anti-boucle ne fonctionne plus : main rendue.
+try {
+    Set-Content -LiteralPath $compteur -Value ($n + 1) -NoNewline -ErrorAction Stop
+} catch {
+    [Console]::Error.WriteLine(
+        "validate-tool : compteur de blocages inaccessible en ecriture ($compteur), main rendue malgre l'echec.")
+    exit 1
+}
 
 # --- 6. Bloquer et remonter les ecarts --------------------------------------
 $texte = ($sortie | Out-String).Trim()

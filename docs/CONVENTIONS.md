@@ -431,6 +431,9 @@ Pas de front-matter. Sections attendues :
 
 - **Distribué : PowerShell 5.1 et 7.** Le script d'un hook distribué suit les règles de compatibilité d'une status line
   ([§3.3](#33-status-lines-statuslinesclaudenom)) : pas d'opérateur propre à PowerShell 7, fichier en ASCII.
+- **Local au dépôt : ASCII aussi.** Le script d'un hook local au dépôt, réservé à PowerShell 7, s'écrit lui aussi en
+  ASCII, commentaires compris. `scripts/validate.py` refuse tout caractère non ASCII dans un script PowerShell de
+  `hooks/` ou de `statuslines/`.
 
 ### 3.3 Status lines (`statuslines/claude/<nom>/`)
 

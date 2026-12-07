@@ -95,7 +95,7 @@ embarqué ne coûte rien tant qu'il n'est pas lu : c'est ce qui rend le découpa
 
 Ajuster la précision de l'instruction à la fragilité de la tâche.
 
-| Latitude | Forme                               | Quand                                                                    |
+| Latitude | Forme                               | Cas                                                                      |
 |----------|-------------------------------------|--------------------------------------------------------------------------|
 | Large    | Prose, points d'attention           | Plusieurs approches valables ; la décision dépend du contexte            |
 | Moyenne  | Template, ou script paramétré       | Un pattern est préférable, une part de variation est acceptable          |
