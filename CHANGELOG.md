@@ -42,6 +42,9 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
   n'est plus coupée par un retour à la ligne. La phrase qui la contient nomme ce que désigne chaque citation, « la règle
   enfreinte » et « le réglage en cause » ; la rubrique « Réglages en ligne » du rapport « se limite à l'état des
   réglages » (#122).
+- Agent `audit-github` : « Réglages du dépôt sur GitHub » remplace « Réglages en ligne » dans tout l'agent, rubrique
+  du rapport comprise. Le libellé désigne les réglages que lit l'API GitHub, par opposition à ceux que contiennent
+  les fichiers du dépôt (#131).
 
 ### 🧹 Maintenance
 
