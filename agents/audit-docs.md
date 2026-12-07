@@ -52,7 +52,7 @@ confronté à la section « Exclusions ». La ligne cochée indique alors le nom
 L'appelant lit le rapport final, et non le déroulement du travail : **la liste terminée est répétée en tête du rapport
 final.**
 
-# Cas d'utilisation
+# Cas d'usage
 
 À employer pour examiner la structure documentaire d'un projet existant, la réexaminer après que la documentation a
 grossi, ou aider un projet qui n'a presque aucune infrastructure documentaire à s'en doter pour la première fois.

@@ -57,7 +57,7 @@ leur motif.
 L'appelant lit le rapport final, et non le déroulement du travail : **la liste terminée est répétée en tête du rapport
 final.**
 
-# Cas d'utilisation
+# Cas d'usage
 
 À employer pour examiner un outil qui vient d'être écrit ou remanié, avant de le livrer ; pour réduire le coût d'un
 outil existant ; pour vérifier qu'un outil qui s'authentifie auprès d'un service ne fait pas transiter de donnée

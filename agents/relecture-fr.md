@@ -49,7 +49,7 @@ La phase 3 est une vérification : elle ne passe à `[x]` qu'une fois chaque ent
 L'appelant lit le rapport final, et non le déroulement du travail : **la liste terminée est répétée en tête du rapport
 final.**
 
-# Cas d'utilisation
+# Cas d'usage
 
 À employer pour relire un document qui vient d'être écrit ou remanié, une documentation d'outil, un rapport destiné à
 être lu par un tiers. La relecture prend tout son intérêt sur un texte déjà corrigé une ou deux fois : les écarts qui
@@ -90,7 +90,7 @@ une organisation ; pour un produit, écrire « sous », « dans » ou « pour »
 
 **Titre ou en-tête de colonne en proposition** — « Ce qu'il fait », « Ce qu'elle affiche », « Quand y recourir », tours
 de tutoriel calqués sur *What it does* ou *When to use*. Un titre se rédige en groupe nominal : « Fonctionnement »,
-« Affichage », « Cas d'utilisation » ; ou, s'il désigne une action ou une étape, à l'infinitif : « Installer les
+« Affichage », « Cas d'usage » ; ou, s'il désigne une action ou une étape, à l'infinitif : « Installer les
 outils ».
 
 **Virgule entre deux propositions indépendantes**, là où le second membre justifie ou précise le premier. Deux-points,

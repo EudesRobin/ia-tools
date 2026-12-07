@@ -21,6 +21,8 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 
 - Agent `audit-outil` : deux formulations ambiguës reprises, le pronom de « puis le relancer » et « faire sauter une
   vérification » (#137).
+- Agents `audit-docs`, `audit-github`, `audit-outil` et `relecture-fr` : la section « Cas d'utilisation » devient « Cas
+  d'usage », terme fixé par le vocabulaire du dépôt ; `relecture-fr` propose ce titre en exemple (#142).
 
 ## [2.5.0] - 2026-12-07
 
