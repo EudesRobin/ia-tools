@@ -45,14 +45,14 @@ Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 
 L'agent est un fichier à plat, pas un dossier : c'est la structure attendue sous `{AGENT_DIR}/agents/`, celle que la
 procédure de [SETUP.md §4](SETUP.md#4-agents) copie et celle que `scripts/validate.py` contrôle. Pour Copilot CLI,
-l'installation le renomme en `<nom>.agent.md` ; le dépôt ne contient que `<nom>.md`.
+l'installation renomme ce fichier en `<nom>.agent.md` ; le dépôt ne contient que `<nom>.md`.
 
 ### 1.2 Aucun chemin local en dur
 
 Aucun fichier versionné ne doit contenir de chemin utilisateur réel (`C:\Users\<utilisateur>\…`,
 `/home/<utilisateur>/…`). Employer un placeholder `{NOM_VARIABLE}`, que l'installation remplace par la valeur locale et
-qui est déclaré dans la table des placeholders de [SETUP.md](SETUP.md#placeholders-substitués-à-linstallation). Cette
-règle est contrôlée mécaniquement par `scripts/validate.py`.
+que déclare la table des placeholders de [SETUP.md](SETUP.md#placeholders-substitués-à-linstallation). Cette règle est
+contrôlée mécaniquement par `scripts/validate.py`.
 
 La racine de l'agent hôte s'écrit `{AGENT_DIR}` : `~/.claude` pour Claude Code, `~/.copilot` pour Copilot CLI. Un chemin
 propre à un seul agent hôte (`~/.claude/…`) ne s'écrit tel quel que lorsque le propos ne concerne que cet agent hôte.
@@ -258,10 +258,10 @@ installé. Tous les outils le lisent au même emplacement, commun aux agents hô
   expressément à l'agent l'accès à ce fichier. L'interdiction vaut pour toute valeur, qu'il s'agisse ou non d'une donnée
   sensible : le script garde la valeur au sein de son propre processus, si bien qu'elle n'entre ni dans le contexte de
   l'agent, ni dans l'historique de la session ([§1.3](#13-aucun-secret-dans-le-dépôt)).
-- **Initialisation par l'installation.** `scripts/install.py` sonde la seule présence des clés déclarées par les outils
-  examinés. L'audit nomme chaque clé absente, sans jamais afficher de valeur ; `apply --all` l'ajoute avec une valeur
-  provisoire, `<a renseigner : format attendu>`, sans modifier les clés présentes. Un fichier illisible est signalé et
-  laissé intact.
+- **Initialisation par l'installation.** `scripts/install.py` vérifie la seule présence des clés déclarées par les
+  outils examinés. L'audit nomme chaque clé absente, sans jamais afficher de valeur ; `apply --all` l'ajoute avec une
+  valeur provisoire, `<a renseigner : format attendu>`, sans modifier les clés présentes. Un fichier illisible est
+  signalé et laissé intact.
 - **Renseignement par l'utilisateur.** L'utilisateur remplace lui-même chaque valeur provisoire par sa valeur. Le script
   de l'outil refuse une valeur provisoire comme une valeur invalide. La documentation de l'outil donne, pour chaque clé,
   son nom et le format attendu, jamais une valeur réelle.
@@ -301,7 +301,7 @@ model: haiku            # FACULTATIF — voir ci-dessous
   ni « Cette skill convertit… » : c'est la forme qui désigne une capacité en français, et elle est employée uniformément
   dans tout le dépôt.
 - **`allowed-tools`** — facultatif. Il est préférable de le renseigner dans toute nouvelle skill dont le périmètre
-  d'outils est identifiable. Ce champ n'est appliqué que par Claude Code ; Copilot CLI l'ignore, si bien qu'il ne
+  d'outils est identifiable. Ce champ n'est appliqué que par Claude Code ; Copilot CLI l'ignore, si bien que ce champ ne
   remplace pas les garde-fous énoncés dans le corps de la skill.
 - **`model`** — facultatif. Modèle sous lequel Claude Code exécute la skill quand l'utilisateur l'invoque par `/<nom>` ;
   quand l'agent la déclenche de lui-même, la session garde son modèle. Copilot CLI ignore ce champ. Le renseigner par un
@@ -494,8 +494,8 @@ tools: Read, Grep, Glob # OBLIGATOIRE — moindre privilège
   réel**. Un agent d'analyse privé d'outil d'écriture ne peut pas rapporter une modification qu'il n'a pas faite — c'est
   une garantie, pas une restriction subie. Ces noms sont ceux de Claude Code ; Copilot CLI les fait correspondre aux
   siens (`Read` → `read`, `Grep` et `Glob` → `search`, `Edit` et `Write` → `edit`, `Bash` → `execute`, `TodoWrite` →
-  `todo`) et ignore un nom qu'il ne connaît pas. Les écrire sous la forme de Claude Code, qui vaut pour les deux agents
-  hôtes.
+  `todo`) et ignore un nom qu'il ne connaît pas. Les écrire sous la forme de Claude Code, forme qui vaut pour les deux
+  agents hôtes.
 - **Outil de liste de tâches** — l'accorder quand l'agent applique le protocole de suivi de progression
   ([§4.2](#42-corps)), pour que le suivi par l'outil de la session reste disponible là où la session l'expose. Cet outil
   gère une liste d'étapes, pas des fichiers : l'accorder ne contredit pas le moindre privilège d'un agent en lecture
@@ -574,9 +574,10 @@ n'est pas terminé tant que tout ceci n'est pas fait :
   `Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).`
 - [ ] Le **registre de rédaction** ([§1.9](#19-registre-de-rédaction)) est respecté.
 
-**Ce qui est réellement contrôlé.** `scripts/validate.py` vérifie l'enregistrement dans la table, la présence du lien de
-retour et celle d'un sommaire complet. Le registre de rédaction et le placement des liens **ne sont pas** vérifiés
-mécaniquement : ce sont des règles en prose, à appliquer délibérément.
+**Contrôles mécaniques.** `scripts/validate.py` vérifie l'enregistrement dans la table, la présence du lien de retour et
+celle d'un sommaire complet. Il refuse aussi un titre ou un en-tête de colonne qui commence par « Ce qu… », « Quand »,
+« Où », « Pourquoi » ou « Comment », et un § placé hors d'un lien vers une section. Le reste du registre de rédaction et
+du placement des liens **n'est pas** vérifié mécaniquement : ce sont des règles en prose, à appliquer délibérément.
 
 ---
 
@@ -622,9 +623,9 @@ tests comme aux scripts.
   [VOCABULARY.md](VOCABULARY.md#sommaire).
 - **Sortie compacte.** Un récapitulatif par classe, le détail seulement pour ce qui appelle une suite. Un contrôle
   verbeux encombre le contexte et cesse d'être relancé.
-- **Codes de sortie `0` / `1` / `2`** : `0` le contrôle passe, `1` contrôle en échec ou erreur d'usage, `2` anomalie
-  d'environnement — dépendance logicielle absente —, distincte d'un défaut du travail produit. Le code de sortie donne
-  le verdict : l'agent n'a pas à relire la sortie pour savoir s'il reste quelque chose à faire.
+- **Codes de sortie `0` / `1` / `2`** : `0` le contrôle passe, `1` le contrôle est en échec ou l'usage est erroné, `2`
+  anomalie d'environnement — dépendance logicielle absente —, distincte d'un défaut du travail produit. Le code de
+  sortie donne le verdict : l'agent n'a pas à relire la sortie pour savoir s'il reste quelque chose à faire.
 
 ### 7.3 Dépendances et DoD
 

@@ -306,7 +306,7 @@ CLI ([CONVENTIONS.md §1.11](CONVENTIONS.md#111-paramètres-utilisateur)) :
 ~/ia-tools-config/local-config.json
 ```
 
-Ce fichier est un objet JSON de paires clé-valeur. À chaque installation ou mise à jour, `scripts/install.py` sonde la
+Ce fichier est un objet JSON de paires clé-valeur. À chaque installation ou mise à jour, `scripts/install.py` vérifie la
 seule présence des clés que déclarent les outils examinés, dans la section « Paramètres utilisateur » de leur
 documentation. L'audit nomme chaque clé absente, avec l'outil qui la lit et le format attendu, sans jamais afficher de
 valeur ; `apply --all`, ou `--confirm` avec l'identifiant du bloc « parametres utilisateur a initialiser », crée le
