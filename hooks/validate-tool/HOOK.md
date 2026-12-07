@@ -25,8 +25,8 @@ C'est ce qui fait passer le validateur du statut de contrôle que l'on peut oubl
   (`session_id`) et repart de zéro au premier arrêt de chaque tour (`stop_hook_active` faux). Copilot CLI limite en
   outre à huit le nombre de blocages consécutifs.
 - **Il ne bloque pas en cas d'anomalie d'environnement.** Si `python` est introuvable dans le PATH, ou si le validateur
-  se termine avec le code 2 (dépendance absente, comme `pyyaml`), il le signale et se termine avec un code non
-  bloquant : c'est un problème de poste, pas un défaut du travail produit.
+  se termine avec le code 2 (dépendance logicielle absente, comme `pyyaml`), le hook signale l'anomalie et se termine
+  avec un code non bloquant : c'est un problème de poste, pas un défaut du travail produit.
 - **Il n'emploie pas le code 2.** Bloquant pour Claude Code, ce code n'est qu'un avertissement pour Copilot CLI.
 
 ## Installation
@@ -58,6 +58,10 @@ répertoire courant.
 ## Limites
 
 - **PowerShell 7 requis** (`pwsh`). Le script le déclare en tête ; sous PowerShell 5 il refusera de s'exécuter.
+- **Python et `pyyaml` requis**, comme pour tout contributeur ([PREREQUIS.md](../../docs/PREREQUIS.md#récapitulatif)) :
+  `python` doit figurer dans le PATH. À défaut, la validation est ignorée sans bloquer.
+- **Délai de 120 secondes sous Copilot CLI** (`timeoutSec` de `.github/hooks/validate-tool.json`). Un validateur plus
+  long serait interrompu.
 - **Il ne couvre que ce que `validate.py` sait contrôler**, dont la liste, qui fait autorité, figure dans le docstring
   de `scripts/validate.py` ([CONTRIBUTING.md §3](../../docs/CONTRIBUTING.md#3-vérifications-mécaniques)). Le registre de
   rédaction reste une règle en prose, non vérifiable mécaniquement.

@@ -125,6 +125,8 @@ CASES = [
      "en-tete de colonne en proposition"),
     ("en-tete de colonne d'un seul mot en proposition",
      append_to("docs/SETUP.md", "\n| Outil | Quand |\n|---|---|\n| a | b |\n"), "en-tete de colonne en proposition 'Quand'"),
+    ("script PowerShell non ASCII", append_to("hooks/read-anchor/read-anchor.ps1", "\n# Hook — essai\n"),
+     "caractere non ASCII dans un script PowerShell"),
     ("document hors table", append_to("docs/NOUVEAU.md", "# Nouveau\n"), "non enregistre"),
     ("journal mal forme", replace_once("CHANGELOG.md", "### 🚀 Nouveautés", "### Divers"), "rubrique non prevue 'Divers'"),
     ("journal manquant", lambda d: (d / "CHANGELOG.md").unlink(), "CHANGELOG.md manquant"),
