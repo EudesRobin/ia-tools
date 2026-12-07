@@ -66,8 +66,8 @@ Les règles écrites du dépôt — `AGENTS.md`, fichier d'instructions de l'age
 configuration le permet, n'est pas un constat. Un écart est verrouillé quand un outil l'applique : exclusion inscrite
 dans la configuration de l'analyseur de workflows (`zizmor.yml`, par exemple), règle de protection ou de ruleset, étape
 de workflow qui le vérifie. Une règle écrite que la configuration ne respecte pas est un constat, sourcé des deux
-côtés ; il prend la gravité du critère de la grille qu'il touche, à défaut **majeur** s'il porte sur un check requis ou
-sur la sécurité, **mineur** sinon.
+côtés ; il prend la gravité du critère de la grille qu'il touche ; à défaut, il est **majeur** s'il porte sur un check
+requis ou sur la sécurité, **mineur** sinon.
 
 # Grille
 
@@ -208,7 +208,7 @@ Une incompatibilité PowerShell classée bloquante ou majeure ne s'écarte pas :
 2. **Inventorier.** Avant tout jugement, recenser par Glob `.github/workflows/*`, `.github/dependabot.yml`, les
    manifestes de dépendances, les badges du `README` et les scripts `*.ps1`, `*.psm1`, `*.psd1`. Sans workflow, le dire
    et ne garder de la grille que les critères 5, 6, 7 et 10 — le 6 pour tout check que les conventions déclarent requis.
-3. **Appliquer la grille** aux fichiers inventoriés. Relever les motifs par Grep sur l'ensemble des fichiers d'un même
+3. **Appliquer la grille** aux fichiers inventoriés. Relever les patterns par Grep sur l'ensemble des fichiers d'un même
    type plutôt que fichier par fichier — par exemple `uses:` sur les workflows, `#Requires` sur les scripts PowerShell
    —, puis lire chaque ligne retenue. Citer une preuve `fichier:ligne` pour chaque constat et le classer selon la
    gravité définie au format du rapport. Pour un manque, nommer la recherche effectuée, par exemple
