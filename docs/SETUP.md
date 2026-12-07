@@ -42,7 +42,12 @@ Sous Windows, `~` désigne `C:\Users\<utilisateur>`.
 
 ### Cibles
 
-| Type              | Source du dépôt             | Cible locale                                                                                                                     |
+La cible d'un outil est l'emplacement, sous `{AGENT_DIR}`, où l'installation écrit cet outil ; les fichiers situés à cet
+emplacement sont les fichiers installés, que l'installation compare au rendu des fichiers du dépôt
+([§2](#2-procédure-dinstallation)). L'enregistrement d'un hook ou d'une status line, indiqué après le signe `+`,
+n'appartient pas à la cible : il est traité aux [§5](#5-hooks) et [§6](#6-status-lines).
+
+| Type              | Source du dépôt             | Cible                                                                                                                            |
 |-------------------|-----------------------------|----------------------------------------------------------------------------------------------------------------------------------|
 | Skill             | `skills/<nom>/`             | `{AGENT_DIR}/skills/<nom>/`                                                                                                      |
 | Agent             | `agents/<nom>.md`           | `{AGENT_DIR}/agents/<nom>.md`, ou `<nom>.agent.md` pour Copilot CLI                                                              |
@@ -67,10 +72,10 @@ La substitution des placeholders est la **seule** différence légitime entre le
 fichier installé. Le dépôt contient des placeholders `{NOM_VARIABLE}` que l'installation remplace par la valeur propre à
 l'agent hôte visé.
 
-| Placeholder    | Valeur                                                                                                                 |
-|----------------|------------------------------------------------------------------------------------------------------------------------|
-| `{AGENT_DIR}`  | `~/.claude` pour Claude Code, `~/.copilot` pour Copilot CLI ; le chemin absolu de la cible quand `--target` est fourni |
-| `{AGENT_HOTE}` | `claude` pour Claude Code, `copilot` pour Copilot CLI, selon l'agent hôte pour lequel le fichier est installé          |
+| Placeholder    | Valeur                                                                                                                                          |
+|----------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
+| `{AGENT_DIR}`  | `~/.claude` pour Claude Code, `~/.copilot` pour Copilot CLI ; le chemin absolu de la racine que vise `--target`, quand cette option est fournie |
+| `{AGENT_HOTE}` | `claude` pour Claude Code, `copilot` pour Copilot CLI, selon l'agent hôte pour lequel le fichier est installé                                   |
 
 Tout placeholder ajouté se déclare dans la fonction `variables()` de `scripts/install.py`, sans quoi il n'est pas
 substitué. La forme `<...>` désigne une valeur renseignée à l'exécution et n'est jamais substituée.
@@ -97,11 +102,12 @@ Le périmètre par défaut est `skills,agents,hooks,statusline`, tous outils com
 séparés par des virgules, et à celles de leurs dépendances qui relèvent du périmètre examiné. Ces dépendances sont
 déclarées dans la carte de [README.md](../README.md#dépendances-entre-outils)
 ([CONVENTIONS.md §1.7](CONVENTIONS.md#17-auto-suffisance-des-outils)) ; le script signale chaque dépendance ainsi
-ajoutée. `--target` permet de viser une autre racine que `{AGENT_DIR}` et n'est admis qu'avec un seul agent hôte. Une
-cible dont le chemin contient une espace oblige à appeler les scripts embarqués par un chemin entre guillemets, forme
-que ne couvre plus la règle `allowed-tools` de leur skill ([CONVENTIONS.md §2.4](CONVENTIONS.md#24-fichiers-embarqués)).
-`--json` produit la même sortie au format JSON. Les options `--apply`, `--outil` et `--diff` sont retirées depuis la
-version 2.0.0 : le script les refuse et indique ce qui en tient lieu.
+ajoutée. `--target` permet de viser une autre racine que `~/.claude` ou `~/.copilot` et n'est admis qu'avec un seul
+agent hôte. Une racine dont le chemin contient une espace oblige à appeler les scripts embarqués par un chemin entre
+guillemets, forme que ne couvre plus la règle `allowed-tools` de leur skill
+([CONVENTIONS.md §2.4](CONVENTIONS.md#24-fichiers-embarqués)). `--json` produit la même sortie au format JSON. Les
+options `--apply`, `--outil` et `--diff` sont retirées depuis la version 2.0.0 : le script les refuse et indique ce qui
+en tient lieu.
 
 **Chaque agent hôte est traité séparément.** Le classement et les écritures sont propres à chacun.
 
@@ -179,9 +185,9 @@ Un audit dont le code de sortie vaut `0` et qui n'affiche aucune action clôt la
 ## 3. Skills
 
 `--scope skills` parcourt chaque dossier **fichier par fichier**, pas seulement `SKILL.md` : un fichier embarqué présent
-uniquement dans le dépôt est classé `absent` et ajouté par `apply` ; un fichier présent uniquement dans le dossier local
-d'une skill du dépôt est classé `local seul`, sauvegardé, puis supprimé par `apply` ([§2](#2-procédure-dinstallation)).
-Les skills étrangères au dépôt — celles de l'utilisateur, ou celles que l'agent hôte synchronise lui-même — ne sont pas
+uniquement dans le dépôt est classé `absent` et ajouté par `apply` ; un fichier présent uniquement dans la cible d'une
+skill du dépôt est classé `local seul`, sauvegardé, puis supprimé par `apply` ([§2](#2-procédure-dinstallation)). Les
+skills étrangères au dépôt — celles de l'utilisateur, ou celles que l'agent hôte synchronise lui-même — ne sont pas
 examinées.
 
 La conformité du front-matter — `name` identique au nom du dossier — relève de `scripts/validate.py`, que
