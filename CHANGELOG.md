@@ -7,6 +7,11 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 
 ## [Non publié]
 
+### 🔄 Modifications
+
+- Agent `relecture-fr` : un titre ou un en-tête de colonne à l'infinitif qui désigne une action ou une étape n'est plus
+  relevé comme un écart ; seul le titre en proposition calquée sur l'anglais l'est encore (#136).
+
 ### 🐛 Corrections
 
 - Hook `validate-tool` : un compteur de blocages non numérique ne produit plus d'erreur PowerShell et repart de zéro ;

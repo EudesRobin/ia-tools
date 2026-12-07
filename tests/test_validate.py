@@ -130,6 +130,10 @@ CASES = [
      "en-tete de colonne en proposition"),
     ("en-tete de colonne d'un seul mot en proposition",
      append_to("docs/SETUP.md", "\n| Outil | Quand |\n|---|---|\n| a | b |\n"), "en-tete de colonne en proposition 'Quand'"),
+    ("sous-titre en proposition apres deux-points", append_to("docs/SETUP.md", "\n### Outil : comment l'installer\n"),
+     "titre en proposition 'Outil : comment"),
+    ("sous-titre en proposition apres un tiret", append_to("docs/SETUP.md", "\n### 9. Outil — ce qu'il fait\n"),
+     "titre en proposition '9. Outil"),
     ("script PowerShell non ASCII", append_to("hooks/read-anchor/read-anchor.ps1", "\n# Hook — essai\n"),
      "caractere non ASCII dans un script PowerShell"),
     ("document hors table", append_to("docs/NOUVEAU.md", "# Nouveau\n"), "non enregistre"),
@@ -219,6 +223,15 @@ class TestValidate(unittest.TestCase):
         """Le champ model est admis dans le front-matter d'une skill."""
         r = self.run_validate(replace_once("skills/setup-harness/SKILL.md",
                                            "description: >-", "model: haiku\ndescription: >-"))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_infinitive_titles_pass(self):
+        """Titre, sous-titre et en-tete de colonne a l'infinitif : forme admise,
+        qui n'est pas une proposition."""
+        r = self.run_validate(append_to("docs/SETUP.md",
+                                        "\n### 9. Publier une version\n\n### Outil : installer le paquet\n\n"
+                                        "### Outil — comparer les versions\n\n"
+                                        "| Outil | Vérifier |\n|---|---|\n| a | b |\n"))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_anchor_targets_pass(self):
