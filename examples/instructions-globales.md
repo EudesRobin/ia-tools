@@ -6,18 +6,18 @@ ou s'écarte, selon l'usage.
 
 ## Sommaire
 
-| Action                                                      | Section à consulter                                                                         |
-|-------------------------------------------------------------|---------------------------------------------------------------------------------------------|
-| Identifier les fichiers d'instructions de chaque agent hôte | [Fichiers d'instructions](#fichiers-dinstructions)                                          |
-| Adapter le template à l'agent hôte et à l'utilisateur       | [Adaptations](#adaptations)                                                                 |
-| Fixer la priorité des instructions globales                 | [Portée](#portée)                                                                           |
-| Décrire l'espace de travail — section facultative           | [Espace de travail](#espace-de-travail)                                                     |
-| Régler le ton et la langue des réponses                     | [Posture des réponses](#posture-des-réponses)                                               |
-| Conduire une tâche non triviale                             | [Méthode](#méthode)                                                                         |
+| Action                                                      | Section à consulter                                                                          |
+|-------------------------------------------------------------|----------------------------------------------------------------------------------------------|
+| Identifier les fichiers d'instructions de chaque agent hôte | [Fichiers d'instructions](#fichiers-dinstructions)                                           |
+| Adapter le template à l'agent hôte et à l'utilisateur       | [Adaptations](#adaptations)                                                                  |
+| Fixer la priorité des instructions globales                 | [Portée](#portée)                                                                            |
+| Décrire l'espace de travail — section facultative           | [Espace de travail](#espace-de-travail)                                                      |
+| Régler le ton et la langue des réponses                     | [Posture des réponses](#posture-des-réponses)                                                |
+| Conduire une tâche non triviale                             | [Méthode](#méthode)                                                                          |
 | Lire une section par l'ancre d'un lien                      | [Lien vers une section d'un document](#lien-vers-une-section-dun-document--hook-read-anchor) |
-| Suivre les étapes d'une tâche                               | [Suivi des tâches](#suivi-des-tâches)                                                       |
-| Committer, pousser, publier                                 | [Git](#git)                                                                                 |
-| Lancer Python sous PowerShell                               | [Python sous PowerShell](#python-sous-powershell)                                           |
+| Suivre les étapes d'une tâche                               | [Suivi des tâches](#suivi-des-tâches)                                                        |
+| Committer, pousser, publier                                 | [Git](#git)                                                                                  |
+| Lancer Python sous PowerShell                               | [Python sous PowerShell](#python-sous-powershell)                                            |
 
 ## Fichiers d'instructions
 
@@ -106,9 +106,9 @@ le hook est installé.
   le bloc Markdown n'est pas dupliqué à côté. Sinon, le bloc est écrit dans la réponse, sous cette forme :
 
   **Tâches**
-  - [x] Étape terminée
-  - [~] Étape en cours
-  - [ ] Étape non commencée
+    - [x] Étape terminée
+    - [~] Étape en cours
+    - [ ] Étape non commencée
 
   Les deux suivis se valent ; aucun n'est un repli.
 - La réponse finale d'une tâche suivie se clôt sur la liste terminée, pour que le dernier affichage montre l'état
@@ -126,7 +126,7 @@ le hook est installé.
 - Message de commit concis et factuel, de 50 mots au plus, sujet et corps compris, dans la langue fixée par le projet.
   Sujet à l'impératif ou nominal, sans point final. Corps facultatif, réservé au « pourquoi » que le sujet n'exprime
   pas ; jamais une paraphrase du diff.
-- Tout message commence par un préfixe de classification suivi de `:`, pris dans cette liste et aucune autre : `feat`
+- Le sujet commence par un préfixe de classification suivi de `: `, pris dans cette liste et aucune autre : `feat`
   nouvelle capacité, `fix` correction de comportement, `chore` entretien, `docs` texte destiné au seul lecteur humain,
   `refactor` sans changement de comportement, `test` vérifications, `build` outillage ou installation, `revert`
   annulation d'un commit. La modification d'instructions exécutées par un agent se classe d'après son effet (`feat`,
