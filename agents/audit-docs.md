@@ -54,8 +54,8 @@ final.**
 
 # Cas d'utilisation
 
-Pour examiner la structure documentaire d'un projet existant, la réexaminer après que la documentation a grossi, ou
-aider un projet qui n'a presque aucune infrastructure documentaire à s'en doter pour la première fois.
+À employer pour examiner la structure documentaire d'un projet existant, la réexaminer après que la documentation a
+grossi, ou aider un projet qui n'a presque aucune infrastructure documentaire à s'en doter pour la première fois.
 
 Ne pas employer cet agent pour rédiger intégralement une documentation fonctionnelle : il audite une structure et
 propose des correctifs ; il ne produit pas de contenu narratif au-delà de ce qu'un correctif exige.

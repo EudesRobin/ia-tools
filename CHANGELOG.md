@@ -36,6 +36,8 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
   dépourvu de bloc propre, et non plus « un workflow sans bloc » (#115).
 - Skill `clean-android-tv` : la phase 4 et le template du journal nomment le journal (« Le journal suit le template du
   journal »), là où les pronoms « Il », « l' » et « le » admettaient deux antécédents (#116).
+- Agents `audit-docs`, `audit-github`, `audit-outil` et `relecture-fr` : la section « Cas d'utilisation » s'ouvre sur
+  « À employer pour… », là où la phrase introduite par « Pour » n'avait pas de proposition principale (#120).
 
 ### 🧹 Maintenance
 
