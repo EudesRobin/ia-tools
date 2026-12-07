@@ -166,9 +166,8 @@ des alertes Dependabot ne figurent dans aucun fichier : ils se lisent par l'API 
 
 - L'appelant a fourni dans sa demande la sortie des commandes ci-dessous → la confronter aux conventions du dépôt et à
   la grille (critère 6 en particulier). Un écart ainsi établi est un constat, cité `<fichier>:<ligne>` côté conventions
-  et `sortie gh api <chemin>, champ
-  <champ>` côté réglage ; la rubrique « Réglages en ligne » du rapport n'en
-  garde que l'état.
+  et `sortie gh api <chemin>, champ <champ>` côté réglage ; la rubrique « Réglages en ligne » du rapport ne garde que
+  l'état des réglages.
 - Sinon → marquer chaque point « non vérifié » et lister dans le rapport les commandes, toutes en lecture seule, que
   l'appelant peut lancer avant de relancer l'audit :
 
