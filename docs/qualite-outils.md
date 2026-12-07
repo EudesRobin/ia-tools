@@ -19,7 +19,7 @@ Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 | Décrire une procédure et son suivi de progression       | [§5 Procédures et suivi de progression](#5-procédures-et-suivi-de-progression) |
 | Rédiger le contenu d'un outil                           | [§6 Règles de contenu](#6-règles-de-contenu)                                   |
 | Écrire un script embarqué                               | [§7 Scripts embarqués](#7-scripts-embarqués)                                   |
-| Prescrire l'appel d'un outil MCP                        | [§8 Références aux outils MCP](#8-références-aux-outils-mcp)                   |
+| Désigner un outil MCP dans une skill ou un agent        | [§8 Références aux outils MCP](#8-références-aux-outils-mcp)                   |
 | Évaluer et améliorer un outil                           | [§9 Évaluation et itération](#9-évaluation-et-itération)                       |
 | Repérer les points où `CONVENTIONS.md` prévaut          | [§10 Écarts locaux](#10-écarts-locaux-avec-conventionsmd)                      |
 | Vérifier la qualité d'un outil avant sa livraison       | [§11 Checklist](#11-checklist) — **checklist à dérouler**                      |
@@ -83,8 +83,8 @@ embarqué ne coûte rien tant qu'il n'est pas lu : c'est ce qui rend le découpa
 
 - **Corps de moins de 500 lignes.** Au-delà, répartir le détail dans des fichiers embarqués.
 - **Références à un seul niveau.** Le document canonique renvoie directement à chaque fichier embarqué. Quand un fichier
-  embarqué renvoie à un autre, l'agent peut survoler le second au lieu de le lire, et agir à partir d'une information
-  incomplète.
+  embarqué renvoie à un autre, l'agent hôte peut survoler le second au lieu de le lire, et agir à partir d'une
+  information incomplète.
 - **Sommaire au-delà de 100 lignes.** Un fichier de référence long s'ouvre par un sommaire, pour que sa portée reste
   visible même en lecture partielle.
 - **Organiser par domaine, pas par ordre de lecture, et nommer les fichiers en conséquence.** Chaque fichier embarqué
@@ -166,8 +166,11 @@ Le protocole occupe une **section dédiée**, intitulée « Suivi de progression
 **en tête de l'outil** : après l'introduction, avant la procédure. Elle se lit donc avant la première action au lieu
 d'être découverte au milieu des étapes. Elle comporte, dans cet ordre : la déclaration du nombre de phases, les
 marqueurs et l'obligation de réaffichage, le suivi applicable, la liste `**Tâches**`, puis la phase de vérification et
-ce à quoi elle s'adosse. Le paragraphe d'ouverture suit ce template, adapté au nombre de phases et au titre de la
-section qui les décrit (« Procédure » pour un agent, « Instructions » pour une skill) :
+ce à quoi elle s'adosse. Le paragraphe d'ouverture reprend ce template impératif. Seuls s'y adaptent la désignation de
+la tâche et le nombre de phases (« Cet audit se déroule en sept phases »), le titre de la section qui les décrit
+(« Procédure » pour un agent, « Instructions » pour une skill), la phrase sur la session dans un agent, comme indiqué
+ci-dessous, et, pour un outil à plusieurs cas d'usage, l'énoncé des cas qui demandent le suivi, avec la liste à ouvrir
+pour chacun ; une précision sur le déroulement des phases peut compléter la première phrase du template :
 
 ```markdown
 Cet audit se déroule en sept phases, décrites dans la section « Procédure ».
@@ -180,9 +183,9 @@ expose un outil de liste de tâches, la liste y est tenue et cet outil
 l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se valent.
 ```
 
-Un agent, dont le champ `tools` déclare l'outil de liste de tâches, remplace la phrase sur la session par celle-ci :
-« Cet agent déclare un outil de liste de tâches dans son champ `tools` : quand la session le lui accorde, la liste y est
-tenue et cet outil l'affiche ; sinon, elle est écrite dans la réponse. »
+Dans un agent dont le champ `tools` déclare l'outil de liste de tâches, la phrase sur la session est remplacée par
+celle-ci : « Cet agent déclare un outil de liste de tâches dans son champ `tools` : quand la session le lui accorde, la
+liste y est tenue et cet outil l'affiche ; sinon, elle est écrite dans la réponse. »
 
 ### 5.5 Rédaction du suivi dans l'outil
 
@@ -239,8 +242,8 @@ affiché, et garantit la constance d'une exécution à l'autre.
   et le script n'affiche que la synthèse dont l'agent a besoin pour décider. L'agent garde ce qui demande un jugement :
   choisir, arbitrer, rédiger, interpréter un cas imprévu. Le script n'est plus une option mais une obligation dès qu'une
   donnée sensible est en jeu ([CONVENTIONS.md §1.3](CONVENTIONS.md#13-aucun-secret-dans-le-dépôt)).
-- **Résoudre plutôt que renvoyer à l'agent.** Traiter les cas d'erreur dans le script — fichier absent, autorisation
-  refusée — au lieu de laisser remonter une exception que l'agent devra interpréter.
+- **Gérer les erreurs dans le script plutôt que de les renvoyer à l'agent.** Traiter les cas d'erreur — fichier
+  absent, autorisation refusée — au lieu de laisser remonter une exception que l'agent devra interpréter.
 - **Aucune constante injustifiée.** Chaque délai, chaque nombre de tentatives, chaque seuil est assorti d'un commentaire
   qui explique sa valeur. Une valeur que l'auteur ne sait pas justifier est une valeur sur laquelle l'agent ne peut pas
   raisonner non plus.
@@ -259,8 +262,9 @@ affiché, et garantit la constance d'une exécution à l'autre.
 
 ## 8. Références aux outils MCP
 
-Quand un outil prescrit d'appeler un outil MCP, employer la forme qualifiée `Serveur:nom_outil`. Sans le préfixe de
-serveur, la résolution du nom de l'outil MCP peut échouer, en particulier quand plusieurs serveurs MCP sont connectés.
+Pour désigner un outil MCP dans une skill ou un agent, employer la forme qualifiée `Serveur:nom_outil`. Sans le préfixe
+de serveur, la résolution du nom de l'outil MCP peut échouer, en particulier quand plusieurs serveurs MCP sont
+connectés.
 
 ## 9. Évaluation et itération
 
@@ -292,8 +296,8 @@ rendue plus visible ou formulée plus fermement, pas à être répétée.
 ## 10. Écarts locaux avec `CONVENTIONS.md`
 
 Ce document est une synthèse de règles d'écriture d'usage général. Le tableau ci-dessous précise la position de ce dépôt
-sur les points où il s'en écarte ou en restreint la portée ; c'est [CONVENTIONS.md](CONVENTIONS.md#sommaire) qui fait
-autorité.
+sur les points où celle-ci s'en écarte ou en restreint la portée ; c'est [CONVENTIONS.md](CONVENTIONS.md#sommaire) qui
+fait autorité.
 
 | Règle générale                                                                                    | Position de ce dépôt                                                                                                                                                                                                                                                                               |
 |---------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
