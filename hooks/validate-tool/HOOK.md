@@ -8,8 +8,8 @@ C'est ce qui fait passer le validateur du statut de contrôle que l'on peut oubl
 ## Fonctionnement
 
 - Se déclenche sur l'événement **`Stop`**, au moment où l'agent s'apprête à rendre la main.
-- Lance `python scripts/validate.py` depuis la racine du projet, lue dans le champ `cwd` du payload, à défaut dans
-  `CLAUDE_PROJECT_DIR`, à défaut le répertoire courant.
+- Lance `python scripts/validate.py` depuis la racine du projet : le champ `cwd` du payload ; à défaut, la variable
+  `CLAUDE_PROJECT_DIR` ; à défaut, le répertoire courant.
 - **Le validateur passe** : code de sortie 0, sans affichage. Le tour se termine normalement.
 - **Le validateur est en échec** : le hook écrit sur la sortie standard l'objet JSON
   `{"decision": "block", "reason": "…"}`, qui contient les écarts, et se termine avec le code 0. Les deux agents hôtes
