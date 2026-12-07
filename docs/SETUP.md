@@ -209,16 +209,16 @@ mène les deux.
       qui laisse `~/.copilot/settings.json` intact. Un fichier d'enregistrement déjà présent n'est pas écrasé non plus :
       n'y merger que les entrées de hook concernées.
 
-L'entrée de chaque hook est déclarée dans `DISTRIBUTED_HOOKS` de `scripts/install.py` : événement, nom d'outil filtré,
-filtre `if` propre à Claude Code, délai. `install.py` lit le fichier d'enregistrement et attribue à chaque hook l'un des
-états `enregistre` (l'entrée attendue est présente et seule à désigner le hook), `absent`, `perime` (une entrée désigne
-le script du hook mais diffère de l'entrée attendue) ou `illisible` (JSON invalide ou clé `hooks` mal formée). Pour les
-états `absent` et `perime`, l'audit propose une action sous son propre identifiant, **incluse dans `--all`**. `apply`
-installe alors le hook, sauvegarde le fichier d'enregistrement dans `{AGENT_DIR}/.ia-tools-backup/<horodatage>/`, retire
-les entrées qui désignent déjà le script du hook, ajoute l'entrée attendue à la fin de son événement, puis relit le
-fichier. Les autres clés et les autres entrées sont conservées dans leur ordre ; le reformatage du fichier, indenté de
-deux espaces, est la seule autre modification. Un fichier `illisible` n'est jamais écrit : il est signalé pour
-information. Un fichier absent est créé.
+L'entrée de chaque hook est déclarée dans `DISTRIBUTED_HOOKS` de `scripts/install.py` : événement, nom d'outil intégré
+filtré, filtre `if` propre à Claude Code, délai. `install.py` lit le fichier d'enregistrement et attribue à chaque hook
+l'un des états `enregistre` (l'entrée attendue est présente et seule à désigner le hook), `absent`, `perime` (une entrée
+désigne le script du hook mais diffère de l'entrée attendue) ou `illisible` (JSON invalide ou clé `hooks` mal formée).
+Pour les états `absent` et `perime`, l'audit propose une action sous son propre identifiant, **incluse dans `--all`**.
+`apply` installe alors le hook, sauvegarde le fichier d'enregistrement dans
+`{AGENT_DIR}/.ia-tools-backup/<horodatage>/`, retire les entrées qui désignent déjà le script du hook, ajoute l'entrée
+attendue à la fin de son événement, puis relit le fichier. Les autres clés et les autres entrées sont conservées dans
+leur ordre ; le reformatage du fichier, indenté de deux espaces, est la seule autre modification. Un fichier `illisible`
+n'est jamais écrit : il est signalé pour information. Un fichier absent est créé.
 
 ### Commande enregistrée
 
@@ -323,8 +323,8 @@ remplace ensuite chaque valeur provisoire par sa valeur ; tant qu'il ne l'a pas 
 valeur provisoire comme invalide et rappelle la clé et le format attendu.
 
 Seul le script de l'outil lit ce fichier ; l'agent ne l'ouvre jamais. Pour Claude Code, une règle de refus dans
-`~/.claude/settings.json` interdit en outre cet accès aux outils de lecture et d'écriture de fichiers ; elle ne couvre
-pas une commande shell. N'y merger que la clé `permissions.deny`, sans écraser le fichier :
+`~/.claude/settings.json` interdit en outre cet accès aux outils intégrés qui lisent ou écrivent des fichiers ; elle ne
+couvre pas une commande shell. N'y merger que la clé `permissions.deny`, sans écraser le fichier :
 
 ```json
 {
