@@ -110,12 +110,12 @@ if ($n -ge $MaxBlocages) {
         "validate-tool : validateur toujours en echec apres $MaxBlocages blocages, main rendue.")
     exit 1
 }
-# Sans compteur inscriptible, l'anti-boucle ne fonctionne plus : main rendue.
+# Sans compteur accessible en ecriture, l'anti-boucle ne fonctionne plus : main rendue.
 try {
     Set-Content -LiteralPath $compteur -Value ($n + 1) -NoNewline -ErrorAction Stop
 } catch {
     [Console]::Error.WriteLine(
-        "validate-tool : compteur de blocages non inscriptible ($compteur), main rendue malgre l'echec.")
+        "validate-tool : compteur de blocages inaccessible en ecriture ($compteur), main rendue malgre l'echec.")
     exit 1
 }
 

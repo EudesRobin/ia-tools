@@ -10,7 +10,7 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 ### 🐛 Corrections
 
 - Hook `validate-tool` : un compteur de blocages non numérique ne produit plus d'erreur PowerShell et repart de zéro ;
-  un compteur non inscriptible, qui rendait l'anti-boucle inopérant, fait rendre la main avec un avertissement (#145).
+  un compteur inaccessible en écriture, qui rendait l'anti-boucle inopérant, fait rendre la main avec un avertissement (#145).
 
 ## [2.5.0] - 2026-12-07
 

@@ -26,7 +26,7 @@ C'est ce qui fait passer le validateur du statut de contrôle que l'on peut oubl
   outre à huit le nombre de blocages consécutifs.
 - **Il ne bloque pas en cas d'anomalie d'environnement.** Si `python` est introuvable dans le PATH, ou si le validateur
   se termine avec le code 2 (dépendance logicielle absente, comme `pyyaml`), le hook signale l'anomalie et se termine
-  avec un code non bloquant : c'est un problème de poste, pas un défaut du travail produit.
+  avec un code non bloquant : le défaut tient à l'environnement, non au travail produit.
 - **Il n'emploie pas le code 2.** Bloquant pour Claude Code, ce code n'est qu'un avertissement pour Copilot CLI.
 
 ## Installation
