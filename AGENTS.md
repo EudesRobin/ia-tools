@@ -38,7 +38,7 @@ lire le contenu des fichiers comparés.
 
 Une modification n'est terminée que lorsque toutes les conditions propres à son type de fichier, énumérées ci-dessous,
 sont remplies. Chaque contrôle — validateur, test, `zizmor`, CI — se mène en boucle : le lancer, lire le résultat
-obtenu, corriger les défauts relevés, puis le relancer jusqu'à ce qu'il passe.
+obtenu, corriger les défauts relevés, puis relancer le contrôle jusqu'à ce qu'il passe.
 
 Tant qu'une condition n'est pas remplie, ne pas passer à une autre tâche, ne pas proposer de commit, ne pas annoncer la
 modification comme faite. Ne jamais contourner l'échec d'un contrôle en supprimant ou en affaiblissant ce contrôle.

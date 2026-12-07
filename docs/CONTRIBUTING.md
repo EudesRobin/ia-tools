@@ -181,7 +181,7 @@ jamais. Les entrées sont rédigées pour qui installe les outils, sous les rubr
 
 4. **Vérifier la Release.** Le workflow `release` s'assure que le commit du tag est sur `main` et que la CI passe sur ce
    commit, puis crée la Release avec la section du journal consacrée à cette version. S'il échoue, en corriger la cause,
-   puis le relancer depuis l'onglet *Actions*, sans toucher au tag.
+   puis relancer le workflow depuis l'onglet *Actions*, sans toucher au tag.
 
 - **Tag annoté** (`-a`) : il enregistre l'auteur et la date de publication, ce que ne fait pas un tag léger.
 - **Confirmation avant publication.** `git push` rend le tag visible sur le dépôt public : l'agent obtient l'accord de
