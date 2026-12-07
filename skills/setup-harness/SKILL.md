@@ -63,9 +63,9 @@ qu'après relecture du fichier écrit, le résultat étant nommé
       employant le wrapper présent (`gradlew`, `mvnw`) et le gestionnaire de paquets désigné par le lockfile ;
     - repérer l'information utile par une recherche ciblée (bloc `"scripts"`, `spring-boot-starter`) plutôt que de lire
       un manifeste en entier ;
-    - plusieurs stacks (front-end et back-end, monorepo) → une ligne par composant sous chaque rubrique du bloc
+    - plusieurs stacks (front-end et back-end, monorepo) : une ligne par composant sous chaque rubrique du bloc
       (**Lancer**, **Tester**, **Vérifier**) ;
-    - rien de reconnu → demander à l'utilisateur comment ce projet se lance et se teste ;
+    - rien de reconnu : demander à l'utilisateur comment ce projet se lance et se teste ;
     - déterminer le fichier cible (voir ci-dessus) et y lire toute section `## Harnais` ou section équivalente déjà
       présente.
 
@@ -106,17 +106,17 @@ qu'après relecture du fichier écrit, le résultat étant nommé
    Le paragraphe final du template est un **DoD (*Definition of Done*) formulé comme une boucle de vérification** : le
    reproduire tel quel, ne pas le réduire à une simple consigne « vérifier avant de conclure ».
 
-3. **Obtenir l'accord explicite** de l'utilisateur sur les commandes et le fichier cible avant d'écrire le bloc —
+3. **Obtenir l'accord explicite** de l'utilisateur sur les commandes et le fichier cible avant d'écrire le bloc ;
    corriger les commandes ou le fichier cible si l'utilisateur les juge faux ou incomplets.
 
 4. **Écrire** le bloc dans le fichier cible du projet, sans jamais réécrire en entier un fichier existant :
-    - Fichier déjà présent → ajouter ou mettre à jour uniquement la section `## Harnais — boucle de vérification`, sans
+    - Fichier déjà présent : ajouter ou mettre à jour uniquement la section `## Harnais — boucle de vérification`, sans
       modifier le reste du fichier.
-    - Aucun fichier d'instructions dans le projet → créer celui de l'agent hôte avec uniquement cette section.
+    - Aucun fichier d'instructions dans le projet : créer celui de l'agent hôte avec uniquement cette section.
 
 5. **Vérifier l'écriture.** Relire le fichier cible : la section `## Harnais — boucle de vérification` y figure une
    seule fois, avec les commandes validées en phase 3, et le reste du fichier est inchangé, ce que montre
-   `git diff -- <fichier>` quand le projet est versionné. Écart → corriger le fichier, puis reprendre cette
+   `git diff -- <fichier>` quand le projet est versionné. En cas d'écart, corriger le fichier, puis reprendre cette
    vérification. Indiquer ensuite à l'utilisateur le fichier modifié, en précisant que ce harnais vaut pour ce seul
    projet.
 

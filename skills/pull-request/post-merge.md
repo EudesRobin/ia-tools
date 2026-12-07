@@ -33,25 +33,25 @@ python {AGENT_DIR}/skills/pull-request/etat_depot.py --post-merge
 par défaut. `protegees` cite les branches protégées du dépôt GitHub, par exemple une branche d'intégration mergée par
 une PR de publication : le script ne les classe jamais, et elles ne sont pas supprimées. Relever :
 
-- `branche : (HEAD detachee)` → s'arrêter et signaler le HEAD détaché à l'utilisateur : un changement de branche
+- `branche : (HEAD detachee)` : s'arrêter et signaler le HEAD détaché à l'utilisateur, car un changement de branche
   abandonnerait les commits qu'aucune branche ne contient.
-- Valeur de `modifications` autre que `0 indexee(s), 0 non indexee(s), 0 non suivie(s)` → s'arrêter et présenter les
-  modifications à l'utilisateur : un changement de branche les emporterait ou échouerait.
-- `base_extraite : <chemin>` → la branche par défaut est extraite dans un autre worktree, où sa mise à jour doit se
-  faire : signaler ce chemin à l'utilisateur et s'arrêter.
-- `worktree_courant : lie` → la session se trouve dans un worktree secondaire. Les commandes des phases 3 et 4 visent le
+- Valeur de `modifications` autre que `0 indexee(s), 0 non indexee(s), 0 non suivie(s)` : s'arrêter et présenter les
+  modifications à l'utilisateur, car un changement de branche les emporterait ou échouerait.
+- `base_extraite : <chemin>` : la branche par défaut est extraite dans un autre worktree, où sa mise à jour doit se
+  faire ; signaler ce chemin à l'utilisateur et s'arrêter.
+- `worktree_courant : lie` : la session se trouve dans un worktree secondaire. Les commandes des phases 3 et 4 visent le
   worktree principal par `git -C <racine_principale> …`, forme qui passe par une demande de confirmation. Le worktree de
   la session n'est pas retiré : son dossier est en cours d'utilisation.
 - Chaque ligne `mergee : <branche> #<n> head=<etat> … worktree=<chemin> etat=<etat>` :
-    - `head=identique` → la branche locale est exactement celle qui a été mergée : elle est supprimable ;
-    - `head=equivalente` → la branche de la PR a été réécrite sur GitHub, par exemple par un rebase effectué avec
-      « Update branch », et chaque commit local a son équivalent, de même contenu, dans la PR mergée : aucun commit
+    - `head=identique` : la branche locale, exactement celle qui a été mergée, est supprimable ;
+    - `head=equivalente` : la branche de la PR a été réécrite sur GitHub, par exemple par un rebase effectué avec
+      « Update branch », et chaque commit local a son équivalent, de même contenu, dans la PR mergée ; aucun commit
       local n'est perdu, et la branche locale est supprimable ;
-    - `head=en_retard` → la PR a reçu des commits ajoutés hors du dépôt local, suggestions appliquées sur GitHub par
+    - `head=en_retard` : la PR a reçu des commits ajoutés hors du dépôt local, suggestions appliquées sur GitHub par
       exemple ; aucun commit local n'est perdu, mais la branche n'est supprimée que sur demande explicite ;
-    - `head=divergente commits_locaux=<n>` → la branche comporte `<n>` commits sans équivalent dans la PR
-      mergée (`commits_locaux=indetermine` quand le head de la PR n'est pas présent localement) : ne pas la supprimer.
-- `non_mergees` → branches sans PR mergée : n'y pas toucher.
+    - `head=divergente commits_locaux=<n>` : la branche comporte `<n>` commits sans équivalent dans la PR mergée
+      (`commits_locaux=indetermine` quand le head de la PR n'est pas présent localement) ; ne pas la supprimer.
+- `non_mergees` : branches sans PR mergée, auxquelles ne pas toucher.
 
 ## 2. Présenter le plan
 
@@ -64,12 +64,13 @@ d'office. Présenter :
 - les branches laissées en place, avec leur raison : `en_retard`, `divergente` avec les commits locaux concernés,
   worktree de la session, worktree `verrouille`.
 
-Un worktree à l'état `ignores:<n>` ou `modifie:<n>` → le signaler explicitement : `git worktree remove` supprime sans
+Signaler explicitement tout worktree à l'état `ignores:<n>` ou `modifie:<n>` : `git worktree remove` supprime sans
 avertir les fichiers ignorés (`.env`, configuration locale, artefacts), et refuse un worktree modifié. **Obtenir
 l'accord explicite de l'utilisateur** sur le plan avant la [phase 3](#3-mettre-à-jour-la-branche-par-défaut).
 
-Aucune branche retenue → passer la [phase 4](#4-retirer-les-worktrees-et-supprimer-les-branches) à `[-]` avec sa raison.
-Mener la phase 3 si l'utilisateur a demandé le retour sur la branche par défaut ou sa mise à jour ; sinon s'arrêter.
+Si aucune branche n'est retenue, passer la [phase 4](#4-retirer-les-worktrees-et-supprimer-les-branches) à `[-]` avec sa
+raison. Mener la phase 3 si l'utilisateur a demandé le retour sur la branche par défaut ou sa mise à jour ; sinon
+s'arrêter.
 
 ## 3. Mettre à jour la branche par défaut
 
@@ -79,9 +80,9 @@ git pull --ff-only
 ```
 
 Depuis un worktree secondaire, insérer `-C <racine_principale>` après `git` dans chaque commande :
-`git -C <racine_principale> switch <base>`. Un `pull --ff-only` refusé → lire le message : une branche locale qui a
-divergé du dépôt distant → s'arrêter sans merge ni rebase, et signaler le refus à l'utilisateur ; toute autre cause
-(branche sans suivi, erreur réseau) → signaler le message tel quel.
+`git -C <racine_principale> switch <base>`. Si `pull --ff-only` est refusé, lire le message. Si la branche locale a
+divergé du dépôt distant, s'arrêter sans merge ni rebase et signaler le refus à l'utilisateur ; pour toute autre cause
+(branche sans suivi, erreur réseau), signaler le message tel quel.
 
 ## 4. Retirer les worktrees et supprimer les branches
 
@@ -95,8 +96,8 @@ git branch -D <branche>
 `git branch -D` est requis : après un merge par squash ou par rebase, le head de la branche n'est pas un ancêtre de la
 base et `git branch -d` refuse de la supprimer. La concordance entre le head de la branche locale et celui de la PR, ou
 l'équivalence de leurs commits, établie à la [phase 1](#1-établir-létat), remplace la vérification d'ascendance
-qu'effectue `git branch -d`. Un worktree `absent` se retire par `git worktree prune`. Un `git worktree remove` refusé,
-quelle qu'en soit la cause → laisser le worktree et la branche en place, et signaler le message à l'utilisateur.
+qu'effectue `git branch -d`. Un worktree `absent` se retire par `git worktree prune`. Si un `git worktree remove` est
+refusé, quelle qu'en soit la cause, laisser le worktree et la branche en place, et signaler le message à l'utilisateur.
 
 Enfin, retirer les références des branches distantes supprimées :
 
@@ -107,14 +108,14 @@ git fetch --prune
 ## 5. Vérifier
 
 Relancer `etat_depot.py --post-merge`. Aucune branche supprimée ne doit plus figurer dans la sortie, et `branche` doit
-valoir la branche par défaut. Un écart → reprendre à la [phase 4](#4-retirer-les-worktrees-et-supprimer-les-branches)
-pour la branche en cause ; un second écart → s'arrêter et le présenter à l'utilisateur. Lancer ensuite
-`python {AGENT_DIR}/skills/pull-request/etat_depot.py --cleanup`, qui supprime du dossier git les fichiers de travail
-qu'une livraison antérieure y aurait laissés, puis indiquer `dernier_commit`, les branches supprimées et celles laissées
-en place avec leur raison.
+valoir la branche par défaut. En cas d'écart, reprendre à la
+[phase 4](#4-retirer-les-worktrees-et-supprimer-les-branches) pour la branche en cause ; au second écart, s'arrêter et
+le présenter à l'utilisateur. Lancer ensuite `python {AGENT_DIR}/skills/pull-request/etat_depot.py --cleanup`, qui
+supprime du dossier git les fichiers de travail qu'une livraison antérieure y aurait laissés, puis indiquer
+`dernier_commit`, les branches supprimées et celles laissées en place avec leur raison.
 
-Session ouverte dans un worktree secondaire → inviter l'utilisateur à rouvrir la session depuis `racine_principale` pour
-retirer ce worktree par un nouveau post-merge.
+Si la session est ouverte dans un worktree secondaire, inviter l'utilisateur à rouvrir la session depuis
+`racine_principale` pour retirer ce worktree par un nouveau post-merge.
 
 ## Règles
 

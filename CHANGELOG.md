@@ -11,11 +11,18 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 
 - Agent `relecture-fr` : un titre ou un en-tête de colonne à l'infinitif qui désigne une action ou une étape n'est plus
   relevé comme un écart ; seul le titre en proposition calquée sur l'anglais l'est encore (#136).
+- Agent `relecture-fr` : la flèche « → » ou le signe « = » employés comme connecteurs dans une phrase sont relevés, hors
+  code et formules (#144).
 
 ### 🐛 Corrections
 
 - Hook `validate-tool` : un compteur de blocages non numérique ne produit plus d'erreur PowerShell et repart de zéro ;
-  un compteur inaccessible en écriture, qui rendait l'anti-boucle inopérant, fait rendre la main avec un avertissement (#145).
+  un compteur inaccessible en écriture, qui rendait l'anti-boucle inopérant, fait rendre la main avec un avertissement
+  (#145).
+
+### 📝 Documentation
+
+- Hook `validate-tool` : dans `HOOK.md`, la flèche « → » employée comme connecteur cède la place au deux-points (#144).
 
 ### 🧹 Maintenance
 
@@ -23,6 +30,9 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
   vérification » (#137).
 - Agents `audit-docs`, `audit-github`, `audit-outil` et `relecture-fr` : la section « Cas d'utilisation » devient « Cas
   d'usage », terme fixé par le vocabulaire du dépôt ; `relecture-fr` propose ce titre en exemple (#142).
+- Skills `clean-android-tv`, `pull-request`, `release` et `setup-harness`, agents `audit-docs`, `audit-github` et
+  `audit-outil` : la flèche « → » et le signe « = » employés comme connecteurs dans la prose cèdent la place au verbe ou
+  au connecteur qu'ils remplaçaient, conformément au vocabulaire du dépôt (#144).
 
 ## [2.5.0] - 2026-12-07
 

@@ -34,12 +34,12 @@ Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 
 ### 1.1 Arborescence et nommage
 
-- **Une skill = un dossier** en kebab-case sous `skills/<nom>/`, contenant `SKILL.md` et ses fichiers embarqués. Le nom
-  du dossier est l'identité de la skill : il doit être identique au champ `name` du front-matter.
-- **Un agent = un fichier** `agents/<nom>.md`. Ses documents de référence versionnés sont placés dans
+- **Une skill est un dossier** en kebab-case sous `skills/<nom>/`, contenant `SKILL.md` et ses fichiers embarqués. Le
+  nom du dossier est l'identité de la skill : il doit être identique au champ `name` du front-matter.
+- **Un agent est un fichier** `agents/<nom>.md`. Ses documents de référence versionnés sont placés dans
   `agents/docs/<nom>/`.
-- **Un hook = un dossier** `hooks/<nom>/`, contenant `HOOK.md` et son script.
-- **Une status line = un dossier** `statuslines/claude/<nom>/`, contenant `STATUSLINE.md` et `statusline.ps1`. Le
+- **Un hook est un dossier** `hooks/<nom>/`, contenant `HOOK.md` et son script.
+- **Une status line est un dossier** `statuslines/claude/<nom>/`, contenant `STATUSLINE.md` et `statusline.ps1`. Le
   dossier intermédiaire nomme l'agent hôte qui exécute la status line : Claude Code est aujourd'hui le seul agent hôte
   concerné ([§3.3](#33-status-lines-statuslinesclaudenom)).
 
@@ -493,9 +493,9 @@ tools: Read, Grep, Glob # OBLIGATOIRE — moindre privilège
   restreintes à un préfixe `Bash(cmd:*)` des skills. Appliquer le moindre privilège : **omettre `Write`, `Edit` et
   `Bash` sauf besoin réel**. Un agent d'analyse privé d'outil intégré d'écriture ne peut pas rapporter une modification
   qu'il n'a pas faite — c'est une garantie, pas une restriction subie. Ces noms sont ceux de Claude Code ; Copilot CLI
-  les fait correspondre aux siens (`Read` → `read`, `Grep` et `Glob` → `search`, `Edit` et `Write` → `edit`, `Bash` →
-  `execute`, `TodoWrite` → `todo`) et ignore un nom qu'il ne connaît pas. Les écrire sous la forme de Claude Code, forme
-  qui vaut pour les deux agents hôtes.
+  les fait correspondre aux siens (`read` pour `Read`, `search` pour `Grep` et `Glob`, `edit` pour `Edit` et `Write`,
+  `execute` pour `Bash`, `todo` pour `TodoWrite`) et ignore un nom qu'il ne connaît pas. Les écrire sous la forme de
+  Claude Code, forme qui vaut pour les deux agents hôtes.
 - **Outil de liste de tâches** — l'accorder quand l'agent applique le protocole de suivi de progression
   ([§4.2](#42-corps)), pour que le suivi par l'outil de la session reste disponible là où la session l'expose. Cet outil
   gère une liste d'étapes, pas des fichiers : l'accorder ne contredit pas le moindre privilège d'un agent en lecture
@@ -645,7 +645,7 @@ l'utilisateur trancher.
 |-------------------------------|----------------------------------------------------------------------|-------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Emplacement                   | `skills/<nom>/`                                                      | `agents/<nom>.md`                                                                         | `hooks/<nom>/`                                                                                                                                                                         | `statuslines/claude/<nom>/`                                                                                                                               |
 | Fichier canonique             | `SKILL.md` (front-matter)                                            | le fichier lui-même (front-matter)                                                        | `HOOK.md` (sans front-matter)                                                                                                                                                          | `STATUSLINE.md` (sans front-matter)                                                                                                                       |
-| Identité                      | `name` = nom du dossier                                              | `name` = nom du fichier                                                                   | nom du dossier                                                                                                                                                                         | nom du dossier                                                                                                                                            |
+| Identité                      | `name` identique au nom du dossier                                   | `name` identique au nom du fichier                                                        | nom du dossier                                                                                                                                                                         | nom du dossier                                                                                                                                            |
 | Déclenchement                 | `description` / `/nom`                                               | `description` ou délégation explicite                                                     | événement de session                                                                                                                                                                   | rafraîchissement de la barre d'état                                                                                                                       |
 | Restriction d'outils intégrés | `allowed-tools` (règles restreintes à un préfixe ; Claude Code seul) | `tools` (noms simples, forme Claude Code)                                                 | garde-fous dans le script                                                                                                                                                              | sans objet : aucun appel au modèle                                                                                                                        |
 | Fichiers embarqués            | scripts, styles, références                                          | `agents/docs/<nom>/`                                                                      | le script                                                                                                                                                                              | `statusline.ps1`                                                                                                                                          |

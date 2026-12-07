@@ -253,10 +253,10 @@ affiché, et garantit la constance d'une exécution à l'autre.
   l'outil énonce lui-même ce qu'il requiert. [PREREQUIS.md](PREREQUIS.md) s'adresse à qui développe l'outil dans ce
   dépôt ; ni l'outil ni ses scripts n'y renvoient, car `docs/` n'est pas distribué
   ([CONVENTIONS.md §1.7](CONVENTIONS.md#17-auto-suffisance-des-outils)).
-- **Passer par un état intermédiaire contrôlable.** Pour une opération par lot, destructive ou à fort enjeu, employer
-  *planifier → valider → appliquer* : faire écrire un plan dans un fichier, le valider par un script, et ne l'appliquer
-  qu'ensuite. Les erreurs sont détectées avant toute modification, et le plan se reprend sans toucher aux fichiers
-  d'origine.
+- **Passer par un état intermédiaire contrôlable.** Pour une opération par lot, destructive ou à fort enjeu, procéder en
+  trois temps, *planifier, valider, appliquer* : faire écrire un plan dans un fichier, le valider par un script, et ne
+  l'appliquer qu'ensuite. Les erreurs sont détectées avant toute modification, et le plan se reprend sans que les
+  fichiers d'origine soient touchés.
 - **Rendre les messages de validation précis.** Un message qui désigne le fichier, le champ, la valeur trouvée et la
   valeur attendue permet de corriger l'erreur sans autre recherche ; « validation en échec » ne dit rien.
 

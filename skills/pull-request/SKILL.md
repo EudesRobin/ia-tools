@@ -85,11 +85,11 @@ La [phase 7](#7-vérifier-la-pr-publiée) est une vérification : elle ne passe 
 ## Prérequis (à vérifier, ne rien installer sans accord)
 
 - **Python 3.11 ou une version ultérieure**, pour [etat_depot.py](etat_depot.py) : `python --version`.
-- **git** : `git --version`. Absent sous Windows → `winget install Git.Git`.
-- **GitHub CLI**, pour la livraison complète et le post-merge : `gh --version`. Absent sous Windows →
-  `winget install GitHub.cli`, puis rouvrir le terminal.
-- **Authentification** : vérifiée par `etat_depot.py --github` ou `--post-merge`. Non authentifié → l'utilisateur lance
-  lui-même `gh auth login`, commande interactive que l'agent ne peut pas mener à terme.
+- **git** : `git --version`. Si git est absent sous Windows, l'installer par `winget install Git.Git`.
+- **GitHub CLI**, pour la livraison complète et le post-merge : `gh --version`. Si gh est absent sous Windows,
+  l'installer par `winget install GitHub.cli`, puis rouvrir le terminal.
+- **Authentification** : vérifiée par `etat_depot.py --github` ou `--post-merge`. Sans authentification, l'utilisateur
+  lance lui-même `gh auth login`, commande interactive que l'agent ne peut pas mener à terme.
 
 ## Utilisation
 
@@ -129,11 +129,11 @@ Lancer `etat_depot.py`, avec `--github` pour la livraison complète seulement. R
 - `sensibles` et `exclusions_diff`, employés à la [phase 4](#4-committer) ;
 - `pr`, en livraison complète.
 
-`pr` désigne une PR `OPEN` → la livraison est une **mise à jour** : ne pas créer de seconde PR, et employer `gh pr edit`
-à la [phase 6](#6-pousser-et-publier). Aucune modification, aucun commit à pousser et aucun commit en avance sur la
-base, sans description de PR à reprendre → signaler qu'il n'y a rien à livrer et s'arrêter. `distants : aucun` → la
-livraison complète, qui exige un dépôt distant, est impossible : ne restent possibles que le commit seul et la livraison
-locale.
+Si `pr` désigne une PR `OPEN`, la livraison est une **mise à jour** : ne pas créer de seconde PR, et employer
+`gh pr edit` à la [phase 6](#6-pousser-et-publier). S'il n'y a ni modification, ni commit à pousser, ni commit en avance
+sur la base, ni description de PR à reprendre, signaler qu'il n'y a rien à livrer et s'arrêter. Avec `distants : aucun`,
+la livraison complète, qui exige un dépôt distant, est impossible : ne restent possibles que le commit seul et la
+livraison locale.
 
 ### 2. Déterminer les conventions
 
@@ -150,9 +150,9 @@ session se déclarent prioritaires sur les règles de projet. Sans règle de pro
 instructions globales, puis, à défaut, [conventions-defaut.md](conventions-defaut.md). Annoncer en une ligne la source
 retenue pour chaque point (commit, branche, PR ou merge).
 
-`base` contient la mention « à confirmer par les règles du projet » → la branche par défaut est celle que désignent ces
-règles, à défaut celle que donne le script. `base : indeterminee` → celle que désignent ces règles, à défaut la demander
-à l'utilisateur.
+Si `base` contient la mention « à confirmer par les règles du projet », la branche par défaut est celle que désignent
+ces règles, à défaut celle que donne le script. Avec `base : indeterminee`, la branche par défaut est celle que
+désignent ces règles ; à défaut, la demander à l'utilisateur.
 
 La PR vise la branche par défaut, sauf quand l'utilisateur nomme une autre branche cible (« PR vers `main` ») ou que les
 règles du projet en désignent une pour le type de changement livré. Dans ce cas, relancer `etat_depot.py` avec
@@ -175,7 +175,7 @@ Sur une branche de travail existante, poursuivre sur celle-ci.
 
 ### 4. Committer
 
-1. Lire le diff complet avant de rédiger quoi que ce soit. `sensibles` cite un ou plusieurs fichiers → ajouter
+1. Lire le diff complet avant de rédiger quoi que ce soit. Si `sensibles` cite un ou plusieurs fichiers, ajouter
    `-- . <exclusions_diff>` à chaque commande de diff, ne jamais ouvrir ces fichiers, et les signaler par leur nom à
    l'utilisateur.
 
@@ -187,7 +187,7 @@ Sur une branche de travail existante, poursuivre sur celle-ci.
 2. Indexer les fichiers **nommément** : `git add <fichier>…`. Ne pas employer `git add -A` ni `git add .` sans avoir
    passé en revue chaque fichier. Ne jamais indexer un fichier cité par `sensibles` ni un fichier sans rapport avec la
    demande.
-3. Un commit par changement cohérent. Plusieurs changements indépendants dans le worktree → proposer à
+3. Un commit par changement cohérent. Si le worktree contient plusieurs changements indépendants, proposer à
    l'utilisateur leur répartition en commits.
 4. Rédiger le message selon la convention déterminée, l'écrire dans `<git_dir>/COMMIT_MSG.txt`, puis committer depuis ce
    fichier. Un message passé en argument entre guillemets doubles serait altéré par le shell : une apostrophe inversée
@@ -197,8 +197,8 @@ Sur une branche de travail existante, poursuivre sur celle-ci.
    git commit -F "<git_dir>/COMMIT_MSG.txt"
    ```
 
-5. Un hook git `pre-commit` ou `commit-msg` en échec → lire sa sortie, corriger la cause, relancer le commit. Le commit
-   refusé n'existe pas : ne pas employer `--amend` pour le reprendre.
+5. Si un hook git `pre-commit` ou `commit-msg` est en échec, lire sa sortie, corriger la cause, relancer le commit. Le
+   commit refusé n'existe pas : ne pas employer `--amend` pour le reprendre.
 
 Pour le commit seul, cas confirmé en fin de [phase 2](#2-déterminer-les-conventions), la skill s'arrête ici : lancer
 `etat_depot.py --cleanup`, puis indiquer à l'utilisateur le hash et le sujet du commit. La livraison locale se poursuit
@@ -206,8 +206,8 @@ Pour le commit seul, cas confirmé en fin de [phase 2](#2-déterminer-les-conven
 
 ### 5. Rédiger titre et description
 
-Le template de PR du projet est donné par `templates_pr`. Plusieurs templates dans `.github/PULL_REQUEST_TEMPLATE/` →
-demander à l'utilisateur lequel employer.
+Le template de PR du projet est donné par `templates_pr`. Si `.github/PULL_REQUEST_TEMPLATE/` contient plusieurs
+templates, demander à l'utilisateur lequel employer.
 
 - **Template trouvé** — impératif : en conserver toutes les sections et leur ordre, les remplir à partir des commits et
   du diff de la branche. Une section sans objet contient « Sans objet » ; elle n'est pas supprimée. Une case à cocher
@@ -255,8 +255,8 @@ La PR est assignée à l'utilisateur authentifié dans `gh` (`'@me'`, entre guil
 pour un brouillon. Pour une PR existante : `git push`, puis `gh pr edit <numéro>` avec les mêmes options `--title` et
 `--body-file`.
 
-Un push refusé parce que la branche distante a avancé → `git pull --rebase`, puis présenter le résultat à l'utilisateur
-avant de pousser à nouveau. Un conflit pendant le rebase → relever les fichiers en conflit
+Si le push est refusé parce que la branche distante a avancé, lancer `git pull --rebase`, puis présenter le résultat à
+l'utilisateur avant de pousser à nouveau. En cas de conflit pendant le rebase, relever les fichiers en conflit
 (`git diff --name-only --diff-filter=U`), lancer `git rebase --abort`, puis les présenter à l'utilisateur. Ne jamais
 forcer le push.
 
@@ -268,20 +268,20 @@ gh pr view --json url,title,body,baseRefName,headRefName,isDraft,assignees
 
 Comparer le résultat au contenu préparé : titre et description lus dans `<git_dir>/PR_TITLE.txt` et
 `<git_dir>/PR_BODY.md`, base, état. Vérifier que la PR est assignée à l'utilisateur et qu'aucune attribution d'outil
-d'IA n'y figure. Une assignation manquante → `gh pr edit --add-assignee '@me'`. Un écart dont la correction se borne à
-rétablir le contenu préparé → le corriger par `gh pr edit`. Dans les deux cas, reprendre ensuite à la
-[phase 7](#7-vérifier-la-pr-publiée). Toute autre correction → reprendre à la [phase 6](#6-pousser-et-publier). La PR
-conforme, lancer `etat_depot.py --cleanup`, puis n'indiquer à l'utilisateur que l'URL de la PR, sans reproduire le
-contenu de la PR.
+d'IA n'y figure. Corriger une assignation manquante par `gh pr edit --add-assignee '@me'`, et par `gh pr edit` un écart
+dont la correction se borne à rétablir le contenu préparé. Dans les deux cas, reprendre ensuite à la
+[phase 7](#7-vérifier-la-pr-publiée). Pour toute autre correction, reprendre à la [phase 6](#6-pousser-et-publier). Une
+fois la PR conforme, lancer `etat_depot.py --cleanup`, puis n'indiquer à l'utilisateur que l'URL de la PR, sans
+reproduire le contenu de la PR.
 
 ### 8. Merger localement
 
 Phase de la livraison locale seulement, dans un dépôt sans dépôt distant.
 
-1. Relancer `python {AGENT_DIR}/skills/pull-request/etat_depot.py` et lire `modifications` et `sensibles`. Une
-   modification que la [phase 4](#4-committer) a laissée de côté à dessein (fichier cité par `sensibles` ou sans rapport
-   avec la demande) → la nommer à l'utilisateur et ne poursuivre qu'avec son accord. Toute autre modification hors des
-   commits → la signaler et s'arrêter.
+1. Relancer `python {AGENT_DIR}/skills/pull-request/etat_depot.py` et lire `modifications` et `sensibles`. Si la
+   [phase 4](#4-committer) a laissé de côté à dessein une modification (fichier cité par `sensibles` ou sans rapport
+   avec la demande), la nommer à l'utilisateur et ne poursuivre qu'avec son accord. Si une autre modification se trouve
+   hors des commits, la signaler et s'arrêter.
 2. Appliquer la règle de merge déterminée à la [phase 2](#2-déterminer-les-conventions). Une précondition de merge fixée
    par le projet — validation par l'utilisateur, vérifications qui passent — est remplie avant l'étape 3 ; sans
    précondition, aucun accord n'est demandé. Rédiger le message du commit de merge selon la convention de commit, en
@@ -297,17 +297,17 @@ Phase de la livraison locale seulement, dans un dépôt sans dépôt distant.
 
    `git branch -d` refuse de supprimer une branche non mergée : ne pas lui substituer `-D`.
 4. Traiter les échecs :
-    - `git switch <base>` refusé → signaler le message et s'arrêter.
+    - `git switch <base>` refusé : signaler le message et s'arrêter.
     - `git merge` en échec : le merge reste en cours ; l'annuler par `git merge --abort` avant toute autre commande,
       puis revenir sur la branche de travail (`git switch <branche>`).
-        - Conflit → relever d'abord les fichiers en conflit (`git diff --name-only --diff-filter=U`), annuler le merge,
+        - Conflit : relever d'abord les fichiers en conflit (`git diff --name-only --diff-filter=U`), annuler le merge,
           puis les présenter à l'utilisateur.
-        - Hook git `commit-msg` en échec → lire sa sortie, annuler le merge, corriger `<git_dir>/MERGE_COMMIT_MSG.txt`,
+        - Hook git `commit-msg` en échec : lire sa sortie, annuler le merge, corriger `<git_dir>/MERGE_COMMIT_MSG.txt`,
           puis reprendre l'étape 3.
-        - Hook git `pre-merge-commit` en échec → lire sa sortie, annuler le merge, corriger la cause par un commit sur
+        - Hook git `pre-merge-commit` en échec : lire sa sortie, annuler le merge, corriger la cause par un commit sur
           la branche de travail, puis reprendre cette phase.
-        - Second échec du même hook git → présenter sa sortie à l'utilisateur et s'arrêter.
-    - `git branch -d` refusé → signaler le message ; le merge est acquis.
+        - Second échec du même hook git : présenter sa sortie à l'utilisateur et s'arrêter.
+    - `git branch -d` refusé : signaler le message ; le merge est acquis.
 5. Lancer `etat_depot.py --cleanup`, puis indiquer à l'utilisateur le hash et le sujet du commit de merge
    (`git log -1 --format="%h %s"`).
 

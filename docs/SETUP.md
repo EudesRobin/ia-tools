@@ -200,7 +200,7 @@ d'agent, de ses champs `tools` ou `model` par exemple, est remplacée comme tout
 Un hook distribué s'installe en deux temps : la copie du script, puis l'enregistrement du hook. `scripts/install.py`
 mène les deux.
 
-- Scripts → `{AGENT_DIR}/hooks/<nom>/` ([§2](#2-procédure-dinstallation)).
+- Scripts : copiés dans `{AGENT_DIR}/hooks/<nom>/` ([§2](#2-procédure-dinstallation)).
 - Enregistrement, propre à chaque agent hôte :
     - Claude Code : clé `hooks` du fichier de paramètres `~/.claude/settings.json`. **Ne jamais écraser
       `~/.claude/settings.json` en bloc** : n'y merger que les entrées de hook concernées.
@@ -257,9 +257,10 @@ Chaque status line est propre à un agent hôte, nommé dans son chemin source :
 Code, seul agent hôte concerné aujourd'hui. Elle s'installe en deux temps : la copie du script, puis l'enregistrement de
 la clé `statusLine`.
 
-- Script → `~/.claude/statuslines/<nom>/`, par `scripts/install.py` ([§2](#2-procédure-dinstallation)). Le dossier
-  `claude/` de la source n'est pas repris dans la cible : celle-ci, sous `~/.claude/`, est déjà propre à Claude Code.
-- Enregistrement → clé `statusLine` de `~/.claude/settings.json`. `scripts/install.py` lit la clé et lui attribue l'un
+- Script : copié dans `~/.claude/statuslines/<nom>/` par `scripts/install.py` ([§2](#2-procédure-dinstallation)). Le
+  dossier `claude/` de la source n'est pas repris dans la cible : celle-ci, sous `~/.claude/`, est déjà propre à Claude
+  Code.
+- Enregistrement : clé `statusLine` de `~/.claude/settings.json`. `scripts/install.py` lit la clé et lui attribue l'un
   des états `enregistree` (elle désigne une status line du dépôt), `absente`, `autre` (elle désigne un autre script) ou
   `illisible` (JSON invalide). Pour les états `absente` et `autre`, l'audit propose une action par status line du dépôt,
   chacune sous son propre identifiant. **`--all` n'inclut jamais ces actions** : seul `apply --confirm <id>`, sur accord
