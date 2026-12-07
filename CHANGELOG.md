@@ -17,6 +17,11 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 - Hook `validate-tool` : un compteur de blocages non numérique ne produit plus d'erreur PowerShell et repart de zéro ;
   un compteur inaccessible en écriture, qui rendait l'anti-boucle inopérant, fait rendre la main avec un avertissement (#145).
 
+### 🧹 Maintenance
+
+- Agent `audit-outil` : deux formulations ambiguës reprises, le pronom de « puis le relancer » et « faire sauter une
+  vérification » (#137).
+
 ## [2.5.0] - 2026-12-07
 
 ### 🚀 Nouveautés
