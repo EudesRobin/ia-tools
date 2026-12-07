@@ -110,13 +110,13 @@ liste de points d'attention, et non un script. La plupart des outils de ce dép�
 ### 5.1 Procédures
 
 Décomposer une opération complexe en étapes numérotées, dans l'ordre d'exécution. Des étapes explicites empêchent qu'une
-vérification soit sautée.
+vérification soit omise.
 
 ### 5.2 Protocole de suivi de progression
 
-Le protocole est la forme concrète que prend le suivi d'une procédure dans ce dépôt : la progression reste visible
-pendant l'exécution de l'outil, et aucune étape n'est abandonnée en silence. Un outil réellement multi-étapes, dont la
-séquence comporte une vérification que l'agent tend à sauter, prescrit à l'agent ce qui suit.
+Le protocole régit le suivi d'une procédure dans ce dépôt : la progression reste visible pendant l'exécution de la
+procédure, et aucune étape n'est abandonnée en silence. Un outil réellement multi-étapes, dont la séquence comporte
+une vérification que l'agent risque d'omettre, prescrit ce qui suit.
 
 1. **Ouvrir la liste avant la première action** de la procédure, une ligne par étape, formulée à l'impératif. Les
    marqueurs sont exactement `[ ]` non commencée, `[~]` en cours, `[x]` terminée, `[-]` abandonnée ; une étape
@@ -142,7 +142,7 @@ séquence comporte une vérification que l'agent tend à sauter, prescrit à l'a
    validateur ; `[x] Valider les outils` seul ne l'est pas.
 
 4. **Clore sur la liste terminée.** La dernière réponse de la tâche se termine par la liste dans son état final, pour
-   qu'une étape sautée y apparaisse comme non terminée. La liste est un artefact de travail, pas un résumé : ne jamais
+   qu'une étape omise y apparaisse comme non terminée. La liste est un artefact de travail, pas un résumé : ne jamais
    la reconstituer après coup pour une tâche qui n'a pas été suivie pendant son déroulement.
 
 ### 5.3 Deux suivis et champ d'application
@@ -207,7 +207,7 @@ l'outil de liste de tâches dans ce champ ([CONVENTIONS.md §4.1](CONVENTIONS.md
 
 ### 5.6 Boucles de vérification
 
-La boucle consiste à lancer le contrôle, lire le résultat, corriger les défauts relevés, puis le relancer ; c'est le
+La boucle — lancer le contrôle, lire le résultat, corriger les défauts relevés, puis relancer le contrôle — est le
 levier de qualité le plus fort. Le contrôle n'a pas à être un script : un guide de style que l'agent relit et auquel il
 compare son travail tient le même rôle. Énoncer la boucle, sa condition de sortie (« ne poursuivre qu'une fois que le
 contrôle passe ») et le point de retour en cas d'échec (« reprendre à l'étape 2 »).
