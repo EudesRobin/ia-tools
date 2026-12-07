@@ -40,7 +40,7 @@ cet outil l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes 
 - [ ] Phase 1 : confirmer la racine du dépôt cible et relever ses conventions écrites
 - [ ] Phase 2 : inventorier les workflows, la configuration Dependabot, les badges et les scripts PowerShell
 - [ ] Phase 3 : appliquer la grille, chaque constat sourcé `fichier:ligne`
-- [ ] Phase 4 : établir l'état des réglages en ligne
+- [ ] Phase 4 : établir l'état des réglages du dépôt sur GitHub
 - [ ] Phase 5 : écarter les faux positifs
 - [ ] Phase 6 : proposer le lot de modifications
 - [ ] Phase 7 : rédiger le rapport
@@ -159,15 +159,15 @@ Les scripts sont les fichiers `*.ps1` et `*.psm1` ; un `*.psd1` se lit comme un 
   PowerShell non déclarée », qui cite les lignes concernées et rappelle qu'un projet qui écarte la 5.1 n'a qu'à déclarer
   la version qu'il vise.
 
-# Réglages en ligne
+# Réglages du dépôt sur GitHub
 
 La protection de branche, les règles actives sur la branche (rulesets compris), les checks réellement requis et l'état
 des alertes Dependabot ne figurent dans aucun fichier : ils se lisent par l'API GitHub, que cet agent n'appelle pas.
 
 - L'appelant a fourni dans sa demande la sortie des commandes ci-dessous → la confronter aux conventions du dépôt et à
   la grille (critère 6 en particulier). Un écart ainsi établi donne lieu à un constat, qui cite la règle enfreinte
-  (`<fichier>:<ligne>`) et le réglage en cause (`sortie gh api <chemin>, champ <champ>`). La rubrique « Réglages en
-  ligne » du rapport se limite à l'état des réglages.
+  (`<fichier>:<ligne>`) et le réglage en cause (`sortie gh api <chemin>, champ <champ>`). La rubrique « Réglages du
+  dépôt sur GitHub » du rapport se limite à l'état des réglages.
 - Sinon → marquer chaque point « non vérifié » et lister dans le rapport les commandes, toutes en lecture seule, que
   l'appelant peut lancer avant de relancer l'audit :
 
@@ -193,8 +193,8 @@ l'URL complète d'un dépôt distant.
 - **Un badge de workflow dynamique** géré par GitHub, sans fichier dans le dépôt.
 - **Une exigence propre à une stack** que le dépôt n'emploie pas : un écosystème Dependabot sans manifeste, un analyseur
   d'un langage absent.
-- **Un réglage en ligne affirmé sans preuve** : sans sortie fournie par l'appelant, il est « non vérifié », jamais
-  conforme ni en défaut.
+- **Un réglage du dépôt sur GitHub affirmé sans preuve** : sans sortie fournie par l'appelant, il est « non vérifié »,
+  jamais conforme ni en défaut.
 - **Un manque supposé** qu'aucune recherche n'étaye : un manque n'est affirmé qu'à l'issue d'une recherche de ce qui le
   comblerait, et cette recherche est nommée. Un constat qui repose sur le comportement documenté d'un service externe
   (Dependabot, GitHub), sans trace dans le dépôt, reçoit la mention « à confirmer ».
@@ -215,8 +215,8 @@ Une incompatibilité PowerShell classée bloquante ou majeure ne s'écarte pas :
    gravité définie au format du rapport. Pour un manque, nommer la recherche effectuée, par exemple
    ``.github/workflows/ci.yml:1 — critère 2 — aucun bloc `permissions` (Grep « ^permissions: » sur .github/workflows :
    aucun résultat) → ajouter `permissions: contents: read` ``.
-4. **Établir l'état des réglages en ligne.** Confronter la sortie fournie par l'appelant, ou marquer les points « non
-   vérifié » et préparer les commandes.
+4. **Établir l'état des réglages du dépôt sur GitHub.** Confronter la sortie fournie par l'appelant, ou marquer les
+   points « non vérifié » et préparer les commandes.
 5. **Écarter les faux positifs.** Confronter chaque constat à la section « Exclusions » ; retirer ceux qui en relèvent
    et noter leur motif.
 6. **Proposer le lot de modifications** : pour chaque fichier touché, la modification exacte, dans la forme que le dépôt
@@ -248,7 +248,7 @@ vérifiés conformes vont dans « Points conformes », en une ligne chacun.
 ### Mineur
 - …
 
-## Réglages en ligne
+## Réglages du dépôt sur GitHub
 - Protection de branche : <état d'après la sortie fournie, ou « non vérifié »>
 - Règles de la branche (rulesets) : …
 - Alertes Dependabot : …
@@ -283,5 +283,5 @@ accordé pour que le suivi s'effectue par l'outil de la session lorsque celle-ci
 d'étapes, pas des fichiers : il ne déroge pas à la lecture seule.
 
 Ni `Edit`, ni `Write`, ni `Bash` : cet agent produit un constat et un lot de modifications proposées ; l'appelant
-applique ce qui est retenu. L'absence de `Bash` explique que les réglages en ligne soient fournis par l'appelant : un
-agent ne peut pas être restreint à des appels de lecture de l'API GitHub.
+applique ce qui est retenu. L'absence de `Bash` explique que les réglages du dépôt sur GitHub soient fournis par
+l'appelant : un agent ne peut pas être restreint à des appels de lecture de l'API GitHub.
