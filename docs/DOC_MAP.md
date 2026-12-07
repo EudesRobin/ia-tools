@@ -32,7 +32,7 @@ propre à une skill ou à un agent donné se trouve à côté de l'outil qu'elle
 | Activer les hooks git                                                                                                               | [CONTRIBUTING.md §1](CONTRIBUTING.md#1-hooks-git) — **à suivre obligatoirement**                                        |
 | Committer, ouvrir ou mettre à jour une *pull request*                                                                               | [CONTRIBUTING.md §2](CONTRIBUTING.md#2-commits-et-pull-requests) — **à suivre obligatoirement**                         |
 | Savoir ce que contrôlent le validateur, les hooks git et la CI                                                                      | [CONTRIBUTING.md §3](CONTRIBUTING.md#3-vérifications-mécaniques)                                                        |
-| Publier une version du dépôt — choisir son numéro, poser son tag                                                                    | [CONTRIBUTING.md §4](CONTRIBUTING.md#4-publier-une-version) — **procédure à suivre**                                    |
+| Publier une version — choisir son numéro, poser son tag                                                                             | [CONTRIBUTING.md §4](CONTRIBUTING.md#4-publier-une-version) — **procédure à suivre**                                    |
 | Vérifier ou installer un prérequis système (Python, Git, bibliothèques, `adb`, `gh`, `pwsh`)                                        | [PREREQUIS.md](PREREQUIS.md)                                                                                            |
 
 Un lien lu avec son ancre ne charge que la section qu'elle désigne. Un document long s'ouvre sur un sommaire de même

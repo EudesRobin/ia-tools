@@ -211,9 +211,10 @@ l'outil de liste de tâches dans ce champ ([CONVENTIONS.md §4.1](CONVENTIONS.md
 ### 5.6 Boucles de vérification
 
 La boucle — lancer le contrôle, lire le résultat, corriger les défauts relevés, puis relancer le contrôle — est le
-levier de qualité le plus fort. Le contrôle n'a pas à être un script : un guide de style que l'agent relit et auquel il
-compare son travail tient le même rôle. Énoncer la boucle, sa condition de sortie (« ne poursuivre qu'une fois que le
-contrôle passe ») et le point de retour en cas d'échec (« reprendre à l'étape 2 »).
+levier de qualité le plus fort. Faute de contrôle, la boucle s'appuie sur des critères : l'agent relit un guide de
+style, y compare son travail et reprend cette comparaison après chaque correction. Énoncer la boucle, sa condition de
+sortie (« ne poursuivre qu'une fois que le contrôle passe », ou, pour une boucle de critères, « ne poursuivre qu'une
+fois qu'aucun écart au guide ne subsiste ») et le point de retour en cas d'échec (« reprendre à la phase 2 »).
 
 ## 6. Règles de contenu
 

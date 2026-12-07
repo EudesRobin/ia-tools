@@ -42,7 +42,12 @@ Sous Windows, `~` désigne `C:\Users\<utilisateur>`.
 
 ### Cibles
 
-| Type              | Source du dépôt             | Cible locale                                                                                                                     |
+La cible d'un outil est l'emplacement, sous `{AGENT_DIR}`, où l'installation écrit cet outil ; les fichiers situés à cet
+emplacement sont les fichiers installés, que l'installation compare au rendu des fichiers du dépôt
+([§2](#2-procédure-dinstallation)). L'enregistrement d'un hook ou d'une status line, indiqué après le signe `+`,
+n'appartient pas à la cible : il est traité aux [§5](#5-hooks) et [§6](#6-status-lines).
+
+| Type              | Source du dépôt             | Cible                                                                                                                            |
 |-------------------|-----------------------------|----------------------------------------------------------------------------------------------------------------------------------|
 | Skill             | `skills/<nom>/`             | `{AGENT_DIR}/skills/<nom>/`                                                                                                      |
 | Agent             | `agents/<nom>.md`           | `{AGENT_DIR}/agents/<nom>.md`, ou `<nom>.agent.md` pour Copilot CLI                                                              |
@@ -63,14 +68,14 @@ main dans les instructions globales et dans le fichier de paramètres de l'agent
 
 ### Placeholders substitués à l'installation
 
-La substitution des placeholders est la **seule** différence légitime entre le contenu d'un fichier du dépôt et celui de
-sa cible locale. Le dépôt contient des placeholders `{NOM_VARIABLE}` que l'installation remplace par la valeur propre à
+La substitution des placeholders est la **seule** différence légitime entre le contenu d'un fichier du dépôt et celui du
+fichier installé. Le dépôt contient des placeholders `{NOM_VARIABLE}` que l'installation remplace par la valeur propre à
 l'agent hôte visé.
 
-| Placeholder    | Valeur                                                                                                                 |
-|----------------|------------------------------------------------------------------------------------------------------------------------|
-| `{AGENT_DIR}`  | `~/.claude` pour Claude Code, `~/.copilot` pour Copilot CLI ; le chemin absolu de la cible quand `--target` est fourni |
-| `{AGENT_HOTE}` | `claude` pour Claude Code, `copilot` pour Copilot CLI, selon l'agent hôte pour lequel le fichier est installé          |
+| Placeholder    | Valeur                                                                                                                                          |
+|----------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
+| `{AGENT_DIR}`  | `~/.claude` pour Claude Code, `~/.copilot` pour Copilot CLI ; le chemin absolu de la racine que vise `--target`, quand cette option est fournie |
+| `{AGENT_HOTE}` | `claude` pour Claude Code, `copilot` pour Copilot CLI, selon l'agent hôte pour lequel le fichier est installé                                   |
 
 Tout placeholder ajouté se déclare dans la fonction `variables()` de `scripts/install.py`, sans quoi il n'est pas
 substitué. La forme `<...>` désigne une valeur renseignée à l'exécution et n'est jamais substituée.
@@ -79,9 +84,9 @@ substitué. La forme `<...>` désigne une valeur renseignée à l'exécution et 
 
 L'installation est menée par **`scripts/install.py`**. Ne pas la reproduire à la main, ne pas écrire de comparaison ad
 hoc et ne pas lire le contenu des fichiers comparés : le script substitue les placeholders, compare chaque fichier du
-dépôt à sa cible, classe les écarts, écrit ce que l'utilisateur a confirmé et vérifie ses écritures, pour chaque agent
-hôte. La session lance l'audit, transmet son résumé, recueille l'accord de l'utilisateur et lance l'écriture
-([ci-dessous](#rôle-de-la-session)).
+dépôt au fichier installé, classe les écarts, écrit ce que l'utilisateur a confirmé et vérifie ses écritures, pour
+chaque agent hôte. La session lance l'audit, transmet son résumé, recueille l'accord de l'utilisateur et lance
+l'écriture ([ci-dessous](#rôle-de-la-session)).
 
 ```powershell
 python scripts/install.py                          # audit : résumé court, n'écrit rien
@@ -97,11 +102,12 @@ Le périmètre par défaut est `skills,agents,hooks,statusline`, tous outils com
 séparés par des virgules, et à celles de leurs dépendances qui relèvent du périmètre examiné. Ces dépendances sont
 déclarées dans la carte de [README.md](../README.md#dépendances-entre-outils)
 ([CONVENTIONS.md §1.7](CONVENTIONS.md#17-auto-suffisance-des-outils)) ; le script signale chaque dépendance ainsi
-ajoutée. `--target` permet de viser une autre racine que `{AGENT_DIR}` et n'est admis qu'avec un seul agent hôte. Une
-cible dont le chemin contient une espace oblige à appeler les scripts embarqués par un chemin entre guillemets, forme
-que ne couvre plus la règle `allowed-tools` de leur skill ([CONVENTIONS.md §2.4](CONVENTIONS.md#24-fichiers-embarqués)).
-`--json` produit la même sortie au format JSON. Les options `--apply`, `--outil` et `--diff` sont retirées depuis la
-version 2.0.0 : le script les refuse et indique ce qui en tient lieu.
+ajoutée. `--target` permet de viser une autre racine que `~/.claude` ou `~/.copilot` et n'est admis qu'avec un seul
+agent hôte. Une racine dont le chemin contient une espace oblige à appeler les scripts embarqués par un chemin entre
+guillemets, forme que ne couvre plus la règle `allowed-tools` de leur skill
+([CONVENTIONS.md §2.4](CONVENTIONS.md#24-fichiers-embarqués)). `--json` produit la même sortie au format JSON. Les
+options `--apply`, `--outil` et `--diff` sont retirées depuis la version 2.0.0 : le script les refuse et indique ce qui
+en tient lieu.
 
 **Chaque agent hôte est traité séparément.** Le classement et les écritures sont propres à chacun.
 
@@ -114,21 +120,21 @@ identifiants des autres outils ; l'outil épargné reste signalé à chaque audi
 
 ### Classes d'écarts
 
-| Classe       | Définition                                                                                                                                                    | Action d'`apply`                                                                         |
-|--------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------|
-| `identique`  | le fichier du dépôt, placeholders substitués, et la cible ne diffèrent pas                                                                                    | rien                                                                                     |
-| `absent`     | la cible n'existe pas                                                                                                                                         | l'écrit, avec `--all` ou l'identifiant de l'outil                                        |
-| `obsolete`   | la cible est une révision antérieure du dépôt, ou une copie manuelle dont les placeholders n'ont pas été substitués : installation intacte devenue obsolète   | la remplace, avec `--all` ou l'identifiant de l'outil                                    |
-| `conflit`    | l'écart ne s'explique ni par les placeholders ni par une révision : **édition locale manuelle**, ou outil de l'utilisateur portant le nom d'un outil du dépôt | sauvegarde la version locale, puis la remplace, avec `--all` ou l'identifiant de l'outil |
-| `local seul` | fichier présent seulement en local, dans le dossier d'un outil du dépôt ; les outils étrangers au dépôt ne sont pas examinés                                  | sauvegarde le fichier, puis le supprime, avec `--all` ou l'identifiant de l'outil        |
-| `retire`     | outil supprimé ou renommé dans le dépôt, encore présent en local, dont chaque fichier est une révision antérieure du dépôt, placeholders substitués           | sauvegarde ses fichiers, puis les supprime, avec `--all` ou l'identifiant de l'outil     |
+| Classe       | Définition                                                                                                                                                             | Action d'`apply`                                                                         |
+|--------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------|
+| `identique`  | le fichier du dépôt, placeholders substitués, et le fichier installé ne diffèrent pas                                                                                  | rien                                                                                     |
+| `absent`     | le fichier installé n'existe pas                                                                                                                                       | l'écrit, avec `--all` ou l'identifiant de l'outil                                        |
+| `obsolete`   | le fichier installé est une révision antérieure du dépôt, ou une copie manuelle dont les placeholders n'ont pas été substitués : installation intacte devenue obsolète | la remplace, avec `--all` ou l'identifiant de l'outil                                    |
+| `conflit`    | l'écart ne s'explique ni par les placeholders ni par une révision : **édition locale manuelle**, ou outil de l'utilisateur portant le nom d'un outil du dépôt          | sauvegarde la version locale, puis la remplace, avec `--all` ou l'identifiant de l'outil |
+| `local seul` | fichier présent seulement en local, dans le dossier d'un outil du dépôt ; les outils étrangers au dépôt ne sont pas examinés                                           | sauvegarde le fichier, puis le supprime, avec `--all` ou l'identifiant de l'outil        |
+| `retire`     | outil supprimé ou renommé dans le dépôt, encore présent en local, dont chaque fichier est une révision antérieure du dépôt, placeholders substitués                    | sauvegarde ses fichiers, puis les supprime, avec `--all` ou l'identifiant de l'outil     |
 
-La version locale d'un fichier en `conflit`, en `local seul` ou d'un outil `retire` est sauvegardée, sous le même chemin
-relatif, dans `{AGENT_DIR}/.ia-tools-backup/<horodatage>/`, avant d'être remplacée ou supprimée ; ce dossier n'est
-jamais examiné. Une sauvegarde impossible laisse la cible intacte et figure parmi les échecs d'écriture. Les dossiers
-devenus vides sont supprimés.
+La version locale d'un fichier en `conflit` ou en `local seul`, ou celle d'un outil `retire`, est sauvegardée, sous le
+même chemin relatif, dans `{AGENT_DIR}/.ia-tools-backup/<horodatage>/`, avant d'être remplacée ou supprimée ; ce dossier
+n'est jamais examiné. Une sauvegarde impossible laisse le fichier installé intact et figure parmi les échecs d'écriture.
+Les dossiers devenus vides sont supprimés.
 
-Un outil retiré dont un fichier local ne correspond à aucune révision du dépôt — édition locale, ou outil désormais
+Un outil retiré dont un fichier installé ne correspond à aucune révision du dépôt — édition locale, ou outil désormais
 fourni par un autre dépôt — est laissé en place et signalé pour information. La reconnaissance d'un outil retiré exige
 l'historique git du dépôt ([PREREQUIS.md](PREREQUIS.md#git)) ; `--tool` n'examine aucun outil retiré.
 
@@ -150,7 +156,8 @@ l'historique git du dépôt ([PREREQUIS.md](PREREQUIS.md#git)) ; `--tool` n'exam
   hook illisibles, les outils retirés laissés en place, les échecs d'écriture, l'indisponibilité de l'historique git et
   les prérequis système absents du PATH pour les outils examinés, puis la commande `apply` à lancer.
 - **Identifiants sans état stocké.** Un identifiant est tiré de l'état examiné : il change dès que l'un des fichiers
-  locaux de l'outil change. `apply` refait l'audit et refuse tout identifiant inconnu ou périmé, sans rien écrire.
+  installés de l'outil est modifié. `apply` refait l'audit et refuse tout identifiant inconnu ou périmé, sans rien
+  écrire.
 - **Écritures vérifiées.** Chaque fichier écrit par `apply` est relu et comparé à la version du dépôt, placeholders
   substitués. Une écriture impossible, ou un fichier relu qui diffère, classe l'outil en `echec`, sans interrompre le
   traitement des autres outils. `apply` refait ensuite l'audit et affiche ce qui reste.
@@ -178,9 +185,9 @@ Un audit dont le code de sortie vaut `0` et qui n'affiche aucune action clôt la
 ## 3. Skills
 
 `--scope skills` parcourt chaque dossier **fichier par fichier**, pas seulement `SKILL.md` : un fichier embarqué présent
-uniquement dans le dépôt est classé `absent` et ajouté par `apply` ; un fichier présent uniquement dans le dossier local
-d'une skill du dépôt est classé `local seul`, sauvegardé, puis supprimé par `apply` ([§2](#2-procédure-dinstallation)).
-Les skills étrangères au dépôt — celles de l'utilisateur, ou celles que l'agent hôte synchronise lui-même — ne sont pas
+uniquement dans le dépôt est classé `absent` et ajouté par `apply` ; un fichier présent uniquement dans la cible d'une
+skill du dépôt est classé `local seul`, sauvegardé, puis supprimé par `apply` ([§2](#2-procédure-dinstallation)). Les
+skills étrangères au dépôt — celles de l'utilisateur, ou celles que l'agent hôte synchronise lui-même — ne sont pas
 examinées.
 
 La conformité du front-matter — `name` identique au nom du dossier — relève de `scripts/validate.py`, que
@@ -273,7 +280,7 @@ la clé `statusLine`.
 La commande du fragment a la forme suivante :
 
 ```text
-pwsh -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "<chemin absolu de la cible, avec des slashs>"
+pwsh -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "<chemin absolu du script installé, avec des slashs>"
 ```
 
 L'interpréteur est `pwsh` s'il est présent, sinon `powershell`. `-ExecutionPolicy Bypass` est nécessaire : sans cette
