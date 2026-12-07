@@ -38,6 +38,10 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
   journal »), là où les pronoms « Il », « l' » et « le » admettaient deux antécédents (#116).
 - Agents `audit-docs`, `audit-github`, `audit-outil` et `relecture-fr` : la section « Cas d'utilisation » s'ouvre sur
   « À employer pour… », là où la phrase introduite par « Pour » n'avait pas de proposition principale (#120).
+- Agent `audit-github` : la forme de citation d'un réglage lu par l'API GitHub, `sortie gh api <chemin>, champ <champ>`,
+  n'est plus coupée par un retour à la ligne. La phrase qui la contient nomme ce que désigne chaque citation, « la règle
+  enfreinte » et « le réglage en cause » ; la rubrique « Réglages en ligne » du rapport « se limite à l'état des
+  réglages » (#122).
 
 ### 🧹 Maintenance
 
