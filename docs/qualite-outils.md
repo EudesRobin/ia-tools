@@ -147,11 +147,11 @@ une vérification que l'agent risque d'omettre, prescrit ce qui suit.
 
 ### 5.3 Deux suivis et champ d'application
 
-**Les deux suivis.** Quand la session expose son propre outil de liste de tâches, c'est cet outil qui est employé et qui
-fait l'affichage ; le bloc Markdown ne s'écrit pas en double à côté. Quand aucun outil de ce type n'est exposé, le bloc
-s'écrit dans la réponse. Les deux suivis satisfont le protocole **à égalité** : aucun n'est un repli ni un échec, et un
-outil ne prescrit pas d'en préférer un. Un outil qui nomme le suivi applicable le déduit de ce que la session expose
-réellement, et non d'une hypothèse sur la session.
+**Les deux suivis.** Quand la session expose son propre outil de liste de tâches, la liste y est tenue et l'outil de
+liste de tâches l'affiche ; le bloc Markdown ne s'écrit pas en double à côté. Quand la session n'expose aucun outil de
+liste de tâches, le bloc s'écrit dans la réponse. Les deux suivis satisfont le protocole **à égalité** : aucun n'est un
+repli ni un échec, et un outil ne prescrit pas d'en préférer un. Un outil qui nomme le suivi applicable le déduit de ce
+que la session expose réellement, et non d'une hypothèse sur la session.
 
 **Champ d'application.** Le suivi s'impose dès que le travail compte trois étapes distinctes ou plus, touche plusieurs
 fichiers ou modules, ou se déroule en phases. En deçà — une modification en une seule étape, une commande unique, une
@@ -296,9 +296,9 @@ rendue plus visible ou formulée plus fermement, pas à être répétée.
 
 ## 10. Écarts locaux avec `CONVENTIONS.md`
 
-Ce document est une synthèse de règles d'écriture d'usage général. Le tableau ci-dessous précise la position de ce dépôt
-sur les points où celle-ci s'en écarte ou en restreint la portée ; c'est [CONVENTIONS.md](CONVENTIONS.md#sommaire) qui
-fait autorité.
+Ce document est une synthèse de règles d'écriture d'usage général. Pour chacune de ces règles qui appelle une précision,
+le tableau ci-dessous indique si ce dépôt la reprend telle quelle, en restreint la portée ou s'en écarte ; c'est
+[CONVENTIONS.md](CONVENTIONS.md#sommaire) qui fait autorité.
 
 | Règle générale                                                                                    | Position de ce dépôt                                                                                                                                                                                                                                                                               |
 |---------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
