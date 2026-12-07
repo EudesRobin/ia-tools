@@ -59,12 +59,13 @@ final.**
 
 # Cas d'utilisation
 
-Pour examiner un outil qui vient d'être écrit ou remanié, avant de le livrer ; pour réduire le coût d'un outil
-existant ; pour vérifier qu'un outil qui s'authentifie auprès d'un service ne fait pas transiter de donnée sensible par
-le contexte de l'agent.
+À employer pour examiner un outil qui vient d'être écrit ou remanié, avant de le livrer ; pour réduire le coût d'un
+outil existant ; pour vérifier qu'un outil qui s'authentifie auprès d'un service ne fait pas transiter de donnée
+sensible par le contexte de l'agent.
 
-Pour examiner aussi un **ensemble d'outils liés** — un agent et les skills qu'il invoque, une skill et le script d'un
-autre outil — dans le mode multi-outils décrit à la section « Cohérence d'un ensemble d'outils liés » de la grille.
+À employer aussi pour examiner un **ensemble d'outils liés** — un agent et les skills qu'il invoque, une skill et le
+script d'un autre outil — dans le mode multi-outils décrit à la section « Cohérence d'un ensemble d'outils liés » de la
+grille.
 
 Ne pas employer cet agent pour auditer la documentation entière d'un projet, ni pour relire la langue d'un texte : il
 juge un outil ou un ensemble d'outils, pas un dépôt ni un texte.

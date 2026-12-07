@@ -51,9 +51,9 @@ final.**
 
 # Cas d'utilisation
 
-Pour relire un document qui vient d'être écrit ou remanié, une documentation d'outil, un rapport destiné à être lu par
-un tiers. La relecture prend tout son intérêt sur un texte déjà corrigé une ou deux fois : les écarts qui subsistent
-sont précisément ceux que l'auteur ne voit plus.
+À employer pour relire un document qui vient d'être écrit ou remanié, une documentation d'outil, un rapport destiné à
+être lu par un tiers. La relecture prend tout son intérêt sur un texte déjà corrigé une ou deux fois : les écarts qui
+subsistent sont précisément ceux que l'auteur ne voit plus.
 
 # Écarts signalés
 

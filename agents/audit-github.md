@@ -55,9 +55,9 @@ final.**
 
 # Cas d'utilisation
 
-Pour examiner la configuration GitHub d'un dépôt avant de le publier, après l'ajout d'un workflow, ou à intervalles
-choisis par l'utilisateur. Ne pas employer cet agent pour auditer la documentation d'un projet, ni une skill, un agent
-ou un hook d'agent de code : son périmètre s'arrête à la configuration GitHub.
+À employer pour examiner la configuration GitHub d'un dépôt avant de le publier, après l'ajout d'un workflow, ou à
+intervalles choisis par l'utilisateur. Ne pas employer cet agent pour auditer la documentation d'un projet, ni une
+skill, un agent ou un hook d'agent de code : son périmètre s'arrête à la configuration GitHub.
 
 # Conventions du dépôt audité
 
