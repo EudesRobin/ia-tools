@@ -161,8 +161,8 @@ dans un script.
 - Le document dit si le script se lance ou se lit.
 - Les dépendances logicielles — paquets et programmes que l'outil requiert — sont énoncées dans l'outil lui-même, sans
   renvoi vers un document du dépôt qui n'est pas distribué avec l'outil.
-- Une opération par lot, destructive ou à fort enjeu passe par *planifier → valider → appliquer*, avec un plan écrit
-  dans un fichier et validé avant application.
+- Une opération par lot, destructive ou à fort enjeu se mène en trois temps, *planifier, valider, appliquer*, avec un
+  plan écrit dans un fichier et validé avant application.
 - Les messages de validation désignent le fichier, le champ, la valeur trouvée et la valeur attendue.
 
 ## 8. Références aux outils MCP

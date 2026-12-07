@@ -29,11 +29,11 @@ confié au shell du poste, et PowerShell ne le connaît pas.
 
 Le démon adb est déjà présent dans le système : il suffit de l'activer, sans rien installer sur le téléviseur.
 
-1. Paramètres → Préférences de l'appareil → À propos → sélectionner sept fois **Version de build**.
-2. Retour → **Options pour les développeurs** → activer **Débogage ADB**.
+1. Dans Paramètres › Préférences de l'appareil › À propos, sélectionner sept fois **Version de build**.
+2. Revenir en arrière, ouvrir **Options pour les développeurs** et activer **Débogage ADB**.
 3. Activer **Débogage réseau** (**Débogage sans fil** sur Google TV) lorsque l'option existe. L'adresse et le port
    s'affichent.
-4. L'adresse IP se lit dans Paramètres → Réseau et Internet → réseau actif.
+4. L'adresse IP se lit dans Paramètres › Réseau et Internet › réseau actif.
 
 **Absence d'option de débogage réseau.** Beaucoup de téléviseurs, en particulier sous Android 8 et les versions
 antérieures, n'exposent que « Débogage ADB » ou « Débogage USB ». Sur une partie d'entre eux, le démon écoute malgré
@@ -287,9 +287,9 @@ l'employer que sur demande explicite portant sur l'application nommée.
 Désactiver un paquet n'arrête pas son processus en cours : `disable-user` empêche seulement les démarrages ultérieurs.
 Le processus disparaît au redémarrage, ou immédiatement par `am force-stop`.
 
-**La restauration ne demande pas adb.** Les paquets désactivés restent visibles dans Paramètres → Applications → Voir
-toutes les applications, où ils se réactivent un par un. L'indiquer à l'utilisateur : c'est sa solution de secours quand
-l'accès adb est refermé.
+**La restauration ne demande pas adb.** Les paquets désactivés restent visibles dans Paramètres › Applications › Voir
+toutes les applications, où ils se réactivent un par un. Indiquer cette méthode à l'utilisateur : c'est sa solution de
+secours quand l'accès adb est refermé.
 
 ## 10. Caches et réglages de fluidité
 
@@ -367,7 +367,7 @@ réglage sans effet. Le consigner comme tel, sans annoncer de gain. Il ne reste 
 paquet dans l'état `stopped=true`, conservé au redémarrage : l'application ne reçoit plus `BOOT_COMPLETED`, et ses
 tâches planifiées et ses alarmes sont annulées, y compris pour une application de la liste blanche. L'état est levé dès
 la prochaine ouverture de l'application. Il ne vaut donc que si l'utilisateur force l'arrêt après chaque usage, depuis
-Paramètres → Applications → l'application → Forcer l'arrêt : présenter cet arrêt après chaque usage comme une habitude à
+Paramètres › Applications › l'application › Forcer l'arrêt : présenter cet arrêt après chaque usage comme une habitude à
 prendre, non comme un réglage acquis, et ne pas le consigner comme tel.
 
 ```bash

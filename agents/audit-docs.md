@@ -86,7 +86,7 @@ Vérifier qu'elle satisfait chacun de ces points :
 
 - ses entrées pointent vers des fichiers réellement existants ;
 - elle couvre les documents qui existent — aucun document rendu introuvable par omission ;
-- elle est indexée par **tâche ou intention** (« sur le point de faire X → lire Y »), et non par simple liste de noms de
+- elle est indexée par **tâche ou intention** (« avant de faire X, lire Y »), et non par simple liste de noms de
   fichiers ;
 - elle indique la conduite à tenir quand aucun document ne régit la tâche — signaler le manque et proposer où définir la
   règle, plutôt que deviner en silence.

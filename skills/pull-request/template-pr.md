@@ -20,5 +20,5 @@ Rédiger chaque section à partir des commits et du diff de la branche ; ne reco
 ```
 
 La section « Vérification » ne mentionne que des contrôles effectivement réalisés et des cas essayés en situation réelle
-puis approuvés par l'utilisateur au cours de la session. Aucun contrôle réalisé → écrire « Aucun contrôle réalisé »
-plutôt que de laisser la section vide.
+puis approuvés par l'utilisateur au cours de la session. Si aucun contrôle n'a été réalisé, écrire « Aucun contrôle
+réalisé » plutôt que de laisser la section vide.

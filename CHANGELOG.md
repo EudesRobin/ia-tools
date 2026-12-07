@@ -27,6 +27,9 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
   vérification » (#137).
 - Agents `audit-docs`, `audit-github`, `audit-outil` et `relecture-fr` : la section « Cas d'utilisation » devient « Cas
   d'usage », terme fixé par le vocabulaire du dépôt ; `relecture-fr` propose ce titre en exemple (#142).
+- Skills `clean-android-tv`, `pull-request`, `release` et `setup-harness`, agents `audit-docs`, `audit-github` et
+  `audit-outil` : la flèche « → » et le signe « = » employés comme connecteurs dans la prose cèdent la place au verbe ou
+  au connecteur qu'ils remplaçaient, conformément au vocabulaire du dépôt (#144).
 
 ## [2.5.0] - 2026-12-07
 
