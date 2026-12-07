@@ -142,8 +142,8 @@ dans un script.
 - Un outil qui couvre des cas d'ampleur inégale énumère ceux qui demandent le suivi et ceux qui s'en passent.
 - Un agent qui applique le suivi reçoit l'outil de liste de tâches dans `tools` et répète la liste terminée en tête de
   son rapport.
-- Une boucle de vérification — lancer le contrôle, lire le résultat, corriger les défauts relevés, puis le relancer —
-  énonce sa condition de sortie et son point de retour en cas d'échec.
+- Une boucle de vérification — lancer le contrôle, lire le résultat, corriger les défauts relevés, puis relancer le
+  contrôle — énonce sa condition de sortie et son point de retour en cas d'échec.
 
 ## 6. Contenu
 
@@ -339,7 +339,7 @@ hors de ce mode : « Néant — un seul outil audité »>
 
 Gravité : **bloquant** pour une donnée sensible que l'instruction expose à coup sûr au contexte, ou pour une contrainte
 de chargement dont le non-respect fait ignorer l'outil — longueur, caractères, balise XML, mot réservé, `description`
-vide ; **majeur** pour ce qui fait échouer l'outil ou sauter une vérification — donnée sensible exposée seulement dans
+vide ; **majeur** pour ce qui fait échouer l'outil ou omettre une vérification — donnée sensible exposée seulement dans
 une configuration particulière, `description` sans conditions de déclenchement, procédure sans contrôle, opération
 destructive sans validation, script qui laisse remonter ses erreurs, étape déterministe coûteuse laissée au modèle ;
 **mineur** pour le reste.
