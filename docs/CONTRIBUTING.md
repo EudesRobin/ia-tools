@@ -120,7 +120,7 @@ Le tag suit la forme `MAJEUR.MINEUR.CORRECTIF` du versionnage sémantique, sans 
 numéro à incrémenter se choisit d'après l'ensemble des changements intervenus depuis la version précédente, du point de
 vue de l'utilisateur qui installe les outils :
 
-| Numéro      | Incrémenté quand                                                                                                                                                                                 |
+| Numéro      | Cas d'incrémentation                                                                                                                                                                             |
 |-------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `MAJEUR`    | Une installation existante exige une action de l'utilisateur : un outil est supprimé ou renommé, ou le comportement d'un outil ou de `scripts/install.py` change de façon incompatible.          |
 | `MINEUR`    | Un outil est ajouté ; un outil ou `scripts/install.py` acquiert une capacité nouvelle ou voit son comportement modifié, sans incompatibilité ; un outil ou une capacité sont déclarés obsolètes. |

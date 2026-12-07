@@ -19,7 +19,8 @@ Verifie, avant une installation (docs/SETUP.md) ou un commit :
     ancres explicites <a id|name>, hors blocs de code et front-matter ;
   - aucun titre de section ni en-tete de colonne d'un fichier Markdown, hors
     CHANGELOG.md, n'est redige en proposition calquee sur l'anglais
-    (« Ce qu'il fait », « Quand y recourir ») : groupe nominal attendu
+    (« Ce qu'il fait », « Quand y recourir »), ni au debut ni apres « : » ou
+    « — » : groupe nominal ou infinitif attendu
     (docs/CONVENTIONS.md#19-registre-de-r%C3%A9daction) ;
   - tout renvoi a une section d'un fichier Markdown, hors CHANGELOG.md, est un
     lien vers son ancre : aucun § hors d'un tel lien, sauf dans du code ;
@@ -180,6 +181,9 @@ TABLE_SEPARATOR_RE = re.compile(r"^ {0,3}\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$
 # Titre ou en-tete de colonne redige en proposition, apres une numerotation eventuelle.
 PROPOSITION_TITLE_RE = re.compile(
     r"^(?:\d+(?:\.\d+)*\.?\s+)?(?:Ce qu|Ce que|Ce qui|(?:Quand|Où|Pourquoi|Comment)\b)")
+# Sous-titre apres " : " ou " — " : en proposition aussi, en minuscule apres deux-points.
+SUBTITLE_SPLIT_RE = re.compile(r"\s[:—]\s")
+PROPOSITION_SUBTITLE_RE = re.compile(r"\s*(?:ce qu|(?:quand|où|pourquoi|comment)\b)", re.IGNORECASE)
 HTML_ANCHOR_RE = re.compile(r"""<a\s[^>]*?\b(?:id|name)\s*=\s*["']([^"']+)["']""")
 HTML_TAG_RE = re.compile(r"<[^>]*>")
 # Code entre accents graves : ses balises apparentes sont du texte, gardees dans le slug.
@@ -771,10 +775,18 @@ def scan_markdown(text: str) -> tuple[list[tuple[int, str, int]], set[str], list
     return titles, anchors, headers
 
 
+def is_proposition_title(text: str) -> bool:
+    """Titre ou en-tete dont le debut, ou un sous-titre apres " : " ou " — ",
+    est une proposition."""
+    head, *subtitles = SUBTITLE_SPLIT_RE.split(text)
+    return bool(PROPOSITION_TITLE_RE.match(head)) or any(PROPOSITION_SUBTITLE_RE.match(s) for s in subtitles)
+
+
 def check_title_style(errors: list[str]) -> None:
-    """Titre de section ou en-tete de colonne en groupe nominal, jamais en
-    proposition calquee sur l'anglais : « Ce qu'il fait » (What it does),
-    « Quand y recourir » (When to use) (docs/CONVENTIONS.md#19-registre-de-r%C3%A9daction)."""
+    """Titre de section ou en-tete de colonne en groupe nominal ou a
+    l'infinitif, jamais en proposition calquee sur l'anglais : « Ce qu'il
+    fait » (What it does), « Quand y recourir » (When to use), y compris dans
+    un sous-titre (docs/CONVENTIONS.md#19-registre-de-r%C3%A9daction)."""
     for path in tracked_files():
         if path.suffix.lower() != ".md" or path.name == "CHANGELOG.md":
             continue
@@ -784,11 +796,11 @@ def check_title_style(errors: list[str]) -> None:
         rel = path.relative_to(ROOT).as_posix()
         titles, _, headers = scan_markdown(text)
         for line, title, _ in titles:
-            if PROPOSITION_TITLE_RE.match(title):
-                errors.append(f"{rel}:{line} : titre en proposition '{title}' (groupe nominal attendu)")
+            if is_proposition_title(title):
+                errors.append(f"{rel}:{line} : titre en proposition '{title}' (groupe nominal ou infinitif attendu)")
         for line, cell in headers:
-            if PROPOSITION_TITLE_RE.match(cell):
-                errors.append(f"{rel}:{line} : en-tete de colonne en proposition '{cell}' (groupe nominal attendu)")
+            if is_proposition_title(cell):
+                errors.append(f"{rel}:{line} : en-tete de colonne en proposition '{cell}' (groupe nominal ou infinitif attendu)")
 
 
 def check_relative_links(errors: list[str]) -> None:

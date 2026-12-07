@@ -48,7 +48,7 @@ prévaut sur tout template par défaut avec lequel il entrerait en contradiction
 concision, découpage, latitude laissée à l'agent, suivi de progression — là où `CONVENTIONS.md` traite de sa
 **structure**. À lire quand la question est « cet outil est-il bien écrit ? » et non « où va ce fichier ? ».
 `CONVENTIONS.md` l'emporte sur tout point où les deux divergent ; ces divergences sont recensées au
-[§10 de qualite-outils.md](qualite-outils.md#10-écarts-locaux--où-conventionsmd-prévaut).
+[§10 de qualite-outils.md](qualite-outils.md#10-écarts-locaux-avec-conventionsmd).
 
 L'inventaire de ce que fait chaque outil figure dans [README.md](../README.md), qui s'adresse à un lecteur humain et ne
 fait pas partie de la chaîne d'instructions.

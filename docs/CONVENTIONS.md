@@ -179,12 +179,15 @@ Cette règle s'applique à **tout** ce qui est écrit dans ce dépôt : document
   dont l'évolution est indépendante de celle de la règle, ni un cas emprunté à un domaine étranger au dépôt. Elle
   s'énonce sans exemple quand elle reste claire ; sinon, elle s'illustre par un exemple générique, ou par une valeur de
   la forme `<...>` comme `<script>`. Un outil n'est nommé que pour préciser en quoi il fait exception, comme au
-  [§10 de qualite-outils.md](qualite-outils.md#10-écarts-locaux--où-conventionsmd-prévaut).
-- **Titres en groupe nominal.** Un titre de section ou un en-tête de colonne se rédige en groupe nominal —
-  « Fonctionnement », « Exclusions », « Rôle » —, jamais en proposition calquée sur l'anglais : « Ce qu'il fait » (*What
-  it does*), « Quand y recourir » (*When to use*), « Où chercher » (*Where to look*). `scripts/validate.py` refuse, hors
-  de `CHANGELOG.md`, un titre ou un en-tête de colonne qui commence, après une numérotation éventuelle, par « Ce qu' »,
-  « Ce que », « Ce qui », « Quand », « Où », « Pourquoi » ou « Comment ».
+  [§10 de qualite-outils.md](qualite-outils.md#10-écarts-locaux-avec-conventionsmd).
+- **Titres en groupe nominal ou à l'infinitif.** Un titre de section ou un en-tête de colonne se rédige en groupe
+  nominal — « Fonctionnement », « Exclusions », « Rôle » — ou, s'il désigne une action ou une étape, à l'infinitif —
+  « Installer les outils », « 3. Créer la branche ». Il ne se rédige jamais en proposition calquée sur l'anglais : « Ce
+  qu'il fait » (*What it does*), « Quand y recourir » (*When to use*), « Où chercher » (*Where to look*), « Incrémenté
+  quand » (*Incremented when*). `scripts/validate.py` refuse, hors de `CHANGELOG.md`, un titre ou un en-tête de colonne
+  qui commence, après une numérotation éventuelle, par « Ce qu' », « Ce que », « Ce qui », « Quand », « Où »,
+  « Pourquoi » ou « Comment » ; il applique le même contrôle, sans tenir compte de la casse, à la partie d'un titre qui
+  suit « : » ou « — ».
 - **Tout en français.** Un document rédigé en français le reste, même si la demande est formulée dans une autre langue ;
   un nouveau document s'écrit en français.
 - **Lignes de 120 caractères.** Dans un fichier Markdown, les lignes d'un paragraphe ou d'un élément de liste se coupent

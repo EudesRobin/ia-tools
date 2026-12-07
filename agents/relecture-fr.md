@@ -90,7 +90,8 @@ une organisation ; pour un produit, écrire « sous », « dans » ou « pour »
 
 **Titre ou en-tête de colonne en proposition** — « Ce qu'il fait », « Ce qu'elle affiche », « Quand y recourir », tours
 de tutoriel calqués sur *What it does* ou *When to use*. Un titre se rédige en groupe nominal : « Fonctionnement »,
-« Affichage », « Cas d'utilisation ».
+« Affichage », « Cas d'utilisation » ; ou, s'il désigne une action ou une étape, à l'infinitif : « Installer les
+outils ».
 
 **Virgule entre deux propositions indépendantes**, là où le second membre justifie ou précise le premier. Deux-points,
 point-virgule ou « car ».

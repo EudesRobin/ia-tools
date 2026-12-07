@@ -2,8 +2,8 @@
 
 Les règles qui disent si un outil est **bien écrit**, par opposition à **correctement structuré**. La structure —
 arborescence, front-matter, moindre privilège, enregistrement — est régie par [CONVENTIONS.md](CONVENTIONS.md#sommaire),
-qui **prévaut sur ce document en cas de contradiction**. Le [§10](#10-écarts-locaux--où-conventionsmd-prévaut) recense
-les écarts connus.
+qui **prévaut sur ce document en cas de contradiction**. Le [§10](#10-écarts-locaux-avec-conventionsmd) recense les
+écarts connus.
 
 Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 
@@ -21,7 +21,7 @@ Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 | Écrire un script embarqué                               | [§7 Scripts embarqués](#7-scripts-embarqués)                                   |
 | Prescrire l'appel d'un outil MCP                        | [§8 Références aux outils MCP](#8-références-aux-outils-mcp)                   |
 | Évaluer et améliorer un outil                           | [§9 Évaluation et itération](#9-évaluation-et-itération)                       |
-| Repérer les points où `CONVENTIONS.md` prévaut          | [§10 Écarts locaux](#10-écarts-locaux--où-conventionsmd-prévaut)               |
+| Repérer les points où `CONVENTIONS.md` prévaut          | [§10 Écarts locaux](#10-écarts-locaux-avec-conventionsmd)                      |
 | Vérifier la qualité d'un outil avant sa livraison       | [§11 Checklist](#11-checklist) — **checklist à dérouler**                      |
 | Concevoir un ensemble d'outils liés                     | [§12 Ensemble d'outils liés](#12-ensemble-doutils-liés)                        |
 
@@ -289,7 +289,7 @@ l'**utiliser** sur du travail réel. Observer la seconde et en reporter les cons
 l'outil d'après le comportement observé, pas d'après une supposition — une règle ignorée demande en général à être
 rendue plus visible ou formulée plus fermement, pas à être répétée.
 
-## 10. Écarts locaux — où `CONVENTIONS.md` prévaut
+## 10. Écarts locaux avec `CONVENTIONS.md`
 
 Ce document est une synthèse de règles d'écriture d'usage général. Le tableau ci-dessous précise la position de ce dépôt
 sur les points où il s'en écarte ou en restreint la portée ; c'est [CONVENTIONS.md](CONVENTIONS.md#sommaire) qui fait
