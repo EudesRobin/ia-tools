@@ -96,6 +96,11 @@ outils ».
 **Virgule entre deux propositions indépendantes**, là où le second membre justifie ou précise le premier. Deux-points,
 point-virgule ou « car ».
 
+**« → » ou « = » comme connecteur dans une phrase** — « Une skill = un dossier », « Absent → installer ». Le signe
+tient lieu d'un verbe ou d'une conséquence : proposer le verbe ou le connecteur remplacé (« est », « devient »,
+« donc »), un deux-points après le libellé d'une puce de conduite à tenir, « › » dans un chemin de menu. Le signe placé
+dans un bloc ou un span de code, ou dans une formule, n'est pas un écart.
+
 **Verbe transitif employé sans objet** — « laisser rejuger », « sans demander », « avant d'implanter ». De même, un
 participe dont le complément attendu manque : « une machine équipée » — équipée de quoi ?
 

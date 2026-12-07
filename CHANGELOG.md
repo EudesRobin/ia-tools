@@ -11,6 +11,8 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 
 - Agent `relecture-fr` : un titre ou un en-tête de colonne à l'infinitif qui désigne une action ou une étape n'est plus
   relevé comme un écart ; seul le titre en proposition calquée sur l'anglais l'est encore (#136).
+- Agent `relecture-fr` : la flèche « → » ou le signe « = » employés comme connecteurs dans une phrase sont relevés, hors
+  code et formules (#144).
 
 ### 🐛 Corrections
 
