@@ -13,6 +13,8 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
   relevé comme un écart ; seul le titre en proposition calquée sur l'anglais l'est encore (#136).
 - Agent `relecture-fr` : la flèche « → » ou le signe « = » employés comme connecteurs dans une phrase sont relevés, hors
   code et formules (#144).
+- Agent `relecture-fr` : l'adjectif ou le participe détaché en tête de consigne et « à défaut » suivi d'une autre
+  forme que ce qu'il remplace sont relevés (#158).
 
 ### 🐛 Corrections
 
@@ -23,6 +25,8 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 ### 📝 Documentation
 
 - Hook `validate-tool` : dans `HOOK.md`, la flèche « → » employée comme connecteur cède la place au deux-points (#144).
+- Hook `validate-tool` : dans `HOOK.md`, l'ordre de recherche de la racine du projet est énoncé par « à défaut » suivi
+  de la même forme que ce qu'il remplace (#158).
 
 ### 🧹 Maintenance
 
@@ -37,6 +41,10 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 - Skills `clean-android-tv`, `pull-request`, `release` et `setup-harness`, agents `audit-docs`, `audit-github` et
   `audit-outil` : la flèche « → » et le signe « = » employés comme connecteurs dans la prose cèdent la place au verbe ou
   au connecteur qu'ils remplaçaient, conformément au vocabulaire du dépôt (#144).
+- Skills `clean-android-tv`, `pull-request` et `release`, agent `audit-github` : un adjectif détaché en tête de
+  consigne et « à défaut » suivi d'une autre forme que ce qu'il remplace cèdent la place à une subordonnée ou à la
+  forme attendue ; dans `audit-github`, « patterns » remplace « motifs » pour une recherche par Grep, conformément au
+  vocabulaire du dépôt (#158).
 
 ## [2.5.0] - 2026-12-07
 

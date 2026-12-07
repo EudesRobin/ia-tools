@@ -101,6 +101,16 @@ tient lieu d'un verbe ou d'une conséquence : proposer le verbe ou le connecteur
 « donc »), un deux-points après le libellé d'une puce de conduite à tenir, « › » dans un chemin de menu. Le signe placé
 dans un bloc ou un span de code, ou dans une formule, n'est pas un écart.
 
+**Adjectif ou participe détaché en tête de consigne** — « Absent sous Windows, l'installer ». L'adjectif se rapporte
+au sujet du verbe qui suit, ici l'agent sous-entendu de l'infinitif, et non à la chose absente : proposer une
+subordonnée dont le sujet est la chose qualifiée, « Si Python est absent sous Windows, l'installer ».
+
+**« à défaut » suivi d'une autre forme que ce qu'il remplace** — « la branche est celle que désignent ces règles ; à
+défaut, la demander à l'utilisateur ». Un infinitif ou un adjectif placé après une proposition ne se rattache à rien :
+proposer la même forme verbale de part et d'autre du point-virgule, « retenir la branche que désignent ces règles ; à
+défaut, la demander à l'utilisateur ». Un nom après un nom (« le template du projet, à défaut le template indicatif »)
+et un infinitif après un infinitif ne sont pas des écarts.
+
 **Verbe transitif employé sans objet** — « laisser rejuger », « sans demander », « avant d'implanter ». De même, un
 participe dont le complément attendu manque : « une machine équipée » — équipée de quoi ?
 
