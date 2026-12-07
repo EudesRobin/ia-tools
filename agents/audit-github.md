@@ -165,9 +165,9 @@ La protection de branche, les règles actives sur la branche (rulesets compris),
 des alertes Dependabot ne figurent dans aucun fichier : ils se lisent par l'API GitHub, que cet agent n'appelle pas.
 
 - L'appelant a fourni dans sa demande la sortie des commandes ci-dessous → la confronter aux conventions du dépôt et à
-  la grille (critère 6 en particulier). Un écart ainsi établi est un constat, cité `<fichier>:<ligne>` côté conventions
-  et `sortie gh api <chemin>, champ <champ>` côté réglage ; la rubrique « Réglages en ligne » du rapport ne garde que
-  l'état des réglages.
+  la grille (critère 6 en particulier). Un écart ainsi établi donne lieu à un constat, qui cite la règle enfreinte
+  (`<fichier>:<ligne>`) et le réglage en cause (`sortie gh api <chemin>, champ <champ>`). La rubrique « Réglages en
+  ligne » du rapport se limite à l'état des réglages.
 - Sinon → marquer chaque point « non vérifié » et lister dans le rapport les commandes, toutes en lecture seule, que
   l'appelant peut lancer avant de relancer l'audit :
 
