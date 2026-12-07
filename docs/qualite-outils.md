@@ -19,7 +19,7 @@ Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 | Décrire une procédure et son suivi de progression       | [§5 Procédures et suivi de progression](#5-procédures-et-suivi-de-progression) |
 | Rédiger le contenu d'un outil                           | [§6 Règles de contenu](#6-règles-de-contenu)                                   |
 | Écrire un script embarqué                               | [§7 Scripts embarqués](#7-scripts-embarqués)                                   |
-| Prescrire l'appel d'un outil MCP                        | [§8 Références aux outils MCP](#8-références-aux-outils-mcp)                   |
+| Désigner un outil MCP dans une skill ou un agent        | [§8 Références aux outils MCP](#8-références-aux-outils-mcp)                   |
 | Évaluer et améliorer un outil                           | [§9 Évaluation et itération](#9-évaluation-et-itération)                       |
 | Repérer les points où `CONVENTIONS.md` prévaut          | [§10 Écarts locaux](#10-écarts-locaux-avec-conventionsmd)                      |
 | Vérifier la qualité d'un outil avant sa livraison       | [§11 Checklist](#11-checklist) — **checklist à dérouler**                      |
@@ -262,8 +262,8 @@ affiché, et garantit la constance d'une exécution à l'autre.
 
 ## 8. Références aux outils MCP
 
-Quand une skill ou un agent prescrit d'appeler un outil MCP, employer la forme qualifiée `Serveur:nom_outil`. Sans le
-préfixe de serveur, la résolution du nom de l'outil MCP peut échouer, en particulier quand plusieurs serveurs MCP sont
+Pour désigner un outil MCP dans une skill ou un agent, employer la forme qualifiée `Serveur:nom_outil`. Sans le préfixe
+de serveur, la résolution du nom de l'outil MCP peut échouer, en particulier quand plusieurs serveurs MCP sont
 connectés.
 
 ## 9. Évaluation et itération
