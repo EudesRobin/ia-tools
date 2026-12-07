@@ -1,8 +1,8 @@
-# PREREQUIS — outils système (hors agents hôtes)
+# PREREQUIS — programmes et bibliothèques système (hors agents hôtes)
 
-Outils **système** requis par certaines skills, par la status line `usage-session` et par l'outillage du dépôt.
-Distincts des outils installés (voir [SETUP.md](SETUP.md#sommaire)) : ce sont des binaires ou des paquets système, pas
-des fichiers copiés vers `{AGENT_DIR}`.
+Programmes et bibliothèques **système** requis par certaines skills, par la status line `usage-session` et par
+l'outillage du dépôt. Distincts des outils installés (voir [SETUP.md](SETUP.md#sommaire)) : ce sont des binaires ou des
+paquets système, pas des fichiers copiés vers `{AGENT_DIR}`.
 
 Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 
@@ -25,7 +25,7 @@ gestionnaire de paquets de ce système.
 
 ## Récapitulatif
 
-| Outil                  | Requis par                                                                                                                                                                      | Vérifier                         | Installer (Windows)                                |
+| Prérequis              | Requis par                                                                                                                                                                      | Vérifier                         | Installer (Windows)                                |
 |------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------|----------------------------------------------------|
 | Python ≥ 3.11 (PATH)   | `scripts/install.py` (installation), `scripts/validate.py` (contribution), `clean-android-tv` (`adb_tv.py`), `pull-request` (`etat_depot.py`), `release` (`journal_version.py`) | `python --version`               | `winget install Python.Python.3.14` (dernière 3.x) |
 | Git (PATH)             | clone du dépôt, `scripts/install.py` (historique des révisions), `pull-request`, `release`, hook `idea-save-actions`                                                            | `git --version`                  | `winget install Git.Git`                           |
@@ -38,11 +38,11 @@ gestionnaire de paquets de ce système.
 
 ## Procédure
 
-1. Vérifier chaque outil (colonne « Vérifier »). Lister ce qui manque. L'audit de `scripts/install.py` signale déjà,
+1. Vérifier chaque prérequis (colonne « Vérifier »). Lister ce qui manque. L'audit de `scripts/install.py` signale déjà,
    parmi les commandes `git`, `gh`, `adb`, `ccusage`, et `pwsh` ou `powershell`, celles qui sont absentes du PATH et
    dont dépendent les outils du dépôt qu'il examine. Il ne contrôle ni la version de Python, ni l'authentification de
    `gh`, ni les bibliothèques Python.
-2. Demander l'accord avant toute installation. Ne jamais réinstaller un outil présent.
+2. Demander l'accord avant toute installation. Ne jamais réinstaller un prérequis présent.
 3. Après l'installation d'un binaire (Python, Git, adb, ccusage, gh, pwsh) : rouvrir le terminal pour rafraîchir le
    PATH, puis revérifier.
 

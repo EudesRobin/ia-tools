@@ -53,7 +53,7 @@ retenu en phase 3 ou 4, non une occurrence relevée par une recherche.
 L'appelant lit le rapport final, et non le déroulement du travail : **la liste terminée est répétée en tête du rapport
 final.**
 
-# Cas d'utilisation
+# Cas d'usage
 
 À employer pour examiner la configuration GitHub d'un dépôt avant de le publier, après l'ajout d'un workflow, ou à
 intervalles choisis par l'utilisateur. Ne pas employer cet agent pour auditer la documentation d'un projet, ni une
