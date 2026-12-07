@@ -50,8 +50,8 @@ Sous Windows, `~` désigne `C:\Users\<utilisateur>`.
 | Hook              | `hooks/<nom>/`              | `{AGENT_DIR}/hooks/<nom>/` + entrée mergée dans `~/.claude/settings.json` ou dans `~/.copilot/hooks/<nom>.json` ([§5](#5-hooks)) |
 | Status line       | `statuslines/claude/<nom>/` | `~/.claude/statuslines/<nom>/` + clé `statusLine` de `~/.claude/settings.json` ([§6](#6-status-lines)) ; Claude Code seul        |
 
-Le front-matter des skills et des agents est commun aux deux agents hôtes : Copilot CLI fait correspondre les noms
-d'outils de Claude Code aux siens et ignore `allowed-tools`. Seul le nom du fichier d'agent diffère.
+Le front-matter des skills et des agents est commun aux deux agents hôtes : Copilot CLI fait correspondre les noms des
+outils intégrés de Claude Code aux siens et ignore `allowed-tools`. Seul le nom du fichier d'agent diffère.
 
 **Non distribué.** `docs/`, `README.md`, `AGENTS.md`, `CLAUDE.md`, `scripts/`, `tests/`, `examples/`, `.claude/`,
 `.github/`, `hooks/README.md` et `hooks/validate-tool/` régissent le dépôt lui-même ou s'adressent à son lecteur, et ne
@@ -319,8 +319,8 @@ fichier au besoin et y ajoute chaque clé absente avec une valeur provisoire de 
 ```
 
 Les clés déjà présentes ne sont pas modifiées, et un fichier illisible est signalé puis laissé intact. L'utilisateur
-remplace ensuite chaque valeur provisoire par sa valeur ; tant qu'il ne l'a pas fait, le script de l'outil la refuse
-comme une valeur invalide et rappelle la clé et le format attendu.
+remplace ensuite chaque valeur provisoire par sa valeur ; tant qu'il ne l'a pas fait, le script de l'outil refuse la
+valeur provisoire comme invalide et rappelle la clé et le format attendu.
 
 Seul le script de l'outil lit ce fichier ; l'agent ne l'ouvre jamais. Pour Claude Code, une règle de refus dans
 `~/.claude/settings.json` interdit en outre cet accès aux outils de lecture et d'écriture de fichiers ; elle ne couvre
