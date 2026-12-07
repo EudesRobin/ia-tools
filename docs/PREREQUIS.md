@@ -57,12 +57,12 @@ d'installation manuelle : les scripts requièrent que `python` soit accessible s
 
 ### Git
 
-`scripts/install.py` lit l'historique git du dépôt pour reconnaître une installation locale rendue à partir d'une
-révision antérieure : l'installation est alors classée `obsolete` et remplacée sans sauvegarde. Si `git` est absent du
-PATH, ou si le dépôt provient d'une archive dépourvue du dossier `.git`, cette reconnaissance est impossible : une telle
-installation est classée `conflit`, sauvegardée, puis remplacée. L'historique sert aussi à reconnaître un outil retiré
-du dépôt : sans lui, cet outil reste en place. Obtenir le dépôt par `git clone`, non par téléchargement d'une archive
-ZIP.
+`scripts/install.py` lit l'historique git du dépôt pour reconnaître un fichier installé qui reproduit la version du
+dépôt telle qu'elle était à une révision antérieure : ce fichier est alors classé `obsolete` et remplacé sans
+sauvegarde. Si `git` est absent du PATH, ou si le dépôt provient d'une archive dépourvue du dossier `.git`, cette
+reconnaissance est impossible : un tel fichier est classé `conflit`, sauvegardé, puis remplacé. L'historique sert aussi
+à reconnaître un outil retiré du dépôt : sans l'historique, cet outil reste en place. Obtenir le dépôt par `git clone`,
+non par téléchargement d'une archive ZIP.
 
 ### Bibliothèques Python
 

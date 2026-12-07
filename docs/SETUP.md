@@ -43,7 +43,7 @@ Sous Windows, `~` désigne `C:\Users\<utilisateur>`.
 ### Cibles
 
 La cible d'un outil est l'emplacement, sous `{AGENT_DIR}`, où l'installation écrit cet outil ; les fichiers situés à cet
-emplacement sont les fichiers installés, que l'installation compare au rendu des fichiers du dépôt
+emplacement sont les fichiers installés, que l'installation compare à la version du dépôt
 ([§2](#2-procédure-dinstallation)). L'enregistrement d'un hook ou d'une status line, indiqué après le signe `+`,
 n'appartient pas à la cible : il est traité aux [§5](#5-hooks) et [§6](#6-status-lines).
 
