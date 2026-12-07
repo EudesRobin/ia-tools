@@ -123,6 +123,8 @@ CASES = [
     ("titre numerote en proposition", append_to("docs/SETUP.md", "\n## 9. Quand y recourir\n"), "titre en proposition"),
     ("en-tete de colonne en proposition", append_to("docs/SETUP.md", "\n| Outil | Ce qu'il fait |\n|---|---|\n| a | b |\n"),
      "en-tete de colonne en proposition"),
+    ("en-tete de colonne d'un seul mot en proposition",
+     append_to("docs/SETUP.md", "\n| Outil | Quand |\n|---|---|\n| a | b |\n"), "en-tete de colonne en proposition 'Quand'"),
     ("document hors table", append_to("docs/NOUVEAU.md", "# Nouveau\n"), "non enregistre"),
     ("journal mal forme", replace_once("CHANGELOG.md", "### 🚀 Nouveautés", "### Divers"), "rubrique non prevue 'Divers'"),
     ("journal manquant", lambda d: (d / "CHANGELOG.md").unlink(), "CHANGELOG.md manquant"),

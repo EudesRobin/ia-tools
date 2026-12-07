@@ -179,7 +179,7 @@ TABLE_ROW_RE = re.compile(r"^ {0,3}\|")
 TABLE_SEPARATOR_RE = re.compile(r"^ {0,3}\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$")
 # Titre ou en-tete de colonne redige en proposition, apres une numerotation eventuelle.
 PROPOSITION_TITLE_RE = re.compile(
-    r"^(?:\d+(?:\.\d+)*\.?\s+)?(?:Ce qu|Ce que|Ce qui|Quand |Où |Pourquoi |Comment )")
+    r"^(?:\d+(?:\.\d+)*\.?\s+)?(?:Ce qu|Ce que|Ce qui|(?:Quand|Où|Pourquoi|Comment)\b)")
 HTML_ANCHOR_RE = re.compile(r"""<a\s[^>]*?\b(?:id|name)\s*=\s*["']([^"']+)["']""")
 HTML_TAG_RE = re.compile(r"<[^>]*>")
 # Code entre accents graves : ses balises apparentes sont du texte, gardees dans le slug.
