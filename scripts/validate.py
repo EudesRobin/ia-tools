@@ -1191,6 +1191,9 @@ def annotation(issue: str) -> str:
 
 
 def main() -> int:
+    # Un caractere que la sortie ne sait pas coder (pictogramme du journal sur une
+    # console cp1252) est echappe : l'ecart reste lisible au lieu d'une trace Python.
+    sys.stdout.reconfigure(errors="backslashreplace")
     errors: list[str] = []
     check_skills(errors)
     check_agents(errors)
