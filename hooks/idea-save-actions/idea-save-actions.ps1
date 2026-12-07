@@ -202,7 +202,7 @@ function Invoke-Mcp([int] $port, [hashtable] $state, [hashtable] $message, [int]
     throw "reponse MCP absente"
 }
 
-# Appel d'un outil : objet JSON decode du texte rendu par l'outil. Un refus du
+# Appel d'un outil : objet JSON decode du texte renvoye par l'outil. Un refus du
 # serveur (isError), par exemple un projectPath hors des projets ouverts, leve
 # une exception.
 function Invoke-Tool([int] $port, [hashtable] $state, [string] $name, [hashtable] $arguments, [int] $timeoutMs) {

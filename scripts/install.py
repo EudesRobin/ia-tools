@@ -9,11 +9,11 @@ Agents hotes pris en charge, dont la racine est notee {AGENT_DIR} :
 Pour chaque agent hote, classe chaque fichier distribue par ce depot face au
 fichier installe, puis ecrit ce que l'utilisateur a confirme :
 
-  absent      fichier installe inexistant              -> ecrire le rendu
-  identique   rendu == fichier installe                -> rien
-  obsolete    fichier installe == rendu d'une revision anterieure,
-              ou source brute non substituee           -> ecrire le rendu
-  conflit     ni l'un ni l'autre : edition locale       -> sauvegarder, ecrire le rendu
+  absent      fichier installe inexistant              -> ecrire la version du depot
+  identique   version du depot == fichier installe     -> rien
+  obsolete    fichier installe == version du depot d'une revision anterieure,
+              ou source brute non substituee           -> ecrire la version du depot
+  conflit     ni l'un ni l'autre : edition locale      -> sauvegarder, ecrire la version du depot
   local-seul  present seulement en local, dans le dossier
               d'un outil du depot                     -> sauvegarder, supprimer
   retire      outil supprime du depot, present en local
@@ -27,7 +27,7 @@ ligne par agent hote, une ligne par outil a ecrire, sous un identifiant court.
 'apply' ecrit les outils confirmes : --all pour tous, --confirm <id>,... pour
 ceux-la. Le depot l'emporte : un outil n'admet aucune personnalisation hors des
 placeholders, et la version locale d'un conflit est sauvegardee sous
-{AGENT_DIR}/.ia-tools-backup/<horodatage>/ puis remplacee par le rendu. Un
+{AGENT_DIR}/.ia-tools-backup/<horodatage>/ puis remplacee par la version du depot. Un
 outil homonyme cree par l'utilisateur est remplace de meme. L'identifiant
 derive de l'etat examine : il change des que le fichier installe change, et 'apply'
 refuse tout identifiant perime, sans qu'aucun etat soit stocke. 'apply' refait
@@ -41,16 +41,16 @@ Le rapport donne l'etat de chaque outil, celui du plus en retard de ses
 fichiers : a_jour, a_installer, a_mettre_a_jour, retire, conflit ou illisible ;
 apres 'apply', installe, mis_a_jour, supprime ou echec a la place des etats
 ecrits. Chaque
-ecriture est relue et comparee au rendu : une ecriture impossible ou divergente
+ecriture est relue et comparee a la version du depot : une ecriture impossible ou divergente
 est classee en echec, sans interrompre les autres outils.
 
 scripts/validate.py est lance avant tout examen : en echec, 'apply' n'ecrit
 rien ; une anomalie d'environnement (code 2, pyyaml absent) est signalee sans
 bloquer, l'installation n'exigeant que Python.
 
-Le rendu est la source apres substitution des placeholders {NOM_VARIABLE}
+La version du depot est la source apres substitution des placeholders {NOM_VARIABLE}
 (docs/SETUP.md#1-agents-h%C3%B4tes-cibles-et-placeholders). La comparaison normalise les fins de ligne ; l'ecriture
-recopie les octets du rendu, ce qui preserve celles du worktree.
+recopie les octets de la version du depot, ce qui preserve celles du worktree.
 
 Un hook distribue (DISTRIBUTED_HOOKS) s'installe en deux temps : copie de son
 dossier, puis enregistrement, action distincte que --all inclut. Pour Claude
@@ -539,7 +539,7 @@ def git_bytes(args: list[str]) -> bytes | None:
 
 
 def previous_renders(source: str, subs: dict[str, str]) -> list[bytes]:
-    """Formes normalisees prises par le rendu de ce fichier dans l'historique,
+    """Formes normalisees prises par la version du depot de ce fichier dans l'historique,
     de la plus recente a la plus ancienne.
 
     L'historique suit les renommages (--follow) : chaque revision est lue sous
@@ -629,8 +629,8 @@ def retired_tools(agent: str, scopes: list[str], target_root: Path,
     retires modifies localement).
 
     Un outil retire a eu des fichiers dans l'historique du depot et n'en a plus
-    aucun. Il n'est intact que si chacun de ses fichiers installes egale le rendu
-    d'une revision d'un fichier supprime du depot. Sans git, aucun outil n'est
+    aucun. Il n'est intact que si chacun de ses fichiers installes egale la version
+    du depot d'une revision d'un fichier supprime du depot. Sans git, aucun outil n'est
     reconnu comme retire.
     """
     intact, modified = [], []
@@ -674,7 +674,7 @@ def retired_tools(agent: str, scopes: list[str], target_root: Path,
 
 
 def classify(source: str, src: Path, dst: Path, subs: dict[str, str]) -> tuple[str, bytes, bytes | None]:
-    """(classe, rendu, contenu local) d'un fichier source face au fichier installe."""
+    """(classe, version du depot, contenu local) d'un fichier source face au fichier installe."""
     raw = read_bytes(src)
     if raw is None:
         return "illisible", b"", read_bytes(dst)
@@ -691,7 +691,7 @@ def classify(source: str, src: Path, dst: Path, subs: dict[str, str]) -> tuple[s
 
 
 def write_checked(dst: Path, rendered: bytes) -> bool:
-    """Ecrit le rendu puis le relit : vrai seulement si le fichier installe lui est identique."""
+    """Ecrit la version du depot puis la relit : vrai seulement si le fichier installe lui est identique."""
     try:
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_bytes(rendered)

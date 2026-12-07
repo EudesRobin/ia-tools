@@ -29,7 +29,9 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 - Agent `audit-outil` : deux formulations ambiguës reprises, le pronom de « puis le relancer » et « faire sauter une
   vérification » (#137).
 - `scripts/install.py` : dans les commentaires, « fichier installé » remplace « cible » pour désigner le fichier
-  présent dans `{AGENT_DIR}`, conformément au vocabulaire du dépôt (#149).
+  présent dans `{AGENT_DIR}`, et « version du dépôt » remplace « rendu », calque de *rendered*, conformément au
+  vocabulaire du dépôt (#149, #161).
+- Hook `idea-save-actions` : dans un commentaire du script, « renvoyé » remplace « rendu », calque de *returned* (#161).
 - Agents `audit-docs`, `audit-github`, `audit-outil` et `relecture-fr` : la section « Cas d'utilisation » devient « Cas
   d'usage », terme fixé par le vocabulaire du dépôt ; `relecture-fr` propose ce titre en exemple (#142).
 - Skills `clean-android-tv`, `pull-request`, `release` et `setup-harness`, agents `audit-docs`, `audit-github` et
