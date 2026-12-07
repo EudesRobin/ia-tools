@@ -7,10 +7,10 @@ les worktrees et supprimer les branches locales mergées. Le merge lui-même res
 
 Le nettoyage post-merge se déroule en cinq phases, décrites dans les sections numérotées qui suivent. Avant toute
 action, ouvrir la liste ci-dessous, puis la réafficher en entier à chaque changement d'état. Les marqueurs sont `[ ]`
-non commencée, `[~]` en cours, `[x]` terminée et `[-]` abandonnée ; une phase abandonnée porte une raison courte sur la
-même ligne. Plusieurs phases ne portent `[~]` en même temps que si elles sont réellement menées en parallèle. Quand la
-session expose un outil de liste de tâches, la liste y est tenue et cet outil l'affiche ; sinon, elle est écrite dans la
-réponse. Les deux formes se valent.
+non commencée, `[~]` en cours, `[x]` terminée et `[-]` abandonnée ; une phase abandonnée s'accompagne d'une raison
+courte sur la même ligne. Plusieurs phases ne sont marquées `[~]` en même temps que si elles sont réellement menées en
+parallèle. Quand la session expose un outil de liste de tâches, la liste y est tenue et cet outil l'affiche ; sinon,
+elle est écrite dans la réponse. Les deux formes se valent.
 
 **Tâches**
 
@@ -34,7 +34,7 @@ par défaut. `protegees` cite les branches protégées du dépôt GitHub, par ex
 une PR de publication : le script ne les classe jamais, et elles ne sont pas supprimées. Relever :
 
 - `branche : (HEAD detachee)` → s'arrêter et signaler le HEAD détaché à l'utilisateur : un changement de branche
-  abandonnerait les commits qui ne sont portés par aucune branche.
+  abandonnerait les commits qu'aucune branche ne contient.
 - Valeur de `modifications` autre que `0 indexee(s), 0 non indexee(s), 0 non suivie(s)` → s'arrêter et présenter les
   modifications à l'utilisateur : un changement de branche les emporterait ou échouerait.
 - `base_extraite : <chemin>` → la branche par défaut est extraite dans un autre worktree, où sa mise à jour doit se
@@ -44,17 +44,20 @@ une PR de publication : le script ne les classe jamais, et elles ne sont pas sup
   la session n'est pas retiré : son dossier est en cours d'utilisation.
 - Chaque ligne `mergee : <branche> #<n> head=<etat> … worktree=<chemin> etat=<etat>` :
     - `head=identique` → la branche locale est exactement celle qui a été mergée : elle est supprimable ;
+    - `head=equivalente` → la branche de la PR a été réécrite sur GitHub, par exemple par un rebase effectué avec
+      « Update branch », et chaque commit local a son équivalent, de même contenu, dans la PR mergée : aucun commit
+      local n'est perdu, et la branche locale est supprimable ;
     - `head=en_retard` → la PR a reçu des commits ajoutés hors du dépôt local, suggestions appliquées sur GitHub par
       exemple ; aucun commit local n'est perdu, mais la branche n'est supprimée que sur demande explicite ;
-    - `head=divergente commits_locaux=<n>` → la branche porte `<n>` commits absents de la PR mergée (`indetermine` quand
-      le head de la PR n'est pas présent localement) : ne pas la supprimer.
+    - `head=divergente commits_locaux=<n>` → la branche comporte `<n>` commits sans équivalent dans la PR
+      mergée (`commits_locaux=indetermine` quand le head de la PR n'est pas présent localement) : ne pas la supprimer.
 - `non_mergees` → branches sans PR mergée : n'y pas toucher.
 
 ## 2. Présenter le plan
 
-Retenir la branche de la PR que l'utilisateur a désignée ou, faute de désignation, la branche courante du worktree
-principal, si elle est classée `identique`. Les autres branches `identique` sont proposées, pas incluses d'office.
-Présenter :
+Retenir, si elle est classée `identique` ou `equivalente`, la branche de la PR que l'utilisateur a désignée ou, faute de
+désignation, la branche courante du worktree principal. Les autres branches ainsi classées sont proposées, pas incluses
+d'office. Présenter :
 
 - la mise à jour de la branche par défaut ;
 - pour chaque branche retenue, son worktree éventuel et son état ;
@@ -90,10 +93,10 @@ git branch -D <branche>
 ```
 
 `git branch -D` est requis : après un merge par squash ou par rebase, le head de la branche n'est pas un ancêtre de la
-base et `git branch -d` refuse de la supprimer. La concordance des heads établie à la [phase 1](#1-établir-létat)
-remplace la vérification d'ascendance qu'effectue `git branch -d`. Un worktree `absent` se retire par
-`git worktree prune`. Un `git worktree remove` refusé, quelle qu'en soit la cause → laisser le worktree et la branche en
-place, et signaler le message à l'utilisateur.
+base et `git branch -d` refuse de la supprimer. La concordance entre le head de la branche locale et celui de la PR, ou
+l'équivalence de leurs commits, établie à la [phase 1](#1-établir-létat), remplace la vérification d'ascendance
+qu'effectue `git branch -d`. Un worktree `absent` se retire par `git worktree prune`. Un `git worktree remove` refusé,
+quelle qu'en soit la cause → laisser le worktree et la branche en place, et signaler le message à l'utilisateur.
 
 Enfin, retirer les références des branches distantes supprimées :
 
@@ -115,9 +118,10 @@ retirer ce worktree par un nouveau post-merge.
 
 ## Règles
 
-- Ne supprimer qu'une branche classée `head=identique` et retenue dans le plan accepté. Une branche `en_retard`,
-  `divergente` ou non mergée n'est supprimée que sur demande explicite de l'utilisateur, après qu'il en a vu les commits
-  locaux (`git log <pr_head>..<branche>` quand le head de la PR est présent localement).
+- Ne supprimer qu'une branche classée `head=identique` ou `head=equivalente` et retenue dans le plan accepté. Une
+  branche `en_retard`, `divergente` ou non mergée n'est supprimée que sur demande explicite de l'utilisateur, après
+  qu'il en a vu les commits locaux (`git cherry -v <pr_head> <branche>`, lignes `+`, quand le head de la PR est présent
+  localement).
 - Ne jamais supprimer la branche par défaut, une branche protégée, ni une branche distante.
 - Ne pas faire de rebase des autres branches de travail sur la base mise à jour : une branche déjà poussée exigerait un
   push forcé.

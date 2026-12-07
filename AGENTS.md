@@ -45,9 +45,10 @@ modification comme faite. Ne jamais contourner l'échec d'un contrôle en suppri
 
 - **Document Markdown** — chaque lien relatif ajouté ou modifié mène à une cible existante ; le registre
   ([CONVENTIONS.md §1.9](./docs/CONVENTIONS.md#19-registre-de-rédaction)) et le vocabulaire
-  ([VOCABULARY.md](./docs/VOCABULARY.md#sommaire)) sont respectés ; le document a été relu par l'agent `relecture-fr` et
-  les écarts signalés ont été corrigés. Pour un nouveau fichier sous `docs/`, la checklist
-  [CONVENTIONS.md §6](./docs/CONVENTIONS.md#6-checklist--ajouter-un-document-de-fond) est en outre déroulée.
+  ([VOCABULARY.md](./docs/VOCABULARY.md#sommaire)) sont respectés ; le document a été relu par l'agent `relecture-fr` ;
+  les écarts signalés dans les passages modifiés ont été corrigés ; la suite à donner aux écarts hors périmètre a été
+  proposée à l'utilisateur selon la consigne qui clôt le rapport de l'agent. Pour un nouveau fichier sous `docs/`, la
+  checklist [CONVENTIONS.md §6](./docs/CONVENTIONS.md#6-checklist--ajouter-un-document-normatif) est en outre déroulée.
 - **Skill, agent, hook, status line** — `python scripts/validate.py` passe et la checklist
   [CONVENTIONS.md §5](./docs/CONVENTIONS.md#5-checklist--ajouter-un-outil) est entièrement cochée ; pour une status
   line, `python tests/test_statusline.py` passe également.
@@ -72,4 +73,5 @@ livraison.
 
 Toute documentation et toute skill de ce dépôt sont rédigées en français, dans un registre formel et factuel, y compris
 dans un nouveau fichier et quelle que soit la langue de la demande
-([CONVENTIONS.md §1.9](./docs/CONVENTIONS.md#19-registre-de-rédaction)).
+([CONVENTIONS.md §1.9](./docs/CONVENTIONS.md#19-registre-de-rédaction)). Le vocabulaire fixé par
+[VOCABULARY.md](./docs/VOCABULARY.md#sommaire) s'applique aussi aux réponses que l'agent adresse à l'utilisateur.

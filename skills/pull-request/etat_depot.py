@@ -262,7 +262,7 @@ def protected_branches(gh: Runner, name: str) -> list[str]:
 def parse_worktrees(text: str) -> list[dict]:
     """Worktrees de git worktree list --porcelain, le principal en premier :
     chemin, branche (None si HEAD detachee), verrouille, prunable. Le bloc
-    d'un depot nu, sans arbre de travail, est ignore."""
+    d'un depot nu, sans worktree, est ignore."""
     found: list[dict] = []
     for block in text.strip().split("\n\n"):
         tree = {"path": None, "branch": None, "locked": False, "prunable": False, "bare": False}
@@ -293,7 +293,7 @@ def merged_prs(gh: Runner) -> dict[str, list[tuple[int, str]]]:
 
 
 def status_counts(git: Runner, path: Path, ignored: bool = False) -> tuple[int, int, int, int]:
-    """Indexes, non indexes, non suivis et ignores d'un arbre de travail."""
+    """Indexes, non indexes, non suivis et ignores d'un worktree."""
     args = ["-C", path.as_posix(), "status", "--porcelain=v1", "--untracked-files=all"]
     if ignored:
         args.append("--ignored")
@@ -334,8 +334,17 @@ def head_comparison(git: Runner, branch: str, sha: str, prs: list[tuple[int, str
         return number, f"head=divergente pr_head={short} commits_locaux=indetermine"
     if git.run("merge-base", "--is-ancestor", sha, oid)[0] == 0:
         return number, f"head=en_retard pr_head={short}"
-    ahead = git.value("rev-list", "--count", f"{oid}..refs/heads/{branch}") or "indetermine"
-    return number, f"head=divergente pr_head={short} commits_locaux={ahead}"
+    # git cherry compare les commits par leur contenu (patch-id) : une ligne
+    # « - » designe un commit local dont un equivalent figure dans la PR, par
+    # exemple apres un rebase de la branche sur GitHub (Update branch) ; une
+    # ligne « + », un commit local absent de la PR.
+    code, out, _ = git.run("cherry", oid, f"refs/heads/{branch}")
+    if code != 0:
+        return number, f"head=divergente pr_head={short} commits_locaux=indetermine"
+    missing = sum(1 for line in out.splitlines() if line.startswith("+"))
+    if missing == 0:
+        return number, f"head=equivalente pr_head={short}"
+    return number, f"head=divergente pr_head={short} commits_locaux={missing}"
 
 
 def post_merge_state(git: Runner, gh: Runner) -> list[tuple[str, str]]:

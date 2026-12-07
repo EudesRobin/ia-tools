@@ -403,18 +403,45 @@ class EtatDepotTest(unittest.TestCase):
         self.assertNotIn("mergee", out)
 
     def test_post_merge_diverging_head_never_deletable(self):
-        # Cas construit pour echouer : le head local porte un commit absent de la PR mergee.
+        # Cas construit pour echouer : le head local contient un commit absent de la PR mergee.
         self.fixtures(self.post_merge_fixtures(**{
             self.FOR_EACH_REF: ok("feat/a fff999\n"),
             "git cat-file -e aaa111^{commit}": ok(),
             "git merge-base --is-ancestor fff999 aaa111": fail(),
-            "git rev-list --count aaa111..refs/heads/feat/a": ok("2\n"),
+            "git cherry aaa111 refs/heads/feat/a": ok("- c1c1c1\n+ c2c2c2\n+ fff999\n"),
         }))
         code, out = self.run_script("--post-merge")
         self.assertEqual(code, 0, out)
         self.assertEqual(self.fields(out, "mergee"),
                          ["feat/a #42 head=divergente pr_head=aaa111 commits_locaux=2 worktree=aucun"])
         self.assertNotIn("identique", out)
+        self.assertNotIn("equivalente", out)
+
+    def test_post_merge_rebased_branch_is_equivalent(self):
+        # Cas construit pour echouer : la branche de la PR a ete rebasee sur GitHub
+        # (Update branch) ; chaque commit local a son equivalent dans la PR mergee.
+        self.fixtures(self.post_merge_fixtures(**{
+            self.FOR_EACH_REF: ok("feat/a fff999\n"),
+            "git cat-file -e aaa111^{commit}": ok(),
+            "git merge-base --is-ancestor fff999 aaa111": fail(),
+            "git cherry aaa111 refs/heads/feat/a": ok("- c1c1c1\n- fff999\n"),
+        }))
+        code, out = self.run_script("--post-merge")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.fields(out, "mergee"),
+                         ["feat/a #42 head=equivalente pr_head=aaa111 worktree=aucun"])
+
+    def test_post_merge_cherry_failure_is_undetermined(self):
+        self.fixtures(self.post_merge_fixtures(**{
+            self.FOR_EACH_REF: ok("feat/a fff999\n"),
+            "git cat-file -e aaa111^{commit}": ok(),
+            "git merge-base --is-ancestor fff999 aaa111": fail(),
+            "git cherry aaa111 refs/heads/feat/a": fail("fatal: erreur\n", 128),
+        }))
+        code, out = self.run_script("--post-merge")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.fields(out, "mergee"),
+                         ["feat/a #42 head=divergente pr_head=aaa111 commits_locaux=indetermine worktree=aucun"])
 
     def test_post_merge_head_behind_pr_is_not_identical(self):
         self.fixtures(self.post_merge_fixtures(**{

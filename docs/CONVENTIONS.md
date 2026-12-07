@@ -26,7 +26,7 @@ Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 | Écrire ou modifier un hook ou une status line                                       | [§3 Hooks et status lines](#3-hooks-hooksnomhookmd--script-et-status-lines) — **à suivre obligatoirement**              |
 | Écrire ou modifier un agent                                                         | [§4 Agents](#4-agents-agentsnommd) — **à suivre obligatoirement**                                                       |
 | Terminer l'ajout d'un outil                                                         | [§5 Checklist — ajouter un outil](#5-checklist--ajouter-un-outil) — **checklist à dérouler**                            |
-| Ajouter ou reprendre un document de fond                                            | [§6 Checklist — ajouter un document de fond](#6-checklist--ajouter-un-document-de-fond) — **checklist à dérouler**      |
+| Ajouter ou reprendre un document normatif                                           | [§6 Checklist — ajouter un document normatif](#6-checklist--ajouter-un-document-normatif) — **checklist à dérouler**    |
 | Écrire un script d'outillage ou un test                                             | [§7 Scripts d'outillage et tests](#7-scripts-doutillage-du-dépôt-scripts-et-tests-tests) — **à suivre obligatoirement** |
 | Comparer les types d'outils                                                         | [§8 Référence rapide](#8-référence-rapide)                                                                              |
 
@@ -149,20 +149,22 @@ propre fichier d'entrée, et `AGENTS.md` doit être atteint depuis chacun d'eux.
 paramètres et d'enregistrement, comme celle de l'activation des hooks git, s'explique par les lecteurs de ses copies :
 qui installe lit `SETUP.md`, qui écrit un hook lit `hooks/README.md`, qui contribue lit `CONTRIBUTING.md`, qui découvre
 le dépôt lit `README.md`, et chaque hook git rappelle la commande qui l'active. Les lignes du suivi des tâches, des
-conventions de commit, du registre, des termes anglais, de la commande d'enregistrement, de la grille de qualité et de
-la donnée sensible relèvent du [§1.7](#17-auto-suffisance-des-outils), comme la copie de la règle sur `settings.json`
-dans `STATUSLINE.md` : ni `docs/` ni `scripts/` ne sont distribués, et aucun outil ne peut y renvoyer. La ligne de la
-duplication entre outils en relève aussi : un outil ne s'appuie sur un autre outil que par une dépendance déclarée,
-jamais par un lien relatif ; sans dépendance, chacun porte sa copie. La consigne de transmettre l'ancre d'un lien figure
-dans le `HOOK.md` distribué, qui se suffit à lui-même, et dans le template d'instructions globales, que l'utilisateur
-reprend sans lire le hook. De même, les templates d'`examples/` se reprennent sans lecture de `docs/` : celui des
-instructions globales recopie la règle de suivi des tâches et les conventions de commit, celui des fichiers de
-paramètres la règle sur `settings.json`, et chacun énonce le lien entre la règle d'attribution d'IA et le réglage de
-l'agent hôte.
+conventions de commit, du registre, des tics de rédaction, des termes anglais, de la commande d'enregistrement, de la
+grille de qualité et de la donnée sensible relèvent du [§1.7](#17-auto-suffisance-des-outils), comme la copie de la
+règle sur `settings.json` dans `STATUSLINE.md` : ni `docs/` ni `scripts/` ne sont distribués, et aucun outil ne peut y
+renvoyer. La ligne de la duplication entre outils en relève aussi : un outil ne s'appuie sur un autre outil que par une
+dépendance déclarée, jamais par un lien relatif ; sans dépendance, chacun contient sa copie. La ligne des paramètres
+utilisateur en relève à double titre : chaque outil concerné énonce la règle d'accès dans sa documentation, et chaque
+script contient son propre code de lecture, que ni les autres outils ni `scripts/install.py` ne peuvent partager
+([§1.11](#111-paramètres-utilisateur)). La consigne de transmettre l'ancre d'un lien figure dans le `HOOK.md` distribué,
+qui se suffit à lui-même, et dans le template d'instructions globales, que l'utilisateur reprend sans lire le hook. De
+même, les templates d'`examples/` se reprennent sans lecture de `docs/` : celui des instructions globales recopie la
+règle de suivi des tâches et les conventions de commit, celui des fichiers de paramètres la règle sur `settings.json`,
+et chacun énonce le lien entre la règle d'attribution d'IA et le réglage de l'agent hôte.
 
 ### 1.9 Registre de rédaction
 
-Cette règle s'applique à **tout** ce qui est écrit dans ce dépôt : documentation d'outil, documents de fond,
+Cette règle s'applique à **tout** ce qui est écrit dans ce dépôt : documentation d'outil, documents normatifs,
 `README.md`, `AGENTS.md` et ses renvois, ce fichier compris.
 
 - **Français formel et neutre.** Pas de langage familier, pas de réflexion à voix haute, pas de commentaire sur la
@@ -173,6 +175,11 @@ Cette règle s'applique à **tout** ce qui est écrit dans ce dépôt : document
 - **Termes précis.** Le vocabulaire du projet est fixé par [VOCABULARY.md](VOCABULARY.md#sommaire), qui fait autorité :
   s'y reporter avant d'introduire un terme, et y ajouter tout terme ayant fait l'objet d'une hésitation. Le traitement
   des termes anglais obéit au principe de [VOCABULARY.md §1](VOCABULARY.md#1-principe-sur-les-termes-anglais).
+- **Exemples d'une règle générale.** Dans un document normatif, une règle ne prend pour exemple ni un outil du dépôt,
+  dont l'évolution est indépendante de celle de la règle, ni un cas emprunté à un domaine étranger au dépôt. Elle
+  s'énonce sans exemple quand elle reste claire ; sinon, elle s'illustre par un exemple générique, ou par une valeur de
+  la forme `<...>` comme `<script>`. Un outil n'est nommé que pour préciser en quoi il fait exception, comme au
+  [§10 de qualite-outils.md](qualite-outils.md#10-écarts-locaux--où-conventionsmd-prévaut).
 - **Titres en groupe nominal.** Un titre de section ou un en-tête de colonne se rédige en groupe nominal —
   « Fonctionnement », « Exclusions », « Rôle » —, jamais en proposition calquée sur l'anglais : « Ce qu'il fait » (*What
   it does*), « Quand y recourir » (*When to use*), « Où chercher » (*Where to look*). `scripts/validate.py` refuse, hors
@@ -198,12 +205,12 @@ grâce au hook `read-anchor`. Ces règles s'appliquent à tout fichier du dépô
 
 - **Lien vers une section, jamais de § nu.** Un renvoi à une section est un lien vers son ancre :
   `[§1.7](#17-auto-suffisance-des-outils)` dans le même document,
-  `[CONVENTIONS.md §1.9](CONVENTIONS.md#19-registre-de-rédaction)` vers un autre. Une plage porte un lien sur chacune de
-  ses bornes : `[§1](#1-règles-dor) à [§4](#4-agents-agentsnommd)`. Une section non numérotée est désignée par son
+  `[CONVENTIONS.md §1.9](CONVENTIONS.md#19-registre-de-rédaction)` vers un autre. Une plage comporte un lien sur chacune
+  de ses bornes : `[§1](#1-règles-dor) à [§4](#4-agents-agentsnommd)`. Une section non numérotée est désignée par son
   titre. Le signe § ne figure hors d'un lien que dans du code.
-- **Lien vers la section concernée.** Un lien qui ne vise qu'une section porte l'ancre de celle-ci. Un lien sans ancre
-  vise le fichier entier, que l'agent lit alors d'un bloc ; un lien vers `#sommaire` lui fait lire le sommaire, puis la
-  seule section dont la tâche a besoin.
+- **Lien vers la section concernée.** Un lien qui ne vise qu'une section contient l'ancre de celle-ci. Un lien sans
+  ancre vise le fichier entier, que l'agent lit alors d'un bloc ; un lien vers `#sommaire` lui fait lire le sommaire,
+  puis la seule section dont la tâche a besoin.
 - **Sommaire d'un fichier long.** Un fichier Markdown lu à la demande — document de `docs/`, fichier embarqué d'un
   outil, `HOOK.md`, `STATUSLINE.md` — de plus de 100 lignes s'ouvre, après son introduction, sur une section
   `## Sommaire` qui renvoie à chacune de ses sections de niveau 2. En sont exemptés `SKILL.md` et les fichiers d'agent,
@@ -211,8 +218,8 @@ grâce au hook `read-anchor`. Ces règles s'appliquent à tout fichier du dépô
   « Suivi de progression » ; ainsi que `AGENTS.md`, `CLAUDE.md`, `README.md` et `CHANGELOG.md`.
 - **Un seul modèle de table pour la table de routage et les sommaires.** Deux colonnes, « Action » et « Section à
   consulter ». L'action s'écrit à l'infinitif (« Ajouter ou modifier une skill ») ; la section à consulter est un lien
-  vers son ancre, suivi, quand la section porte une règle impérative, de la mention « — **à suivre obligatoirement** »,
-  « — **checklist à dérouler** » ou « — **procédure à suivre** ».
+  vers son ancre, suivi, quand la section contient une règle impérative, de la mention « — **à suivre
+  obligatoirement** », « — **checklist à dérouler** » ou « — **procédure à suivre** ».
 - **Sections courtes.** Une section de plus de 50 lignes sans sous-section se découpe en sous-sections regroupées par
   thème, pour qu'un lien vise une portion de 20 à 40 lignes.
 - **Renvoi depuis un script ou un workflow.** Dans un commentaire, une docstring ou un message, un renvoi à une section
@@ -345,7 +352,7 @@ par l'installation ([PREREQUIS.md](PREREQUIS.md)). Il suit les règles du
 [§7](#7-scripts-doutillage-du-dépôt-scripts-et-tests-tests) sur les identifiants, les messages sans accents, la sortie
 compacte et les codes de sortie `0` / `1` / `2`.
 
-La skill autorise le script dans `allowed-tools` par une règle portant son chemin complet, où seuls les arguments
+La skill autorise le script dans `allowed-tools` par une règle contenant son chemin complet, où seuls les arguments
 varient : `Bash(python {AGENT_DIR}/skills/<nom>/<script>.py *)`, à laquelle s'ajoute la règle `Bash(python --version)`
 pour la vérification du prérequis. Claude Code compare le texte littéral de la commande à cette règle, sans développer
 de chemin : la skill prescrit donc d'écrire l'appel exactement sous la forme
@@ -541,9 +548,9 @@ Un outil n'est pas terminé tant que tout ceci n'est pas fait :
   ([qualite-outils.md §5](qualite-outils.md#5-procédures-et-suivi-de-progression)).
 - [ ] **`python scripts/validate.py` passe.**
 
-## 6. Checklist — ajouter un document de fond
+## 6. Checklist — ajouter un document normatif
 
-Un document de fond énonce des règles du dépôt — conventions, procédures — ou en explique le *pourquoi* (harnais,
+Un document normatif énonce des règles du dépôt — conventions, procédures — ou en explique le *pourquoi* (harnais,
 injection de contexte, stratégie de modèles…). Ce n'est pas un outil : aucune règle des
 [§1.1](#11-arborescence-et-nommage) à [§4](#4-agents-agentsnommd) ne s'y applique, hormis le registre de rédaction. Il
 n'est pas terminé tant que tout ceci n'est pas fait :
@@ -552,13 +559,12 @@ n'est pas terminé tant que tout ceci n'est pas fait :
   l'action s'écrit à l'infinitif et dont le lien vise la section concernée ([§1.10](#110-renvois-à-une-section)).
 - [ ] S'il dépasse 100 lignes, il s'ouvre sur un **sommaire** complet, de même forme que la table de routage
   ([§1.10](#110-renvois-à-une-section)).
-- [ ] Il est **atteint par la table**. `DOC_MAP.md` est le point de routage par intention, et tout nouveau document de
-  fond y entre. `AGENTS.md` ne renvoie directement à un document de fond que lorsqu'une de ses propres règles en dépend
-  — c'est le cas de `CONVENTIONS.md`, cité par le DoD (*Definition of Done*) et par la règle de registre, de
-  `VOCABULARY.md`, cité par le DoD, de `SETUP.md`, cité par la règle d'installation, et de `CONTRIBUTING.md`, cité par
-  la règle git. **Ne pas ajouter à `AGENTS.md` de liste parallèle à celle de la table** : c'est ce que cette exigence
-  prévient, pas le lien ponctuel et justifié.
-- [ ] Il porte son **lien de retour**, sous son introduction :
+- [ ] **Aucune liste parallèle dans `AGENTS.md`.** `AGENTS.md` ne renvoie directement à un document normatif que
+  lorsqu'une de ses propres règles en dépend — c'est le cas de `CONVENTIONS.md`, cité par le DoD (*Definition of Done*)
+  et par la règle de registre, de `VOCABULARY.md`, cité par le DoD, de `SETUP.md`, cité par la règle d'installation, et
+  de `CONTRIBUTING.md`, cité par la règle git. Un tel renvoi, ponctuel et justifié, est admis ; une liste parallèle à
+  celle de la table ne l'est pas.
+- [ ] Il contient son **lien de retour**, sous son introduction :
   `Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).`
 - [ ] Le **registre de rédaction** ([§1.9](#19-registre-de-rédaction)) est respecté.
 
@@ -611,7 +617,7 @@ tests comme aux scripts.
 - **Sortie compacte.** Un récapitulatif par classe, le détail seulement pour ce qui appelle une suite. Un contrôle
   verbeux encombre le contexte et cesse d'être relancé.
 - **Codes de sortie `0` / `1` / `2`** : `0` le contrôle passe, `1` contrôle en échec ou erreur d'usage, `2` anomalie
-  d'environnement — dépendance logicielle absente —, distincte d'un défaut du travail produit. Le code de sortie porte
+  d'environnement — dépendance logicielle absente —, distincte d'un défaut du travail produit. Le code de sortie donne
   le verdict : l'agent n'a pas à relire la sortie pour savoir s'il reste quelque chose à faire.
 
 ### 7.3 Dépendances et DoD

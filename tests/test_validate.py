@@ -237,7 +237,7 @@ class TestValidate(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_unanchored_link_and_procedure_pass(self):
-        """Un lien sans ancre vise le fichier entier ; une procedure qui porte
+        """Un lien sans ancre vise le fichier entier ; une procedure qui contient
         son suivi de progression se lit d'un bloc et se passe de sommaire."""
         def plain(d: Path) -> None:
             append_to("README.md", "\n[x](docs/SETUP.md)\n")(d)

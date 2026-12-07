@@ -374,7 +374,7 @@ try {
     if ($files.Count -eq 0) { exit 0 }
     $absolute = @($files.Values | ForEach-Object { [IO.Path]::GetFullPath((Join-Path $root $_)) })
 
-    # Decouverte des serveurs MCP qui portent le plugin.
+    # Decouverte des serveurs MCP qui hebergent le plugin.
     $ports = @(Get-IdePorts)
     if ($ports.Count -eq 0) {
         Write-Note 'aucun IDE JetBrains en cours d''execution ; Actions on Save non appliquees, commit poursuivi.'

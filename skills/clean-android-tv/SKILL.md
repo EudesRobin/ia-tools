@@ -32,9 +32,9 @@ réduite, et quelques réglages raccourcissent les temps de réponse de l'interf
 s'exécutent **sans accès root** et sont **réversibles**.
 
 **Lire au moment voulu**, dans le dossier de la skill : chaque phase cite la section de
-[reference-adb.md](reference-adb.md#sommaire) qui porte ses commandes, et [paquets.md](paquets.md#sommaire) — classement
-des applications préinstallées et recensement des paquets critiques, auxquels il ne faut jamais toucher — s'ouvre avant
-la phase 5. La vérification d'une intervention antérieure n'emploie que les
+[reference-adb.md](reference-adb.md#sommaire) qui contient ses commandes, et [paquets.md](paquets.md#sommaire) —
+classement des applications préinstallées et recensement des paquets critiques, auxquels il ne faut jamais toucher —
+s'ouvre avant la phase 5. La vérification d'une intervention antérieure n'emploie que les
 [§ 2](reference-adb.md#2-diagnostiquer-un-échec-de-connexion), [§ 4](reference-adb.md#4-connexion) et
 [§ 13](reference-adb.md#13-vérification-dune-intervention-antérieure) de reference-adb.md.
 
@@ -44,9 +44,10 @@ Cette skill couvre trois cas d'usage. Deux demandent le suivi : l'**intervention
 d'une intervention antérieure**, en cinq phases. La **connexion seule** — phases 1 et 2, quand l'utilisateur demande
 seulement de connecter son téléviseur en adb — s'en passe. Avant toute action, ouvrir la liste du cas traité, puis la
 réafficher en entier à chaque changement d'état. Les marqueurs sont `[ ]` non commencée, `[~]` en cours, `[x]` terminée
-et `[-]` abandonnée ; une phase abandonnée porte une raison courte sur la même ligne. Plusieurs phases ne portent `[~]`
-en même temps que si elles sont réellement menées en parallèle. Quand la session expose un outil de liste de tâches, la
-liste y est tenue et cet outil l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se valent.
+et `[-]` abandonnée ; une phase abandonnée s'accompagne d'une raison courte sur la même ligne. Plusieurs phases ne sont
+marquées `[~]` en même temps que si elles sont réellement menées en parallèle. Quand la session expose un outil de liste
+de tâches, la liste y est tenue et cet outil l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se
+valent.
 
 **Tâches**
 
@@ -138,13 +139,14 @@ Codes de sortie : `0` aucun écart constaté ; `1` écart constaté, détaillé 
    l'état de chaque processus volumineux par `adb_tv.py residents <IP_TV> <paquet>…` avant de l'incriminer, car un
    processus en cache ne coûte rien de durable ([reference-adb.md, § 5](reference-adb.md#5-relevé-de-létat-initial) et
    [§ 6](reference-adb.md#6-distinguer-un-processus-résident-dun-processus-en-cache)).
-4. **Consigner l'inventaire restaurable.** Le journal `<appareil>-<AAAA-MM-JJ>.md`, écrit par `snapshot`, porte dans son
-   nom le constructeur et le modèle en kebab-case (`tcl-percee-tv`), pour que les journaux de deux appareils traités le
-   même jour ne se confondent pas ; les relevés bruts sont rangés dans le dossier `<appareil>-<AAAA-MM-JJ>-releves/`
-   voisin. Il suit le [template du journal](#template-du-journal--impératif) : sortie brute de `pm list packages -e`
-   **avant** toute modification, état initial de la phase 3, tableau « paquet ou réglage / action / restauration ». Y
-   compléter la ligne des processus résidents. Sans le script, l'écrire à la main selon le même template. Ce journal est
-   la garantie de réversibilité : ne pas passer à la phase suivante sans qu'il existe.
+4. **Consigner l'inventaire restaurable.** Le journal `<appareil>-<AAAA-MM-JJ>.md`, écrit par `snapshot`, indique dans
+   son nom le constructeur et le modèle en kebab-case (`tcl-percee-tv`), pour que les journaux de deux appareils traités
+   le même jour ne se confondent pas ; les relevés bruts sont rangés dans le dossier `<appareil>-<AAAA-MM-JJ>-releves/`
+   voisin. Le journal suit le [template du journal](#template-du-journal--impératif) : sortie brute de
+   `pm list packages -e` **avant** toute modification, état initial de la phase 3, tableau « paquet ou réglage /
+   action / restauration ». Compléter dans le journal la ligne des processus résidents. Sans le script, écrire le
+   journal à la main selon le même template. Ce journal est la garantie de réversibilité : ne pas passer à la phase
+   suivante sans qu'il existe.
 5. **Classer et proposer.** Classer chaque paquet selon [paquets.md](paquets.md#sommaire), et identifier un paquet
    inconnu par les commandes du [§ 7](reference-adb.md#7-identifier-un-paquet-inconnu). Écrire le lot dans la section
    `## Lot` du journal selon le [template du lot](#template-du-lot--impératif), une ligne par paquet, avec son rôle réel
@@ -186,8 +188,9 @@ Codes de sortie : `0` aucun écart constaté ; `1` écart constaté, détaillé 
 
 ### Template du journal — impératif
 
-Reproduire ce template tel quel ; une rubrique sans objet porte « Néant ». `snapshot` écrit le journal selon ce
-template ; `check-plan` et `compare` le relisent d'après ses rubriques ; une ligne qui contient encore `<` est ignorée.
+Reproduire ce template tel quel ; une rubrique sans objet contient « Néant ». `snapshot` écrit le journal selon ce
+template ; `check-plan` et `compare` relisent le journal d'après ses rubriques ; une ligne qui contient encore `<` est
+ignorée.
 
 ````markdown
 # Intervention <appareil> — <AAAA-MM-JJ>

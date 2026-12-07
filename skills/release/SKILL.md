@@ -3,14 +3,14 @@ name: release
 description: >-
   Publier une version d'un projet GitHub ou d'un dépôt git sans dépôt
   distant : choisir le numéro selon le versionnage sémantique, clore la section
-  non publiée du journal des modifications, la livrer par une pull request ou
-  par un merge local, ouvrir la PR de publication de la branche d'intégration
-  vers la branche de publication quand le projet les distingue, puis poser le
-  tag annoté après le merge et vérifier la Release, ou le tag sans dépôt
-  distant. À utiliser quand l'utilisateur demande de publier une version, de
-  faire ou de préparer une nouvelle release, de poser un tag de version, de
-  mettre à jour le changelog pour une version, ou de reprendre une publication
-  après le merge de sa PR.
+  non publiée du journal des modifications, livrer cette clôture par une pull
+  request ou par un merge local, ouvrir la PR de publication de la branche
+  d'intégration vers la branche de publication quand le projet les distingue,
+  puis poser le tag annoté après le merge et vérifier la Release ou, dans un
+  dépôt sans dépôt distant, le tag. À utiliser quand l'utilisateur demande de
+  publier une version, de faire ou de préparer une nouvelle release, de poser
+  un tag de version, de mettre à jour le changelog pour une version, ou de
+  reprendre une publication après le merge de sa PR.
 allowed-tools:
   - Read
   - Grep
@@ -40,7 +40,7 @@ la branche d'intégration, puis la [phase 4](#4-ouvrir-la-pr-de-publication) ouv
 d'intégration vers la branche de publication. La branche d'intégration est conservée.
 
 Dans un dépôt sans dépôt distant (`distant : aucun`), la même procédure s'applique sans GitHub : la clôture est livrée
-par un merge local, le tag porte les notes de la version et n'est pas poussé, et c'est le tag, faute de Release, que
+par un merge local, le tag contient les notes de la version et n'est pas poussé, et c'est le tag, faute de Release, que
 vérifie la [phase 7](#7-vérifier-la-release).
 
 ## Suivi de progression — impératif
@@ -48,9 +48,9 @@ vérifie la [phase 7](#7-vérifier-la-release).
 La publication se déroule en sept phases, décrites dans la section « Instructions », et s'interrompt le temps que
 l'utilisateur merge chaque PR. Avant toute action, ouvrir la liste ci-dessous, puis la réafficher en entier à chaque
 changement d'état. Les marqueurs sont `[ ]` non commencée, `[~]` en cours, `[x]` terminée et `[-]` abandonnée ; une
-phase abandonnée porte une raison courte sur la même ligne. Plusieurs phases ne portent `[~]` en même temps que si elles
-sont réellement menées en parallèle. Quand la session expose un outil de liste de tâches, la liste y est tenue et cet
-outil l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se valent.
+phase abandonnée s'accompagne d'une raison courte sur la même ligne. Plusieurs phases ne sont marquées `[~]` en même
+temps que si elles sont réellement menées en parallèle. Quand la session expose un outil de liste de tâches, la liste y
+est tenue et cet outil l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se valent.
 
 **Tâches**
 
@@ -60,12 +60,12 @@ outil l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se v
 - [ ] Phase 4 : ouvrir la PR de publication, après le merge
 - [ ] Phase 5 : vérifier la branche de publication après le merge
 - [ ] Phase 6 : poser le tag après accord, et le pousser s'il existe un dépôt distant
-- [ ] Phase 7 : vérifier la Release, ou le tag sans dépôt distant
+- [ ] Phase 7 : vérifier la Release ou, dans un dépôt sans dépôt distant, le tag
 
 Les phases 5 et 7 sont des vérifications : chacune n'est marquée `[x]` qu'avec sa preuve nommée :
 `[x] Phase 5 : vérifier la branche de publication après le merge — la CI passe, <sha>` d'après `--check`,
-`[x] Phase 7 : vérifier la Release, ou le tag sans dépôt distant — Release publiée, <URL>` d'après `--release`. Sans
-dépôt distant, ces preuves deviennent `— sans CI (aucun dépôt distant), <sha>` et
+`[x] Phase 7 : vérifier la Release ou, dans un dépôt sans dépôt distant, le tag — Release publiée, <URL>` d'après
+`--release`. Sans dépôt distant, ces preuves deviennent `— sans CI (aucun dépôt distant), <sha>` et
 `— tag annoté, notes conformes, <sha>`, et la publication n'est pas interrompue : la phase 3 s'achève par le merge
 local. Quand la branche de publication est la branche par défaut, la phase 4 passe à `[-] sans objet (branche unique)`.
 
@@ -80,7 +80,7 @@ livraison.
 - **GitHub CLI** authentifié, pour un projet GitHub seulement : `gh auth status`. Non authentifié → l'utilisateur lance
   lui-même `gh auth login`.
 - **Skill `pull-request`**, employée à la phase 3 : `{AGENT_DIR}/skills/pull-request/SKILL.md` doit exister et, sans
-  dépôt distant, porter la section « 8. Merger localement ». Absente → s'arrêter et indiquer comment l'installer ou la
+  dépôt distant, contenir la section « 8. Merger localement ». Absente → s'arrêter et indiquer comment l'installer ou la
   mettre à jour : `python scripts/install.py apply --all --tool pull-request` depuis un clone d'ia-tools, à défaut, une
   copie de son dossier sous `{AGENT_DIR}/skills/`.
 
@@ -135,19 +135,19 @@ signale l'absence de dépôt distant par `distant : aucun (depot local)`. Avec `
 Lire aussi les règles de version du projet : fichier d'instructions de l'agent hôte, `AGENTS.md`, guide de contribution.
 Le champ `etape` aiguille la suite ; le présenter à l'utilisateur avant d'agir :
 
-| `etape`                    | Suite                                                                                                                                                                                                                                                                                                                                                                                |
-|----------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `nouvelle`                 | [phase 2](#2-proposer-le-numéro)                                                                                                                                                                                                                                                                                                                                                     |
-| `attente_merge (X.Y.Z, …)` | la clôture est faite dans la copie de travail mais absente de la branche par défaut distante : vérifier que sa PR est ouverte — à défaut, la livrer à la [phase 3](#3-clore-la-version-et-la-livrer) — puis s'arrêter jusqu'au merge. Sans dépôt distant : la clôture n'est pas encore mergée sur la branche par défaut → la livrer à la [phase 3](#3-clore-la-version-et-la-livrer) |
-| `publication (X.Y.Z, …)`   | la clôture est mergée sur la branche d'intégration mais absente de la branche de publication : phases 1 à 3 à `[x]`, reprendre à la [phase 4](#4-ouvrir-la-pr-de-publication)                                                                                                                                                                                                        |
-| `tag (X.Y.Z, …)`           | phases 1 à 4 à `[x]` — la phase 4 à `[-]` sur une branche unique —, reprendre à la [phase 5](#5-vérifier-la-branche-de-publication-après-le-merge)                                                                                                                                                                                                                                   |
-| `release (<tag>, …)`       | phases 1 à 6 à `[x]`, reprendre à la [phase 7](#7-vérifier-la-release)                                                                                                                                                                                                                                                                                                               |
-| `rien`                     | signaler qu'il n'y a rien à publier, et s'arrêter                                                                                                                                                                                                                                                                                                                                    |
+| `etape`                    | Suite                                                                                                                                                                                                                                                                                                                                                                        |
+|----------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `nouvelle`                 | [phase 2](#2-proposer-le-numéro)                                                                                                                                                                                                                                                                                                                                             |
+| `attente_merge (X.Y.Z, …)` | la clôture est faite dans le worktree mais absente de la branche par défaut distante : vérifier que sa PR est ouverte — à défaut, la livrer à la [phase 3](#3-clore-la-version-et-la-livrer) — puis s'arrêter jusqu'au merge. Sans dépôt distant : la clôture n'est pas encore mergée sur la branche par défaut → la livrer à la [phase 3](#3-clore-la-version-et-la-livrer) |
+| `publication (X.Y.Z, …)`   | la clôture est mergée sur la branche d'intégration mais absente de la branche de publication : phases 1 à 3 à `[x]`, reprendre à la [phase 4](#4-ouvrir-la-pr-de-publication)                                                                                                                                                                                                |
+| `tag (X.Y.Z, …)`           | phases 1 à 4 à `[x]` — la phase 4 à `[-]` sur une branche unique —, reprendre à la [phase 5](#5-vérifier-la-branche-de-publication-après-le-merge)                                                                                                                                                                                                                           |
+| `release (<tag>, …)`       | phases 1 à 6 à `[x]`, reprendre à la [phase 7](#7-vérifier-la-release)                                                                                                                                                                                                                                                                                                       |
+| `rien`                     | signaler qu'il n'y a rien à publier, et s'arrêter                                                                                                                                                                                                                                                                                                                            |
 
 Relever en outre `distant`, `prefixe_tag`, `proposition`, `rubriques_inconnues`, `liens`, `workflow_release`,
 `fichiers_version`, `base`, `publication` et `git_dir`. `base : indeterminee` → demander la branche par défaut à
-l'utilisateur, puis passer `--base` à chaque appel suivant du script. `publication` portant la mention « a confirmer par
-les regles du projet » → la branche de publication est celle que désignent ces règles, à défaut celle que donne le
+l'utilisateur, puis passer `--base` à chaque appel suivant du script. `publication` assortie de la mention « a confirmer
+par les regles du projet » → la branche de publication est celle que désignent ces règles, à défaut celle que donne le
 script ; si elle diffère de celle que donne le script, passer `--publication <branche>` à chaque appel suivant du
 script.
 
@@ -251,7 +251,7 @@ git tag -a <tag> <sha> -m "<tag>"
 git push origin <tag>
 ```
 
-Sans dépôt distant, le tag porte les notes de la version, faute de Release, et n'est pas poussé. Écrire d'abord les
+Sans dépôt distant, le tag contient les notes de la version, faute de Release, et n'est pas poussé. Écrire d'abord les
 notes, précédées du tag en titre, puis les présenter avec le tag et le `sha` avant de demander l'accord. Le script les
 écrit en UTF-8 — une redirection de Windows PowerShell 5.1 écrirait de l'UTF-16 —, et `--cleanup=verbatim` conserve les
 lignes de titre `###`, que git prendrait pour des commentaires et retirerait :

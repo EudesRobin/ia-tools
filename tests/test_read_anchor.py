@@ -190,7 +190,7 @@ class TestReadAnchor(unittest.TestCase):
 
     def test_left_untouched(self):
         """Aucune sortie : sans ancre, lecture deja restreinte, fichier dont le
-        nom porte '#', fichier non Markdown, fichier absent."""
+        nom contient '#', fichier non Markdown, fichier absent."""
         cases = [
             (self.doc, {}),
             (f"{self.doc}#section-a", {"offset": 3}),

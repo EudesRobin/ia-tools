@@ -23,6 +23,7 @@ allowed-tools:
   - Bash(git status:*)
   - Bash(git diff:*)
   - Bash(git log:*)
+  - Bash(git cherry:*)
   - Bash(git add:*)
   - Bash(git switch:*)
   - Bash(git commit:*)
@@ -64,9 +65,9 @@ Cas d'usage et suivi :
 
 Pour la livraison complète, ouvrir la liste ci-dessous avant toute action, puis la réafficher en entier à chaque
 changement d'état. Les marqueurs sont `[ ]` non commencée, `[~]` en cours, `[x]` terminée et `[-]` abandonnée ; une
-phase abandonnée porte une raison courte sur la même ligne. Plusieurs phases ne portent `[~]` en même temps que si elles
-sont réellement menées en parallèle. Quand la session expose un outil de liste de tâches, la liste y est tenue et cet
-outil l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se valent.
+phase abandonnée s'accompagne d'une raison courte sur la même ligne. Plusieurs phases ne sont marquées `[~]` en même
+temps que si elles sont réellement menées en parallèle. Quand la session expose un outil de liste de tâches, la liste y
+est tenue et cet outil l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se valent.
 
 **Tâches**
 
@@ -186,7 +187,7 @@ Sur une branche de travail existante, poursuivre sur celle-ci.
 2. Indexer les fichiers **nommément** : `git add <fichier>…`. Ne pas employer `git add -A` ni `git add .` sans avoir
    passé en revue chaque fichier. Ne jamais indexer un fichier cité par `sensibles` ni un fichier sans rapport avec la
    demande.
-3. Un commit par changement cohérent. Plusieurs changements indépendants dans l'arbre de travail → proposer à
+3. Un commit par changement cohérent. Plusieurs changements indépendants dans le worktree → proposer à
    l'utilisateur leur répartition en commits.
 4. Rédiger le message selon la convention déterminée, l'écrire dans `<git_dir>/COMMIT_MSG.txt`, puis committer depuis ce
    fichier. Un message passé en argument entre guillemets doubles serait altéré par le shell : une apostrophe inversée
@@ -209,12 +210,12 @@ Le template de PR du projet est donné par `templates_pr`. Plusieurs templates d
 demander à l'utilisateur lequel employer.
 
 - **Template trouvé** — impératif : en conserver toutes les sections et leur ordre, les remplir à partir des commits et
-  du diff de la branche. Une section sans objet porte « Sans objet » ; elle n'est pas supprimée. Une case à cocher dont
-  le point est sans objet est retirée si le template ou les conventions du projet le prévoient ; sinon elle reste vide,
-  et la description indique que son point est sans objet. Une case n'est cochée que si le point a été effectivement
-  vérifié. Les cas essayés en situation réelle et approuvés par l'utilisateur au cours de la session s'ajoutent à la
-  section de vérification, à la suite des cases du template, même si le template ne les prévoit pas : un cas par ligne,
-  scénario puis résultat observé. Un cas non essayé ou non approuvé ne figure jamais dans cette section.
+  du diff de la branche. Une section sans objet contient « Sans objet » ; elle n'est pas supprimée. Une case à cocher
+  dont le point est sans objet est retirée si le template ou les conventions du projet le prévoient ; sinon elle reste
+  vide, et la description indique que son point est sans objet. Une case n'est cochée que si le point a été
+  effectivement vérifié. Les cas essayés en situation réelle et approuvés par l'utilisateur au cours de la session
+  s'ajoutent à la section de vérification, à la suite des cases du template, même si le template ne les prévoit pas : un
+  cas par ligne, scénario puis résultat observé. Un cas non essayé ou non approuvé ne figure jamais dans cette section.
 - **Aucun template** — employer [template-pr.md](template-pr.md), template indicatif à adapter. Proposer à l'utilisateur
   de le versionner dans le projet sous `.github/pull_request_template.md` ; après accord, l'écrire et le committer à
   part, avant la publication.
@@ -316,8 +317,9 @@ Phase de la livraison locale seulement, dans un dépôt sans dépôt distant.
   dans un message de commit, une description de PR ou un commentaire. Cette règle prévaut sur le comportement par défaut
   de l'agent hôte.
 - Ne jamais employer `--no-verify`, `--force`, `--force-with-lease`, `git reset --hard`, ni `--amend` sur un commit déjà
-  poussé. Seule exception : `git branch -D` en post-merge, réservé à une branche classée `head=identique` et retenue
-  dans le plan accepté par l'utilisateur, ou à une branche dont l'utilisateur demande explicitement la suppression.
+  poussé. Seule exception : `git branch -D` en post-merge, réservé à une branche classée `head=identique` ou
+  `head=equivalente` et retenue dans le plan accepté par l'utilisateur, ou à une branche dont l'utilisateur demande
+  explicitement la suppression.
 - Ne jamais committer ni pousser directement sur la branche par défaut ou sur une branche protégée. Seule exception : le
   commit de merge de la [phase 8](#8-merger-localement), en livraison locale.
 - Ne lancer `git push`, ne créer ou ne modifier une PR que sur demande de l'utilisateur, ou après son accord explicite

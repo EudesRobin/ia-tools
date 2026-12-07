@@ -19,7 +19,7 @@ locaux et distants, et GitHub par gh, puis, selon le mode :
   --cleanup            supprime du dossier git les fichiers de travail de la
                        skill (WORK_FILES), et eux seuls, sans lire le journal.
 
-La branche de publication porte les tags. C'est la branche par defaut, sauf
+La branche de publication recoit les tags. C'est la branche par defaut, sauf
 quand celle-ci n'est ni main ni master et que main (a defaut master) existe :
 la branche par defaut est alors une branche d'integration (develop), et la
 version close y attend la PR de publication vers la branche de publication
@@ -664,7 +664,7 @@ def check(repo: Repo, version: str) -> tuple[list[tuple[str, str]], bool]:
         blockers.append(f"branche courante differente de {target}")
     sha = repo.git.value("rev-parse", "HEAD") or ""
     lines.append(("sha", sha))
-    # Le journal lu est celui de la copie de travail : il doit etre celui de HEAD.
+    # Le journal lu est celui du worktree : il doit etre celui de HEAD.
     code, out, _ = repo.git.run("status", "--porcelain", "--untracked-files=no")
     pending = [line[3:] for line in (out if code == 0 else "").splitlines() if line.strip()]
     if pending:

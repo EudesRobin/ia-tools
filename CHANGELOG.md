@@ -7,6 +7,55 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 
 ## [Non publié]
 
+## [2.5.0] - 2026-12-07
+
+### 🚀 Nouveautés
+
+- Agent `relecture-fr` : quand l'appelant désigne les passages modifiés, les écarts relevés ailleurs dans le document
+  sont rapportés à part, dans une section « Écarts hors périmètre ». Quand le rapport comporte de tels écarts ou des
+  récurrences, il se clôt sur la suite à proposer à l'utilisateur : une issue GitHub si le dépôt a un dépôt distant sur
+  GitHub, sinon une seconde branche de travail, et, rarement, la correction de ces écarts dans la branche en cours.
+
+### 🔄 Modifications
+
+- Skill `pull-request` : dans les conventions par défaut, la modification des instructions exécutées par un agent se
+  classe d'après son effet — `feat`, `fix` ou `refactor` — et non plus sous `docs`, réservé au texte destiné au seul
+  lecteur humain.
+
+### 🐛 Corrections
+
+- Skill `pull-request` : après le merge, une branche locale dont la PR a fait l'objet d'un rebase sur GitHub par
+  « Update branch » n'est plus classée `divergente`. Quand chacun de ses commits a son équivalent, de même contenu, dans
+  la PR mergée, la branche est classée `equivalente` et supprimable comme une branche `identique` ; pour une branche
+  `divergente`, `commits_locaux` ne compte plus que les commits sans équivalent dans la PR (#107).
+- Skill `release` : l'intitulé de la phase 7 et la description se lisent « vérifier la Release ou, dans un dépôt sans
+  dépôt distant, le tag », sans l'ambiguïté de « le tag sans dépôt distant ».
+- Skill `release` : la description nomme l'objet livré, « livrer cette clôture », là où le pronom « la » admettait deux
+  antécédents (#112).
+- Agent `audit-github` : la règle du bloc `permissions` se lit sans ambiguïté. Sans bloc au niveau du workflow, tout job
+  dépourvu de son propre bloc donne lieu à un constat, même quand d'autres jobs en comportent un ; l'absence de bloc au
+  niveau du workflow, quand chaque job a le sien, reste une suggestion mineure. La gravité « majeur » vise un job
+  dépourvu de bloc propre, et non plus « un workflow sans bloc » (#115).
+- Skill `clean-android-tv` : la phase 4 et le template du journal nomment le journal (« Le journal suit le template du
+  journal »), là où les pronoms « Il », « l' » et « le » admettaient deux antécédents (#116).
+- Agents `audit-docs`, `audit-github`, `audit-outil` et `relecture-fr` : la section « Cas d'utilisation » s'ouvre sur
+  « À employer pour… », là où la phrase introduite par « Pour » n'avait pas de proposition principale (#120).
+- Agent `audit-github` : la forme de citation d'un réglage lu par l'API GitHub, `sortie gh api <chemin>, champ <champ>`,
+  n'est plus coupée par un retour à la ligne. La phrase qui la contient nomme ce que désigne chaque citation, « la règle
+  enfreinte » et « le réglage en cause » ; la rubrique « Réglages en ligne » du rapport « se limite à l'état des
+  réglages » (#122).
+- Agent `audit-github` : « Réglages du dépôt sur GitHub » remplace « Réglages en ligne » dans tout l'agent, rubrique
+  du rapport comprise. Le libellé désigne les réglages que lit l'API GitHub, par opposition à ceux que contiennent
+  les fichiers du dépôt (#131).
+
+### 🧹 Maintenance
+
+- Skill `pull-request` : le terme « worktree » remplace « arbre de travail », conformément au vocabulaire du dépôt.
+- Skill `release` : le terme « worktree » remplace « copie de travail », conformément au vocabulaire du dépôt (#111).
+- Skills, agents et hooks : « porter » au sens de contenir cède la place à « contenir », « comporter » ou à un verbe
+  plus précis, règle de suivi des tâches comprise : une phase abandonnée « s'accompagne d'une raison courte » et une
+  phase en cours « est marquée `[~]` » (#113).
+
 ## [2.4.0] - 2026-12-06
 
 ### 🚀 Nouveautés
@@ -446,7 +495,8 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 - `scripts/validate.py`, ses tests, l'intégration continue et les hooks git `pre-commit` et `commit-msg`, pour
   contribuer au dépôt.
 
-[Non publié]: https://github.com/EudesRobin/ia-tools/compare/2.4.0...HEAD
+[Non publié]: https://github.com/EudesRobin/ia-tools/compare/2.5.0...HEAD
+[2.5.0]: https://github.com/EudesRobin/ia-tools/compare/2.4.0...2.5.0
 [2.4.0]: https://github.com/EudesRobin/ia-tools/compare/2.3.0...2.4.0
 [2.3.0]: https://github.com/EudesRobin/ia-tools/compare/2.2.0...2.3.0
 [2.2.0]: https://github.com/EudesRobin/ia-tools/compare/2.1.0...2.2.0

@@ -46,6 +46,10 @@ git config core.hooksPath .githooks
   [conventions-defaut.md](../skills/pull-request/conventions-defaut.md). Le script `check_commit_msg.py` contrôle, dans
   chaque message, le préfixe, la longueur, l'absence de point final dans le sujet et l'absence d'attribution d'IA ; les
   règles de langue, de forme du sujet et de rôle du corps restent à appliquer délibérément.
+- **PR de Dependabot.** Une PR ouverte par Dependabot peut être mergée par un commit de merge et garder ses messages de
+  commit en anglais (`build: bump …`), par exception à la règle de langue de
+  [conventions-defaut.md](../skills/pull-request/conventions-defaut.md). Cette exception est délibérée : ne pas la
+  relever comme un écart.
 - **Skill `pull-request`.** Installée, elle mène la livraison — commit, branche, push, PR — en appliquant ces règles.
   Sans elle, les appliquer à la main.
 - **Template de PR.** La description d'une PR suit [pull_request_template.md](../.github/pull_request_template.md) :
@@ -135,16 +139,25 @@ jamais. Les entrées sont rédigées pour qui installe les outils, sous les rubr
 |-------------------------|-------------------------------------------------------------------------------------------|--------------------------------------|
 | `### 💥 Action requise` | changement incompatible : l'action qu'exige une installation existante (version `MAJEUR`) | —                                    |
 | `### 🚀 Nouveautés`     | outil ou capacité ajoutés                                                                 | `feat`                               |
-| `### 🔄 Modifications`  | comportement d'un outil existant ou de `scripts/install.py` modifié, sans incompatibilité | —                                    |
+| `### 🔄 Modifications`  | comportement d'un outil existant ou de `scripts/install.py` modifié, sans incompatibilité | `feat`                               |
 | `### ⏳ Obsolescences`  | outil ou capacité appelés à être retirés dans une version ultérieure                      | —                                    |
 | `### 🔥 Suppressions`   | outil ou capacité retirés                                                                 | —                                    |
 | `### 🐛 Corrections`    | comportement corrigé                                                                      | `fix`                                |
 | `### 🔒 Sécurité`       | correctif de sécurité                                                                     | —                                    |
-| `### 📝 Documentation`  | documentation seule                                                                       | `docs`                               |
-| `### 🧹 Maintenance`    | CI, tests, scripts du dépôt, entretien                                                    | `build`, `test`, `chore`, `refactor` |
+| `### 📝 Documentation`  | texte destiné au seul lecteur humain                                                      | `docs`                               |
+| `### 🧹 Maintenance`    | CI, tests, scripts du dépôt, reformulation sans changement de comportement, entretien     | `build`, `test`, `chore`, `refactor` |
 
 - **Entrée obligatoire.** Une PR qui modifie `skills/`, `agents/`, `hooks/`, `statuslines/` ou `scripts/install.py`
   ajoute une entrée sous `[Non publié]`. Aucune exemption n'est admise.
+- **Classement d'une modification d'outil.** Les instructions d'une skill ou d'un agent sont exécutées par l'agent
+  hôte : leur modification se classe d'après son effet sur l'agent hôte, jamais sous `📝 Documentation`. Une capacité ou
+  un comportement nouveaux relèvent de `🚀 Nouveautés` ou de `🔄 Modifications` ; la correction d'une erreur ou d'une
+  ambiguïté susceptible d'égarer l'agent hôte, de `🐛 Corrections` ; une reformulation sans changement de comportement,
+  comme l'alignement sur le vocabulaire du dépôt, de `🧹 Maintenance`. `📝 Documentation` est réservée au texte destiné au
+  seul lecteur humain, comme `HOOK.md`, `STATUSLINE.md` ou `README.md`.
+- **Section publiée immuable.** La section d'une version publiée n'est jamais modifiée, même pour corriger un écart aux
+  conventions : elle reste identique aux notes de la Release et au journal contenu dans le tag. Seule la section
+  `[Non publié]` se corrige.
 - **Contrôles.** `scripts/validate.py` vérifie la structure du journal ; sur une PR,
   `scripts/changelog.py --require-entry` vérifie la présence de l'entrée.
 

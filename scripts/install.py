@@ -19,7 +19,7 @@ cible locale, puis ecrit ce que l'utilisateur a confirme :
   retire      outil supprime du depot, present en local
               et egal a une revision anterieure        -> sauvegarder, supprimer
 
-Un outil retire modifie localement, peut-etre porte desormais par un autre
+Un outil retire modifie localement, peut-etre fourni desormais par un autre
 depot, est laisse en place et signale.
 
 Deux commandes. 'audit' (defaut) n'ecrit rien et affiche un resume court : une
@@ -50,7 +50,7 @@ bloquer, l'installation n'exigeant que Python.
 
 Le rendu est la source apres substitution des placeholders {NOM_VARIABLE}
 (docs/SETUP.md#1-agents-h%C3%B4tes-cibles-et-placeholders). La comparaison normalise les fins de ligne ; l'ecriture
-recopie les octets du rendu, ce qui preserve celles de l'arbre de travail.
+recopie les octets du rendu, ce qui preserve celles du worktree.
 
 Un hook distribue (DISTRIBUTED_HOOKS) s'installe en deux temps : copie de son
 dossier, puis enregistrement, action distincte que --all inclut. Pour Claude
@@ -521,7 +521,7 @@ def render(raw: bytes, subs: dict[str, str]) -> bytes:
 def normalize(raw: bytes) -> bytes:
     """Forme de comparaison : fins de ligne unifiees, BOM et blancs de fin otes.
 
-    L'arbre de travail est en CRLF sous Windows (core.autocrlf) alors que
+    Le worktree est en CRLF sous Windows (core.autocrlf) alors que
     'git show' produit du LF : sans cette normalisation, tout fichier serait
     signale en ecart.
     """
@@ -1088,7 +1088,7 @@ def build_actions(reports: dict[str, dict]) -> list[dict]:
     """Une action par outil a ecrire, une par hook distribue dont
     l'enregistrement est absent ou perime et, quand la cle statusLine est
     absente ou designe un autre script, une par status line a enregistrer.
-    Chacune porte
+    Chacune comporte
     un identifiant court tire de l'etat examine : il change des que la cible
     change, si bien qu'un identifiant perime est refuse sans qu'aucun etat soit
     stocke."""

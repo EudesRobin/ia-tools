@@ -325,10 +325,10 @@ Une application inscrite sur cette liste échappe à `RUN_IN_BACKGROUND`, à `RU
 en veille : ces réglages s'appliquent sans erreur et restent sans effet. Une entrée posée par un fichier `sysconfig` —
 balise `<allow-in-power-save>` — ne se retire pas durablement : `cmd deviceidle whitelist -<PAQUET>` ne la retire que
 jusqu'au redémarrage suivant, et pas du tout sous Android 8 lorsqu'elle est marquée `system` ; les partitions qui
-portent ces fichiers ne se modifient pas sans root. C'est le cas de Netflix sur le NVIDIA Shield et sur un téléviseur
-TCL (exemples de [paquets.md, § 2](paquets.md#2-couche-constructeur)). Pour une application ainsi inscrite, ne pas
-proposer ces réglages : annoncer la limite à l'utilisateur et lui présenter les leviers restants, décrits plus bas —
-l'état « arrêté », s'il tient au redémarrage, et la désactivation du paquet.
+contiennent ces fichiers ne se modifient pas sans root. C'est le cas de Netflix sur le NVIDIA Shield et sur un
+téléviseur TCL (exemples de [paquets.md, § 2](paquets.md#2-couche-constructeur)). Pour une application ainsi inscrite,
+ne pas proposer ces réglages : annoncer la limite à l'utilisateur et lui présenter les leviers restants, décrits plus
+bas — l'état « arrêté », s'il tient au redémarrage, et la désactivation du paquet.
 
 ### Réglage `RUN_IN_BACKGROUND`
 
@@ -388,7 +388,7 @@ adb shell "pm enable <PAQUET>/<CLASSE_DU_COMPOSANT>"
 ```
 
 Android n'autorise l'UID `shell` à basculer que des paquets entiers. La commande échoue sur un composant et renvoie
-`SecurityException: Shell cannot change component state`, y compris sur une application portant le flag `SYSTEM` — refus
+`SecurityException: Shell cannot change component state`, y compris sur une application dotée du flag `SYSTEM` — refus
 vérifié sous Android 8. Le flag `SYSTEM` ne lève donc pas la restriction. La commande se tente sans risque : consigner
 le refus, et ne présenter la désactivation d'un composant comme une solution qu'après sa réussite.
 
