@@ -88,8 +88,8 @@ confronté à l'appareil, chaque écart constaté — ou l'absence d'écart — 
 - **Débogage ADB activé sur le téléviseur**, poste et téléviseur sur le même réseau local. La procédure d'activation, et
   le cas des téléviseurs sans option de débogage réseau, sont dans
   [reference-adb.md, § 1](reference-adb.md#1-activer-le-débogage-sur-le-téléviseur).
-- **Python 3.11 ou une version ultérieure** pour [adb_tv.py](adb_tv.py) : `python --version`. Absent, et sans accord
-  pour l'installer : lancer à la main les commandes de reference-adb.md que cite chaque phase.
+- **Python 3.11 ou une version ultérieure** pour [adb_tv.py](adb_tv.py) : `python --version`. Si Python est absent
+  et que l'utilisateur refuse de l'installer, lancer à la main les commandes de reference-adb.md que cite chaque phase.
 
 ## Utilisation
 
@@ -126,13 +126,13 @@ Codes de sortie : `0` aucun écart constaté ; `1` écart constaté, détaillé 
    pas demander de redémarrage à ce stade : le réglage de débogage n'y survit pas toujours. Si le démon n'écoute pas et
    qu'aucune option de débogage réseau n'existe dans les menus, mettre adbd en écoute réseau depuis un shell local sur
    le téléviseur — procédure au [§ 3](reference-adb.md#3-mettre-adbd-en-écoute-réseau-depuis-un-shell-local).
-3. **Relever l'état initial.** Demander à l'utilisateur le dossier du journal — à défaut le répertoire de travail
-   courant, jamais le dossier de la skill —, puis lancer `adb_tv.py snapshot <IP_TV> --dir <dossier>`. Le script relève
-   modèle, version d'Android, occupation de `/data`, pression mémoire, paquets et processus en background, écrit le
-   journal de la phase 4 et n'affiche qu'une synthèse. Annoncer le résultat avant toute modification : quand `/data` est
-   occupé à plus de 85 % — la synthèse le signale par `ALERTE` —, c'est le stockage qui explique le ralentissement, et
-   la désactivation d'applications n'y changera presque rien. Dans ce cas, le dire, proposer en priorité les leviers de
-   stockage — vidage des caches ([reference-adb.md, § 10](reference-adb.md#10-caches-et-réglages-de-fluidité)),
+3. **Relever l'état initial.** Demander à l'utilisateur le dossier du journal — à défaut, retenir le répertoire de
+   travail courant, jamais le dossier de la skill —, puis lancer `adb_tv.py snapshot <IP_TV> --dir <dossier>`. Le script
+   relève modèle, version d'Android, occupation de `/data`, pression mémoire, paquets et processus en background, écrit
+   le journal de la phase 4 et n'affiche qu'une synthèse. Annoncer le résultat avant toute modification : quand `/data`
+   est occupé à plus de 85 % — la synthèse le signale par `ALERTE` —, c'est le stockage qui explique le ralentissement,
+   et la désactivation d'applications n'y changera presque rien. Dans ce cas, le dire, proposer en priorité les leviers
+   de stockage — vidage des caches ([reference-adb.md, § 10](reference-adb.md#10-caches-et-réglages-de-fluidité)),
    suppression par l'utilisateur des applications tierces ou des données dont il n'a plus l'usage —, et demander à
    l'utilisateur s'il faut néanmoins procéder à la désactivation ; le journal de la phase 4 reste exigé avant toute
    modification. Ne pas lire le classement de `dumpsys meminfo` comme la liste des processus à désactiver : vérifier
@@ -179,10 +179,10 @@ Codes de sortie : `0` aucun écart constaté ; `1` écart constaté, détaillé 
    ([reference-adb.md, § 10](reference-adb.md#10-caches-et-réglages-de-fluidité) et
    [§ 11](reference-adb.md#11-leviers-au-delà-de-la-désactivation)). Un réglage d'activité en background est sans effet
    sur une application de la liste blanche d'économie d'énergie : contrôler l'inscription sur cette liste avant de
-   proposer le réglage ; celui-ci n'est acquis qu'une fois son effet mesuré après redémarrage : à défaut, le consigner
-   comme non vérifié. Écrire dans le journal la marche à suivre pour tout réactiver, y compris depuis les menus du
-   téléviseur seul. Conseiller une réservation DHCP de l'adresse du téléviseur sur la box, pour que les commandes du
-   journal restent valables. Refermer l'accès adb et rappeler de couper le débogage.
+   proposer le réglage. Un réglage n'est acquis qu'une fois son effet mesuré après redémarrage ; sans cette mesure,
+   consigner le réglage comme non vérifié. Écrire dans le journal la marche à suivre pour tout réactiver, y compris
+   depuis les menus du téléviseur seul. Conseiller une réservation DHCP de l'adresse du téléviseur sur la box, pour que
+   les commandes du journal restent valables. Refermer l'accès adb et rappeler de couper le débogage.
 
 ## Templates
 

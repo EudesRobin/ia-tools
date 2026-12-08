@@ -115,7 +115,8 @@ s'appliquent.
   `{AGENT_DIR}/agents/<autre>.md`) ou par son nom (« la skill `<autre>` », « l'agent `<autre>` »). L'outil dépendant
   vérifie, dans ses prérequis, la présence de l'outil employé sous `{AGENT_DIR}` ; si l'outil employé est absent,
   l'outil dépendant s'arrête et indique comment installer l'outil employé :
-  `python scripts/install.py apply --all --tool <autre>` depuis un clone du dépôt, à défaut, une copie de son dossier.
+  `python scripts/install.py apply --all --tool <autre>` depuis un clone du dépôt ; à défaut, depuis une copie de son
+  dossier.
   Toute dépendance est déclarée dans la carte de [README.md](../README.md#dépendances-entre-outils) :
   `scripts/validate.py` compare cette carte aux références réelles entre outils, dans les deux sens, et l'option
   `--tool` de `scripts/install.py` inclut aussi les dépendances de l'outil demandé.

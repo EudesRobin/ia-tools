@@ -151,7 +151,7 @@ instructions globales, puis, à défaut, [conventions-defaut.md](conventions-def
 retenue pour chaque point (commit, branche, PR ou merge).
 
 Si `base` contient la mention « à confirmer par les règles du projet », la branche par défaut est celle que désignent
-ces règles, à défaut celle que donne le script. Avec `base : indeterminee`, la branche par défaut est celle que
+ces règles, à défaut celle que donne le script. Avec `base : indeterminee`, retenir la branche par défaut que
 désignent ces règles ; à défaut, la demander à l'utilisateur.
 
 La PR vise la branche par défaut, sauf quand l'utilisateur nomme une autre branche cible (« PR vers `main` ») ou que les
