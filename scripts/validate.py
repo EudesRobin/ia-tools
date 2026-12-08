@@ -19,7 +19,8 @@ Verifie, avant une installation (docs/SETUP.md) ou un commit :
     ancres explicites <a id|name>, hors blocs de code et front-matter ;
   - aucun titre de section ni en-tete de colonne d'un fichier Markdown, hors
     CHANGELOG.md, n'est redige en proposition calquee sur l'anglais
-    (« Ce qu'il fait », « Quand y recourir ») : groupe nominal attendu
+    (« Ce qu'il fait », « Quand y recourir »), ni au debut ni apres « : » ou
+    « — » : groupe nominal ou infinitif attendu
     (docs/CONVENTIONS.md#19-registre-de-r%C3%A9daction) ;
   - tout renvoi a une section d'un fichier Markdown, hors CHANGELOG.md, est un
     lien vers son ancre : aucun § hors d'un tel lien, sauf dans du code ;
@@ -68,8 +69,8 @@ Verifie, avant une installation (docs/SETUP.md) ou un commit :
     (docs/CONTRIBUTING.md#3-v%C3%A9rifications-m%C3%A9caniques) ;
   - les scripts Python compilent, les enregistrements du hook sont du JSON
     valide et designent un script existant, les scripts PowerShell de hooks/
-    et de statuslines/ sont syntaxiquement corrects (controle saute si pwsh
-    est absent) ;
+    et de statuslines/ sont en ASCII et syntaxiquement corrects (controle de
+    syntaxe saute si pwsh est absent) ;
   - les fichiers d'entree propres a chaque agent hote (CLAUDE.md,
     .github/copilot-instructions.md) existent et renvoient vers AGENTS.md ;
   - tout outil multi-etapes contient la regle de suivi des taches : en-tete
@@ -179,7 +180,10 @@ TABLE_ROW_RE = re.compile(r"^ {0,3}\|")
 TABLE_SEPARATOR_RE = re.compile(r"^ {0,3}\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$")
 # Titre ou en-tete de colonne redige en proposition, apres une numerotation eventuelle.
 PROPOSITION_TITLE_RE = re.compile(
-    r"^(?:\d+(?:\.\d+)*\.?\s+)?(?:Ce qu|Ce que|Ce qui|Quand |Où |Pourquoi |Comment )")
+    r"^(?:\d+(?:\.\d+)*\.?\s+)?(?:Ce qu|Ce que|Ce qui|(?:Quand|Où|Pourquoi|Comment)\b)")
+# Sous-titre apres " : " ou " — " : en proposition aussi, en minuscule apres deux-points.
+SUBTITLE_SPLIT_RE = re.compile(r"\s[:—]\s")
+PROPOSITION_SUBTITLE_RE = re.compile(r"\s*(?:ce qu|(?:quand|où|pourquoi|comment)\b)", re.IGNORECASE)
 HTML_ANCHOR_RE = re.compile(r"""<a\s[^>]*?\b(?:id|name)\s*=\s*["']([^"']+)["']""")
 HTML_TAG_RE = re.compile(r"<[^>]*>")
 # Code entre accents graves : ses balises apparentes sont du texte, gardees dans le slug.
@@ -553,6 +557,13 @@ def check_scripts_and_config(errors: list[str]) -> None:
                 errors.append(f"{rel} : script de hook introuvable '{script}'")
     pwsh = shutil.which("pwsh")
     ps1 = sorted(f for d in ("hooks", "statuslines") for f in (ROOT / d).rglob("*.ps1"))
+    # PowerShell 5.1 lit un script sans BOM dans l'encodage ANSI : ASCII exige
+    # (docs/CONVENTIONS.md#323-compatibilit%C3%A9-powershell).
+    for path in ps1:
+        rel = path.relative_to(ROOT).as_posix()
+        for n, line in enumerate(path.read_bytes().splitlines(), 1):
+            if not line.isascii():
+                errors.append(f"{rel}:{n} : caractere non ASCII dans un script PowerShell")
     if pwsh and ps1:
         files = ",".join("'" + str(f).replace("'", "''") + "'" for f in ps1)
         cmd = (
@@ -764,10 +775,18 @@ def scan_markdown(text: str) -> tuple[list[tuple[int, str, int]], set[str], list
     return titles, anchors, headers
 
 
+def is_proposition_title(text: str) -> bool:
+    """Titre ou en-tete dont le debut, ou un sous-titre apres " : " ou " — ",
+    est une proposition."""
+    head, *subtitles = SUBTITLE_SPLIT_RE.split(text)
+    return bool(PROPOSITION_TITLE_RE.match(head)) or any(PROPOSITION_SUBTITLE_RE.match(s) for s in subtitles)
+
+
 def check_title_style(errors: list[str]) -> None:
-    """Titre de section ou en-tete de colonne en groupe nominal, jamais en
-    proposition calquee sur l'anglais : « Ce qu'il fait » (What it does),
-    « Quand y recourir » (When to use) (docs/CONVENTIONS.md#19-registre-de-r%C3%A9daction)."""
+    """Titre de section ou en-tete de colonne en groupe nominal ou a
+    l'infinitif, jamais en proposition calquee sur l'anglais : « Ce qu'il
+    fait » (What it does), « Quand y recourir » (When to use), y compris dans
+    un sous-titre (docs/CONVENTIONS.md#19-registre-de-r%C3%A9daction)."""
     for path in tracked_files():
         if path.suffix.lower() != ".md" or path.name == "CHANGELOG.md":
             continue
@@ -777,11 +796,11 @@ def check_title_style(errors: list[str]) -> None:
         rel = path.relative_to(ROOT).as_posix()
         titles, _, headers = scan_markdown(text)
         for line, title, _ in titles:
-            if PROPOSITION_TITLE_RE.match(title):
-                errors.append(f"{rel}:{line} : titre en proposition '{title}' (groupe nominal attendu)")
+            if is_proposition_title(title):
+                errors.append(f"{rel}:{line} : titre en proposition '{title}' (groupe nominal ou infinitif attendu)")
         for line, cell in headers:
-            if PROPOSITION_TITLE_RE.match(cell):
-                errors.append(f"{rel}:{line} : en-tete de colonne en proposition '{cell}' (groupe nominal attendu)")
+            if is_proposition_title(cell):
+                errors.append(f"{rel}:{line} : en-tete de colonne en proposition '{cell}' (groupe nominal ou infinitif attendu)")
 
 
 def check_relative_links(errors: list[str]) -> None:
@@ -1184,6 +1203,9 @@ def annotation(issue: str) -> str:
 
 
 def main() -> int:
+    # Un caractere que la sortie ne sait pas coder (pictogramme du journal sur une
+    # console cp1252) est echappe : l'ecart reste lisible au lieu d'une trace Python.
+    sys.stdout.reconfigure(errors="backslashreplace")
     errors: list[str] = []
     check_skills(errors)
     check_agents(errors)

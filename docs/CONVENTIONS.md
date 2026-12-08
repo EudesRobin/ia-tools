@@ -34,25 +34,25 @@ Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 
 ### 1.1 Arborescence et nommage
 
-- **Une skill = un dossier** en kebab-case sous `skills/<nom>/`, contenant `SKILL.md` et ses fichiers embarqués. Le nom
-  du dossier est l'identité de la skill : il doit être identique au champ `name` du front-matter.
-- **Un agent = un fichier** `agents/<nom>.md`. Ses documents de référence versionnés sont placés dans
+- **Une skill est un dossier** en kebab-case sous `skills/<nom>/`, contenant `SKILL.md` et ses fichiers embarqués. Le
+  nom du dossier est l'identité de la skill : il doit être identique au champ `name` du front-matter.
+- **Un agent est un fichier** `agents/<nom>.md`. Ses documents de référence versionnés sont placés dans
   `agents/docs/<nom>/`.
-- **Un hook = un dossier** `hooks/<nom>/`, contenant `HOOK.md` et son script.
-- **Une status line = un dossier** `statuslines/claude/<nom>/`, contenant `STATUSLINE.md` et `statusline.ps1`. Le
+- **Un hook est un dossier** `hooks/<nom>/`, contenant `HOOK.md` et son script.
+- **Une status line est un dossier** `statuslines/claude/<nom>/`, contenant `STATUSLINE.md` et `statusline.ps1`. Le
   dossier intermédiaire nomme l'agent hôte qui exécute la status line : Claude Code est aujourd'hui le seul agent hôte
   concerné ([§3.3](#33-status-lines-statuslinesclaudenom)).
 
 L'agent est un fichier à plat, pas un dossier : c'est la structure attendue sous `{AGENT_DIR}/agents/`, celle que la
 procédure de [SETUP.md §4](SETUP.md#4-agents) copie et celle que `scripts/validate.py` contrôle. Pour Copilot CLI,
-l'installation le renomme en `<nom>.agent.md` ; le dépôt ne contient que `<nom>.md`.
+l'installation renomme ce fichier en `<nom>.agent.md` ; le dépôt ne contient que `<nom>.md`.
 
 ### 1.2 Aucun chemin local en dur
 
 Aucun fichier versionné ne doit contenir de chemin utilisateur réel (`C:\Users\<utilisateur>\…`,
 `/home/<utilisateur>/…`). Employer un placeholder `{NOM_VARIABLE}`, que l'installation remplace par la valeur locale et
-qui est déclaré dans la table des placeholders de [SETUP.md](SETUP.md#placeholders-substitués-à-linstallation). Cette
-règle est contrôlée mécaniquement par `scripts/validate.py`.
+que déclare la table des placeholders de [SETUP.md](SETUP.md#placeholders-substitués-à-linstallation). Cette règle est
+contrôlée mécaniquement par `scripts/validate.py`.
 
 La racine de l'agent hôte s'écrit `{AGENT_DIR}` : `~/.claude` pour Claude Code, `~/.copilot` pour Copilot CLI. Un chemin
 propre à un seul agent hôte (`~/.claude/…`) ne s'écrit tel quel que lorsque le propos ne concerne que cet agent hôte.
@@ -115,7 +115,8 @@ s'appliquent.
   `{AGENT_DIR}/agents/<autre>.md`) ou par son nom (« la skill `<autre>` », « l'agent `<autre>` »). L'outil dépendant
   vérifie, dans ses prérequis, la présence de l'outil employé sous `{AGENT_DIR}` ; si l'outil employé est absent,
   l'outil dépendant s'arrête et indique comment installer l'outil employé :
-  `python scripts/install.py apply --all --tool <autre>` depuis un clone du dépôt, à défaut, une copie de son dossier.
+  `python scripts/install.py apply --all --tool <autre>` depuis un clone du dépôt ; à défaut, depuis une copie de son
+  dossier.
   Toute dépendance est déclarée dans la carte de [README.md](../README.md#dépendances-entre-outils) :
   `scripts/validate.py` compare cette carte aux références réelles entre outils, dans les deux sens, et l'option
   `--tool` de `scripts/install.py` inclut aussi les dépendances de l'outil demandé.
@@ -179,12 +180,15 @@ Cette règle s'applique à **tout** ce qui est écrit dans ce dépôt : document
   dont l'évolution est indépendante de celle de la règle, ni un cas emprunté à un domaine étranger au dépôt. Elle
   s'énonce sans exemple quand elle reste claire ; sinon, elle s'illustre par un exemple générique, ou par une valeur de
   la forme `<...>` comme `<script>`. Un outil n'est nommé que pour préciser en quoi il fait exception, comme au
-  [§10 de qualite-outils.md](qualite-outils.md#10-écarts-locaux--où-conventionsmd-prévaut).
-- **Titres en groupe nominal.** Un titre de section ou un en-tête de colonne se rédige en groupe nominal —
-  « Fonctionnement », « Exclusions », « Rôle » —, jamais en proposition calquée sur l'anglais : « Ce qu'il fait » (*What
-  it does*), « Quand y recourir » (*When to use*), « Où chercher » (*Where to look*). `scripts/validate.py` refuse, hors
-  de `CHANGELOG.md`, un titre ou un en-tête de colonne qui commence, après une numérotation éventuelle, par « Ce qu' »,
-  « Ce que », « Ce qui », « Quand », « Où », « Pourquoi » ou « Comment ».
+  [§10 de qualite-outils.md](qualite-outils.md#10-écarts-locaux-avec-conventionsmd).
+- **Titres en groupe nominal ou à l'infinitif.** Un titre de section ou un en-tête de colonne se rédige en groupe
+  nominal — « Fonctionnement », « Exclusions », « Rôle » — ou, s'il désigne une action ou une étape, à l'infinitif —
+  « Installer les outils », « 3. Créer la branche ». Il ne se rédige jamais en proposition calquée sur l'anglais : « Ce
+  qu'il fait » (*What it does*), « Quand y recourir » (*When to use*), « Où chercher » (*Where to look*), « Incrémenté
+  quand » (*Incremented when*). `scripts/validate.py` refuse, hors de `CHANGELOG.md`, un titre ou un en-tête de colonne
+  qui commence, après une numérotation éventuelle, par « Ce qu' », « Ce que », « Ce qui », « Quand », « Où »,
+  « Pourquoi » ou « Comment » ; il applique le même contrôle, sans tenir compte de la casse, à la partie d'un titre qui
+  suit « : » ou « — ».
 - **Tout en français.** Un document rédigé en français le reste, même si la demande est formulée dans une autre langue ;
   un nouveau document s'écrit en français.
 - **Lignes de 120 caractères.** Dans un fichier Markdown, les lignes d'un paragraphe ou d'un élément de liste se coupent
@@ -255,10 +259,10 @@ installé. Tous les outils le lisent au même emplacement, commun aux agents hô
   expressément à l'agent l'accès à ce fichier. L'interdiction vaut pour toute valeur, qu'il s'agisse ou non d'une donnée
   sensible : le script garde la valeur au sein de son propre processus, si bien qu'elle n'entre ni dans le contexte de
   l'agent, ni dans l'historique de la session ([§1.3](#13-aucun-secret-dans-le-dépôt)).
-- **Initialisation par l'installation.** `scripts/install.py` sonde la seule présence des clés déclarées par les outils
-  examinés. L'audit nomme chaque clé absente, sans jamais afficher de valeur ; `apply --all` l'ajoute avec une valeur
-  provisoire, `<a renseigner : format attendu>`, sans modifier les clés présentes. Un fichier illisible est signalé et
-  laissé intact.
+- **Initialisation par l'installation.** `scripts/install.py` vérifie la seule présence des clés déclarées par les
+  outils examinés. L'audit nomme chaque clé absente, sans jamais afficher de valeur ; `apply --all` l'ajoute avec une
+  valeur provisoire, `<a renseigner : format attendu>`, sans modifier les clés présentes. Un fichier illisible est
+  signalé et laissé intact.
 - **Renseignement par l'utilisateur.** L'utilisateur remplace lui-même chaque valeur provisoire par sa valeur. Le script
   de l'outil refuse une valeur provisoire comme une valeur invalide. La documentation de l'outil donne, pour chaque clé,
   son nom et le format attendu, jamais une valeur réelle.
@@ -298,8 +302,8 @@ model: haiku            # FACULTATIF — voir ci-dessous
   ni « Cette skill convertit… » : c'est la forme qui désigne une capacité en français, et elle est employée uniformément
   dans tout le dépôt.
 - **`allowed-tools`** — facultatif. Il est préférable de le renseigner dans toute nouvelle skill dont le périmètre
-  d'outils est identifiable. Ce champ n'est appliqué que par Claude Code ; Copilot CLI l'ignore, si bien qu'il ne
-  remplace pas les garde-fous énoncés dans le corps de la skill.
+  d'outils intégrés est identifiable. Ce champ n'est appliqué que par Claude Code ; Copilot CLI l'ignore, si bien que ce
+  champ ne remplace pas les garde-fous énoncés dans le corps de la skill.
 - **`model`** — facultatif. Modèle sous lequel Claude Code exécute la skill quand l'utilisateur l'invoque par `/<nom>` ;
   quand l'agent la déclenche de lui-même, la session garde son modèle. Copilot CLI ignore ce champ. Le renseigner par un
   alias générique — `haiku`, `sonnet` — qui désigne toujours la dernière version du modèle, et non par un identifiant
@@ -408,17 +412,17 @@ Pas de front-matter. Sections attendues :
 
 - **Contrat commun aux deux agents hôtes.** Un hook destiné à Claude Code et à Copilot CLI bloque en écrivant sur la
   sortie standard l'objet JSON `{"decision": "block", "reason": "…"}` et en se terminant avec le code 0 : c'est la seule
-  forme que les deux agents reconnaissent. Le code 2, bloquant pour Claude Code, n'a pas le même effet pour Copilot
-  CLI : sur les événements `preToolUse` et `permissionRequest`, tout code non nul, 2 compris, refuse l'outil ; sur les
-  autres événements, un code non nul n'est qu'un avertissement. La racine du projet se lit dans le champ `cwd` du
+  forme que les deux agents reconnaissent. Le code 2, bloquant pour Claude Code, n'a pas le même effet pour Copilot CLI
+  : sur les événements `preToolUse` et `permissionRequest`, tout code non nul, 2 compris, refuse l'appel d'outil ; sur
+  les autres événements, un code non nul n'est qu'un avertissement. La racine du projet se lit dans le champ `cwd` du
   payload, présent pour les deux agents, plutôt que dans une variable d'environnement propre à l'un d'eux.
 - **Paramètres en tête de script**, pas dispersés dans le corps.
 - **Déclaration d'un hook distribué.** Tout dossier `hooks/<nom>/` est soit déclaré dans `DISTRIBUTED_HOOKS` de
-  `scripts/install.py`, qui fixe son enregistrement — événement, nom d'outil filtré, filtre `if` propre à Claude Code,
-  délai, caractère optionnel —, soit local au dépôt et inscrit dans `LOCAL_SOURCES`. `scripts/validate.py` contrôle
-  cette règle. L'événement et le nom d'outil s'écrivent au format de Claude Code (`PreToolUse`, `Read`), que Copilot CLI
-  accepte aussi ; le script reçoit le nom de l'agent hôte par un paramètre `-Agent` et produit la sortie propre à
-  chacun.
+  `scripts/install.py`, qui fixe son enregistrement — événement, nom d'outil intégré filtré, filtre `if` propre à Claude
+  Code, délai, caractère optionnel —, soit local au dépôt et inscrit dans `LOCAL_SOURCES`. `scripts/validate.py`
+  contrôle cette règle. L'événement et le nom d'outil intégré s'écrivent au format de Claude Code (`PreToolUse`,
+  `Read`), que Copilot CLI accepte aussi ; le script reçoit le nom de l'agent hôte par un paramètre `-Agent` et produit
+  la sortie propre à chacun.
 - **Hook optionnel.** Un hook distribué qui requiert un logiciel tiers absent de la plupart des environnements, comme un
   IDE, est déclaré avec `"optional": True` dans `DISTRIBUTED_HOOKS` : `scripts/install.py` ne l'installe que sur demande
   explicite de l'utilisateur, puis le met à jour comme tout autre hook. `scripts/validate.py` contrôle que la clé est un
@@ -431,6 +435,9 @@ Pas de front-matter. Sections attendues :
 
 - **Distribué : PowerShell 5.1 et 7.** Le script d'un hook distribué suit les règles de compatibilité d'une status line
   ([§3.3](#33-status-lines-statuslinesclaudenom)) : pas d'opérateur propre à PowerShell 7, fichier en ASCII.
+- **Local au dépôt : ASCII aussi.** Le script d'un hook local au dépôt, réservé à PowerShell 7, s'écrit lui aussi en
+  ASCII, commentaires compris. `scripts/validate.py` refuse tout caractère non ASCII dans un script PowerShell de
+  `hooks/` ou de `statuslines/`.
 
 ### 3.3 Status lines (`statuslines/claude/<nom>/`)
 
@@ -483,13 +490,13 @@ tools: Read, Grep, Glob # OBLIGATOIRE — moindre privilège
 - **`description`** — c'est d'après elle que l'agent hôte décide de la délégation automatique. Y énoncer les conditions
   de déclenchement aussi explicitement que dans une skill, et, comme pour une skill, en écrire la première partie **à
   l'infinitif** — « Auditer la structure documentaire… », jamais « Audite… » ([§2.1](#21-front-matter)).
-- **`tools`** — noms d'outils simples (`Read`, `Grep`, `Glob`, `Edit`, `Write`, `Bash`), et non les règles restreintes à
-  un préfixe `Bash(cmd:*)` des skills. Appliquer le moindre privilège : **omettre `Write`, `Edit` et `Bash` sauf besoin
-  réel**. Un agent d'analyse privé d'outil d'écriture ne peut pas rapporter une modification qu'il n'a pas faite — c'est
-  une garantie, pas une restriction subie. Ces noms sont ceux de Claude Code ; Copilot CLI les fait correspondre aux
-  siens (`Read` → `read`, `Grep` et `Glob` → `search`, `Edit` et `Write` → `edit`, `Bash` → `execute`, `TodoWrite` →
-  `todo`) et ignore un nom qu'il ne connaît pas. Les écrire sous la forme de Claude Code, qui vaut pour les deux agents
-  hôtes.
+- **`tools`** — noms simples d'outils intégrés (`Read`, `Grep`, `Glob`, `Edit`, `Write`, `Bash`), et non les règles
+  restreintes à un préfixe `Bash(cmd:*)` des skills. Appliquer le moindre privilège : **omettre `Write`, `Edit` et
+  `Bash` sauf besoin réel**. Un agent d'analyse privé d'outil intégré d'écriture ne peut pas rapporter une modification
+  qu'il n'a pas faite — c'est une garantie, pas une restriction subie. Ces noms sont ceux de Claude Code ; Copilot CLI
+  les fait correspondre aux siens (`read` pour `Read`, `search` pour `Grep` et `Glob`, `edit` pour `Edit` et `Write`,
+  `execute` pour `Bash`, `todo` pour `TodoWrite`) et ignore un nom qu'il ne connaît pas. Les écrire sous la forme de
+  Claude Code, forme qui vaut pour les deux agents hôtes.
 - **Outil de liste de tâches** — l'accorder quand l'agent applique le protocole de suivi de progression
   ([§4.2](#42-corps)), pour que le suivi par l'outil de la session reste disponible là où la session l'expose. Cet outil
   gère une liste d'étapes, pas des fichiers : l'accorder ne contredit pas le moindre privilège d'un agent en lecture
@@ -568,9 +575,10 @@ n'est pas terminé tant que tout ceci n'est pas fait :
   `Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).`
 - [ ] Le **registre de rédaction** ([§1.9](#19-registre-de-rédaction)) est respecté.
 
-**Ce qui est réellement contrôlé.** `scripts/validate.py` vérifie l'enregistrement dans la table, la présence du lien de
-retour et celle d'un sommaire complet. Le registre de rédaction et le placement des liens **ne sont pas** vérifiés
-mécaniquement : ce sont des règles en prose, à appliquer délibérément.
+**Contrôles mécaniques.** `scripts/validate.py` vérifie l'enregistrement dans la table, la présence du lien de retour et
+celle d'un sommaire complet. Il refuse aussi un titre ou un en-tête de colonne qui commence par « Ce qu… », « Quand »,
+« Où », « Pourquoi » ou « Comment », et un § placé hors d'un lien vers une section. Le reste du registre de rédaction et
+du placement des liens **n'est pas** vérifié mécaniquement : ce sont des règles en prose, à appliquer délibérément.
 
 ---
 
@@ -616,9 +624,9 @@ tests comme aux scripts.
   [VOCABULARY.md](VOCABULARY.md#sommaire).
 - **Sortie compacte.** Un récapitulatif par classe, le détail seulement pour ce qui appelle une suite. Un contrôle
   verbeux encombre le contexte et cesse d'être relancé.
-- **Codes de sortie `0` / `1` / `2`** : `0` le contrôle passe, `1` contrôle en échec ou erreur d'usage, `2` anomalie
-  d'environnement — dépendance logicielle absente —, distincte d'un défaut du travail produit. Le code de sortie donne
-  le verdict : l'agent n'a pas à relire la sortie pour savoir s'il reste quelque chose à faire.
+- **Codes de sortie `0` / `1` / `2`** : `0` le contrôle passe, `1` le contrôle est en échec ou l'usage est erroné, `2`
+  anomalie d'environnement — dépendance logicielle absente —, distincte d'un défaut du travail produit. Le code de
+  sortie donne le verdict : l'agent n'a pas à relire la sortie pour savoir s'il reste quelque chose à faire.
 
 ### 7.3 Dépendances et DoD
 
@@ -634,12 +642,12 @@ l'utilisateur trancher.
 
 ## 8. Référence rapide
 
-| Aspect               | Skill                                                                | Agent                                                                                     | Hook                                                                                                                                                                                   | Status line                                                                                                                                               |
-|----------------------|----------------------------------------------------------------------|-------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Emplacement          | `skills/<nom>/`                                                      | `agents/<nom>.md`                                                                         | `hooks/<nom>/`                                                                                                                                                                         | `statuslines/claude/<nom>/`                                                                                                                               |
-| Fichier canonique    | `SKILL.md` (front-matter)                                            | le fichier lui-même (front-matter)                                                        | `HOOK.md` (sans front-matter)                                                                                                                                                          | `STATUSLINE.md` (sans front-matter)                                                                                                                       |
-| Identité             | `name` = nom du dossier                                              | `name` = nom du fichier                                                                   | nom du dossier                                                                                                                                                                         | nom du dossier                                                                                                                                            |
-| Déclenchement        | `description` / `/nom`                                               | `description` ou délégation explicite                                                     | événement de session                                                                                                                                                                   | rafraîchissement de la barre d'état                                                                                                                       |
-| Restriction d'outils | `allowed-tools` (règles restreintes à un préfixe ; Claude Code seul) | `tools` (noms simples, forme Claude Code)                                                 | garde-fous dans le script                                                                                                                                                              | sans objet : aucun appel au modèle                                                                                                                        |
-| Fichiers embarqués   | scripts, styles, références                                          | `agents/docs/<nom>/`                                                                      | le script                                                                                                                                                                              | `statusline.ps1`                                                                                                                                          |
-| Installation         | copie du dossier sous `{AGENT_DIR}/skills/`                          | copie du fichier sous `{AGENT_DIR}/agents/`, renommé en `<nom>.agent.md` pour Copilot CLI | copie **et** enregistrement, propre à chaque agent hôte, menés par `install.py` et inclus dans `--all`, sauf pour un hook optionnel non installé ; hook local au dépôt jamais installé | copie sous `~/.claude/statuslines/` **et** clé `statusLine`, enregistrée par `install.py` sur identifiant confirmé ou mergée à la main ; Claude Code seul |
+| Aspect                        | Skill                                                                | Agent                                                                                     | Hook                                                                                                                                                                                   | Status line                                                                                                                                               |
+|-------------------------------|----------------------------------------------------------------------|-------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Emplacement                   | `skills/<nom>/`                                                      | `agents/<nom>.md`                                                                         | `hooks/<nom>/`                                                                                                                                                                         | `statuslines/claude/<nom>/`                                                                                                                               |
+| Fichier canonique             | `SKILL.md` (front-matter)                                            | le fichier lui-même (front-matter)                                                        | `HOOK.md` (sans front-matter)                                                                                                                                                          | `STATUSLINE.md` (sans front-matter)                                                                                                                       |
+| Identité                      | `name` identique au nom du dossier                                   | `name` identique au nom du fichier                                                        | nom du dossier                                                                                                                                                                         | nom du dossier                                                                                                                                            |
+| Déclenchement                 | `description` / `/nom`                                               | `description` ou délégation explicite                                                     | événement de session                                                                                                                                                                   | rafraîchissement de la barre d'état                                                                                                                       |
+| Restriction d'outils intégrés | `allowed-tools` (règles restreintes à un préfixe ; Claude Code seul) | `tools` (noms simples, forme Claude Code)                                                 | garde-fous dans le script                                                                                                                                                              | sans objet : aucun appel au modèle                                                                                                                        |
+| Fichiers embarqués            | scripts, styles, références                                          | `agents/docs/<nom>/`                                                                      | le script                                                                                                                                                                              | `statusline.ps1`                                                                                                                                          |
+| Installation                  | copie du dossier sous `{AGENT_DIR}/skills/`                          | copie du fichier sous `{AGENT_DIR}/agents/`, renommé en `<nom>.agent.md` pour Copilot CLI | copie **et** enregistrement, propre à chaque agent hôte, menés par `install.py` et inclus dans `--all`, sauf pour un hook optionnel non installé ; hook local au dépôt jamais installé | copie sous `~/.claude/statuslines/` **et** clé `statusLine`, enregistrée par `install.py` sur identifiant confirmé ou mergée à la main ; Claude Code seul |

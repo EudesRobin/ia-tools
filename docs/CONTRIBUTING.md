@@ -15,11 +15,11 @@ Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 | Activer les hooks git                                          | [§1 Hooks git](#1-hooks-git) — **à suivre obligatoirement**                               |
 | Committer, ouvrir ou mettre à jour une *pull request*          | [§2 Commits et pull requests](#2-commits-et-pull-requests) — **à suivre obligatoirement** |
 | Savoir ce que contrôlent le validateur, les hooks git et la CI | [§3 Vérifications mécaniques](#3-vérifications-mécaniques)                                |
-| Publier une version du dépôt                                   | [§4 Publier une version](#4-publier-une-version) — **procédure à suivre**                 |
+| Publier une version                                            | [§4 Publier une version](#4-publier-une-version) — **procédure à suivre**                 |
 
 ## 1. Hooks git
 
-Avant le premier commit dans un clone, vérifier que `git config core.hooksPath` renvoie `.githooks`, et, à défaut,
+Avant le premier commit dans un clone, vérifier que `git config core.hooksPath` affiche `.githooks`, et, à défaut,
 activer les hooks git :
 
 ```powershell
@@ -109,7 +109,7 @@ Ces exigences s'appliquent délibérément.
 
 ## 4. Publier une version
 
-Une version du dépôt est un **tag** git annoté, posé sur un commit de la branche de publication `main`, et une
+Une version est un **tag** git annoté, posé sur un commit de la branche de publication `main`, et une
 **Release** GitHub associée à ce tag. Le numéro de version figure dans le tag et dans le journal des modifications,
 [CHANGELOG.md](../CHANGELOG.md), dont la section consacrée à cette version fournit les notes de la Release. La skill
 `release`, si elle est installée, mène la procédure du [§4.3](#43-procédure).
@@ -120,7 +120,7 @@ Le tag suit la forme `MAJEUR.MINEUR.CORRECTIF` du versionnage sémantique, sans 
 numéro à incrémenter se choisit d'après l'ensemble des changements intervenus depuis la version précédente, du point de
 vue de l'utilisateur qui installe les outils :
 
-| Numéro      | Incrémenté quand                                                                                                                                                                                 |
+| Numéro      | Cas d'incrémentation                                                                                                                                                                             |
 |-------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `MAJEUR`    | Une installation existante exige une action de l'utilisateur : un outil est supprimé ou renommé, ou le comportement d'un outil ou de `scripts/install.py` change de façon incompatible.          |
 | `MINEUR`    | Un outil est ajouté ; un outil ou `scripts/install.py` acquiert une capacité nouvelle ou voit son comportement modifié, sans incompatibilité ; un outil ou une capacité sont déclarés obsolètes. |
@@ -180,8 +180,8 @@ jamais. Les entrées sont rédigées pour qui installe les outils, sous les rubr
    ```
 
 4. **Vérifier la Release.** Le workflow `release` s'assure que le commit du tag est sur `main` et que la CI passe sur ce
-   commit, puis crée la Release avec la section du journal consacrée à cette version. S'il échoue, en corriger la cause,
-   puis le relancer depuis l'onglet *Actions*, sans toucher au tag.
+   commit, puis crée la Release avec la section du journal consacrée à cette version. S'il échoue, corriger la cause de
+   l'échec, puis relancer le workflow depuis l'onglet *Actions*, sans toucher au tag.
 
 - **Tag annoté** (`-a`) : il enregistre l'auteur et la date de publication, ce que ne fait pas un tag léger.
 - **Confirmation avant publication.** `git push` rend le tag visible sur le dépôt public : l'agent obtient l'accord de

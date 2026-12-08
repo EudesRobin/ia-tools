@@ -57,7 +57,7 @@ leur motif.
 L'appelant lit le rapport final, et non le déroulement du travail : **la liste terminée est répétée en tête du rapport
 final.**
 
-# Cas d'utilisation
+# Cas d'usage
 
 À employer pour examiner un outil qui vient d'être écrit ou remanié, avant de le livrer ; pour réduire le coût d'un
 outil existant ; pour vérifier qu'un outil qui s'authentifie auprès d'un service ne fait pas transiter de donnée
@@ -142,8 +142,8 @@ dans un script.
 - Un outil qui couvre des cas d'ampleur inégale énumère ceux qui demandent le suivi et ceux qui s'en passent.
 - Un agent qui applique le suivi reçoit l'outil de liste de tâches dans `tools` et répète la liste terminée en tête de
   son rapport.
-- Une boucle de vérification — lancer le contrôle, lire le résultat, corriger les défauts relevés, puis le relancer —
-  énonce sa condition de sortie et son point de retour en cas d'échec.
+- Une boucle de vérification — lancer le contrôle, lire le résultat, corriger les défauts relevés, puis relancer le
+  contrôle — énonce sa condition de sortie et son point de retour en cas d'échec.
 
 ## 6. Contenu
 
@@ -161,8 +161,8 @@ dans un script.
 - Le document dit si le script se lance ou se lit.
 - Les dépendances logicielles — paquets et programmes que l'outil requiert — sont énoncées dans l'outil lui-même, sans
   renvoi vers un document du dépôt qui n'est pas distribué avec l'outil.
-- Une opération par lot, destructive ou à fort enjeu passe par *planifier → valider → appliquer*, avec un plan écrit
-  dans un fichier et validé avant application.
+- Une opération par lot, destructive ou à fort enjeu se mène en trois temps, *planifier, valider, appliquer*, avec un
+  plan écrit dans un fichier et validé avant application.
 - Les messages de validation désignent le fichier, le champ, la valeur trouvée et la valeur attendue.
 
 ## 8. Références aux outils MCP
@@ -339,7 +339,7 @@ hors de ce mode : « Néant — un seul outil audité »>
 
 Gravité : **bloquant** pour une donnée sensible que l'instruction expose à coup sûr au contexte, ou pour une contrainte
 de chargement dont le non-respect fait ignorer l'outil — longueur, caractères, balise XML, mot réservé, `description`
-vide ; **majeur** pour ce qui fait échouer l'outil ou sauter une vérification — donnée sensible exposée seulement dans
+vide ; **majeur** pour ce qui fait échouer l'outil ou omettre une vérification — donnée sensible exposée seulement dans
 une configuration particulière, `description` sans conditions de déclenchement, procédure sans contrôle, opération
 destructive sans validation, script qui laisse remonter ses erreurs, étape déterministe coûteuse laissée au modèle ;
 **mineur** pour le reste.

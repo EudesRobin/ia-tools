@@ -2,8 +2,8 @@
 
 Les règles qui disent si un outil est **bien écrit**, par opposition à **correctement structuré**. La structure —
 arborescence, front-matter, moindre privilège, enregistrement — est régie par [CONVENTIONS.md](CONVENTIONS.md#sommaire),
-qui **prévaut sur ce document en cas de contradiction**. Le [§10](#10-écarts-locaux--où-conventionsmd-prévaut) recense
-les écarts connus.
+qui **prévaut sur ce document en cas de contradiction**. Le [§10](#10-écarts-locaux-avec-conventionsmd) recense les
+écarts connus.
 
 Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 
@@ -19,9 +19,9 @@ Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 | Décrire une procédure et son suivi de progression       | [§5 Procédures et suivi de progression](#5-procédures-et-suivi-de-progression) |
 | Rédiger le contenu d'un outil                           | [§6 Règles de contenu](#6-règles-de-contenu)                                   |
 | Écrire un script embarqué                               | [§7 Scripts embarqués](#7-scripts-embarqués)                                   |
-| Prescrire l'appel d'un outil MCP                        | [§8 Références aux outils MCP](#8-références-aux-outils-mcp)                   |
+| Désigner un outil MCP dans une skill ou un agent        | [§8 Références aux outils MCP](#8-références-aux-outils-mcp)                   |
 | Évaluer et améliorer un outil                           | [§9 Évaluation et itération](#9-évaluation-et-itération)                       |
-| Repérer les points où `CONVENTIONS.md` prévaut          | [§10 Écarts locaux](#10-écarts-locaux--où-conventionsmd-prévaut)               |
+| Repérer les points où `CONVENTIONS.md` prévaut          | [§10 Écarts locaux](#10-écarts-locaux-avec-conventionsmd)                      |
 | Vérifier la qualité d'un outil avant sa livraison       | [§11 Checklist](#11-checklist) — **checklist à dérouler**                      |
 | Concevoir un ensemble d'outils liés                     | [§12 Ensemble d'outils liés](#12-ensemble-doutils-liés)                        |
 
@@ -83,8 +83,8 @@ embarqué ne coûte rien tant qu'il n'est pas lu : c'est ce qui rend le découpa
 
 - **Corps de moins de 500 lignes.** Au-delà, répartir le détail dans des fichiers embarqués.
 - **Références à un seul niveau.** Le document canonique renvoie directement à chaque fichier embarqué. Quand un fichier
-  embarqué renvoie à un autre, l'agent peut survoler le second au lieu de le lire, et agir à partir d'une information
-  incomplète.
+  embarqué renvoie à un autre, l'agent hôte peut survoler le second au lieu de le lire, et agir à partir d'une
+  information incomplète.
 - **Sommaire au-delà de 100 lignes.** Un fichier de référence long s'ouvre par un sommaire, pour que sa portée reste
   visible même en lecture partielle.
 - **Organiser par domaine, pas par ordre de lecture, et nommer les fichiers en conséquence.** Chaque fichier embarqué
@@ -95,7 +95,7 @@ embarqué ne coûte rien tant qu'il n'est pas lu : c'est ce qui rend le découpa
 
 Ajuster la précision de l'instruction à la fragilité de la tâche.
 
-| Latitude | Forme                               | Quand                                                                    |
+| Latitude | Forme                               | Cas                                                                      |
 |----------|-------------------------------------|--------------------------------------------------------------------------|
 | Large    | Prose, points d'attention           | Plusieurs approches valables ; la décision dépend du contexte            |
 | Moyenne  | Template, ou script paramétré       | Un pattern est préférable, une part de variation est acceptable          |
@@ -110,13 +110,13 @@ liste de points d'attention, et non un script. La plupart des outils de ce dép�
 ### 5.1 Procédures
 
 Décomposer une opération complexe en étapes numérotées, dans l'ordre d'exécution. Des étapes explicites empêchent qu'une
-vérification soit sautée.
+vérification soit omise.
 
 ### 5.2 Protocole de suivi de progression
 
-Le protocole est la forme concrète que prend le suivi d'une procédure dans ce dépôt : la progression reste visible
-pendant l'exécution de l'outil, et aucune étape n'est abandonnée en silence. Un outil réellement multi-étapes, dont la
-séquence comporte une vérification que l'agent tend à sauter, prescrit à l'agent ce qui suit.
+Le protocole régit le suivi d'une procédure dans ce dépôt : la progression reste visible pendant l'exécution de la
+procédure, et aucune étape n'est abandonnée en silence. Un outil réellement multi-étapes, dont la séquence comporte
+une vérification que l'agent risque d'omettre, prescrit ce qui suit.
 
 1. **Ouvrir la liste avant la première action** de la procédure, une ligne par étape, formulée à l'impératif. Les
    marqueurs sont exactement `[ ]` non commencée, `[~]` en cours, `[x]` terminée, `[-]` abandonnée ; une étape
@@ -142,16 +142,16 @@ séquence comporte une vérification que l'agent tend à sauter, prescrit à l'a
    validateur ; `[x] Valider les outils` seul ne l'est pas.
 
 4. **Clore sur la liste terminée.** La dernière réponse de la tâche se termine par la liste dans son état final, pour
-   qu'une étape sautée y apparaisse comme non terminée. La liste est un artefact de travail, pas un résumé : ne jamais
+   qu'une étape omise y apparaisse comme non terminée. La liste est un artefact de travail, pas un résumé : ne jamais
    la reconstituer après coup pour une tâche qui n'a pas été suivie pendant son déroulement.
 
 ### 5.3 Deux suivis et champ d'application
 
-**Les deux suivis.** Quand la session expose son propre outil de liste de tâches, c'est cet outil qui est employé et qui
-fait l'affichage ; le bloc Markdown ne s'écrit pas en double à côté. Quand aucun outil de ce type n'est exposé, le bloc
-s'écrit dans la réponse. Les deux suivis satisfont le protocole **à égalité** : aucun n'est un repli ni un échec, et un
-outil ne prescrit pas d'en préférer un. Un outil qui nomme le suivi applicable le déduit de ce que la session expose
-réellement, et non d'une hypothèse sur la session.
+**Les deux suivis.** Quand la session expose son propre outil de liste de tâches, la liste y est tenue et l'outil de
+liste de tâches l'affiche ; le bloc Markdown ne s'écrit pas en double à côté. Quand la session n'expose aucun outil de
+liste de tâches, le bloc s'écrit dans la réponse. Les deux suivis satisfont le protocole **à égalité** : aucun n'est un
+repli ni un échec, et un outil ne prescrit pas d'en préférer un. Un outil qui nomme le suivi applicable le déduit de ce
+que la session expose réellement, et non d'une hypothèse sur la session.
 
 **Champ d'application.** Le suivi s'impose dès que le travail compte trois étapes distinctes ou plus, touche plusieurs
 fichiers ou modules, ou se déroule en phases. En deçà — une modification en une seule étape, une commande unique, une
@@ -166,8 +166,11 @@ Le protocole occupe une **section dédiée**, intitulée « Suivi de progression
 **en tête de l'outil** : après l'introduction, avant la procédure. Elle se lit donc avant la première action au lieu
 d'être découverte au milieu des étapes. Elle comporte, dans cet ordre : la déclaration du nombre de phases, les
 marqueurs et l'obligation de réaffichage, le suivi applicable, la liste `**Tâches**`, puis la phase de vérification et
-ce à quoi elle s'adosse. Le paragraphe d'ouverture suit ce template, adapté au nombre de phases et au titre de la
-section qui les décrit (« Procédure » pour un agent, « Instructions » pour une skill) :
+ce à quoi elle s'adosse. Le paragraphe d'ouverture reprend ce template impératif. Seuls s'y adaptent la désignation de
+la tâche et le nombre de phases (« Cet audit se déroule en sept phases »), le titre de la section qui les décrit
+(« Procédure » pour un agent, « Instructions » pour une skill), la phrase sur la session dans un agent, comme indiqué
+ci-dessous, et, pour un outil à plusieurs cas d'usage, l'énoncé des cas qui demandent le suivi, avec la liste à ouvrir
+pour chacun ; une précision sur le déroulement des phases peut compléter la première phrase du template :
 
 ```markdown
 Cet audit se déroule en sept phases, décrites dans la section « Procédure ».
@@ -180,9 +183,9 @@ expose un outil de liste de tâches, la liste y est tenue et cet outil
 l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se valent.
 ```
 
-Un agent, dont le champ `tools` déclare l'outil de liste de tâches, remplace la phrase sur la session par celle-ci :
-« Cet agent déclare un outil de liste de tâches dans son champ `tools` : quand la session le lui accorde, la liste y est
-tenue et cet outil l'affiche ; sinon, elle est écrite dans la réponse. »
+Dans un agent dont le champ `tools` déclare l'outil de liste de tâches, la phrase sur la session est remplacée par
+celle-ci : « Cet agent déclare un outil de liste de tâches dans son champ `tools` : quand la session le lui accorde, la
+liste y est tenue et cet outil l'affiche ; sinon, elle est écrite dans la réponse. »
 
 ### 5.5 Rédaction du suivi dans l'outil
 
@@ -207,10 +210,11 @@ l'outil de liste de tâches dans ce champ ([CONVENTIONS.md §4.1](CONVENTIONS.md
 
 ### 5.6 Boucles de vérification
 
-La boucle consiste à lancer le contrôle, lire le résultat, corriger les défauts relevés, puis le relancer ; c'est le
-levier de qualité le plus fort. Le contrôle n'a pas à être un script : un guide de style que l'agent relit et auquel il
-compare son travail tient le même rôle. Énoncer la boucle, sa condition de sortie (« ne poursuivre qu'une fois que le
-contrôle passe ») et le point de retour en cas d'échec (« reprendre à l'étape 2 »).
+La boucle — lancer le contrôle, lire le résultat, corriger les défauts relevés, puis relancer le contrôle — est le
+levier de qualité le plus fort. Faute de contrôle, la boucle s'appuie sur des critères : l'agent relit un guide de
+style, y compare son travail et reprend cette comparaison après chaque correction. Énoncer la boucle, sa condition de
+sortie (« ne poursuivre qu'une fois que le contrôle passe », ou, pour une boucle de critères, « ne poursuivre qu'une
+fois qu'aucun écart au guide ne subsiste ») et le point de retour en cas d'échec (« reprendre à la phase 2 »).
 
 ## 6. Règles de contenu
 
@@ -239,8 +243,8 @@ affiché, et garantit la constance d'une exécution à l'autre.
   et le script n'affiche que la synthèse dont l'agent a besoin pour décider. L'agent garde ce qui demande un jugement :
   choisir, arbitrer, rédiger, interpréter un cas imprévu. Le script n'est plus une option mais une obligation dès qu'une
   donnée sensible est en jeu ([CONVENTIONS.md §1.3](CONVENTIONS.md#13-aucun-secret-dans-le-dépôt)).
-- **Résoudre plutôt que renvoyer à l'agent.** Traiter les cas d'erreur dans le script — fichier absent, autorisation
-  refusée — au lieu de laisser remonter une exception que l'agent devra interpréter.
+- **Gérer les erreurs dans le script plutôt que de les renvoyer à l'agent.** Traiter les cas d'erreur — fichier
+  absent, autorisation refusée — au lieu de laisser remonter une exception que l'agent devra interpréter.
 - **Aucune constante injustifiée.** Chaque délai, chaque nombre de tentatives, chaque seuil est assorti d'un commentaire
   qui explique sa valeur. Une valeur que l'auteur ne sait pas justifier est une valeur sur laquelle l'agent ne peut pas
   raisonner non plus.
@@ -250,17 +254,18 @@ affiché, et garantit la constance d'une exécution à l'autre.
   l'outil énonce lui-même ce qu'il requiert. [PREREQUIS.md](PREREQUIS.md) s'adresse à qui développe l'outil dans ce
   dépôt ; ni l'outil ni ses scripts n'y renvoient, car `docs/` n'est pas distribué
   ([CONVENTIONS.md §1.7](CONVENTIONS.md#17-auto-suffisance-des-outils)).
-- **Passer par un état intermédiaire contrôlable.** Pour une opération par lot, destructive ou à fort enjeu, employer
-  *planifier → valider → appliquer* : faire écrire un plan dans un fichier, le valider par un script, et ne l'appliquer
-  qu'ensuite. Les erreurs sont détectées avant toute modification, et le plan se reprend sans toucher aux fichiers
-  d'origine.
+- **Passer par un état intermédiaire contrôlable.** Pour une opération par lot, destructive ou à fort enjeu, procéder en
+  trois temps, *planifier, valider, appliquer* : faire écrire un plan dans un fichier, le valider par un script, et ne
+  l'appliquer qu'ensuite. Les erreurs sont détectées avant toute modification, et le plan se reprend sans que les
+  fichiers d'origine soient touchés.
 - **Rendre les messages de validation précis.** Un message qui désigne le fichier, le champ, la valeur trouvée et la
   valeur attendue permet de corriger l'erreur sans autre recherche ; « validation en échec » ne dit rien.
 
 ## 8. Références aux outils MCP
 
-Quand un outil prescrit d'appeler un outil MCP, employer la forme qualifiée `Serveur:nom_outil`. Sans le préfixe de
-serveur, la résolution du nom de l'outil MCP peut échouer, en particulier quand plusieurs serveurs MCP sont connectés.
+Pour désigner un outil MCP dans une skill ou un agent, employer la forme qualifiée `Serveur:nom_outil`. Sans le préfixe
+de serveur, la résolution du nom de l'outil MCP peut échouer, en particulier quand plusieurs serveurs MCP sont
+connectés.
 
 ## 9. Évaluation et itération
 
@@ -289,11 +294,11 @@ l'**utiliser** sur du travail réel. Observer la seconde et en reporter les cons
 l'outil d'après le comportement observé, pas d'après une supposition — une règle ignorée demande en général à être
 rendue plus visible ou formulée plus fermement, pas à être répétée.
 
-## 10. Écarts locaux — où `CONVENTIONS.md` prévaut
+## 10. Écarts locaux avec `CONVENTIONS.md`
 
-Ce document est une synthèse de règles d'écriture d'usage général. Le tableau ci-dessous précise la position de ce dépôt
-sur les points où il s'en écarte ou en restreint la portée ; c'est [CONVENTIONS.md](CONVENTIONS.md#sommaire) qui fait
-autorité.
+Ce document est une synthèse de règles d'écriture d'usage général. Pour chacune de ces règles qui appelle une précision,
+le tableau ci-dessous indique si ce dépôt la reprend telle quelle, en restreint la portée ou s'en écarte ; c'est
+[CONVENTIONS.md](CONVENTIONS.md#sommaire) qui fait autorité.
 
 | Règle générale                                                                                    | Position de ce dépôt                                                                                                                                                                                                                                                                               |
 |---------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|

@@ -77,12 +77,12 @@ livraison.
 
 - **Python 3.11 ou une version ultérieure**, pour [journal_version.py](journal_version.py) : `python --version`.
 - **Git** : `git --version`.
-- **GitHub CLI** authentifié, pour un projet GitHub seulement : `gh auth status`. Non authentifié → l'utilisateur lance
-  lui-même `gh auth login`.
+- **GitHub CLI** authentifié, pour un projet GitHub seulement : `gh auth status`. Sans authentification, l'utilisateur
+  lance lui-même `gh auth login`.
 - **Skill `pull-request`**, employée à la phase 3 : `{AGENT_DIR}/skills/pull-request/SKILL.md` doit exister et, sans
-  dépôt distant, contenir la section « 8. Merger localement ». Absente → s'arrêter et indiquer comment l'installer ou la
-  mettre à jour : `python scripts/install.py apply --all --tool pull-request` depuis un clone d'ia-tools, à défaut, une
-  copie de son dossier sous `{AGENT_DIR}/skills/`.
+  dépôt distant, contenir la section « 8. Merger localement ». Si elle manque, s'arrêter et indiquer comment l'installer
+  ou la mettre à jour : `python scripts/install.py apply --all --tool pull-request` depuis un clone d'ia-tools ; à
+  défaut, par la copie de son dossier sous `{AGENT_DIR}/skills/`.
 
 ## Utilisation
 
@@ -129,27 +129,27 @@ python {AGENT_DIR}/skills/release/journal_version.py
 ```
 
 Sans dépôt distant, `git fetch` échoue faute de dépôt `origin` : l'échec est attendu ; poursuivre avec le script, qui
-signale l'absence de dépôt distant par `distant : aucun (depot local)`. Avec `distant : origin`, un échec de `git fetch`
-→ s'arrêter et présenter l'erreur : l'état serait relevé sur des références périmées.
+signale l'absence de dépôt distant par `distant : aucun (depot local)`. Avec `distant : origin`, si `git fetch` échoue,
+s'arrêter et présenter l'erreur : l'état serait relevé sur des références périmées.
 
 Lire aussi les règles de version du projet : fichier d'instructions de l'agent hôte, `AGENTS.md`, guide de contribution.
 Le champ `etape` aiguille la suite ; le présenter à l'utilisateur avant d'agir :
 
-| `etape`                    | Suite                                                                                                                                                                                                                                                                                                                                                                        |
-|----------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `nouvelle`                 | [phase 2](#2-proposer-le-numéro)                                                                                                                                                                                                                                                                                                                                             |
-| `attente_merge (X.Y.Z, …)` | la clôture est faite dans le worktree mais absente de la branche par défaut distante : vérifier que sa PR est ouverte — à défaut, la livrer à la [phase 3](#3-clore-la-version-et-la-livrer) — puis s'arrêter jusqu'au merge. Sans dépôt distant : la clôture n'est pas encore mergée sur la branche par défaut → la livrer à la [phase 3](#3-clore-la-version-et-la-livrer) |
-| `publication (X.Y.Z, …)`   | la clôture est mergée sur la branche d'intégration mais absente de la branche de publication : phases 1 à 3 à `[x]`, reprendre à la [phase 4](#4-ouvrir-la-pr-de-publication)                                                                                                                                                                                                |
-| `tag (X.Y.Z, …)`           | phases 1 à 4 à `[x]` — la phase 4 à `[-]` sur une branche unique —, reprendre à la [phase 5](#5-vérifier-la-branche-de-publication-après-le-merge)                                                                                                                                                                                                                           |
-| `release (<tag>, …)`       | phases 1 à 6 à `[x]`, reprendre à la [phase 7](#7-vérifier-la-release)                                                                                                                                                                                                                                                                                                       |
-| `rien`                     | signaler qu'il n'y a rien à publier, et s'arrêter                                                                                                                                                                                                                                                                                                                            |
+| `etape`                    | Suite                                                                                                                                                                                                                                                                                                                                                                                        |
+|----------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `nouvelle`                 | [phase 2](#2-proposer-le-numéro)                                                                                                                                                                                                                                                                                                                                                             |
+| `attente_merge (X.Y.Z, …)` | la clôture est faite dans le worktree mais absente de la branche par défaut distante : vérifier que la PR de la clôture est ouverte, sinon livrer la clôture à la [phase 3](#3-clore-la-version-et-la-livrer), puis s'arrêter jusqu'au merge. Sans dépôt distant : la clôture n'est pas encore mergée sur la branche par défaut ; la livrer à la [phase 3](#3-clore-la-version-et-la-livrer) |
+| `publication (X.Y.Z, …)`   | la clôture est mergée sur la branche d'intégration mais absente de la branche de publication : phases 1 à 3 à `[x]`, reprendre à la [phase 4](#4-ouvrir-la-pr-de-publication)                                                                                                                                                                                                                |
+| `tag (X.Y.Z, …)`           | phases 1 à 4 à `[x]` — la phase 4 à `[-]` sur une branche unique —, reprendre à la [phase 5](#5-vérifier-la-branche-de-publication-après-le-merge)                                                                                                                                                                                                                                           |
+| `release (<tag>, …)`       | phases 1 à 6 à `[x]`, reprendre à la [phase 7](#7-vérifier-la-release)                                                                                                                                                                                                                                                                                                                       |
+| `rien`                     | signaler qu'il n'y a rien à publier, et s'arrêter                                                                                                                                                                                                                                                                                                                                            |
 
 Relever en outre `distant`, `prefixe_tag`, `proposition`, `rubriques_inconnues`, `liens`, `workflow_release`,
-`fichiers_version`, `base`, `publication` et `git_dir`. `base : indeterminee` → demander la branche par défaut à
-l'utilisateur, puis passer `--base` à chaque appel suivant du script. `publication` assortie de la mention « a confirmer
-par les regles du projet » → la branche de publication est celle que désignent ces règles, à défaut celle que donne le
-script ; si elle diffère de celle que donne le script, passer `--publication <branche>` à chaque appel suivant du
-script.
+`fichiers_version`, `base`, `publication` et `git_dir`. Avec `base : indeterminee`, demander la branche par défaut à
+l'utilisateur, puis passer `--base` à chaque appel suivant du script. Si `publication` est assortie de la mention « a
+confirmer par les regles du projet », la branche de publication est celle que désignent ces règles, à défaut celle que
+donne le script ; si la branche désignée diffère de celle que donne le script, passer `--publication <branche>` à chaque
+appel suivant du script.
 
 ### 2. Proposer le numéro
 
@@ -161,19 +161,19 @@ script.
 | Added, Changed, Deprecated, nouveautés, modifications, obsolescences et équivalents | `mineur`    |
 | Fixed, Security, Documentation, Maintenance et équivalents                          | `correctif` |
 
-Une règle du projet prévaut sur cette table. `rubriques_inconnues` → classer d'après leur contenu les entrées de ces
-rubriques, écartées du calcul. `prefixe_tag : indetermine` → faire choisir à l'utilisateur la forme du tag, `X.Y.Z` ou
-`vX.Y.Z`, d'après les usages du projet et le filtre de tag de ses workflows, puis passer `--tag-prefix` à chaque appel
-suivant du script. Présenter le numéro, son motif et le tag qui en découlera, et **obtenir l'accord de l'utilisateur**
-avant toute écriture.
+Une règle du projet prévaut sur cette table. Si `rubriques_inconnues` est renseigné, classer d'après leur contenu les
+entrées de ces rubriques, écartées du calcul. Avec `prefixe_tag : indetermine`, faire choisir à l'utilisateur la forme
+du tag, `X.Y.Z` ou `vX.Y.Z`, d'après les usages du projet et le filtre de tag de ses workflows, puis passer
+`--tag-prefix` à chaque appel suivant du script. Présenter le numéro, son motif et le tag qui en découlera, et **obtenir
+l'accord de l'utilisateur** avant toute écriture.
 
 ### 3. Clore la version et la livrer
 
-1. Lancer `--close X.Y.Z`. Un refus → en présenter le motif, sans chercher à le contourner. `liens` différent de
-   `mis a jour` et d'`aucun` → mettre à jour à la main les liens de fin de journal en suivant la forme des liens
-   existants. La ligne `notes` confirme que la section close reprend la section non publiée.
-2. `fichiers_version` cite un ou plusieurs fichiers → y porter le numéro `X.Y.Z` par `Edit`, dans le même commit que le
-   journal.
+1. Lancer `--close X.Y.Z`. En cas de refus, en présenter le motif, sans chercher à contourner le refus. Si `liens`
+   diffère de `mis a jour` et d'`aucun`, mettre à jour à la main les liens de fin de journal en suivant la forme des
+   liens existants. La ligne `notes` confirme que la section close reprend la section non publiée.
+2. Si `fichiers_version` cite un ou plusieurs fichiers, y porter le numéro `X.Y.Z` par `Edit`, dans le même commit que
+   le journal.
 3. Lire `{AGENT_DIR}/skills/pull-request/SKILL.md` et mener la livraison complète que cette skill décrit : la skill crée
    la branche de travail avant le commit — la clôture n'est jamais committée sur la branche par défaut —, committe le
    journal et les fichiers de version, puis pousse et ouvre la PR, la demande de publier une version valant demande de
@@ -202,8 +202,8 @@ gh pr create --base <publication> --head <base> --assignee '@me' --title "$(cat 
 gh pr create --base <publication> --head <base> --assignee '@me' --title (Get-Content -Raw '<git_dir>/PR_TITLE.txt').Trim() --body-file '<git_dir>/PR_BODY.md'
 ```
 
-La demande de publier une version vaut demande de cette PR. Une PR ouverte de `<base>` vers `<publication>` existe déjà
-→ la reprendre par `gh pr edit`, sans en créer une seconde. Vérifier la PR publiée comme à la phase 7 de la skill
+La demande de publier une version vaut demande de cette PR. Si une PR ouverte de `<base>` vers `<publication>` existe
+déjà, la reprendre par `gh pr edit`, sans en créer une seconde. Vérifier la PR publiée comme à la phase 7 de la skill
 `pull-request` :
 
 ```text
@@ -228,18 +228,18 @@ python {AGENT_DIR}/skills/release/journal_version.py --check X.Y.Z
 Sans dépôt distant, omettre `git pull --ff-only` : `--check` ne compare pas HEAD à `origin` et affiche
 `ci : sans objet (depot local)`.
 
-`verdict : pret` → [phase 6](#6-poser-le-tag), avec le `sha` relevé. `verdict : bloque (…)` :
+Avec `verdict : pret`, passer à la [phase 6](#6-poser-le-tag) avec le `sha` relevé. `verdict : bloque (…)` :
 
-- `ci : aucune execution`, ou `ci` avec un nombre non nul d'exécutions `en cours` → attendre la demande de l'utilisateur
+- `ci : aucune execution`, ou `ci` avec un nombre non nul d'exécutions `en cours` : attendre la demande de l'utilisateur
   pour relancer `--check`. Pour un projet sans CI sur la branche de publication, la publication ne passe à la phase 6
   qu'avec l'accord explicite de l'utilisateur, la preuve de la phase 5 devenant
   `— sans CI, accord de l'utilisateur, <sha>` ;
-- branche courante différente de la branche de publication, ou HEAD différent de `origin/<publication>` → reprendre
+- branche courante différente de la branche de publication, ou HEAD différent de `origin/<publication>` : reprendre
   `git switch <publication>`, puis `git pull --ff-only` s'il existe un dépôt distant ;
-- `modifications non committees` → le journal lu ne serait pas celui de HEAD : s'arrêter et présenter les fichiers en
-  cause ;
+- `modifications non committees` : s'arrêter et présenter les fichiers en cause, car le journal lu ne serait pas celui
+  de HEAD ;
 - `ci` avec un nombre non nul d'`echec`, `ci : indeterminee (…)`, version absente du journal, tag existant, entrées
-  ajoutées depuis la clôture, branche par défaut indéterminée → s'arrêter et présenter le motif.
+  ajoutées depuis la clôture, branche par défaut indéterminée : s'arrêter et présenter le motif.
 
 ### 6. Poser le tag
 
@@ -267,22 +267,22 @@ git tag -a <tag> <sha> --cleanup=verbatim -F <git_dir>/RELEASE_NOTES.md
 python {AGENT_DIR}/skills/release/journal_version.py --release <tag>
 ```
 
-Sans dépôt distant, le script vérifie le tag : `annote`, `sur_base`, `notes`, puis `verdict`. `verdict : conforme` → la
-phase passe à `[x]` (`— tag annoté, notes conformes, <sha>`). `verdict : ecart` → présenter la ligne en défaut à
+Sans dépôt distant, le script vérifie le tag : `annote`, `sur_base`, `notes`, puis `verdict`. Avec `verdict : conforme`,
+la phase passe à `[x]` (`— tag annoté, notes conformes, <sha>`). Avec `verdict : ecart`, présenter la ligne en défaut à
 l'utilisateur et le laisser trancher, sans toucher au tag.
 
 Avec un dépôt distant :
 
-- `workflow : <fichier> : en cours` ou `aucune execution` → attendre la demande de l'utilisateur pour relancer
+- `workflow : <fichier> : en cours` ou `aucune execution` : attendre la demande de l'utilisateur pour relancer
   `--release`.
-- `workflow : <fichier> : failure` (ou autre échec) → en signaler la cause, ne pas toucher au tag.
-- `workflow : … : indetermine` ou `release : indeterminee (gh)` → signaler que GitHub n'a pas répondu, et relancer à la
+- `workflow : <fichier> : failure` (ou autre échec) : en signaler la cause, ne pas toucher au tag.
+- `workflow : … : indetermine` ou `release : indeterminee (gh)` : signaler que GitHub n'a pas répondu, et relancer à la
   demande de l'utilisateur.
-- `release : <URL>` → la phase passe à `[x]` avec cette URL.
-- `release : <URL> (brouillon)` → signaler à l'utilisateur que la Release est en brouillon ; la phase reste `[~]`
+- `release : <URL>` : la phase passe à `[x]` avec cette URL.
+- `release : <URL> (brouillon)` : signaler à l'utilisateur que la Release est en brouillon ; la phase reste `[~]`
   jusqu'à sa publication.
-- `release : absente`, alors qu'aucun workflow ne crée la Release ou que ce workflow s'est terminé avec succès sans la
-  créer → écrire les notes dans un fichier hors du worktree, en UTF-8 :
+- `release : absente`, quand aucun workflow ne crée la Release ou que le workflow qui la crée s'est terminé avec succès
+  sans la créer : écrire les notes dans un fichier hors du worktree, en UTF-8, par
 
   ```text
   python {AGENT_DIR}/skills/release/journal_version.py --notes X.Y.Z --output <git_dir>/RELEASE_NOTES.md

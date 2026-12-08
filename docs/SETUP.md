@@ -42,7 +42,12 @@ Sous Windows, `~` désigne `C:\Users\<utilisateur>`.
 
 ### Cibles
 
-| Type              | Source du dépôt             | Cible locale                                                                                                                     |
+La cible d'un outil est l'emplacement, sous `{AGENT_DIR}`, où l'installation écrit cet outil ; les fichiers situés à cet
+emplacement sont les fichiers installés, que l'installation compare à la version du dépôt
+([§2](#2-procédure-dinstallation)). L'enregistrement d'un hook ou d'une status line, indiqué après le signe `+`,
+n'appartient pas à la cible : il est traité aux [§5](#5-hooks) et [§6](#6-status-lines).
+
+| Type              | Source du dépôt             | Cible                                                                                                                            |
 |-------------------|-----------------------------|----------------------------------------------------------------------------------------------------------------------------------|
 | Skill             | `skills/<nom>/`             | `{AGENT_DIR}/skills/<nom>/`                                                                                                      |
 | Agent             | `agents/<nom>.md`           | `{AGENT_DIR}/agents/<nom>.md`, ou `<nom>.agent.md` pour Copilot CLI                                                              |
@@ -50,8 +55,8 @@ Sous Windows, `~` désigne `C:\Users\<utilisateur>`.
 | Hook              | `hooks/<nom>/`              | `{AGENT_DIR}/hooks/<nom>/` + entrée mergée dans `~/.claude/settings.json` ou dans `~/.copilot/hooks/<nom>.json` ([§5](#5-hooks)) |
 | Status line       | `statuslines/claude/<nom>/` | `~/.claude/statuslines/<nom>/` + clé `statusLine` de `~/.claude/settings.json` ([§6](#6-status-lines)) ; Claude Code seul        |
 
-Le front-matter des skills et des agents est commun aux deux agents hôtes : Copilot CLI fait correspondre les noms
-d'outils de Claude Code aux siens et ignore `allowed-tools`. Seul le nom du fichier d'agent diffère.
+Le front-matter des skills et des agents est commun aux deux agents hôtes : Copilot CLI fait correspondre les noms des
+outils intégrés de Claude Code aux siens et ignore `allowed-tools`. Seul le nom du fichier d'agent diffère.
 
 **Non distribué.** `docs/`, `README.md`, `AGENTS.md`, `CLAUDE.md`, `scripts/`, `tests/`, `examples/`, `.claude/`,
 `.github/`, `hooks/README.md` et `hooks/validate-tool/` régissent le dépôt lui-même ou s'adressent à son lecteur, et ne
@@ -63,14 +68,14 @@ main dans les instructions globales et dans le fichier de paramètres de l'agent
 
 ### Placeholders substitués à l'installation
 
-La substitution des placeholders est la **seule** différence légitime entre le contenu d'un fichier du dépôt et celui de
-sa cible locale. Le dépôt contient des placeholders `{NOM_VARIABLE}` que l'installation remplace par la valeur propre à
+La substitution des placeholders est la **seule** différence légitime entre le contenu d'un fichier du dépôt et celui du
+fichier installé. Le dépôt contient des placeholders `{NOM_VARIABLE}` que l'installation remplace par la valeur propre à
 l'agent hôte visé.
 
-| Placeholder    | Valeur                                                                                                                 |
-|----------------|------------------------------------------------------------------------------------------------------------------------|
-| `{AGENT_DIR}`  | `~/.claude` pour Claude Code, `~/.copilot` pour Copilot CLI ; le chemin absolu de la cible quand `--target` est fourni |
-| `{AGENT_HOTE}` | `claude` pour Claude Code, `copilot` pour Copilot CLI, selon l'agent hôte pour lequel le fichier est installé          |
+| Placeholder    | Valeur                                                                                                                                          |
+|----------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
+| `{AGENT_DIR}`  | `~/.claude` pour Claude Code, `~/.copilot` pour Copilot CLI ; le chemin absolu de la racine que vise `--target`, quand cette option est fournie |
+| `{AGENT_HOTE}` | `claude` pour Claude Code, `copilot` pour Copilot CLI, selon l'agent hôte pour lequel le fichier est installé                                   |
 
 Tout placeholder ajouté se déclare dans la fonction `variables()` de `scripts/install.py`, sans quoi il n'est pas
 substitué. La forme `<...>` désigne une valeur renseignée à l'exécution et n'est jamais substituée.
@@ -79,9 +84,9 @@ substitué. La forme `<...>` désigne une valeur renseignée à l'exécution et 
 
 L'installation est menée par **`scripts/install.py`**. Ne pas la reproduire à la main, ne pas écrire de comparaison ad
 hoc et ne pas lire le contenu des fichiers comparés : le script substitue les placeholders, compare chaque fichier du
-dépôt à sa cible, classe les écarts, écrit ce que l'utilisateur a confirmé et vérifie ses écritures, pour chaque agent
-hôte. La session lance l'audit, transmet son résumé, recueille l'accord de l'utilisateur et lance l'écriture
-([ci-dessous](#rôle-de-la-session)).
+dépôt au fichier installé, classe les écarts, écrit ce que l'utilisateur a confirmé et vérifie ses écritures, pour
+chaque agent hôte. La session lance l'audit, transmet son résumé, recueille l'accord de l'utilisateur et lance
+l'écriture ([ci-dessous](#rôle-de-la-session)).
 
 ```powershell
 python scripts/install.py                          # audit : résumé court, n'écrit rien
@@ -97,11 +102,12 @@ Le périmètre par défaut est `skills,agents,hooks,statusline`, tous outils com
 séparés par des virgules, et à celles de leurs dépendances qui relèvent du périmètre examiné. Ces dépendances sont
 déclarées dans la carte de [README.md](../README.md#dépendances-entre-outils)
 ([CONVENTIONS.md §1.7](CONVENTIONS.md#17-auto-suffisance-des-outils)) ; le script signale chaque dépendance ainsi
-ajoutée. `--target` permet de viser une autre racine que `{AGENT_DIR}` et n'est admis qu'avec un seul agent hôte. Une
-cible dont le chemin contient une espace oblige à appeler les scripts embarqués par un chemin entre guillemets, forme
-que ne couvre plus la règle `allowed-tools` de leur skill ([CONVENTIONS.md §2.4](CONVENTIONS.md#24-fichiers-embarqués)).
-`--json` produit la même sortie au format JSON. Les options `--apply`, `--outil` et `--diff` sont retirées depuis la
-version 2.0.0 : le script les refuse et indique ce qui en tient lieu.
+ajoutée. `--target` permet de viser une autre racine que `~/.claude` ou `~/.copilot` et n'est admis qu'avec un seul
+agent hôte. Une racine dont le chemin contient une espace oblige à appeler les scripts embarqués par un chemin entre
+guillemets, forme que ne couvre plus la règle `allowed-tools` de leur skill
+([CONVENTIONS.md §2.4](CONVENTIONS.md#24-fichiers-embarqués)). `--json` produit la même sortie au format JSON. Les
+options `--apply`, `--outil` et `--diff` sont retirées depuis la version 2.0.0 : le script les refuse et indique ce qui
+en tient lieu.
 
 **Chaque agent hôte est traité séparément.** Le classement et les écritures sont propres à chacun.
 
@@ -114,21 +120,21 @@ identifiants des autres outils ; l'outil épargné reste signalé à chaque audi
 
 ### Classes d'écarts
 
-| Classe       | Définition                                                                                                                                                    | Action d'`apply`                                                                         |
-|--------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------|
-| `identique`  | le fichier du dépôt, placeholders substitués, et la cible ne diffèrent pas                                                                                    | rien                                                                                     |
-| `absent`     | la cible n'existe pas                                                                                                                                         | l'écrit, avec `--all` ou l'identifiant de l'outil                                        |
-| `obsolete`   | la cible est une révision antérieure du dépôt, ou une copie manuelle dont les placeholders n'ont pas été substitués : installation intacte devenue obsolète   | la remplace, avec `--all` ou l'identifiant de l'outil                                    |
-| `conflit`    | l'écart ne s'explique ni par les placeholders ni par une révision : **édition locale manuelle**, ou outil de l'utilisateur portant le nom d'un outil du dépôt | sauvegarde la version locale, puis la remplace, avec `--all` ou l'identifiant de l'outil |
-| `local seul` | fichier présent seulement en local, dans le dossier d'un outil du dépôt ; les outils étrangers au dépôt ne sont pas examinés                                  | sauvegarde le fichier, puis le supprime, avec `--all` ou l'identifiant de l'outil        |
-| `retire`     | outil supprimé ou renommé dans le dépôt, encore présent en local, dont chaque fichier est une révision antérieure du dépôt, placeholders substitués           | sauvegarde ses fichiers, puis les supprime, avec `--all` ou l'identifiant de l'outil     |
+| Classe       | Définition                                                                                                                                                             | Action d'`apply`                                                                         |
+|--------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------|
+| `identique`  | le fichier du dépôt, placeholders substitués, et le fichier installé ne diffèrent pas                                                                                  | rien                                                                                     |
+| `absent`     | le fichier installé n'existe pas                                                                                                                                       | l'écrit, avec `--all` ou l'identifiant de l'outil                                        |
+| `obsolete`   | le fichier installé est une révision antérieure du dépôt, ou une copie manuelle dont les placeholders n'ont pas été substitués : installation intacte devenue obsolète | la remplace, avec `--all` ou l'identifiant de l'outil                                    |
+| `conflit`    | l'écart ne s'explique ni par les placeholders ni par une révision : **édition locale manuelle**, ou outil de l'utilisateur portant le nom d'un outil du dépôt          | sauvegarde la version locale, puis la remplace, avec `--all` ou l'identifiant de l'outil |
+| `local seul` | fichier présent seulement en local, dans le dossier d'un outil du dépôt ; les outils étrangers au dépôt ne sont pas examinés                                           | sauvegarde le fichier, puis le supprime, avec `--all` ou l'identifiant de l'outil        |
+| `retire`     | outil supprimé ou renommé dans le dépôt, encore présent en local, dont chaque fichier est une révision antérieure du dépôt, placeholders substitués                    | sauvegarde ses fichiers, puis les supprime, avec `--all` ou l'identifiant de l'outil     |
 
-La version locale d'un fichier en `conflit`, en `local seul` ou d'un outil `retire` est sauvegardée, sous le même chemin
-relatif, dans `{AGENT_DIR}/.ia-tools-backup/<horodatage>/`, avant d'être remplacée ou supprimée ; ce dossier n'est
-jamais examiné. Une sauvegarde impossible laisse la cible intacte et figure parmi les échecs d'écriture. Les dossiers
-devenus vides sont supprimés.
+La version locale d'un fichier en `conflit` ou en `local seul`, ou celle d'un outil `retire`, est sauvegardée, sous le
+même chemin relatif, dans `{AGENT_DIR}/.ia-tools-backup/<horodatage>/`, avant d'être remplacée ou supprimée ; ce dossier
+n'est jamais examiné. Une sauvegarde impossible laisse le fichier installé intact et figure parmi les échecs d'écriture.
+Les dossiers devenus vides sont supprimés.
 
-Un outil retiré dont un fichier local ne correspond à aucune révision du dépôt — édition locale, ou outil désormais
+Un outil retiré dont un fichier installé ne correspond à aucune révision du dépôt — édition locale, ou outil désormais
 fourni par un autre dépôt — est laissé en place et signalé pour information. La reconnaissance d'un outil retiré exige
 l'historique git du dépôt ([PREREQUIS.md](PREREQUIS.md#git)) ; `--tool` n'examine aucun outil retiré.
 
@@ -150,7 +156,8 @@ l'historique git du dépôt ([PREREQUIS.md](PREREQUIS.md#git)) ; `--tool` n'exam
   hook illisibles, les outils retirés laissés en place, les échecs d'écriture, l'indisponibilité de l'historique git et
   les prérequis système absents du PATH pour les outils examinés, puis la commande `apply` à lancer.
 - **Identifiants sans état stocké.** Un identifiant est tiré de l'état examiné : il change dès que l'un des fichiers
-  locaux de l'outil change. `apply` refait l'audit et refuse tout identifiant inconnu ou périmé, sans rien écrire.
+  installés de l'outil est modifié. `apply` refait l'audit et refuse tout identifiant inconnu ou périmé, sans rien
+  écrire.
 - **Écritures vérifiées.** Chaque fichier écrit par `apply` est relu et comparé à la version du dépôt, placeholders
   substitués. Une écriture impossible, ou un fichier relu qui diffère, classe l'outil en `echec`, sans interrompre le
   traitement des autres outils. `apply` refait ensuite l'audit et affiche ce qui reste.
@@ -178,9 +185,9 @@ Un audit dont le code de sortie vaut `0` et qui n'affiche aucune action clôt la
 ## 3. Skills
 
 `--scope skills` parcourt chaque dossier **fichier par fichier**, pas seulement `SKILL.md` : un fichier embarqué présent
-uniquement dans le dépôt est classé `absent` et ajouté par `apply` ; un fichier présent uniquement dans le dossier local
-d'une skill du dépôt est classé `local seul`, sauvegardé, puis supprimé par `apply` ([§2](#2-procédure-dinstallation)).
-Les skills étrangères au dépôt — celles de l'utilisateur, ou celles que l'agent hôte synchronise lui-même — ne sont pas
+uniquement dans le dépôt est classé `absent` et ajouté par `apply` ; un fichier présent uniquement dans la cible d'une
+skill du dépôt est classé `local seul`, sauvegardé, puis supprimé par `apply` ([§2](#2-procédure-dinstallation)). Les
+skills étrangères au dépôt — celles de l'utilisateur, ou celles que l'agent hôte synchronise lui-même — ne sont pas
 examinées.
 
 La conformité du front-matter — `name` identique au nom du dossier — relève de `scripts/validate.py`, que
@@ -200,7 +207,7 @@ d'agent, de ses champs `tools` ou `model` par exemple, est remplacée comme tout
 Un hook distribué s'installe en deux temps : la copie du script, puis l'enregistrement du hook. `scripts/install.py`
 mène les deux.
 
-- Scripts → `{AGENT_DIR}/hooks/<nom>/` ([§2](#2-procédure-dinstallation)).
+- Scripts : copiés dans `{AGENT_DIR}/hooks/<nom>/` ([§2](#2-procédure-dinstallation)).
 - Enregistrement, propre à chaque agent hôte :
     - Claude Code : clé `hooks` du fichier de paramètres `~/.claude/settings.json`. **Ne jamais écraser
       `~/.claude/settings.json` en bloc** : n'y merger que les entrées de hook concernées.
@@ -209,16 +216,16 @@ mène les deux.
       qui laisse `~/.copilot/settings.json` intact. Un fichier d'enregistrement déjà présent n'est pas écrasé non plus :
       n'y merger que les entrées de hook concernées.
 
-L'entrée de chaque hook est déclarée dans `DISTRIBUTED_HOOKS` de `scripts/install.py` : événement, nom d'outil filtré,
-filtre `if` propre à Claude Code, délai. `install.py` lit le fichier d'enregistrement et attribue à chaque hook l'un des
-états `enregistre` (l'entrée attendue est présente et seule à désigner le hook), `absent`, `perime` (une entrée désigne
-le script du hook mais diffère de l'entrée attendue) ou `illisible` (JSON invalide ou clé `hooks` mal formée). Pour les
-états `absent` et `perime`, l'audit propose une action sous son propre identifiant, **incluse dans `--all`**. `apply`
-installe alors le hook, sauvegarde le fichier d'enregistrement dans `{AGENT_DIR}/.ia-tools-backup/<horodatage>/`, retire
-les entrées qui désignent déjà le script du hook, ajoute l'entrée attendue à la fin de son événement, puis relit le
-fichier. Les autres clés et les autres entrées sont conservées dans leur ordre ; le reformatage du fichier, indenté de
-deux espaces, est la seule autre modification. Un fichier `illisible` n'est jamais écrit : il est signalé pour
-information. Un fichier absent est créé.
+L'entrée de chaque hook est déclarée dans `DISTRIBUTED_HOOKS` de `scripts/install.py` : événement, nom d'outil intégré
+filtré, filtre `if` propre à Claude Code, délai. `install.py` lit le fichier d'enregistrement et attribue à chaque hook
+l'un des états `enregistre` (l'entrée attendue est présente et seule à désigner le hook), `absent`, `perime` (une entrée
+désigne le script du hook mais diffère de l'entrée attendue) ou `illisible` (JSON invalide ou clé `hooks` mal formée).
+Pour les états `absent` et `perime`, l'audit propose une action sous son propre identifiant, **incluse dans `--all`**.
+`apply` installe alors le hook, sauvegarde le fichier d'enregistrement dans
+`{AGENT_DIR}/.ia-tools-backup/<horodatage>/`, retire les entrées qui désignent déjà le script du hook, ajoute l'entrée
+attendue à la fin de son événement, puis relit le fichier. Les autres clés et les autres entrées sont conservées dans
+leur ordre ; le reformatage du fichier, indenté de deux espaces, est la seule autre modification. Un fichier `illisible`
+n'est jamais écrit : il est signalé pour information. Un fichier absent est créé.
 
 ### Commande enregistrée
 
@@ -257,9 +264,10 @@ Chaque status line est propre à un agent hôte, nommé dans son chemin source :
 Code, seul agent hôte concerné aujourd'hui. Elle s'installe en deux temps : la copie du script, puis l'enregistrement de
 la clé `statusLine`.
 
-- Script → `~/.claude/statuslines/<nom>/`, par `scripts/install.py` ([§2](#2-procédure-dinstallation)). Le dossier
-  `claude/` de la source n'est pas repris dans la cible : celle-ci, sous `~/.claude/`, est déjà propre à Claude Code.
-- Enregistrement → clé `statusLine` de `~/.claude/settings.json`. `scripts/install.py` lit la clé et lui attribue l'un
+- Script : copié dans `~/.claude/statuslines/<nom>/` par `scripts/install.py` ([§2](#2-procédure-dinstallation)). Le
+  dossier `claude/` de la source n'est pas repris dans la cible : celle-ci, sous `~/.claude/`, est déjà propre à Claude
+  Code.
+- Enregistrement : clé `statusLine` de `~/.claude/settings.json`. `scripts/install.py` lit la clé et lui attribue l'un
   des états `enregistree` (elle désigne une status line du dépôt), `absente`, `autre` (elle désigne un autre script) ou
   `illisible` (JSON invalide). Pour les états `absente` et `autre`, l'audit propose une action par status line du dépôt,
   chacune sous son propre identifiant. **`--all` n'inclut jamais ces actions** : seul `apply --confirm <id>`, sur accord
@@ -272,7 +280,7 @@ la clé `statusLine`.
 La commande du fragment a la forme suivante :
 
 ```text
-pwsh -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "<chemin absolu de la cible, avec des slashs>"
+pwsh -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "<chemin absolu du script installé, avec des slashs>"
 ```
 
 L'interpréteur est `pwsh` s'il est présent, sinon `powershell`. `-ExecutionPolicy Bypass` est nécessaire : sans cette
@@ -306,7 +314,7 @@ CLI ([CONVENTIONS.md §1.11](CONVENTIONS.md#111-paramètres-utilisateur)) :
 ~/ia-tools-config/local-config.json
 ```
 
-Ce fichier est un objet JSON de paires clé-valeur. À chaque installation ou mise à jour, `scripts/install.py` sonde la
+Ce fichier est un objet JSON de paires clé-valeur. À chaque installation ou mise à jour, `scripts/install.py` vérifie la
 seule présence des clés que déclarent les outils examinés, dans la section « Paramètres utilisateur » de leur
 documentation. L'audit nomme chaque clé absente, avec l'outil qui la lit et le format attendu, sans jamais afficher de
 valeur ; `apply --all`, ou `--confirm` avec l'identifiant du bloc « parametres utilisateur a initialiser », crée le
@@ -319,12 +327,12 @@ fichier au besoin et y ajoute chaque clé absente avec une valeur provisoire de 
 ```
 
 Les clés déjà présentes ne sont pas modifiées, et un fichier illisible est signalé puis laissé intact. L'utilisateur
-remplace ensuite chaque valeur provisoire par sa valeur ; tant qu'il ne l'a pas fait, le script de l'outil la refuse
-comme une valeur invalide et rappelle la clé et le format attendu.
+remplace ensuite chaque valeur provisoire par sa valeur ; tant qu'il ne l'a pas fait, le script de l'outil refuse la
+valeur provisoire comme invalide et rappelle la clé et le format attendu.
 
 Seul le script de l'outil lit ce fichier ; l'agent ne l'ouvre jamais. Pour Claude Code, une règle de refus dans
-`~/.claude/settings.json` interdit en outre cet accès aux outils de lecture et d'écriture de fichiers ; elle ne couvre
-pas une commande shell. N'y merger que la clé `permissions.deny`, sans écraser le fichier :
+`~/.claude/settings.json` interdit en outre cet accès aux outils intégrés qui lisent ou écrivent des fichiers ; elle ne
+couvre pas une commande shell. N'y merger que la clé `permissions.deny`, sans écraser le fichier :
 
 ```json
 {

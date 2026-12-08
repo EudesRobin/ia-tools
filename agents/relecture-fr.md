@@ -49,7 +49,7 @@ La phase 3 est une vérification : elle ne passe à `[x]` qu'une fois chaque ent
 L'appelant lit le rapport final, et non le déroulement du travail : **la liste terminée est répétée en tête du rapport
 final.**
 
-# Cas d'utilisation
+# Cas d'usage
 
 À employer pour relire un document qui vient d'être écrit ou remanié, une documentation d'outil, un rapport destiné à
 être lu par un tiers. La relecture prend tout son intérêt sur un texte déjà corrigé une ou deux fois : les écarts qui
@@ -90,10 +90,26 @@ une organisation ; pour un produit, écrire « sous », « dans » ou « pour »
 
 **Titre ou en-tête de colonne en proposition** — « Ce qu'il fait », « Ce qu'elle affiche », « Quand y recourir », tours
 de tutoriel calqués sur *What it does* ou *When to use*. Un titre se rédige en groupe nominal : « Fonctionnement »,
-« Affichage », « Cas d'utilisation ».
+« Affichage », « Cas d'usage » ; ou, s'il désigne une action ou une étape, à l'infinitif : « Installer les
+outils ».
 
 **Virgule entre deux propositions indépendantes**, là où le second membre justifie ou précise le premier. Deux-points,
 point-virgule ou « car ».
+
+**« → » ou « = » comme connecteur dans une phrase** — « Une skill = un dossier », « Absent → installer ». Le signe
+tient lieu d'un verbe ou d'une conséquence : proposer le verbe ou le connecteur remplacé (« est », « devient »,
+« donc »), un deux-points après le libellé d'une puce de conduite à tenir, « › » dans un chemin de menu. Le signe placé
+dans un bloc ou un span de code, ou dans une formule, n'est pas un écart.
+
+**Adjectif ou participe détaché en tête de consigne** — « Absent sous Windows, l'installer ». L'adjectif se rapporte
+au sujet du verbe qui suit, ici l'agent sous-entendu de l'infinitif, et non à la chose absente : proposer une
+subordonnée dont le sujet est la chose qualifiée, « Si Python est absent sous Windows, l'installer ».
+
+**« à défaut » suivi d'une autre forme que ce qu'il remplace** — « la branche est celle que désignent ces règles ; à
+défaut, la demander à l'utilisateur ». Un infinitif ou un adjectif placé après une proposition ne se rattache à rien :
+proposer la même forme verbale de part et d'autre du point-virgule, « retenir la branche que désignent ces règles ; à
+défaut, la demander à l'utilisateur ». Un nom après un nom (« le template du projet, à défaut le template indicatif »)
+et un infinitif après un infinitif ne sont pas des écarts.
 
 **Verbe transitif employé sans objet** — « laisser rejuger », « sans demander », « avant d'implanter ». De même, un
 participe dont le complément attendu manque : « une machine équipée » — équipée de quoi ?

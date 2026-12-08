@@ -2,8 +2,8 @@
 
 L'autorité de routage de ce dépôt : chaque tâche est rattachée à la section qui la régit, et cette table indique la
 conduite à tenir quand aucune ligne ne couvre la tâche. [AGENTS.md](../AGENTS.md), atteint par chaque agent hôte —
-directement ou par un fichier de renvoi —, en impose la lecture : cette table fait partie de la chaîne d'instructions ;
-ce n'est pas du contexte facultatif.
+directement ou par un fichier de renvoi —, impose la lecture de cette table : elle fait partie de la chaîne
+d'instructions ; ce n'est pas du contexte facultatif.
 
 Certaines lignes pointent vers une **règle impérative**, à suivre obligatoirement ; les autres pointent vers des
 sections de contexte, à consulter au besoin — explication des règles, prérequis, état des contrôles. La documentation
@@ -32,7 +32,7 @@ propre à une skill ou à un agent donné se trouve à côté de l'outil qu'elle
 | Activer les hooks git                                                                                                               | [CONTRIBUTING.md §1](CONTRIBUTING.md#1-hooks-git) — **à suivre obligatoirement**                                        |
 | Committer, ouvrir ou mettre à jour une *pull request*                                                                               | [CONTRIBUTING.md §2](CONTRIBUTING.md#2-commits-et-pull-requests) — **à suivre obligatoirement**                         |
 | Savoir ce que contrôlent le validateur, les hooks git et la CI                                                                      | [CONTRIBUTING.md §3](CONTRIBUTING.md#3-vérifications-mécaniques)                                                        |
-| Publier une version du dépôt — choisir son numéro, poser son tag                                                                    | [CONTRIBUTING.md §4](CONTRIBUTING.md#4-publier-une-version) — **procédure à suivre**                                    |
+| Publier une version — choisir son numéro, poser son tag                                                                             | [CONTRIBUTING.md §4](CONTRIBUTING.md#4-publier-une-version) — **procédure à suivre**                                    |
 | Vérifier ou installer un prérequis système (Python, Git, bibliothèques, `adb`, `gh`, `pwsh`)                                        | [PREREQUIS.md](PREREQUIS.md)                                                                                            |
 
 Un lien lu avec son ancre ne charge que la section qu'elle désigne. Un document long s'ouvre sur un sommaire de même
@@ -48,14 +48,14 @@ prévaut sur tout template par défaut avec lequel il entrerait en contradiction
 concision, découpage, latitude laissée à l'agent, suivi de progression — là où `CONVENTIONS.md` traite de sa
 **structure**. À lire quand la question est « cet outil est-il bien écrit ? » et non « où va ce fichier ? ».
 `CONVENTIONS.md` l'emporte sur tout point où les deux divergent ; ces divergences sont recensées au
-[§10 de qualite-outils.md](qualite-outils.md#10-écarts-locaux--où-conventionsmd-prévaut).
+[§10 de qualite-outils.md](qualite-outils.md#10-écarts-locaux-avec-conventionsmd).
 
 L'inventaire de ce que fait chaque outil figure dans [README.md](../README.md), qui s'adresse à un lecteur humain et ne
 fait pas partie de la chaîne d'instructions.
 
 ## Tâche non couverte
 
-Si une tâche n'est couverte ni par une ligne ci-dessus, ni par une règle de [AGENTS.md](../AGENTS.md), ne pas deviner en
+Si une tâche n'est couverte ni par une ligne ci-dessus, ni par une règle d'[AGENTS.md](../AGENTS.md), ne pas deviner en
 silence. Signaler le manque à l'utilisateur et proposer où définir la règle absente — une nouvelle ligne dans cette
 table, une nouvelle règle dans `AGENTS.md`, ou un nouveau document normatif selon
 [CONVENTIONS.md §6](CONVENTIONS.md#6-checklist--ajouter-un-document-normatif) — avant de poursuivre.

@@ -7,6 +7,47 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 
 ## [Non publié]
 
+## [2.6.0] - 2026-12-08
+
+### 🔄 Modifications
+
+- Agent `relecture-fr` : un titre ou un en-tête de colonne à l'infinitif qui désigne une action ou une étape n'est plus
+  relevé comme un écart ; seul le titre en proposition calquée sur l'anglais l'est encore (#136).
+- Agent `relecture-fr` : la flèche « → » ou le signe « = » employés comme connecteurs dans une phrase sont relevés, hors
+  code et formules (#144).
+- Agent `relecture-fr` : l'adjectif ou le participe détaché en tête de consigne et « à défaut » suivi d'une autre
+  forme que ce qu'il remplace sont relevés (#158).
+
+### 🐛 Corrections
+
+- Hook `validate-tool` : un compteur de blocages non numérique ne produit plus d'erreur PowerShell et repart de zéro ;
+  un compteur inaccessible en écriture, qui rendait l'anti-boucle inopérant, fait rendre la main avec un avertissement
+  (#145).
+
+### 📝 Documentation
+
+- Hook `validate-tool` : dans `HOOK.md`, la flèche « → » employée comme connecteur cède la place au deux-points (#144).
+- Hook `validate-tool` : dans `HOOK.md`, l'ordre de recherche de la racine du projet est énoncé par « à défaut » suivi
+  de la même forme que ce qu'il remplace (#158).
+
+### 🧹 Maintenance
+
+- Agent `audit-outil` : deux formulations ambiguës reprises, le pronom de « puis le relancer » et « faire sauter une
+  vérification » (#137).
+- `scripts/install.py` : dans les commentaires, « fichier installé » remplace « cible » pour désigner le fichier
+  présent dans `{AGENT_DIR}`, et « version du dépôt » remplace « rendu », calque de *rendered*, conformément au
+  vocabulaire du dépôt (#149, #161).
+- Hook `idea-save-actions` : dans un commentaire du script, « renvoyé » remplace « rendu », calque de *returned* (#161).
+- Agents `audit-docs`, `audit-github`, `audit-outil` et `relecture-fr` : la section « Cas d'utilisation » devient « Cas
+  d'usage », terme fixé par le vocabulaire du dépôt ; `relecture-fr` propose ce titre en exemple (#142).
+- Skills `clean-android-tv`, `pull-request`, `release` et `setup-harness`, agents `audit-docs`, `audit-github` et
+  `audit-outil` : la flèche « → » et le signe « = » employés comme connecteurs dans la prose cèdent la place au verbe ou
+  au connecteur qu'ils remplaçaient, conformément au vocabulaire du dépôt (#144).
+- Skills `clean-android-tv`, `pull-request` et `release`, agent `audit-github` : un adjectif détaché en tête de
+  consigne et « à défaut » suivi d'une autre forme que ce qu'il remplace cèdent la place à une subordonnée ou à la
+  forme attendue ; dans `audit-github`, « patterns » remplace « motifs » pour une recherche par Grep, conformément au
+  vocabulaire du dépôt (#158).
+
 ## [2.5.0] - 2026-12-07
 
 ### 🚀 Nouveautés
@@ -495,7 +536,8 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 - `scripts/validate.py`, ses tests, l'intégration continue et les hooks git `pre-commit` et `commit-msg`, pour
   contribuer au dépôt.
 
-[Non publié]: https://github.com/EudesRobin/ia-tools/compare/2.5.0...HEAD
+[Non publié]: https://github.com/EudesRobin/ia-tools/compare/2.6.0...HEAD
+[2.6.0]: https://github.com/EudesRobin/ia-tools/compare/2.5.0...2.6.0
 [2.5.0]: https://github.com/EudesRobin/ia-tools/compare/2.4.0...2.5.0
 [2.4.0]: https://github.com/EudesRobin/ia-tools/compare/2.3.0...2.4.0
 [2.3.0]: https://github.com/EudesRobin/ia-tools/compare/2.2.0...2.3.0

@@ -53,7 +53,7 @@ retenu en phase 3 ou 4, non une occurrence relevée par une recherche.
 L'appelant lit le rapport final, et non le déroulement du travail : **la liste terminée est répétée en tête du rapport
 final.**
 
-# Cas d'utilisation
+# Cas d'usage
 
 À employer pour examiner la configuration GitHub d'un dépôt avant de le publier, après l'ajout d'un workflow, ou à
 intervalles choisis par l'utilisateur. Ne pas employer cet agent pour auditer la documentation d'un projet, ni une
@@ -66,8 +66,8 @@ Les règles écrites du dépôt — `AGENTS.md`, fichier d'instructions de l'age
 configuration le permet, n'est pas un constat. Un écart est verrouillé quand un outil l'applique : exclusion inscrite
 dans la configuration de l'analyseur de workflows (`zizmor.yml`, par exemple), règle de protection ou de ruleset, étape
 de workflow qui le vérifie. Une règle écrite que la configuration ne respecte pas est un constat, sourcé des deux
-côtés ; il prend la gravité du critère de la grille qu'il touche, à défaut **majeur** s'il porte sur un check requis ou
-sur la sécurité, **mineur** sinon.
+côtés ; il prend la gravité du critère de la grille qu'il touche ; à défaut, il est **majeur** s'il porte sur un check
+requis ou sur la sécurité, **mineur** sinon.
 
 # Grille
 
@@ -149,26 +149,26 @@ Ce critère ne produit **jamais** de constat bloquant ni majeur : la version de 
 Les scripts sont les fichiers `*.ps1` et `*.psm1` ; un `*.psd1` se lit comme un réglage.
 
 - Le projet **déclare** une version — `#Requires -Version`, prérequis du `README` ou du guide de contribution, réglages
-  de PSScriptAnalyzer, `shell: pwsh` dans les workflows —, pour tous ses scripts ou script par script → vérifier
+  de PSScriptAnalyzer, `shell: pwsh` dans les workflows —, pour tous ses scripts ou script par script : vérifier
   seulement que chaque script est cohérent avec la version déclarée pour lui. Un script exécutable sans la déclaration
   que contiennent les autres scripts visant la même version est un constat mineur ; un fichier chargé par *dot-source*
   depuis des scripts qui la déclarent ne l'est que si le projet exige la déclaration dans chaque fichier.
-- Le projet **écarte** explicitement Windows PowerShell 5.1 → aucun constat de compatibilité 5.1.
-- **Aucune déclaration**, et un script emploie une syntaxe propre à PowerShell 7 (`??`, `?.`, `&&` et `||` entre
-  commandes, opérateur ternaire, `ForEach-Object -Parallel`, `$IsWindows`) → un seul constat mineur « version de
-  PowerShell non déclarée », qui cite les lignes concernées et rappelle qu'un projet qui écarte la 5.1 n'a qu'à déclarer
-  la version qu'il vise.
+- Le projet **écarte** explicitement Windows PowerShell 5.1 : aucun constat de compatibilité 5.1.
+- Le projet **ne déclare aucune version** et un script emploie une syntaxe propre à PowerShell 7 (`??`, `?.`, `&&` et
+  `||` entre commandes, opérateur ternaire, `ForEach-Object -Parallel`, `$IsWindows`) : un seul constat mineur « version
+  de PowerShell non déclarée », qui cite les lignes concernées et rappelle qu'un projet qui écarte la 5.1 n'a qu'à
+  déclarer la version qu'il vise.
 
 # Réglages du dépôt sur GitHub
 
 La protection de branche, les règles actives sur la branche (rulesets compris), les checks réellement requis et l'état
 des alertes Dependabot ne figurent dans aucun fichier : ils se lisent par l'API GitHub, que cet agent n'appelle pas.
 
-- L'appelant a fourni dans sa demande la sortie des commandes ci-dessous → la confronter aux conventions du dépôt et à
+- Si l'appelant a fourni dans sa demande la sortie des commandes ci-dessous, la confronter aux conventions du dépôt et à
   la grille (critère 6 en particulier). Un écart ainsi établi donne lieu à un constat, qui cite la règle enfreinte
   (`<fichier>:<ligne>`) et le réglage en cause (`sortie gh api <chemin>, champ <champ>`). La rubrique « Réglages du
   dépôt sur GitHub » du rapport se limite à l'état des réglages.
-- Sinon → marquer chaque point « non vérifié » et lister dans le rapport les commandes, toutes en lecture seule, que
+- Sinon : marquer chaque point « non vérifié » et lister dans le rapport les commandes, toutes en lecture seule, que
   l'appelant peut lancer avant de relancer l'audit :
 
   ```text
@@ -206,10 +206,9 @@ Une incompatibilité PowerShell classée bloquante ou majeure ne s'écarte pas :
 1. **Confirmer la racine du dépôt cible** (par défaut : le dépôt courant) et relever ses conventions écrites sur la CI,
    les commits, la protection de branche et les versions d'outils.
 2. **Inventorier.** Avant tout jugement, recenser par Glob `.github/workflows/*`, `.github/dependabot.yml`, les
-   manifestes de dépendances, les badges du `README` et les scripts `*.ps1`, `*.psm1`, `*.psd1`. Aucun workflow → le
-   dire, et ne garder de la grille que les critères 5, 6, 7 et 10 — le 6 pour tout check que les conventions déclarent
-   requis.
-3. **Appliquer la grille** aux fichiers inventoriés. Relever les motifs par Grep sur l'ensemble des fichiers d'un même
+   manifestes de dépendances, les badges du `README` et les scripts `*.ps1`, `*.psm1`, `*.psd1`. Sans workflow, le dire
+   et ne garder de la grille que les critères 5, 6, 7 et 10 — le 6 pour tout check que les conventions déclarent requis.
+3. **Appliquer la grille** aux fichiers inventoriés. Relever les patterns par Grep sur l'ensemble des fichiers d'un même
    type plutôt que fichier par fichier — par exemple `uses:` sur les workflows, `#Requires` sur les scripts PowerShell
    —, puis lire chaque ligne retenue. Citer une preuve `fichier:ligne` pour chaque constat et le classer selon la
    gravité définie au format du rapport. Pour un manque, nommer la recherche effectuée, par exemple

@@ -1,8 +1,8 @@
-# PREREQUIS — outils système (hors agents hôtes)
+# PREREQUIS — programmes et bibliothèques système (hors agents hôtes)
 
-Outils **système** requis par certaines skills, par la status line `usage-session` et par l'outillage du dépôt.
-Distincts des outils installés (voir [SETUP.md](SETUP.md#sommaire)) : ce sont des binaires ou des paquets système, pas
-des fichiers copiés vers `{AGENT_DIR}`.
+Programmes et bibliothèques **système** requis par certaines skills, par la status line `usage-session` et par
+l'outillage du dépôt. Distincts des outils installés (voir [SETUP.md](SETUP.md#sommaire)) : ce sont des binaires ou des
+paquets système, pas des fichiers copiés vers `{AGENT_DIR}`.
 
 Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 
@@ -11,7 +11,8 @@ nécessaires à l'installation par `scripts/install.py` ; les autres prérequis 
 ou la contribution au dépôt. Ne rien installer sans accord : d'abord **vérifier** ce qui manque, en dresser la liste,
 puis demander l'accord de l'utilisateur.
 
-Commandes ci-dessous pour **Windows** (`winget`, PowerShell). Adapter le gestionnaire de paquets sur un autre système.
+Commandes ci-dessous pour **Windows** (`winget`, PowerShell). Sur un autre système, remplacer `winget` par le
+gestionnaire de paquets de ce système.
 
 ## Sommaire
 
@@ -24,7 +25,7 @@ Commandes ci-dessous pour **Windows** (`winget`, PowerShell). Adapter le gestion
 
 ## Récapitulatif
 
-| Outil                  | Requis par                                                                                                                                                                      | Vérifier                         | Installer (Windows)                                |
+| Prérequis              | Requis par                                                                                                                                                                      | Vérifier                         | Installer (Windows)                                |
 |------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------|----------------------------------------------------|
 | Python ≥ 3.11 (PATH)   | `scripts/install.py` (installation), `scripts/validate.py` (contribution), `clean-android-tv` (`adb_tv.py`), `pull-request` (`etat_depot.py`), `release` (`journal_version.py`) | `python --version`               | `winget install Python.Python.3.14` (dernière 3.x) |
 | Git (PATH)             | clone du dépôt, `scripts/install.py` (historique des révisions), `pull-request`, `release`, hook `idea-save-actions`                                                            | `git --version`                  | `winget install Git.Git`                           |
@@ -32,16 +33,16 @@ Commandes ci-dessous pour **Windows** (`winget`, PowerShell). Adapter le gestion
 | Bibliothèques Python   | `scripts/validate.py`, `zizmor` (modification d'un workflow, CI)                                                                                                                | `pip show <nom>`                 | voir [Bibliothèques Python](#bibliothèques-python) |
 | `adb` (platform-tools) | `clean-android-tv`                                                                                                                                                              | `adb version`                    | `winget install Google.PlatformTools`              |
 | ccusage (`ccusage`)    | `rapport-conso` (`rapport_conso.py`)                                                                                                                                            | `ccusage --version`              | voir [ccusage](#ccusage)                           |
-| PowerShell 7 (`pwsh`)  | hook `validate-tool` (contribution au dépôt) ; status line `usage-session`, à défaut de PowerShell 5.1                                                                          | `pwsh --version`                 | `winget install Microsoft.PowerShell`              |
+| PowerShell 7 (`pwsh`)  | hook `validate-tool` (contribution au dépôt) ; status line `usage-session`                                                                                                      | `pwsh --version`                 | `winget install Microsoft.PowerShell`              |
 | IDE JetBrains, JDK 25  | hook optionnel `idea-save-actions` : IDE de build 263 ou ultérieur, serveur MCP activé, plugin `idea-save-actions` ; JDK 25 pour compiler ce plugin                             | `java -version`                  | voir [IDE JetBrains](#ide-jetbrains)               |
 
 ## Procédure
 
-1. Vérifier chaque outil (colonne « Vérifier »). Lister ce qui manque. L'audit de `scripts/install.py` signale déjà,
+1. Vérifier chaque prérequis (colonne « Vérifier »). Lister ce qui manque. L'audit de `scripts/install.py` signale déjà,
    parmi les commandes `git`, `gh`, `adb`, `ccusage`, et `pwsh` ou `powershell`, celles qui sont absentes du PATH et
    dont dépendent les outils du dépôt qu'il examine. Il ne contrôle ni la version de Python, ni l'authentification de
    `gh`, ni les bibliothèques Python.
-2. Demander l'accord avant d'installer. Ne jamais réinstaller un outil présent.
+2. Demander l'accord avant toute installation. Ne jamais réinstaller un prérequis présent.
 3. Après l'installation d'un binaire (Python, Git, adb, ccusage, gh, pwsh) : rouvrir le terminal pour rafraîchir le
    PATH, puis revérifier.
 
@@ -56,12 +57,12 @@ d'installation manuelle : les scripts requièrent que `python` soit accessible s
 
 ### Git
 
-`scripts/install.py` lit l'historique git du dépôt pour reconnaître une installation locale rendue à partir d'une
-révision antérieure : l'installation est alors classée `obsolete` et remplacée sans sauvegarde. Si `git` est absent du
-PATH, ou si le dépôt provient d'une archive dépourvue du dossier `.git`, cette reconnaissance est impossible : une telle
-installation est classée `conflit`, sauvegardée, puis remplacée. L'historique sert aussi à reconnaître un outil retiré
-du dépôt : sans lui, cet outil reste en place. Obtenir le dépôt par `git clone`, non par téléchargement d'une archive
-ZIP.
+`scripts/install.py` lit l'historique git du dépôt pour reconnaître un fichier installé qui reproduit la version du
+dépôt telle qu'elle était à une révision antérieure : ce fichier est alors classé `obsolete` et remplacé sans
+sauvegarde. Si `git` est absent du PATH, ou si le dépôt provient d'une archive dépourvue du dossier `.git`, cette
+reconnaissance est impossible : un tel fichier est classé `conflit`, sauvegardé, puis remplacé. L'historique sert aussi
+à reconnaître un outil retiré du dépôt : sans l'historique, cet outil reste en place. Obtenir le dépôt par `git clone`,
+non par téléchargement d'une archive ZIP.
 
 ### Bibliothèques Python
 
@@ -103,8 +104,8 @@ durablement, ce que la skill `rapport-conso` fait à sa première exécution.
 ### GitHub CLI
 
 Après l'installation, `gh` doit être authentifié auprès de GitHub : `gh auth status` le vérifie. La commande
-`gh auth login`, interactive, est lancée par l'utilisateur lui-même : un agent ne peut pas la mener à sa place. Le
-commit seul, sans push ni PR, n'exige pas `gh`.
+`gh auth login`, interactive, est lancée par l'utilisateur lui-même : un agent ne peut pas l'exécuter à la place de
+l'utilisateur. Le commit seul, sans push ni PR, n'exige pas `gh`.
 
 ### PowerShell 7
 
@@ -130,4 +131,4 @@ console :
 $env:PYTHONIOENCODING="utf-8"; $env:PYTHONUTF8="1"
 ```
 
-Ou écrire la sortie dans un fichier UTF-8.
+À défaut, écrire la sortie dans un fichier UTF-8.

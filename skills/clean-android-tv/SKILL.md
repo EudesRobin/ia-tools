@@ -80,16 +80,16 @@ confronté à l'appareil, chaque écart constaté — ou l'absence d'écart — 
 
 ## Prérequis (à vérifier, ne rien installer sans accord)
 
-- **adb** sur le poste : `adb version`. Absent sous Windows → `winget install Google.PlatformTools`. L'installateur
-  ajoute `platform-tools` au PATH, mais un terminal ouvert avant l'installation ne voit pas le PATH modifié : rouvrir le
-  terminal.
+- **adb** sur le poste : `adb version`. Si adb est absent sous Windows, l'installer par
+  `winget install Google.PlatformTools`. L'installateur ajoute `platform-tools` au PATH, mais un terminal ouvert avant
+  l'installation ne voit pas le PATH modifié : rouvrir le terminal.
 - **Un seul adb sur le PATH.** Deux binaires de versions différentes rendent le client et le serveur adb incompatibles.
   Contrôler par `where.exe adb` et retirer l'entrée surnuméraire.
 - **Débogage ADB activé sur le téléviseur**, poste et téléviseur sur le même réseau local. La procédure d'activation, et
   le cas des téléviseurs sans option de débogage réseau, sont dans
   [reference-adb.md, § 1](reference-adb.md#1-activer-le-débogage-sur-le-téléviseur).
-- **Python 3.11 ou une version ultérieure** pour [adb_tv.py](adb_tv.py) : `python --version`. Absent, et sans accord
-  pour l'installer : lancer à la main les commandes de reference-adb.md que cite chaque phase.
+- **Python 3.11 ou une version ultérieure** pour [adb_tv.py](adb_tv.py) : `python --version`. Si Python est absent
+  et que l'utilisateur refuse de l'installer, lancer à la main les commandes de reference-adb.md que cite chaque phase.
 
 ## Utilisation
 
@@ -126,13 +126,13 @@ Codes de sortie : `0` aucun écart constaté ; `1` écart constaté, détaillé 
    pas demander de redémarrage à ce stade : le réglage de débogage n'y survit pas toujours. Si le démon n'écoute pas et
    qu'aucune option de débogage réseau n'existe dans les menus, mettre adbd en écoute réseau depuis un shell local sur
    le téléviseur — procédure au [§ 3](reference-adb.md#3-mettre-adbd-en-écoute-réseau-depuis-un-shell-local).
-3. **Relever l'état initial.** Demander à l'utilisateur le dossier du journal — à défaut le répertoire de travail
-   courant, jamais le dossier de la skill —, puis lancer `adb_tv.py snapshot <IP_TV> --dir <dossier>`. Le script relève
-   modèle, version d'Android, occupation de `/data`, pression mémoire, paquets et processus en background, écrit le
-   journal de la phase 4 et n'affiche qu'une synthèse. Annoncer le résultat avant toute modification : quand `/data` est
-   occupé à plus de 85 % — la synthèse le signale par `ALERTE` —, c'est le stockage qui explique le ralentissement, et
-   la désactivation d'applications n'y changera presque rien. Dans ce cas, le dire, proposer en priorité les leviers de
-   stockage — vidage des caches ([reference-adb.md, § 10](reference-adb.md#10-caches-et-réglages-de-fluidité)),
+3. **Relever l'état initial.** Demander à l'utilisateur le dossier du journal — à défaut, retenir le répertoire de
+   travail courant, jamais le dossier de la skill —, puis lancer `adb_tv.py snapshot <IP_TV> --dir <dossier>`. Le script
+   relève modèle, version d'Android, occupation de `/data`, pression mémoire, paquets et processus en background, écrit
+   le journal de la phase 4 et n'affiche qu'une synthèse. Annoncer le résultat avant toute modification : quand `/data`
+   est occupé à plus de 85 % — la synthèse le signale par `ALERTE` —, c'est le stockage qui explique le ralentissement,
+   et la désactivation d'applications n'y changera presque rien. Dans ce cas, le dire, proposer en priorité les leviers
+   de stockage — vidage des caches ([reference-adb.md, § 10](reference-adb.md#10-caches-et-réglages-de-fluidité)),
    suppression par l'utilisateur des applications tierces ou des données dont il n'a plus l'usage —, et demander à
    l'utilisateur s'il faut néanmoins procéder à la désactivation ; le journal de la phase 4 reste exigé avant toute
    modification. Ne pas lire le classement de `dumpsys meminfo` comme la liste des processus à désactiver : vérifier
@@ -150,16 +150,16 @@ Codes de sortie : `0` aucun écart constaté ; `1` écart constaté, détaillé 
 5. **Classer et proposer.** Classer chaque paquet selon [paquets.md](paquets.md#sommaire), et identifier un paquet
    inconnu par les commandes du [§ 7](reference-adb.md#7-identifier-un-paquet-inconnu). Écrire le lot dans la section
    `## Lot` du journal selon le [template du lot](#template-du-lot--impératif), une ligne par paquet, avec son rôle réel
-   et ce que sa désactivation retire, puis lancer `adb_tv.py check-plan <journal>`. Un écart — paquet critique, méthode
-   de saisie active, lanceur encore déclaré comme accueil, paquet absent ou déjà désactivé — → corriger le lot et
+   et ce que sa désactivation retire, puis lancer `adb_tv.py check-plan <journal>`. En cas d'écart — paquet critique,
+   méthode de saisie active, lanceur encore déclaré comme accueil, paquet absent ou déjà désactivé —, corriger le lot et
    relancer ; ne soumettre le lot à l'utilisateur qu'une fois que le contrôle passe. Interroger l'utilisateur sur ses
    usages — diffusion Chromecast, assistant vocal, lecture de fichiers locaux, services de vidéo à la demande — plutôt
    que de les déduire. Ne jamais désactiver un paquet dont le rôle n'a pas été identifié : le signaler comme inconnu et
    le laisser activé ([paquets.md, § 4](paquets.md#4-classer-un-paquet-inconnu)).
 6. **Appliquer.** Après accord explicite sur un lot pour lequel `check-plan` passe, appliquer ce lot par groupes de
    risque homogène. Employer `pm disable-user --user 0`, jamais `pm uninstall` sauf demande expresse. Contrôler
-   l'interface après chaque groupe par `adb shell "dumpsys window | grep mCurrentFocus"`. Un focus inattendu, ou une
-   interface qui ne répond plus → réactiver le groupe depuis le journal, consigner l'anomalie et reprendre à la phase 5
+   l'interface après chaque groupe par `adb shell "dumpsys window | grep mCurrentFocus"`. Si le focus est inattendu ou
+   si l'interface ne répond plus, réactiver le groupe depuis le journal, consigner l'anomalie et reprendre à la phase 5
    avec un lot plus étroit. Consigner chaque commande et sa commande inverse dans le journal, à mesure
    ([reference-adb.md, § 9](reference-adb.md#9-désactiver-et-restaurer)).
 
@@ -170,7 +170,7 @@ Codes de sortie : `0` aucun écart constaté ; `1` écart constaté, détaillé 
    ([reference-adb.md, § 8](reference-adb.md#8-remplacer-le-lanceur)).
 7. **Redémarrer et vérifier.** Avertir d'abord que l'accès adb sera perdu s'il repose sur `service.adb.tcp.port`,
    propriété qui ne survit pas au redémarrage. Lancer ensuite `adb reboot`, attendre, reconnecter, et contrôler que le
-   lanceur répond et que la télécommande pilote l'interface. Toute anomalie → réactiver le dernier groupe depuis le
+   lanceur répond et que la télécommande pilote l'interface. En cas d'anomalie, réactiver le dernier groupe depuis le
    journal et reprendre à la phase 5 avec un lot plus étroit. Ne pas enchaîner sur la phase 8 tant que ce contrôle n'est
    pas concluant ([reference-adb.md, § 12](reference-adb.md#12-redémarrage-et-contrôle)).
 8. **Appliquer les derniers leviers, puis refermer l'accès.** Réglages de fluidité, vidage des caches, puis les leviers
@@ -179,10 +179,10 @@ Codes de sortie : `0` aucun écart constaté ; `1` écart constaté, détaillé 
    ([reference-adb.md, § 10](reference-adb.md#10-caches-et-réglages-de-fluidité) et
    [§ 11](reference-adb.md#11-leviers-au-delà-de-la-désactivation)). Un réglage d'activité en background est sans effet
    sur une application de la liste blanche d'économie d'énergie : contrôler l'inscription sur cette liste avant de
-   proposer le réglage ; celui-ci n'est acquis qu'une fois son effet mesuré après redémarrage : à défaut, le consigner
-   comme non vérifié. Écrire dans le journal la marche à suivre pour tout réactiver, y compris depuis les menus du
-   téléviseur seul. Conseiller une réservation DHCP de l'adresse du téléviseur sur la box, pour que les commandes du
-   journal restent valables. Refermer l'accès adb et rappeler de couper le débogage.
+   proposer le réglage. Un réglage n'est acquis qu'une fois son effet mesuré après redémarrage ; sans cette mesure,
+   consigner le réglage comme non vérifié. Écrire dans le journal la marche à suivre pour tout réactiver, y compris
+   depuis les menus du téléviseur seul. Conseiller une réservation DHCP de l'adresse du téléviseur sur la box, pour que
+   les commandes du journal restent valables. Refermer l'accès adb et rappeler de couper le débogage.
 
 ## Templates
 

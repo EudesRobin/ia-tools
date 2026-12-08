@@ -18,6 +18,11 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+# Variables GIT_* heritees d'un contexte git (hook, rebase --exec) : retirees, pour
+# que git agisse sur le depot temporaire du test et non sur le depot appelant.
+for _var in [v for v in os.environ if v.startswith("GIT_")]:
+    del os.environ[_var]
+
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -123,6 +128,14 @@ CASES = [
     ("titre numerote en proposition", append_to("docs/SETUP.md", "\n## 9. Quand y recourir\n"), "titre en proposition"),
     ("en-tete de colonne en proposition", append_to("docs/SETUP.md", "\n| Outil | Ce qu'il fait |\n|---|---|\n| a | b |\n"),
      "en-tete de colonne en proposition"),
+    ("en-tete de colonne d'un seul mot en proposition",
+     append_to("docs/SETUP.md", "\n| Outil | Quand |\n|---|---|\n| a | b |\n"), "en-tete de colonne en proposition 'Quand'"),
+    ("sous-titre en proposition apres deux-points", append_to("docs/SETUP.md", "\n### Outil : comment l'installer\n"),
+     "titre en proposition 'Outil : comment"),
+    ("sous-titre en proposition apres un tiret", append_to("docs/SETUP.md", "\n### 9. Outil — ce qu'il fait\n"),
+     "titre en proposition '9. Outil"),
+    ("script PowerShell non ASCII", append_to("hooks/read-anchor/read-anchor.ps1", "\n# Hook — essai\n"),
+     "caractere non ASCII dans un script PowerShell"),
     ("document hors table", append_to("docs/NOUVEAU.md", "# Nouveau\n"), "non enregistre"),
     ("journal mal forme", replace_once("CHANGELOG.md", "### 🚀 Nouveautés", "### Divers"), "rubrique non prevue 'Divers'"),
     ("journal manquant", lambda d: (d / "CHANGELOG.md").unlink(), "CHANGELOG.md manquant"),
@@ -165,11 +178,13 @@ if shutil.which("pwsh"):
 
 
 class TestValidate(unittest.TestCase):
-    def run_validate(self, alteration=None, ci: bool = False) -> subprocess.CompletedProcess:
+    def run_validate(self, alteration=None, ci: bool = False, encoding: str | None = None) -> subprocess.CompletedProcess:
         # GITHUB_ACTIONS est fixe par le test, pas herite : meme resultat en local et en CI.
         env = {k: v for k, v in os.environ.items() if k != "GITHUB_ACTIONS"}
         if ci:
             env["GITHUB_ACTIONS"] = "true"
+        if encoding:
+            env["PYTHONIOENCODING"] = encoding
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
             copy_repo(d)
@@ -178,6 +193,7 @@ class TestValidate(unittest.TestCase):
             return subprocess.run(
                 [sys.executable, str(d / "scripts" / "validate.py")],
                 cwd=d, env=env, capture_output=True, text=True, stdin=subprocess.DEVNULL,
+                encoding=encoding, errors="replace" if encoding else None,
             )
 
     def test_real_repo_passes(self):
@@ -207,6 +223,15 @@ class TestValidate(unittest.TestCase):
         """Le champ model est admis dans le front-matter d'une skill."""
         r = self.run_validate(replace_once("skills/setup-harness/SKILL.md",
                                            "description: >-", "model: haiku\ndescription: >-"))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_infinitive_titles_pass(self):
+        """Titre, sous-titre et en-tete de colonne a l'infinitif : forme admise,
+        qui n'est pas une proposition."""
+        r = self.run_validate(append_to("docs/SETUP.md",
+                                        "\n### 9. Publier une version\n\n### Outil : installer le paquet\n\n"
+                                        "### Outil — comparer les versions\n\n"
+                                        "| Outil | Vérifier |\n|---|---|\n| a | b |\n"))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_anchor_targets_pass(self):
@@ -245,6 +270,14 @@ class TestValidate(unittest.TestCase):
                       "\n## Suivi de progression — impératif\n\n**Tâches**\n- [ ] Phase 1\n" + "\nLigne.\n" * 100)(d)
         r = self.run_validate(plain)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_output_encoding(self):
+        """Sur une sortie qui ne sait pas coder un caractere de l'ecart (console
+        cp1252), l'ecart est affiche, et non masque par une trace Python."""
+        r = self.run_validate(replace_once("CHANGELOG.md", "### 🚀 Nouveautés", "### 🧪 Divers"), encoding="cp1252")
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertNotIn("Traceback", r.stderr)
+        self.assertIn("rubrique non prevue", r.stdout)
 
     def test_annotations(self):
         """En CI, chaque ecart est emis en annotation rattachee a son fichier et a sa ligne."""
