@@ -25,7 +25,8 @@ Fichier : `~/.claude/settings.json`.
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "attribution": {
     "commit": "",
-    "pr": ""
+    "pr": "",
+    "sessionUrl": false
   },
   "permissions": {
     "defaultMode": "auto"
@@ -56,6 +57,7 @@ Fichier : `~/.claude/settings.json`.
 | `$schema`                                     | schéma public    | complétion et contrôle des clés dans l'éditeur                                                                                                                        |
 | `attribution.commit`                          | `""`             | retire la ligne `Co-Authored-By` qui nomme le modèle, ajoutée par défaut aux messages de commit                                                                       |
 | `attribution.pr`                              | `""`             | retire la mention de génération par Claude Code, ajoutée par défaut à la description d'une *pull request*                                                             |
+| `attribution.sessionUrl`                      | `false`          | retire le lien de la session claude.ai, ajouté par défaut dans une session cloud ou Remote Control : ligne `Claude-Session` d'un commit, URL d'une *pull request*     |
 | `permissions.defaultMode`                     | `"auto"`         | session sans demande d'accord pour les actions courantes ; un classifieur vérifie en background que chaque commande ou requête réseau correspond à la demande         |
 | `model`                                       | `"opus"`         | modèle de démarrage, désigné par un alias ou par son identifiant complet                                                                                              |
 | `modelSettings.<modèle>.effortLevel`          | `"high"`         | niveau d'effort enregistré pour chaque modèle, sous son identifiant complet ; la commande `/effort` écrit elle-même cette clé                                         |
