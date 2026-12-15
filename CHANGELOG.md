@@ -7,6 +7,12 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 
 ## [Non publié]
 
+### 🐛 Corrections
+
+- Template des fichiers de paramètres : la clé `attribution.sessionUrl` à `false` retire le lien de la session
+  claude.ai, que Claude Code ajoute aux commits d'une session cloud ou Remote Control (ligne `Claude-Session`) malgré
+  `attribution.commit` vide.
+
 ## [2.6.0] - 2026-12-08
 
 ### 🔄 Modifications
