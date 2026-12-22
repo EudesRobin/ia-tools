@@ -10,11 +10,12 @@ Code de sortie : 0 si tout passe, 1 sinon.
 
 import json
 import os
-import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+from inprocess import run_script
 
 # Variables GIT_* heritees d'un contexte git (hook, rebase --exec) : retirees, pour
 # que git agisse sur le depot temporaire du test et non sur le depot appelant.
@@ -152,10 +153,9 @@ class JournalVersionTest(unittest.TestCase):
                     "JOURNAL_VERSION_FAKE_GIT": str(self.dir / "fake_git.py"),
                     "JOURNAL_VERSION_FAKE_GH": str(self.dir / "fake_gh.py")}
 
-    def run_script(self, *args):
-        res = subprocess.run([sys.executable, str(SCRIPT), *args],
-                             capture_output=True, env=self.env, cwd=self.repo)
-        return res.returncode, (res.stdout + res.stderr).decode("utf-8").replace("\r\n", "\n")
+    def run_script(self, *args, process=False):
+        res = run_script(SCRIPT, *args, env=self.env, cwd=self.repo, fakes=self.dir, process=process)
+        return res.returncode, res.stdout + res.stderr
 
     def field(self, out, key):
         for line in out.splitlines():
@@ -171,6 +171,12 @@ class JournalVersionTest(unittest.TestCase):
         folder = self.repo / ".github" / "workflows"
         folder.mkdir(parents=True, exist_ok=True)
         (folder / name).write_text(text, encoding="utf-8")
+
+    def test_parity_with_real_process(self):
+        """L'execution dans le processus du test donne le resultat d'un vrai lancement."""
+        for args in ((), ("--inconnue",)):
+            with self.subTest(args=args):
+                self.assertEqual(self.run_script(*args), self.run_script(*args, process=True))
 
     # ---------------------------------------------------------------- etat
 

@@ -89,6 +89,7 @@ Code de sortie : 0 si tout passe, 1 si un controle echoue, 2 sur anomalie
 d'environnement (dependance absente), que le hook validate-tool ne bloque pas.
 """
 
+import functools
 import json
 import os
 import re
@@ -263,9 +264,11 @@ BACKLINK_RE = re.compile(
 )
 
 
+@functools.lru_cache(maxsize=None)
 def tracked_files() -> list[Path]:
     """Fichiers suivis, plus les fichiers nouveaux non ignores : un fichier cree
-    dans le tour doit etre controle avant d'etre ajoute a l'index."""
+    dans le tour doit etre controle avant d'etre ajoute a l'index. La liste, lue
+    par plusieurs controles, n'est etablie qu'une fois par execution."""
     try:
         out = subprocess.run(
             ["git", "ls-files", "--cached", "--others", "--exclude-standard"],

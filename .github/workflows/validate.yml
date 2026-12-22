@@ -13,8 +13,8 @@
 #
 # Les tests s'executent en jobs paralleles ; le job validation agrege leurs
 # resultats. Sur une pull request, le test d'un seul outil ne s'execute que si
-# la pull request modifie cet outil, ce test, ce workflow ou
-# requirements-dev.txt (job changements) ; au push et a la demande, tous
+# la pull request modifie cet outil, ce test, ce workflow, tests/inprocess.py
+# ou requirements-dev.txt (job changements) ; au push et a la demande, tous
 # s'executent (docs/CONTRIBUTING.md#3-v%C3%A9rifications-m%C3%A9caniques).
 name: CI
 
@@ -76,7 +76,7 @@ jobs:
             "idea_save_actions:hooks/idea-save-actions/"
             "statusline:statuslines/"
           )
-          common='\.github/workflows/validate\.yml$|requirements-dev\.txt$'
+          common='\.github/workflows/validate\.yml$|requirements-dev\.txt$|tests/inprocess\.py$'
           any=false
           for entry in "${scopes[@]}"; do
             name=${entry%%:*}
