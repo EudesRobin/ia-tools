@@ -83,7 +83,7 @@ outils » de README.md. --tool installe aussi les dependances declarees des
 outils nommes, de proche en proche.
 
 L'audit signale, pour information, les commandes systeme absentes du PATH dont
-dependent les outils examines (git, gh, adb, pwsh ou powershell), d'apres le
+dependent les outils examines (git, gh, adb, ccusage, pwsh), d'apres le
 tableau de la section « Prerequis » de README.md, ainsi qu'un historique git
 indisponible. Il n'installe rien, et ces signalements n'influent pas sur le
 code de sortie.
@@ -187,17 +187,7 @@ TOOL_NAME_RE = re.compile(r"`([a-z0-9][a-z0-9-]*)`")
 # entre backticks dans la premiere colonne, est requise par les outils nommes
 # entre backticks dans la seconde.
 PREREQUISITES_HEADING = "## Prérequis"
-# Commandes reconnues, et celles dont une suffit : PowerShell 5.1 (powershell)
-# tient lieu de pwsh pour la status line usage-session et le hook read-anchor.
-# Le hook validate-tool, qui exige pwsh, n'est pas distribue, donc jamais
-# examine.
-PREREQUISITE_COMMANDS = {
-    "git": ("git",),
-    "gh": ("gh",),
-    "adb": ("adb",),
-    "ccusage": ("ccusage",),
-    "pwsh": ("pwsh", "powershell"),
-}
+PREREQUISITE_COMMANDS = ("git", "gh", "adb", "ccusage", "pwsh")
 
 # Parametres utilisateur (docs/CONVENTIONS.md#111-param%C3%A8tres-utilisateur) : fichier
 # commun aux agents hotes, hors du depot et des dossiers installes. Un outil
@@ -354,7 +344,7 @@ def missing_prerequisites(reports: dict[str, dict]) -> dict[str, list[str]]:
     missing = {}
     for command, tools in declared_prerequisites(text).items():
         needing = [t for t in tools if t in examined]
-        if needing and not any(shutil.which(c) for c in PREREQUISITE_COMMANDS[command]):
+        if needing and not shutil.which(command):
             missing[command] = needing
     return missing
 
@@ -808,19 +798,23 @@ def powershell_command(script: Path, extra: str = "") -> str:
     """Commande qui lance un script PowerShell installe : cle statusLine,
     enregistrement d'un hook. Slashs : Claude Code passe la commande a Git Bash
     quand Git Bash est installe, et Git Bash traite l'antislash comme un
-    caractere d'echappement. -ExecutionPolicy Bypass : la strategie par
-    defaut de PowerShell 5.1 refuse les scripts."""
-    interpreter = "pwsh" if shutil.which("pwsh") else "powershell"
+    caractere d'echappement. -ExecutionPolicy Bypass : le script est admis
+    quelle que soit la strategie d'execution du poste."""
     return (
-        f'{interpreter} -NoProfile -NonInteractive -ExecutionPolicy Bypass '
+        'pwsh -NoProfile -NonInteractive -ExecutionPolicy Bypass '
         f'-File "{script.as_posix()}"' + (f" {extra}" if extra else "")
     )
 
 
+# Commande, en minuscules et avec des slashs, lancee par Windows PowerShell.
+WINDOWS_POWERSHELL_RE = re.compile(r'(?:"(?:[^"]*/)?|(?:[^\s"]*/)?)powershell(?:\.exe)?"?\s')
+
+
 def statusline_state(agent: str, scopes: list[str], target_root: Path, tools: set[str] | None) -> dict | None:
     """Etat de la cle statusLine, en lecture seule : 'enregistree' si elle
-    designe une status line du depot, 'absente', 'autre' si elle designe un
-    autre script, 'illisible' si settings.json n'est pas du JSON valide."""
+    designe une status line du depot, 'perimee' si sa commande emploie
+    Windows PowerShell (powershell) au lieu de pwsh, 'absente', 'autre' si elle designe
+    un autre script, 'illisible' si settings.json n'est pas du JSON valide."""
     if "statusline" not in scopes_of(agent, scopes):
         return None
     names = sorted(
@@ -847,6 +841,9 @@ def statusline_state(agent: str, scopes: list[str], target_root: Path, tools: se
     }
     for name in names:
         if f"statuslines/{name}/{STATUSLINE_SCRIPT}".lower() in command:
+            if WINDOWS_POWERSHELL_RE.match(command):
+                return {"etat": "perimee", "outil": name, "fichier": str(settings), "actuelle": key,
+                        "fragments": {name: fragments[name]}}
             return {"etat": "enregistree", "outil": name, "fichier": str(settings), "fragments": {}}
     return {
         "etat": "absente" if key is None else "autre",
@@ -1124,7 +1121,7 @@ def build_actions(reports: dict[str, dict]) -> list[dict]:
                     "key": f"{agent}|hook|{hook['outil']}|{current}",
                 })
         sl = r["statusline"]
-        if sl and sl["etat"] in ("absente", "autre"):
+        if sl and sl["etat"] in ("absente", "autre", "perimee"):
             current = digest(read_bytes(Path(sl["fichier"])))
             for name, fragment in sl["fragments"].items():
                 actions.append({
@@ -1373,6 +1370,8 @@ def print_summary(reports: dict[str, dict], actions: list[dict], args: argparse.
         for a in keys:
             if a["etat"] == "absente":
                 label, verb = "cle absente", "ecrite"
+            elif a["etat"] == "perimee":
+                label, verb = "cle qui emploie powershell au lieu de pwsh", "remplacee"
             else:
                 label, verb = "cle designant un autre script", "remplacee"
             print(f"  {a['id']}  {a['agent']:<8} {a['outil']}  {label}")
@@ -1411,7 +1410,7 @@ def print_summary(reports: dict[str, dict], actions: list[dict], args: argparse.
         )
     if missing:
         detail = " ; ".join(
-            f"{' ou '.join(PREREQUISITE_COMMANDS[command])} pour {', '.join(tools)}"
+            f"{command} pour {', '.join(tools)}"
             for command, tools in missing.items()
         )
         notes.append(f"prerequis absents du PATH, rien n'est installe (docs/PREREQUIS.md) : {detail}")

@@ -232,10 +232,10 @@ n'est jamais écrit : il est signalé pour information. Un fichier absent est cr
 Le hook est enregistré pour les deux agents hôtes sous le même événement et le même matcher, au format de Claude Code
 (`PreToolUse`, `Read` ou `Bash|PowerShell`) ; sous l'événement `PreToolUse`, Copilot CLI applique la sémantique de
 filtre de Claude Code. Pour Claude Code, la commande enregistrée lance le script par son chemin absolu, écrit avec des
-slashs (`C:/chemin/vers/script.ps1`), avec l'interpréteur `pwsh` s'il est présent, sinon `powershell`, et les options
-`-NoProfile -NonInteractive -ExecutionPolicy Bypass -File` ([§6](#6-status-lines)) : Claude Code passe la commande à Git
-Bash quand Git Bash est installé, et Git Bash traite l'antislash comme un caractère d'échappement ; Windows accepte le
-slash comme séparateur. Pour Copilot CLI, qui lance ses hooks par PowerShell, l'entrée ne contient que la clé
+slashs (`C:/chemin/vers/script.ps1`), avec l'interpréteur `pwsh` (PowerShell 7) et les options
+`-NoProfile -NonInteractive -ExecutionPolicy Bypass -File` ([§6](#6-status-lines)) : Claude Code passe la commande à
+Git Bash quand Git Bash est installé, et Git Bash traite l'antislash comme un caractère d'échappement ; Windows accepte
+le slash comme séparateur. Pour Copilot CLI, qui lance ses hooks par PowerShell, l'entrée ne contient que la clé
 `powershell` : cette clé lance le script par l'opérateur `&`, dans la session PowerShell de l'agent hôte, sans démarrer
 d'interpréteur supplémentaire, et le désigne par son chemin absolu, écrit avec des antislashs, séparateur natif de
 Windows. Dans le fichier JSON, chaque antislash est doublé (`C:\\chemin\\vers\\script.ps1`) : `install.py` double ces
@@ -268,14 +268,16 @@ la clé `statusLine`.
   dossier `claude/` de la source n'est pas repris dans la cible : celle-ci, sous `~/.claude/`, est déjà propre à Claude
   Code.
 - Enregistrement : clé `statusLine` de `~/.claude/settings.json`. `scripts/install.py` lit la clé et lui attribue l'un
-  des états `enregistree` (elle désigne une status line du dépôt), `absente`, `autre` (elle désigne un autre script) ou
-  `illisible` (JSON invalide). Pour les états `absente` et `autre`, l'audit propose une action par status line du dépôt,
-  chacune sous son propre identifiant. **`--all` n'inclut jamais ces actions** : seul `apply --confirm <id>`, sur accord
-  explicite de l'utilisateur, en exécute une, et une demande qui prescrit `apply --all` ne vaut pas cet accord. Une fois
-  l'identifiant confirmé, `apply` installe la status line, sauvegarde `settings.json` dans
-  `{AGENT_DIR}/.ia-tools-backup/<horodatage>/`, puis n'écrit dans `settings.json` que la clé `statusLine`, en conservant
-  les autres clés et leur ordre, et relit le fichier ; le reformatage du fichier, indenté de deux espaces, est la seule
-  autre modification. Un fichier `illisible` n'est jamais écrit. L'état de cette clé n'influe pas sur le code de sortie.
+  des états `enregistree` (elle désigne une status line du dépôt), `perimee` (la clé lance une status line du dépôt par
+  `powershell` au lieu de `pwsh`), `absente`, `autre` (elle désigne un autre script) ou `illisible` (JSON invalide).
+  Pour les états `absente` et `autre`, l'audit propose une action par status line du dépôt, chacune sous son propre
+  identifiant ; pour l'état `perimee`, il propose le remplacement de la clé. **`--all` n'inclut jamais ces actions** :
+  seul `apply --confirm <id>`, sur accord explicite de l'utilisateur, en exécute une, et une demande qui prescrit
+  `apply --all` ne vaut pas cet accord. Une fois l'identifiant confirmé, `apply` installe la status line, sauvegarde
+  `settings.json` dans `{AGENT_DIR}/.ia-tools-backup/<horodatage>/`, puis n'écrit dans `settings.json` que la clé
+  `statusLine`, en conservant les autres clés et leur ordre, et relit le fichier ; le reformatage du fichier, indenté de
+  deux espaces, est la seule autre modification. Un fichier `illisible` n'est jamais écrit. L'état de cette clé n'influe
+  pas sur le code de sortie.
 
 La commande du fragment a la forme suivante :
 
@@ -283,8 +285,8 @@ La commande du fragment a la forme suivante :
 pwsh -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "<chemin absolu du script installé, avec des slashs>"
 ```
 
-L'interpréteur est `pwsh` s'il est présent, sinon `powershell`. `-ExecutionPolicy Bypass` est nécessaire : sans cette
-option, PowerShell 5.1 refuse le script. Une mise à jour du script ne demande aucune modification de la clé.
+L'interpréteur est `pwsh` (PowerShell 7). `-ExecutionPolicy Bypass` fait admettre le script quelle que soit la stratégie
+d'exécution du poste. Une mise à jour du script ne demande aucune modification de la clé.
 
 ## 7. Après installation
 

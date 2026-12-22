@@ -1,25 +1,26 @@
 #!/usr/bin/env python3
 """Tests du hook hooks/read-anchor/read-anchor.ps1 : chaque payload PreToolUse
-est passe au script sur son entree standard, sous chaque PowerShell present
-(pwsh, powershell), et la sortie JSON est comparee aux arguments attendus, pour
+est passe au script sur son entree standard, sous PowerShell 7
+(pwsh), et la sortie JSON est comparee aux arguments attendus, pour
 Claude Code (updatedInput) et pour Copilot CLI (modifiedArgs) (AGENTS.md, DoD
 des scripts).
 
 Usage : python tests/test_read_anchor.py
-Code de sortie : 0 si tout passe, 1 sinon, 2 si aucun PowerShell n'est present.
+Code de sortie : 0 si tout passe, 1 sinon, 2 si PowerShell 7 (pwsh) est absent.
 """
 
 import json
+import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "hooks" / "read-anchor" / "read-anchor.ps1"
-INTERPRETERS = [i for i in ("pwsh", "powershell") if shutil.which(i)]
 
 DOC = """---
 titre: exemple
@@ -116,21 +117,27 @@ class TestReadAnchor(unittest.TestCase):
     def tearDownClass(cls):
         cls._tmp.cleanup()
 
-    def run_hook(self, interpreter: str, payload, agent: str = "claude"):
+    def run_hook(self, payload, agent: str = "claude"):
         """(code, sortie decodee ou None, erreur) du script pour ce payload."""
         data = payload if isinstance(payload, str) else json.dumps(payload)
         r = subprocess.run(
-            [interpreter, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+            ["pwsh", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
              "-File", str(SCRIPT), "-Agent", agent],
             input=data.encode("utf-8"), capture_output=True, timeout=60,
         )
         out = r.stdout.decode("ascii").strip()
         return r.returncode, (json.loads(out) if out else None), r.stderr.decode("utf-8", "replace")
 
-    def claude(self, interpreter: str, file_path: str, **extra):
-        payload = {"cwd": str(self.dir), "tool_name": "Read",
-                   "tool_input": {"file_path": file_path, **extra}}
-        code, out, err = self.run_hook(interpreter, payload)
+    def run_all(self, payloads: list, agent: str = "claude") -> list:
+        """Resultats de run_hook pour ces payloads, executes en parallele, dans l'ordre."""
+        with ThreadPoolExecutor(max_workers=os.cpu_count()) as pool:
+            return list(pool.map(lambda payload: self.run_hook(payload, agent), payloads))
+
+    def read_payload(self, file_path: str, **extra) -> dict:
+        return {"cwd": str(self.dir), "tool_name": "Read", "tool_input": {"file_path": file_path, **extra}}
+
+    def claude(self, file_path: str, **extra):
+        code, out, err = self.run_hook(self.read_payload(file_path, **extra))
         self.assertEqual(code, 0, err)
         return out
 
@@ -165,28 +172,27 @@ class TestReadAnchor(unittest.TestCase):
             # Balise HTML retiree du slug, sauf dans le code entre accents graves.
             ("chemin-anom-et-balise", span("#### Chemin `a/<nom>/` et <em>balise</em>", None)),
         ]
-        for interpreter in INTERPRETERS:
-            for anchor, (first, last) in cases:
-                with self.subTest(interpreter=interpreter, anchor=anchor):
-                    out = self.claude(interpreter, f"{self.doc}#{anchor}")
-                    self.assert_range(out, self.doc, first, last)
+        results = self.run_all([self.read_payload(f"{self.doc}#{anchor}") for anchor, _ in cases])
+        for (anchor, (first, last)), (code, out, err) in zip(cases, results):
+            with self.subTest(anchor=anchor):
+                self.assertEqual(code, 0, err)
+                self.assert_range(out, self.doc, first, last)
 
     def test_relative_path_and_other_fields_kept(self):
-        for interpreter in INTERPRETERS:
-            with self.subTest(interpreter):
-                out = self.claude(interpreter, "doc.md#section-a", pages="")
-                first, last = span("## Section A", "## Section B — fin")
-                self.assert_range(out, "doc.md", first, last, pages="")
+        out = self.claude("doc.md#section-a", pages="")
+        first, last = span("## Section A", "## Section B — fin")
+        self.assert_range(out, "doc.md", first, last, pages="")
 
     def test_unknown_anchor_reads_whole_file(self):
         """Ancre introuvable, titre du front-matter ou d'un bloc de code, ligne
         ou element de liste suivi d'un separateur --- : ancre retiree, fichier lu en entier."""
-        for interpreter in INTERPRETERS:
-            for anchor in ("absente", "commentaire-yaml", "faux-titre-dans-un-bloc", "suite", "--élément", ""):
-                with self.subTest(interpreter=interpreter, anchor=anchor):
-                    out = self.claude(interpreter, f"{self.doc}#{anchor}")
-                    hso = out["hookSpecificOutput"]
-                    self.assertEqual(hso, {"hookEventName": "PreToolUse", "updatedInput": {"file_path": self.doc}})
+        anchors = ("absente", "commentaire-yaml", "faux-titre-dans-un-bloc", "suite", "--élément", "")
+        results = self.run_all([self.read_payload(f"{self.doc}#{anchor}") for anchor in anchors])
+        for anchor, (code, out, err) in zip(anchors, results):
+            with self.subTest(anchor=anchor):
+                self.assertEqual(code, 0, err)
+                hso = out["hookSpecificOutput"]
+                self.assertEqual(hso, {"hookEventName": "PreToolUse", "updatedInput": {"file_path": self.doc}})
 
     def test_left_untouched(self):
         """Aucune sortie : sans ancre, lecture deja restreinte, fichier dont le
@@ -199,10 +205,11 @@ class TestReadAnchor(unittest.TestCase):
             (str(self.dir / "script.py#x"), {}),
             (str(self.dir / "absent.md#x"), {}),
         ]
-        for interpreter in INTERPRETERS:
-            for path, extra in cases:
-                with self.subTest(interpreter=interpreter, path=path, extra=extra):
-                    self.assertIsNone(self.claude(interpreter, path, **extra))
+        results = self.run_all([self.read_payload(path, **extra) for path, extra in cases])
+        for (path, extra), (code, out, err) in zip(cases, results):
+            with self.subTest(path=path, extra=extra):
+                self.assertEqual(code, 0, err)
+                self.assertIsNone(out)
 
     def test_copilot(self):
         """modifiedArgs pour Copilot CLI : view (path, view_range), entree objet ou
@@ -218,28 +225,26 @@ class TestReadAnchor(unittest.TestCase):
             ({"tool_input": {"path": f"{self.doc}#absente"}}, {"path": self.doc}),
             ({"tool_input": {"path": target, "view_range": [1, 2]}}, None),
         ]
-        for interpreter in INTERPRETERS:
-            for payload, expected in cases:
-                with self.subTest(interpreter=interpreter, payload=payload):
-                    code, out, err = self.run_hook(
-                        interpreter, {"cwd": str(self.dir), "tool_name": "Read", **payload}, "copilot"
-                    )
-                    self.assertEqual(code, 0, err)
-                    self.assertEqual(out, None if expected is None else {"modifiedArgs": expected})
+        results = self.run_all(
+            [{"cwd": str(self.dir), "tool_name": "Read", **payload} for payload, _ in cases], "copilot"
+        )
+        for (payload, expected), (code, out, err) in zip(cases, results):
+            with self.subTest(payload=payload):
+                self.assertEqual(code, 0, err)
+                self.assertEqual(out, None if expected is None else {"modifiedArgs": expected})
 
     def test_never_blocks(self):
         """Payload absent ou illisible : code 0, aucune sortie."""
-        for interpreter in INTERPRETERS:
-            for payload in ("", "pas du json", "[]", '{"tool_input": 3}'):
-                with self.subTest(interpreter=interpreter, payload=payload):
-                    code, out, _ = self.run_hook(interpreter, payload)
-                    self.assertEqual(code, 0)
-                    self.assertIsNone(out)
+        payloads = ["", "pas du json", "[]", '{"tool_input": 3}']
+        for payload, (code, out, _) in zip(payloads, self.run_all(payloads)):
+            with self.subTest(payload=payload):
+                self.assertEqual(code, 0)
+                self.assertIsNone(out)
 
 
 if __name__ == "__main__":
-    if not INTERPRETERS:
-        print("test_read_anchor : aucun PowerShell (pwsh, powershell) dans le PATH", file=sys.stderr)
+    if not shutil.which("pwsh"):
+        print("test_read_anchor : PowerShell 7 (pwsh) absent du PATH", file=sys.stderr)
         sys.exit(2)
     result = unittest.main(exit=False, verbosity=1).result
     sys.exit(0 if result.wasSuccessful() else 1)

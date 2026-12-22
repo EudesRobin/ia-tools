@@ -433,11 +433,12 @@ Pas de front-matter. Sections attendues :
 
 #### 3.2.3 Compatibilité PowerShell
 
-- **Distribué : PowerShell 5.1 et 7.** Le script d'un hook distribué suit les règles de compatibilité d'une status line
-  ([§3.3](#33-status-lines-statuslinesclaudenom)) : pas d'opérateur propre à PowerShell 7, fichier en ASCII.
-- **Local au dépôt : ASCII aussi.** Le script d'un hook local au dépôt, réservé à PowerShell 7, s'écrit lui aussi en
-  ASCII, commentaires compris. `scripts/validate.py` refuse tout caractère non ASCII dans un script PowerShell de
-  `hooks/` ou de `statuslines/`.
+- **PowerShell 7 seul.** Le script d'un hook ou d'une status line, distribué ou local au dépôt, s'exécute sous
+  PowerShell 7 (`pwsh`) ; Windows PowerShell 5.1 n'est pas pris en charge. Un hook distribué ne déclare pas
+  `#Requires` : le refus de s'exécuter produirait une erreur, alors qu'un tel hook ne doit jamais bloquer l'agent hôte.
+- **Fichier en ASCII**, commentaires compris : le script se lit à l'identique quel que soit l'encodage supposé. Un
+  caractère non ASCII se construit par son code (`[char]0x2502`). `scripts/validate.py` refuse tout caractère non ASCII
+  dans un script PowerShell de `hooks/` ou de `statuslines/`.
 
 ### 3.3 Status lines (`statuslines/claude/<nom>/`)
 
@@ -458,8 +459,7 @@ cible est `~/.claude/statuslines/<nom>/`.
   et se termine avec le code 0, sans rien écrire sur la sortie d'erreur. Tout champ facultatif du payload est lu de
   façon tolérante.
 - **Elle est sans état.** Elle n'écrit aucun fichier : elle s'exécute plusieurs fois par minute.
-- **Compatible avec PowerShell 5.1 et 7.** Pas d'opérateur propre à PowerShell 7 ; fichier en ASCII, car PowerShell 5.1
-  lit un script sans BOM dans l'encodage ANSI — un caractère non ASCII se construit par son code (`[char]0x2502`).
+- **PowerShell 7 et fichier en ASCII**, selon les règles du [§3.2.3](#323-compatibilité-powershell).
 - **Paramètres en tête de script** ; la variable d'environnement `NO_COLOR` désactive les couleurs.
 - **Tests.** Chaque affichage est vérifié par `tests/test_statusline.py`, sur des payloads couvrant les champs absents
   ou nuls.
@@ -607,7 +607,7 @@ tests comme aux scripts.
 ### 7.1 Langage et structure
 
 - **Python.** C'est le langage d'outillage du dépôt. PowerShell est réservé aux scripts de hook, où le contrat d'appel
-  l'impose, et aux scripts de status line, qui ne doivent rien exiger d'autre que PowerShell 5.1, intégré à Windows.
+  l'impose, et aux scripts de status line.
 - **Racine dérivée du fichier** : `ROOT = Path(__file__).resolve().parent.parent`. Aucun chemin local en dur
   ([§1.2](#12-aucun-chemin-local-en-dur)) ; une valeur propre à la machine est dérivée ou fournie par une option de
   ligne de commande.

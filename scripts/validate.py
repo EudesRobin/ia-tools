@@ -560,7 +560,7 @@ def check_scripts_and_config(errors: list[str]) -> None:
                 errors.append(f"{rel} : script de hook introuvable '{script}'")
     pwsh = shutil.which("pwsh")
     ps1 = sorted(f for d in ("hooks", "statuslines") for f in (ROOT / d).rglob("*.ps1"))
-    # PowerShell 5.1 lit un script sans BOM dans l'encodage ANSI : ASCII exige
+    # ASCII exige : le script se lit a l'identique quel que soit l'encodage suppose
     # (docs/CONVENTIONS.md#323-compatibilit%C3%A9-powershell).
     for path in ps1:
         rel = path.relative_to(ROOT).as_posix()

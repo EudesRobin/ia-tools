@@ -7,6 +7,14 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 
 ## [Non publié]
 
+### 💥 Action requise
+
+- Status line `usage-session`, hooks `read-anchor` et `idea-save-actions` : PowerShell 7 (`pwsh`) est requis ; Windows
+  PowerShell 5.1 n'est plus pris en charge. Installer PowerShell 7 (`winget install Microsoft.PowerShell`), puis
+  relancer `python scripts/install.py` : l'audit signale tout hook et toute clé `statusLine` dont la commande emploie
+  encore l'interpréteur `powershell`. Le remplacement de la clé `statusLine` se confirme par son identifiant ; `--all`
+  ne l'inclut pas.
+
 ### 🔄 Modifications
 
 - Template des fichiers de paramètres : le niveau d'effort est enregistré pour Opus 5.6 et Sonnet 5.6, à `medium`, et ne
