@@ -53,7 +53,7 @@ Fichier : `~/.claude/settings.json`.
 |-----------------------------------------------|------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `$schema`                                     | schéma public    | complétion et contrôle des clés dans l'éditeur                                                                                                                        |
 | `attribution`                                 | `false`          | retire toute attribution d'IA : ligne `Co-Authored-By` d'un commit, mention « Generated with Claude Code » d'une *pull request*, lien de la session claude.ai         |
-| `permissions.defaultMode`                     | `"auto"`         | session sans demande d'accord pour les actions courantes ; un classifieur vérifie en background que chaque commande ou requête réseau correspond à la demande         |
+| `permissions.defaultMode`                     | `"auto"`         | session sans demande d'accord pour les actions courantes ; un classifieur vérifie que chaque commande ou requête réseau correspond à ce que l'utilisateur a demandé   |
 | `model`                                       | `"opus"`         | modèle de démarrage, désigné par un alias ou par son identifiant complet                                                                                              |
 | `modelSettings.<modèle>.effortLevel`          | `"medium"`       | niveau d'effort enregistré pour chaque modèle, sous son identifiant complet ; la commande `/effort` écrit elle-même cette clé                                         |
 | `env.CLAUDE_CODE_SUBAGENT_MODEL`              | `"sonnet"`       | modèle des sous-agents auxquels aucun modèle n'est attribué par ailleurs                                                                                              |
@@ -87,13 +87,13 @@ de Copilot CLI.
 }
 ```
 
-| Clé                     | Valeur d'exemple | Effet                                                                                                                                                                                     |
-|-------------------------|------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `includeCoAuthoredBy`   | `false`          | retire la ligne `Co-authored-by` ajoutée par défaut aux commits de l'agent                                                                                                                |
-| `defaultPermissionMode` | `"assisted"`     | mode d'autorisation des nouvelles sessions interactives : revue par le modèle des requêtes éligibles, proche du mode `auto` de Claude Code ; autres valeurs : `"manual"` et `"allow-all"` |
-| `model`                 | `"auto"`         | modèle choisi par Copilot CLI parmi ceux disponibles, de sorte que les nouveaux modèles sont pris en compte sans qu'il faille modifier le réglage ; la commande `/model` écrit cette clé  |
-| `effortLevel`           | `"high"`         | effort de raisonnement, de `"none"` à `"max"` selon le modèle ; `"medium"` par défaut pour la plupart des modèles                                                                         |
-| `transcriptView`        | `"concise"`      | regroupe l'activité des outils en résumés dépliables ; la rédaction des réponses reste inchangée                                                                                          |
+| Clé                     | Valeur d'exemple | Effet                                                                                                                                                                                                                                                                                |
+|-------------------------|------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `includeCoAuthoredBy`   | `false`          | retire la ligne `Co-authored-by` ajoutée par défaut aux commits de l'agent                                                                                                                                                                                                           |
+| `defaultPermissionMode` | `"assisted"`     | mode d'autorisation des nouvelles sessions interactives : un modèle examine les demandes d'autorisation, accorde celles qu'il juge sûres et soumet les autres à l'utilisateur, ce qui rapproche ce mode du mode `auto` de Claude Code ; autres valeurs : `"manual"` et `"allow-all"` |
+| `model`                 | `"auto"`         | modèle choisi par Copilot CLI parmi ceux disponibles, de sorte que les nouveaux modèles sont pris en compte sans qu'il faille modifier le réglage ; la commande `/model` écrit cette clé                                                                                             |
+| `effortLevel`           | `"high"`         | effort de raisonnement, de `"none"` à `"max"` selon le modèle ; `"medium"` par défaut pour la plupart des modèles                                                                                                                                                                    |
+| `transcriptView`        | `"concise"`      | regroupe l'activité des outils en résumés dépliables ; la rédaction des réponses reste inchangée                                                                                                                                                                                     |
 
 Pour Copilot CLI, la clé `autoUpdatesChannel` garde sa valeur par défaut, `"stable"`.
 
@@ -107,8 +107,8 @@ et l'absence d'attribution dans une *pull request*, de la skill `pull-request`, 
 - `hooks` et `statusLine` : écrites par `scripts/install.py` pour les outils d'ia-tools
   ([SETUP.md §5](../docs/SETUP.md#5-hooks) et [§6](../docs/SETUP.md#6-status-lines)). Pour Copilot CLI, les hooks
   d'ia-tools s'enregistrent dans un fichier dédié, et aucune status line n'est fournie.
-- `permissions.deny` : règle de refus qui interdit l'accès aux paramètres utilisateur aux outils intégrés de Claude Code
-  qui lisent ou écrivent des fichiers ([SETUP.md §8](../docs/SETUP.md#8-paramètres-utilisateur)).
+- `permissions.deny` : règle de refus interdisant aux outils intégrés de Claude Code qui lisent ou écrivent des fichiers
+  l'accès aux paramètres utilisateur ([SETUP.md §8](../docs/SETUP.md#8-paramètres-utilisateur)).
 - `autoMode` : description de l'environnement de confiance que consulte le classifieur du mode `auto` de Claude Code —
   dépôts, domaines, branches protégées. Chaque utilisateur la rédige et la tient à jour quand cet environnement change.
 - `autoCompactEnabled` : compaction automatique de Claude Code, active par défaut ; le template la laisse active.
