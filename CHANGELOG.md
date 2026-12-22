@@ -11,6 +11,9 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 
 - Template des fichiers de paramètres : le niveau d'effort est enregistré pour Opus 5.6 et Sonnet 5.6, à `medium`, et ne
   l'est plus pour Opus 5.5 et Sonnet 5.5.
+- Template d'instructions globales : il ne contient plus de règle sur l'attribution d'IA ; cette
+  attribution est désormais retirée par le seul réglage de l'agent hôte : clé `attribution` à `false` pour Claude Code,
+  clé `includeCoAuthoredBy` à `false` pour Copilot CLI.
 
 ### 🐛 Corrections
 

@@ -301,7 +301,9 @@ option, PowerShell 5.1 refuse le script. Une mise à jour du script ne demande a
 - Fichier de paramètres : le template indicatif
   [examples/fichiers-de-parametres.md](../examples/fichiers-de-parametres.md) propose, pour chaque agent hôte, des
   réglages à merger clé par clé dans `~/.claude/settings.json` ou `~/.copilot/settings.json` : le retrait de
-  l'attribution d'IA des commits, puis des préférences données en exemple.
+  l'attribution d'IA, par la clé `attribution` à `false` pour Claude Code et par la clé `includeCoAuthoredBy` à `false`
+  pour Copilot CLI, puis des préférences données en exemple. Le template d'instructions globales n'énonce aucune règle
+  sur cette attribution : sans ce réglage, l'agent hôte ajoute la sienne par défaut.
 - Status line : elle s'affiche au rafraîchissement suivant de la barre d'état, sans redémarrage. Vérifier qu'elle
   apparaît et que ses valeurs sont renseignées.
 

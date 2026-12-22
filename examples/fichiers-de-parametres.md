@@ -5,8 +5,9 @@ Réglages **indicatifs** du fichier de paramètres de chaque agent hôte, en com
 `scripts/install.py`. Les clés se mergent une à une dans le fichier de paramètres existant : ne jamais remplacer ce
 fichier par un bloc copié, car ce fichier contient aussi d'autres réglages, dont l'enregistrement des hooks.
 
-Le réglage d'attribution est recommandé : il applique mécaniquement la règle « Git » des instructions globales. Les
-autres clés sont des préférences, données avec une valeur d'exemple à adapter.
+Le réglage d'attribution est recommandé : les instructions globales n'énoncent aucune règle sur l'attribution d'IA, et
+seul ce réglage retire cette attribution, par la clé `attribution` pour Claude Code et par la clé `includeCoAuthoredBy`
+pour Copilot CLI. Les autres clés sont des préférences, données avec une valeur d'exemple à adapter.
 
 ## Sommaire
 
@@ -97,9 +98,9 @@ de Copilot CLI.
 Pour Copilot CLI, la clé `autoUpdatesChannel` garde sa valeur par défaut, `"stable"`.
 
 La documentation de Copilot CLI ne décrit aucune clé équivalente au style de sortie, au seuil de compaction automatique,
-aux limites de lecture de fichier et de sortie de commande, ni à l'attribution dans la description d'une
-*pull request*. La concision des réponses relève alors de la section « Posture des réponses » des instructions globales,
-et l'absence d'attribution dans une *pull request* de leur section « Git ».
+aux limites de lecture de fichier et de sortie de commande, ni à l'attribution dans la description d'une *pull request*.
+La concision des réponses relève alors de la section « Posture des réponses » des instructions globales,
+et l'absence d'attribution dans une *pull request*, de la skill `pull-request`, si elle est installée.
 
 ## Clés hors template
 
