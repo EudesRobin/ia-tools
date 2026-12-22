@@ -1,24 +1,22 @@
-#!/usr/bin/env python3
 """Tests des status lines de statuslines/claude/ : chaque script recoit un
 payload JSON sur son entree standard, sous PowerShell 7 (pwsh), et sa sortie est
 comparee a l'affichage attendu (AGENTS.md, DoD des scripts).
 
-Usage : python tests/test_statusline.py
-Code de sortie : 0 si tout passe, 1 sinon, 2 si PowerShell 7 (pwsh) est absent.
+Usage : python -m pytest tests/test_statusline.py
 """
 
 import json
 import os
 import re
-import shutil
 import subprocess
-import sys
-import unittest
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 USAGE_SESSION = ROOT / "statuslines" / "claude" / "usage-session" / "statusline.ps1"
+
+pytestmark = pytest.mark.usefixtures("pwsh")
 SEP = " │ "
 
 
@@ -117,56 +115,38 @@ def run(stdin_text: str, colors: bool = False, columns: str | None = None) -> su
     )
 
 
-def run_all(calls: list[tuple]) -> list[subprocess.CompletedProcess]:
-    """Resultats de run pour ces arguments, executes en parallele, dans l'ordre."""
-    with ThreadPoolExecutor(max_workers=os.cpu_count()) as pool:
-        return list(pool.map(lambda call: run(*call), calls))
-
-
-class TestUsageSession(unittest.TestCase):
-    def test_displays(self):
-        results = run_all([(json.dumps(payload),) for _, payload, _ in CASES])
-        for (name, _, expected), r in zip(CASES, results):
-            with self.subTest(case=name):
-                self.assertEqual(r.returncode, 0, r.stderr.decode("utf-8", "replace"))
-                self.assertEqual(r.stdout.decode("utf-8").strip(), expected)
-                self.assertEqual(r.stderr, b"")
+class TestUsageSession:
+    @pytest.mark.parametrize("name, payload, expected", CASES, ids=[name for name, _, _ in CASES])
+    def test_displays(self, name, payload, expected):
+        r = run(json.dumps(payload))
+        assert r.returncode == 0, r.stderr.decode("utf-8", "replace")
+        assert r.stdout.decode("utf-8").strip() == expected
+        assert r.stderr == b""
 
     def test_unreadable_payload(self):
         r = run("pas du JSON")
-        self.assertEqual(r.returncode, 0)
-        self.assertEqual(r.stdout.strip(), b"")
-        self.assertEqual(r.stderr, b"")
+        assert r.returncode == 0
+        assert r.stdout.strip() == b""
+        assert r.stderr == b""
 
-    def test_right_alignment(self):
-        # Largeur visible hors sequences ANSI ; marge de 7 colonnes a droite.
-        name, payload, expected = CASES[0]
-        cases = (
-            ("120", False, 120 - len(expected) - 7),
-            ("120", True, 120 - len(expected) - 7),
-            ("40", False, 0),
-            ("abc", False, 0),
-        )
-        results = run_all([(json.dumps(payload), colors, columns) for columns, colors, _ in cases])
-        for (columns, colors, empty), r in zip(cases, results):
-            with self.subTest(columns=columns, colors=colors):
-                output = r.stdout.decode("utf-8").rstrip("\r\n")
-                if empty:
-                    # Prefixe invisible qui protege les blancs de tete.
-                    self.assertTrue(output.startswith("\x1b[0m"), repr(output[:10]))
-                    output = output.removeprefix("\x1b[0m")
-                self.assertEqual(len(output) - len(output.lstrip(" ")), empty)
-                visible = re.sub(r"\x1b\[[0-9;]*m", "", output.lstrip(" "))
-                self.assertEqual(visible, expected)
+    # Largeur visible hors sequences ANSI ; marge de 7 colonnes a droite. "40" et
+    # "abc" : largeur trop faible ou illisible, aucun alignement.
+    @pytest.mark.parametrize("columns, colors, aligned", [
+        ("120", False, True), ("120", True, True), ("40", False, False), ("abc", False, False),
+    ])
+    def test_right_alignment(self, columns, colors, aligned):
+        _, payload, expected = CASES[0]
+        empty = 120 - len(expected) - 7 if aligned else 0
+        output = run(json.dumps(payload), colors, columns).stdout.decode("utf-8").rstrip("\r\n")
+        if empty:
+            # Prefixe invisible qui protege les blancs de tete.
+            assert output.startswith("\x1b[0m"), repr(output[:10])
+            output = output.removeprefix("\x1b[0m")
+        assert len(output) - len(output.lstrip(" ")) == empty
+        visible = re.sub(r"\x1b\[[0-9;]*m", "", output.lstrip(" "))
+        assert visible == expected
 
     def test_color_by_threshold(self):
         payload = json.dumps({**OPUS, "context_window": context_window(85, 170000)})
         r = run(payload, colors=True)
-        self.assertIn("\x1b[31m85%\x1b[0m", r.stdout.decode("utf-8"))
-
-
-if __name__ == "__main__":
-    if not shutil.which("pwsh"):
-        print("test_statusline.py : PowerShell 7 (pwsh) absent du PATH", file=sys.stderr)
-        sys.exit(2)
-    sys.exit(0 if unittest.main(verbosity=2, exit=False).result.wasSuccessful() else 1)
+        assert "\x1b[31m85%\x1b[0m" in r.stdout.decode("utf-8")

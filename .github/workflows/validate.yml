@@ -13,9 +13,10 @@
 #
 # Les tests s'executent en jobs paralleles ; le job validation agrege leurs
 # resultats. Sur une pull request, le test d'un seul outil ne s'execute que si
-# la pull request modifie cet outil, ce test, ce workflow, tests/inprocess.py
-# ou requirements-dev.txt (job changements) ; au push et a la demande, tous
-# s'executent (docs/CONTRIBUTING.md#3-v%C3%A9rifications-m%C3%A9caniques).
+# la pull request modifie cet outil, ce test, ce workflow, pytest.ini,
+# tests/conftest.py, tests/inprocess.py ou requirements-dev.txt (job
+# changements) ; au push et a la demande, tous s'executent
+# (docs/CONTRIBUTING.md#3-v%C3%A9rifications-m%C3%A9caniques).
 name: CI
 
 on:
@@ -76,7 +77,7 @@ jobs:
             "idea_save_actions:hooks/idea-save-actions/"
             "statusline:statuslines/"
           )
-          common='\.github/workflows/validate\.yml$|requirements-dev\.txt$|tests/inprocess\.py$'
+          common='\.github/workflows/validate\.yml$|requirements-dev\.txt$|pytest\.ini$|tests/(conftest|inprocess)\.py$'
           any=false
           for entry in "${scopes[@]}"; do
             name=${entry%%:*}
@@ -110,7 +111,7 @@ jobs:
       # donne le diagnostic complet.
       - run: python scripts/validate.py
       - if: ${{ !cancelled() }}
-        run: python tests/test_validate.py
+        run: python -m pytest tests/test_validate.py
 
   install:
     name: installation
@@ -127,7 +128,7 @@ jobs:
           python-version: "3.11"
       # install.py lance le validateur, qui lit le YAML du workflow.
       - run: python -m pip install -r requirements-dev.txt
-      - run: python tests/test_install.py
+      - run: python -m pytest tests/test_install.py
 
   scripts:
     name: scripts
@@ -142,9 +143,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.11"
-      - run: python tests/test_check_commit_msg.py
-      - if: ${{ !cancelled() }}
-        run: python tests/test_changelog.py
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pytest tests/test_check_commit_msg.py tests/test_changelog.py
 
   tools:
     name: outils
@@ -161,20 +161,21 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.11"
+      - run: python -m pip install -r requirements-dev.txt
       - if: ${{ !cancelled() && needs.changes.outputs.statusline == 'true' }}
-        run: python tests/test_statusline.py
+        run: python -m pytest tests/test_statusline.py
       - if: ${{ !cancelled() && needs.changes.outputs.read_anchor == 'true' }}
-        run: python tests/test_read_anchor.py
+        run: python -m pytest tests/test_read_anchor.py
       - if: ${{ !cancelled() && needs.changes.outputs.idea_save_actions == 'true' }}
-        run: python tests/test_idea_save_actions.py
+        run: python -m pytest tests/test_idea_save_actions.py
       - if: ${{ !cancelled() && needs.changes.outputs.adb_tv == 'true' }}
-        run: python tests/test_adb_tv.py
+        run: python -m pytest tests/test_adb_tv.py
       - if: ${{ !cancelled() && needs.changes.outputs.etat_depot == 'true' }}
-        run: python tests/test_etat_depot.py
+        run: python -m pytest tests/test_etat_depot.py
       - if: ${{ !cancelled() && needs.changes.outputs.journal_version == 'true' }}
-        run: python tests/test_journal_version.py
+        run: python -m pytest tests/test_journal_version.py
       - if: ${{ !cancelled() && needs.changes.outputs.rapport_conso == 'true' }}
-        run: python tests/test_rapport_conso.py
+        run: python -m pytest tests/test_rapport_conso.py
 
   # Check requis : passe si aucun job n'est en echec ni annule ; un job non
   # execute, faute de modification de son perimetre, ne le fait pas echouer.

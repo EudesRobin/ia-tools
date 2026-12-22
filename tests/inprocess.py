@@ -1,5 +1,5 @@
 """Execution d'un script Python du depot dans le processus du test, sans demarrer
-d'interpreteur a chaque appel (docs/CONVENTIONS.md, « Cout d'execution des tests »).
+d'interpreteur a chaque appel (docs/CONVENTIONS.md, « Tests »).
 
 run_script appelle main() du script et renvoie, comme subprocess.run,
 code de sortie, sortie standard et sortie d'erreur ; process=True lance un vrai processus,

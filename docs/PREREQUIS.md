@@ -30,7 +30,7 @@ gestionnaire de paquets de ce système.
 | Python ≥ 3.11 (PATH)   | `scripts/install.py` (installation), `scripts/validate.py` (contribution), `clean-android-tv` (`adb_tv.py`), `pull-request` (`etat_depot.py`), `release` (`journal_version.py`) | `python --version`               | `winget install Python.Python.3.14` (dernière 3.x) |
 | Git (PATH)             | clone du dépôt, `scripts/install.py` (historique des révisions), `pull-request`, `release`, hook `idea-save-actions`                                                            | `git --version`                  | `winget install Git.Git`                           |
 | GitHub CLI (`gh`)      | `pull-request` (PR, nettoyage post-merge), `release` (CI, Release)                                                                                                              | `gh --version`, `gh auth status` | `winget install GitHub.cli`                        |
-| Bibliothèques Python   | `scripts/validate.py`, `zizmor` (modification d'un workflow, CI)                                                                                                                | `pip show <nom>`                 | voir [Bibliothèques Python](#bibliothèques-python) |
+| Bibliothèques Python   | `scripts/validate.py`, tests du dépôt, `zizmor` (modification d'un workflow, CI)                                                                                                | `pip show <nom>`                 | voir [Bibliothèques Python](#bibliothèques-python) |
 | `adb` (platform-tools) | `clean-android-tv`                                                                                                                                                              | `adb version`                    | `winget install Google.PlatformTools`              |
 | ccusage (`ccusage`)    | `rapport-conso` (`rapport_conso.py`)                                                                                                                                            | `ccusage --version`              | voir [ccusage](#ccusage)                           |
 | PowerShell 7 (`pwsh`)  | status line `usage-session`, hooks `read-anchor`, `idea-save-actions` et `validate-tool` (contribution au dépôt)                                                                | `pwsh --version`                 | `winget install Microsoft.PowerShell`              |
@@ -73,10 +73,12 @@ pip install -r requirements-dev.txt
 Les versions sont épinglées dans [requirements-dev.txt](../requirements-dev.txt), que la CI installe à l'identique et
 que Dependabot tient à jour.
 
-| Bibliothèque | Usage                                                                                                                                                     |
-|--------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `pyyaml`     | `scripts/validate.py` — lecture stricte du front-matter. Requis pour **contribuer** à ce dépôt, pas pour utiliser les outils installés                    |
-| `zizmor`     | Analyse de sécurité des workflows de `.github/workflows/`, lancée par la CI. Requis pour **modifier un workflow**, pas pour utiliser les outils installés |
+| Bibliothèque   | Usage                                                                                                                                                     |
+|----------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `pyyaml`       | `scripts/validate.py` — lecture stricte du front-matter. Requis pour **contribuer** à ce dépôt, pas pour utiliser les outils installés                    |
+| `pytest`       | Exécution des tests de `tests/`. Requis pour **contribuer** à ce dépôt, pas pour utiliser les outils installés                                            |
+| `pytest-xdist` | Répartition des tests entre plusieurs processus, activée par `pytest.ini`. Requis avec `pytest`                                                           |
+| `zizmor`       | Analyse de sécurité des workflows de `.github/workflows/`, lancée par la CI. Requis pour **modifier un workflow**, pas pour utiliser les outils installés |
 
 ### adb (platform-tools)
 

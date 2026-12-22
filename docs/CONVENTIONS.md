@@ -28,7 +28,7 @@ Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 | Terminer l'ajout d'un outil                                                         | [§5 Checklist — ajouter un outil](#5-checklist--ajouter-un-outil) — **checklist à dérouler**                            |
 | Ajouter ou reprendre un document normatif                                           | [§6 Checklist — ajouter un document normatif](#6-checklist--ajouter-un-document-normatif) — **checklist à dérouler**    |
 | Écrire un script d'outillage ou un test                                             | [§7 Scripts d'outillage et tests](#7-scripts-doutillage-du-dépôt-scripts-et-tests-tests) — **à suivre obligatoirement** |
-| Limiter la durée d'exécution des tests                                              | [§7.4 Coût d'exécution des tests](#74-coût-dexécution-des-tests) — **à suivre obligatoirement**                         |
+| Écrire un test, en limiter la durée d'exécution                                     | [§7.4 Tests](#74-tests) — **à suivre obligatoirement**                                                                  |
 | Comparer les types d'outils                                                         | [§8 Référence rapide](#8-référence-rapide)                                                                              |
 
 ## 1. Règles d'or
@@ -595,13 +595,13 @@ modifications et en extrait la section d'une version
 ([CONTRIBUTING.md §4.2](CONTRIBUTING.md#42-journal-des-modifications)).
 
 Les tests `test_*.py` se trouvent sous `tests/`, jamais sous `scripts/`, qui ne contient que les scripts d'outillage
-décrits ci-dessus ; `scripts/validate.py` signale un test placé sous `scripts/`. Écrits avec la seule bibliothèque
-standard, les tests couvrent les contrôles de `validate.py`, de `check_commit_msg.py` et de `changelog.py`,
-l'installation par `install.py`, l'affichage des status lines et les scripts embarqués des skills ; tout contrôle ajouté
-à `validate.py`, à `check_commit_msg.py` ou à `changelog.py` y reçoit son cas construit pour échouer. Le test du script
-embarqué d'un seul outil est inscrit, avec le dossier de cet outil, dans le job `changes` de
-`.github/workflows/validate.yml`, pour ne s'exécuter que si une PR modifie cet outil ; un test non inscrit s'exécute à
-chaque PR ([CONTRIBUTING.md §3](CONTRIBUTING.md#3-vérifications-mécaniques)). Les règles ci-dessous s'appliquent aux
+décrits ci-dessus ; `scripts/validate.py` signale un test placé sous `scripts/`. Écrits avec pytest ([§7.4](#74-tests)),
+les tests couvrent les contrôles de `validate.py`, de `check_commit_msg.py` et de `changelog.py`, l'installation par
+`install.py`, l'affichage des status lines et les scripts embarqués des skills ; tout contrôle ajouté à `validate.py`, à
+`check_commit_msg.py` ou à `changelog.py` reçoit dans ces tests son cas construit pour échouer. La suite de tests du
+script embarqué d'un seul outil est inscrite, avec le dossier de cet outil, dans le job `changes` de
+`.github/workflows/validate.yml`, pour ne s'exécuter que si une PR modifie cet outil ; une suite non inscrite s'exécute
+à chaque PR ([CONTRIBUTING.md §3](CONTRIBUTING.md#3-vérifications-mécaniques)). Les règles ci-dessous s'appliquent aux
 tests comme aux scripts.
 
 ### 7.1 Langage et structure
@@ -626,7 +626,8 @@ tests comme aux scripts.
   verbeux encombre le contexte et cesse d'être relancé.
 - **Codes de sortie `0` / `1` / `2`** : `0` le contrôle passe, `1` le contrôle est en échec ou l'usage est erroné, `2`
   anomalie d'environnement — dépendance logicielle absente —, distincte d'un défaut du travail produit. Le code de
-  sortie donne le verdict : l'agent n'a pas à relire la sortie pour savoir s'il reste quelque chose à faire.
+  sortie donne le verdict : l'agent n'a pas à relire la sortie pour savoir s'il reste quelque chose à faire. Les tests
+  suivent les codes de sortie de pytest, où `0` signifie aussi que tout passe.
 
 ### 7.3 Dépendances et DoD
 
@@ -638,21 +639,33 @@ tests comme aux scripts.
 Un script qui écrit hors du dépôt n'écrase jamais un contenu qu'il ne saurait reconstituer : il le signale et laisse
 l'utilisateur trancher.
 
-### 7.4 Coût d'exécution des tests
+### 7.4 Tests
 
-Démarrer un processus coûte souvent plus cher que le contrôle qu'il exécute. Une suite de tests — un fichier
-`tests/test_*.py` — n'en démarre donc que lorsque le comportement vérifié en dépend.
+Les tests s'écrivent avec [pytest](https://docs.pytest.org/) et s'exécutent en parallèle avec
+[pytest-xdist](https://pytest-xdist.readthedocs.io/), selon la configuration de [`pytest.ini`](../pytest.ini). Une suite
+de tests est un fichier `tests/test_*.py` ; elle se lance par `python -m pytest tests/test_<nom>.py`.
 
-- **Script Python exécuté dans le processus du test.** La suite appelle le script au moyen de la fonction
-  `run_script` de [`tests/inprocess.py`](../tests/inprocess.py), ou importe la fonction à vérifier ; les faux
-  exécutables Python que le script lance s'exécutent eux aussi dans le processus du test (`fakes`). Chaque suite qui
-  emploie `run_script` comporte un test de parité, qui compare le résultat obtenu dans le processus du test à celui d'un
-  vrai lancement (`process=True`).
-- **Résultat identique calculé une seule fois.** Une lecture qui donne le même résultat pour tous les tests d'une suite
-  n'est effectuée qu'une fois, à condition de porter sur un état qu'aucun test ne modifie.
-- **Processus inévitable : cas en parallèle.** Un script PowerShell, ou un comportement propre au démarrage de
-  l'interpréteur, exige un vrai processus. Les cas indépendants s'exécutent alors en parallèle et sont vérifiés dans
-  leur ordre de déclaration.
+- **Écriture propre à pytest.** Une vérification est une instruction `assert` et la préparation d'un test, une fixture ;
+  `unittest.TestCase` n'est pas employé ; seul `unittest.mock` l'est. Un dossier temporaire provient de la fixture
+  `tmp_path`. Ce qui sert à plusieurs suites se place dans [`tests/conftest.py`](../tests/conftest.py).
+- **Un cas, un test.** Des cas indépendants se déclarent par `pytest.mark.parametrize`, pour être répartis entre les
+  processus. La fixture `subtests` est réservée aux cas peu coûteux ou qui partagent un même état.
+- **Tests indépendants.** Un test ne dépend ni de l'ordre d'exécution ni du résultat d'un autre test. Les tests qui ne
+  peuvent pas s'exécuter en même temps portent une même marque `pytest.mark.xdist_group`, qu'un commentaire justifie.
+- **Prérequis absent : échec.** Un test dont un prérequis manque échoue avec un message explicite ; le test n'est pas
+  ignoré.
+
+Démarrer un processus coûte souvent plus cher que le contrôle qu'il exécute. Un test n'en démarre donc que lorsque le
+comportement vérifié dépend de ce démarrage.
+
+- **Script Python exécuté dans le processus du test.** La suite appelle le script au moyen de la fonction `run_script`
+  de [`tests/inprocess.py`](../tests/inprocess.py), ou importe la fonction à vérifier ; les faux exécutables Python que
+  le script lance s'exécutent eux aussi dans le processus du test (`fakes`). Chaque suite qui emploie `run_script`
+  comporte un test de parité, qui compare le résultat obtenu dans le processus du test à celui d'un lancement réel
+  (`process=True`).
+- **Résultat identique calculé une fois par processus.** Une lecture qui donne le même résultat pour tous les tests
+  d'une suite n'est effectuée qu'une fois dans chaque processus de pytest-xdist, à condition de porter sur un état
+  qu'aucun test ne modifie.
 - **Exception justifiée.** Un commentaire, dans le test, indique ce qui empêche d'appliquer l'une de ces règles.
 
 ---

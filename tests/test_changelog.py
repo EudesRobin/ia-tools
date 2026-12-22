@@ -1,23 +1,16 @@
-#!/usr/bin/env python3
 """Tests de scripts/changelog.py : journal conforme admis, chaque ecart de
 structure observe en echec, extraction d'une section, et refus d'une plage qui
 modifie un outil sans entree du journal (depot git temporaire).
 
-Usage : python tests/test_changelog.py
-Code de sortie : 0 si tout passe, 1 sinon.
+Usage : python -m pytest tests/test_changelog.py
 """
 
 import os
 import subprocess
 import sys
-import tempfile
-import unittest
 from pathlib import Path
 
-# Variables GIT_* heritees d'un contexte git (hook, rebase --exec) : retirees, pour
-# que git agisse sur le depot temporaire du test et non sur le depot appelant.
-for _var in [v for v in os.environ if v.startswith("GIT_")]:
-    del os.environ[_var]
+import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "changelog.py"
@@ -107,54 +100,52 @@ BROKEN = [
 ]
 
 
-class TestStructure(unittest.TestCase):
+class TestStructure:
     def test_valid(self):
-        self.assertEqual(structure_issues(VALID), [])
+        assert structure_issues(VALID) == []
 
-    def test_broken(self):
-        for name, text, expected in BROKEN:
-            with self.subTest(name):
-                found = structure_issues(text)
-                self.assertTrue(any(expected in e for e in found), f"{name} : {found}")
+    @pytest.mark.parametrize("name, text, expected", BROKEN)
+    def test_broken(self, name, text, expected):
+        found = structure_issues(text)
+        assert any(expected in e for e in found), f"{name} : {found}"
 
     def test_issue_has_line(self):
         text = replace_once("### 📝 Documentation", "### Divers")
         line = text.splitlines().index("### Divers") + 1
         found = structure_issues(text)
-        self.assertIn(f"CHANGELOG.md:{line} : rubrique non prevue 'Divers'", found)
+        assert f"CHANGELOG.md:{line} : rubrique non prevue 'Divers'" in found
 
 
-class TestVersionNotes(unittest.TestCase):
+class TestVersionNotes:
     def test_notes_extracted(self):
         body = version_notes(VALID, "1.1.0")
-        self.assertTrue(body.startswith("### 🚀 Nouveautés"), body)
-        self.assertIn("- Precision.", body)
-        self.assertNotIn("1.0.0", body)
-        self.assertNotIn("https://", body)
+        assert body.startswith("### 🚀 Nouveautés"), body
+        assert "- Precision." in body
+        assert "1.0.0" not in body
+        assert "https://" not in body
 
     def test_notes_missing(self):
-        self.assertIsNone(version_notes(VALID, "9.9.9"))
+        assert version_notes(VALID, "9.9.9") is None
 
     def test_notes_wrapped_lines_joined(self):
         # GitHub affiche chaque retour a la ligne des notes : une ligne coupee est recollee a la precedente.
         text = replace_once("- Outil ajoute.\n", WRAPPED)
-        self.assertEqual(version_notes(text, "1.1.0"),
-                         "### 🚀 Nouveautés\n\n" + JOINED + "\n\n### 📝 Documentation\n\n- Precision.")
+        assert (
+            version_notes(text, "1.1.0")
+            == "### 🚀 Nouveautés\n\n" + JOINED + "\n\n### 📝 Documentation\n\n- Precision."
+        )
 
 
-class TestRequireEntry(unittest.TestCase):
+class TestRequireEntry:
     """--require-entry, sur un depot temporaire contenant une copie du script."""
 
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.d = Path(self._tmp.name)
+    @pytest.fixture(autouse=True)
+    def setup(self, tmp_path):
+        self.d = tmp_path
         (self.d / "scripts").mkdir()
         (self.d / "scripts" / "changelog.py").write_bytes(SCRIPT.read_bytes())
         self.git("init", "-q")
         self.base = self.commit({"README.md": "x\n"}, "chore: base")
-
-    def tearDown(self):
-        self._tmp.cleanup()
 
     def git(self, *args: str) -> str:
         return subprocess.run(
@@ -180,23 +171,19 @@ class TestRequireEntry(unittest.TestCase):
     def test_tool_without_entry(self):
         head = self.commit({"skills/x/SKILL.md": "x\n"}, "feat: x")
         r = self.run_check(head)
-        self.assertEqual(r.returncode, 1, r.stderr)
-        self.assertIn("skills/x/SKILL.md", r.stderr)
+        assert r.returncode == 1, r.stderr
+        assert "skills/x/SKILL.md" in r.stderr
 
     def test_install_without_entry(self):
         head = self.commit({"scripts/install.py": "x\n"}, "fix: x")
-        self.assertEqual(self.run_check(head).returncode, 1)
+        assert self.run_check(head).returncode == 1
 
     def test_tool_with_entry(self):
         head = self.commit({"skills/x/SKILL.md": "x\n", "CHANGELOG.md": "x\n"}, "feat: x")
         r = self.run_check(head)
-        self.assertEqual(r.returncode, 0, r.stderr)
+        assert r.returncode == 0, r.stderr
 
     def test_outside_tools(self):
         head = self.commit({"docs/x.md": "x\n"}, "docs: x")
         r = self.run_check(head)
-        self.assertEqual(r.returncode, 0, r.stderr)
-
-
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
+        assert r.returncode == 0, r.stderr
