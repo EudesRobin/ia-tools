@@ -143,7 +143,6 @@ changement** :
 | Donnée sensible tenue hors du contexte de l'agent                                                                                                                                                                                                                                                                                                          | ce document [§1.3](#13-aucun-secret-dans-le-dépôt), [agents/audit-outil.md](../agents/audit-outil.md) et [agents/audit-github.md](../agents/audit-github.md)                                                                                                                                        |
 | Règle d'accès aux paramètres utilisateur — fichier lu par le seul script de l'outil, valeur jamais transmise à l'agent — et code de lecture de ce fichier, recopié dans le script de chaque outil qui lit un paramètre utilisateur et dans `scripts/install.py`                                                                                            | ce document [§1.11](#111-paramètres-utilisateur), [SETUP.md §8](SETUP.md#8-paramètres-utilisateur), [agents/audit-outil.md](../agents/audit-outil.md) et chaque outil qui lit un paramètre utilisateur, dans ses règles et dans son script                                                          |
 | Duplication entre outils exclue des constats, sauf dans un dépôt qui admet la dépendance entre outils                                                                                                                                                                                                                                                      | [agents/audit-outil.md](../agents/audit-outil.md) et [agents/audit-docs.md](../agents/audit-docs.md)                                                                                                                                                                                                |
-| Règle d'attribution d'IA des instructions globales, complément du réglage qui retire cette attribution dans l'agent hôte                                                                                                                                                                                                                                   | [examples/instructions-globales.md](../examples/instructions-globales.md) et [examples/fichiers-de-parametres.md](../examples/fichiers-de-parametres.md)                                                                                                                                            |
 
 La ligne relative à la lecture d'`AGENTS.md` s'explique par le chargement des instructions : chaque agent hôte lit son
 propre fichier d'entrée, et `AGENTS.md` doit être atteint depuis chacun d'eux. La ligne relative aux fichiers de
@@ -160,8 +159,8 @@ script contient son propre code de lecture, que ni les autres outils ni `scripts
 ([§1.11](#111-paramètres-utilisateur)). La consigne de transmettre l'ancre d'un lien figure dans le `HOOK.md` distribué,
 qui se suffit à lui-même, et dans le template d'instructions globales, que l'utilisateur reprend sans lire le hook. De
 même, les templates d'`examples/` se reprennent sans lecture de `docs/` : celui des instructions globales recopie la
-règle de suivi des tâches et les conventions de commit, celui des fichiers de paramètres la règle sur `settings.json`,
-et chacun énonce le lien entre la règle d'attribution d'IA et le réglage de l'agent hôte.
+règle de suivi des tâches et les conventions de commit, à l'exception de l'absence d'attribution d'IA, qu'assure le
+réglage de l'agent hôte ; celui des fichiers de paramètres recopie la règle sur `settings.json`.
 
 ### 1.9 Registre de rédaction
 

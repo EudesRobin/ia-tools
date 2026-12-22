@@ -36,8 +36,8 @@ ou s'écarte, selon l'usage.
   garde que si le hook est installé. Les skills `setup-harness` et `pull-request` ne sont citées que sous la condition
   de leur installation.
 - **Fichier de paramètres.** Le template [fichiers-de-parametres.md](fichiers-de-parametres.md) propose les réglages de
-  chaque agent hôte, dont celui qui retire l'attribution d'IA des commits. La règle de la section « Git » complète ce
-  réglage et s'applique aussi en son absence.
+  chaque agent hôte, dont le réglage qui retire l'attribution d'IA : ce template d'instructions ne contient aucune règle
+  à ce sujet.
 
 Le template des instructions globales commence sous la ligne qui suit.
 
@@ -118,8 +118,6 @@ le hook est installé.
 
 ## Git
 
-- Aucune attribution d'outil d'IA : pas de ligne `Co-Authored-By` désignant un agent, pas de mention
-  « Generated with… », ni dans les messages de commit, ni dans le titre ou la description d'une *pull request*.
 - Créer une branche de travail et y committer localement ne demandent pas d'accord préalable, une fois le travail
   vérifié ; jamais de commit sur la branche par défaut. Pousser, créer ou modifier une *pull request*, publier un tag :
   toujours après accord explicite de l'utilisateur.
