@@ -13,11 +13,12 @@ import datetime as dt
 import importlib.util
 import json
 import os
-import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+from inprocess import run_script
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "skills" / "rapport-conso" / "rapport_conso.py"
@@ -129,15 +130,24 @@ class Base(unittest.TestCase):
     def write_config(self, data):
         self.config.write_text(json.dumps(data), encoding="utf-8")
 
-    def run_script(self, *args, npm=None, agent="claude", **env):
-        cmd = [sys.executable, str(SCRIPT), *args, "--ccusage", str(self.ccusage),
-               *(["--agent", agent] if agent else []),
-               "--npm", str(npm or Path(self.tmp.name) / "absent.py")]
-        return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
-                              env=dict(self.env, **env), timeout=60)
+    def run_script(self, *args, npm=None, agent="claude", process=False, **env):
+        folder = Path(self.tmp.name)
+        return run_script(SCRIPT, *args, "--ccusage", self.ccusage,
+                          *(["--agent", agent] if agent else []), "--npm", npm or folder / "absent.py",
+                          env=dict(self.env, **env), fakes=folder, process=process)
 
 
 class Report(Base):
+    def test_parity_with_real_process(self):
+        """L'execution dans le processus du test donne le resultat d'un vrai lancement."""
+        period = ("--depuis", "05/12/2026", "--jusqu-au", "06/12/2026")
+        for args, env in ((period, {}), (period, {"FAKE_CCUSAGE_MODE": "echec"}), (("--inconnue",), {})):
+            with self.subTest(args=args, env=env):
+                inprocess, real = (self.run_script(*args, npm=self.npm, process=p, **env, PYTHONUTF8="1")
+                                   for p in (False, True))
+                self.assertEqual((inprocess.returncode, inprocess.stdout, inprocess.stderr),
+                                 (real.returncode, real.stdout, real.stderr))
+
     def test_shares_per_model(self):
         r = self.run_script("--depuis", "05/12/2026", "--jusqu-au", "06/12/2026")
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -199,9 +209,8 @@ class Report(Base):
         self.assertIn("illisible", r.stderr)
 
     def test_ccusage_missing(self):
-        cmd = [sys.executable, str(SCRIPT), "--jour", "hier", "--agent", "claude",
-               "--ccusage", str(Path(self.tmp.name) / "absent.py")]
-        r = subprocess.run(cmd, capture_output=True, text=True, env=self.env, timeout=60)
+        r = run_script(SCRIPT, "--jour", "hier", "--agent", "claude",
+                       "--ccusage", Path(self.tmp.name) / "absent.py", env=self.env)
         self.assertEqual(r.returncode, 2)
         self.assertIn("npm install -g ccusage", r.stderr)
 

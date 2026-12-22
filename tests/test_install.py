@@ -30,6 +30,8 @@ import unittest
 import unittest.mock
 from pathlib import Path
 
+from inprocess import run_script
+
 # Variables GIT_* heritees d'un contexte git (hook, rebase --exec) : retirees, pour
 # que git agisse sur le depot temporaire du test et non sur le depot appelant.
 for _var in [v for v in os.environ if v.startswith("GIT_")]:
@@ -37,6 +39,16 @@ for _var in [v for v in os.environ if v.startswith("GIT_")]:
 
 ROOT = Path(__file__).resolve().parent.parent
 AGENTS = ("claude", "copilot")
+INSTALL_SCRIPT = ROOT / "scripts" / "install.py"
+
+# Resultats de validate.py et des lectures de git, identiques d'un audit a l'autre :
+# aucun test ne modifie le depot reel.
+_MEMO: dict = {}
+
+
+def install(*options, env: dict | None = None, process: bool = False) -> subprocess.CompletedProcess:
+    """install.py du depot, execute dans le processus du test."""
+    return run_script(INSTALL_SCRIPT, *options, env=env, cwd=ROOT, memo=_MEMO, process=process)
 
 # Outil de plusieurs fichiers, distribue a chaque agent hote sous le meme chemin.
 TOOL = "skills/clean-android-tv"
@@ -62,11 +74,7 @@ os.environ["IA_TOOLS_CONFIG"] = str(Path(_CONFIG_TMP.name) / "local-config.json"
 
 def setUpModule():
     with tempfile.TemporaryDirectory() as tmp:
-        subprocess.run(
-            [sys.executable, str(ROOT / "scripts" / "install.py"),
-             "--agent", "claude", "--target", tmp, "apply", "--all"],
-            cwd=ROOT, capture_output=True, stdin=subprocess.DEVNULL,
-        )
+        install("--agent", "claude", "--target", tmp, "apply", "--all")
 
 
 def tearDownModule():
@@ -74,11 +82,7 @@ def tearDownModule():
 
 
 def run_install(agent: str, target: Path, *options: str) -> tuple[int, dict]:
-    r = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "install.py"),
-         "--agent", agent, "--target", str(target), "--json", *options],
-        cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL,
-    )
+    r = install("--agent", agent, "--target", target, "--json", *options)
     try:
         report = json.loads(r.stdout)["agents"][agent]
     except (ValueError, KeyError):
@@ -97,6 +101,15 @@ class TestInstall(unittest.TestCase):
 
     def tearDown(self):
         self._tmp.cleanup()
+
+    def test_parity_with_real_process(self):
+        """L'execution dans le processus du test donne le resultat d'un vrai lancement."""
+        for options in (("--json",), (), ("--tool", "inconnu"), ("--absente",)):
+            with self.subTest(options=options):
+                args = ("--agent", "claude", "--target", self.tmp / "cible", *options)
+                real, inprocess = install(*args, process=True), install(*args)
+                self.assertEqual((inprocess.returncode, inprocess.stdout, inprocess.stderr),
+                                 (real.returncode, real.stdout, real.stderr))
 
     def test_host_placeholder(self):
         """{AGENT_HOTE} vaut l'identifiant de l'agent hote vise."""
@@ -231,12 +244,7 @@ class TestInstall(unittest.TestCase):
 
 
 def run_text(agent: str, target: Path, *options: str, env: dict | None = None) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "install.py"),
-         "--agent", agent, "--target", str(target), *options],
-        cwd=ROOT, capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL,
-        env=env,
-    )
+    return install("--agent", agent, "--target", target, *options, env=env)
 
 
 def provide(bin_dir: Path, command: str) -> None:
@@ -253,11 +261,7 @@ def actions_of(target: Path, agent: str = "claude", kind: str = "outil",
     """Actions de l'audit d'un type donne : 'outil' par defaut, 'statusline'
     pour la cle de settings.json ; celles d'un outil optionnel absent avec
     optional, les autres sinon."""
-    r = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "install.py"),
-         "--agent", agent, "--target", str(target), "--json"],
-        cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL,
-    )
+    r = install("--agent", agent, "--target", target, "--json")
     return [a for a in json.loads(r.stdout)["actions"]
             if a["type"] == kind and a["optionnel"] == optional]
 
@@ -904,12 +908,8 @@ class TestLocalConfig(unittest.TestCase):
         self._tmp.cleanup()
 
     def call(self, *options: str, as_json: bool = True) -> subprocess.CompletedProcess:
-        return subprocess.run(
-            [sys.executable, str(ROOT / "scripts" / "install.py"), "--agent", "claude",
-             "--target", str(self.target), *(["--json"] if as_json else []), *options],
-            cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
-            stdin=subprocess.DEVNULL, env=self.env,
-        )
+        return install("--agent", "claude", "--target", self.target,
+                       *(["--json"] if as_json else []), *options, env=self.env)
 
     def params_actions(self, *options: str) -> list[dict]:
         r = self.call(*options)

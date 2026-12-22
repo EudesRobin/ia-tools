@@ -11,11 +11,12 @@ Code de sortie : 0 si tout passe, 1 sinon.
 import json
 import os
 import socket
-import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+from inprocess import run_script
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "skills" / "clean-android-tv" / "adb_tv.py"
@@ -138,11 +139,9 @@ class AdbTvTest(unittest.TestCase):
         path.write_text(json.dumps(data), encoding="utf-8")
         self.env = {**os.environ, "FAKE_ADB_FIXTURES": str(path), "PYTHONUTF8": "1"}
 
-    def run_tv(self, *args, adb=None):
-        res = subprocess.run(
-            [sys.executable, str(SCRIPT), "--adb", str(adb or self.fake), *args],
-            capture_output=True, text=True, env=self.env, encoding="utf-8",
-        )
+    def run_tv(self, *args, adb=None, process=False):
+        res = run_script(SCRIPT, "--adb", adb or self.fake, *args, env=self.env, fakes=self.dir,
+                         process=process)
         return res.returncode, res.stdout + res.stderr
 
     def snapshot(self):
@@ -157,6 +156,13 @@ class AdbTvTest(unittest.TestCase):
         text = text.replace("| <groupe> | `<paquet>` | <rôle> | <effet> |\n", lot)
         journal.write_text(text, encoding="utf-8")
         return journal
+
+    def test_parity_with_real_process(self):
+        """L'execution dans le processus du test donne le resultat d'un vrai lancement."""
+        journal = str(self.snapshot())
+        for args in (("residents", "192.168.1.20", "com.tcl.tv"), ("check-plan", journal), ("inconnue",)):
+            with self.subTest(args=args):
+                self.assertEqual(self.run_tv(*args), self.run_tv(*args, process=True))
 
     # ------------------------------------------------------------ snapshot
 

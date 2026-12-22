@@ -11,11 +11,12 @@ Code de sortie : 0 si tout passe, 1 sinon.
 import importlib.util
 import json
 import os
-import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+from inprocess import run_script
 
 # Variables GIT_* heritees d'un contexte git (hook, rebase --exec) : retirees, pour
 # que git agisse sur le depot temporaire du test et non sur le depot appelant.
@@ -100,11 +101,9 @@ class EtatDepotTest(unittest.TestCase):
         self.env = {**os.environ, "FAKE_FIXTURES": str(path), "FAKE_LOG": str(self.log),
                     "PYTHONUTF8": "1"}
 
-    def run_script(self, *args, gh=None):
-        res = subprocess.run(
-            [sys.executable, str(SCRIPT), "--git", str(self.git), "--gh", str(gh or self.gh), *args],
-            capture_output=True, text=True, env=self.env, encoding="utf-8", cwd=self.repo,
-        )
+    def run_script(self, *args, gh=None, process=False):
+        res = run_script(SCRIPT, "--git", self.git, "--gh", gh or self.gh, *args,
+                         env=self.env, cwd=self.repo, fakes=self.dir, process=process)
         return res.returncode, res.stdout + res.stderr
 
     def calls(self):
@@ -116,6 +115,16 @@ class EtatDepotTest(unittest.TestCase):
             if name.strip() == key:
                 return value
         self.fail(f"champ {key} absent :\n{out}")
+
+    def test_parity_with_real_process(self):
+        """L'execution dans le processus du test donne le resultat d'un vrai lancement."""
+        for args in ((), ("--github",), ("--inconnue",)):
+            with self.subTest(args=args):
+                results = []
+                for process in (False, True):
+                    self.log.unlink(missing_ok=True)
+                    results.append((self.run_script(*args, process=process), self.calls()))
+                self.assertEqual(*results)
 
     # ---------------------------------------------------------- commit seul
 

@@ -28,6 +28,7 @@ Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 | Terminer l'ajout d'un outil                                                         | [§5 Checklist — ajouter un outil](#5-checklist--ajouter-un-outil) — **checklist à dérouler**                            |
 | Ajouter ou reprendre un document normatif                                           | [§6 Checklist — ajouter un document normatif](#6-checklist--ajouter-un-document-normatif) — **checklist à dérouler**    |
 | Écrire un script d'outillage ou un test                                             | [§7 Scripts d'outillage et tests](#7-scripts-doutillage-du-dépôt-scripts-et-tests-tests) — **à suivre obligatoirement** |
+| Limiter la durée d'exécution des tests                                              | [§7.4 Coût d'exécution des tests](#74-coût-dexécution-des-tests) — **à suivre obligatoirement**                         |
 | Comparer les types d'outils                                                         | [§8 Référence rapide](#8-référence-rapide)                                                                              |
 
 ## 1. Règles d'or
@@ -636,6 +637,23 @@ tests comme aux scripts.
 
 Un script qui écrit hors du dépôt n'écrase jamais un contenu qu'il ne saurait reconstituer : il le signale et laisse
 l'utilisateur trancher.
+
+### 7.4 Coût d'exécution des tests
+
+Démarrer un processus coûte souvent plus cher que le contrôle qu'il exécute. Une suite de tests — un fichier
+`tests/test_*.py` — n'en démarre donc que lorsque le comportement vérifié en dépend.
+
+- **Script Python exécuté dans le processus du test.** La suite appelle le script au moyen de la fonction
+  `run_script` de [`tests/inprocess.py`](../tests/inprocess.py), ou importe la fonction à vérifier ; les faux
+  exécutables Python que le script lance s'exécutent eux aussi dans le processus du test (`fakes`). Chaque suite qui
+  emploie `run_script` comporte un test de parité, qui compare le résultat obtenu dans le processus du test à celui d'un
+  vrai lancement (`process=True`).
+- **Résultat identique calculé une seule fois.** Une lecture qui donne le même résultat pour tous les tests d'une suite
+  n'est effectuée qu'une fois, à condition de porter sur un état qu'aucun test ne modifie.
+- **Processus inévitable : cas en parallèle.** Un script PowerShell, ou un comportement propre au démarrage de
+  l'interpréteur, exige un vrai processus. Les cas indépendants s'exécutent alors en parallèle et sont vérifiés dans
+  leur ordre de déclaration.
+- **Exception justifiée.** Un commentaire, dans le test, indique ce qui empêche d'appliquer l'une de ces règles.
 
 ---
 

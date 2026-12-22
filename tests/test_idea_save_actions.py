@@ -128,6 +128,8 @@ def git(cwd: Path, *args: str) -> str:
     return r.stdout
 
 
+# Tests executes l'un apres l'autre : le script trouve les IDE par le nom de leur
+# processus, si bien qu'un test verrait les faux serveurs d'un autre.
 class TestIdeaSaveActions(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
