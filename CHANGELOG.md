@@ -7,11 +7,17 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 
 ## [Non publié]
 
+### 🔄 Modifications
+
+- Template des fichiers de paramètres : le niveau d'effort est enregistré pour Opus 5.6 et Sonnet 5.6, à `medium`, et ne
+  l'est plus pour Opus 5.5 et Sonnet 5.5.
+
 ### 🐛 Corrections
 
-- Template des fichiers de paramètres : la clé `attribution.sessionUrl` à `false` retire le lien de la session
-  claude.ai, que Claude Code ajoute aux commits d'une session cloud ou Remote Control (ligne `Claude-Session`) malgré
-  `attribution.commit` vide.
+- Template des fichiers de paramètres : la clé `attribution` à `false` remplace les chaînes vides de `commit` et de
+  `pr` et retire aussi le lien de la session claude.ai (ligne `Claude-Session`), que Claude Code ajoute aux commits
+  d'une session cloud ou Remote Control, même quand `attribution.commit` est vide. Une version ancienne de Claude Code
+  refuse cette valeur et ignore alors tout le fichier de paramètres.
 
 ## [2.6.0] - 2026-12-08
 

@@ -23,21 +23,17 @@ Fichier : `~/.claude/settings.json`.
 ```json
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "attribution": {
-    "commit": "",
-    "pr": "",
-    "sessionUrl": false
-  },
+  "attribution": false,
   "permissions": {
     "defaultMode": "auto"
   },
   "model": "opus",
   "modelSettings": {
-    "claude-opus-5-5": {
-      "effortLevel": "high"
+    "claude-opus-5-6": {
+      "effortLevel": "medium"
     },
-    "claude-sonnet-5-5": {
-      "effortLevel": "high"
+    "claude-sonnet-5-6": {
+      "effortLevel": "medium"
     }
   },
   "env": {
@@ -55,12 +51,10 @@ Fichier : `~/.claude/settings.json`.
 | Clé                                           | Valeur d'exemple | Effet                                                                                                                                                                 |
 |-----------------------------------------------|------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `$schema`                                     | schéma public    | complétion et contrôle des clés dans l'éditeur                                                                                                                        |
-| `attribution.commit`                          | `""`             | retire la ligne `Co-Authored-By` qui nomme le modèle, ajoutée par défaut aux messages de commit                                                                       |
-| `attribution.pr`                              | `""`             | retire la mention de génération par Claude Code, ajoutée par défaut à la description d'une *pull request*                                                             |
-| `attribution.sessionUrl`                      | `false`          | retire le lien de la session claude.ai, ajouté par défaut dans une session cloud ou Remote Control : ligne `Claude-Session` d'un commit, URL d'une *pull request*     |
+| `attribution`                                 | `false`          | retire toute attribution d'IA : ligne `Co-Authored-By` d'un commit, mention « Generated with Claude Code » d'une *pull request*, lien de la session claude.ai         |
 | `permissions.defaultMode`                     | `"auto"`         | session sans demande d'accord pour les actions courantes ; un classifieur vérifie en background que chaque commande ou requête réseau correspond à la demande         |
 | `model`                                       | `"opus"`         | modèle de démarrage, désigné par un alias ou par son identifiant complet                                                                                              |
-| `modelSettings.<modèle>.effortLevel`          | `"high"`         | niveau d'effort enregistré pour chaque modèle, sous son identifiant complet ; la commande `/effort` écrit elle-même cette clé                                         |
+| `modelSettings.<modèle>.effortLevel`          | `"medium"`       | niveau d'effort enregistré pour chaque modèle, sous son identifiant complet ; la commande `/effort` écrit elle-même cette clé                                         |
 | `env.CLAUDE_CODE_SUBAGENT_MODEL`              | `"sonnet"`       | modèle des sous-agents auxquels aucun modèle n'est attribué par ailleurs                                                                                              |
 | `env.CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS` | `"10000"`        | limite d'une lecture de fichier, en tokens ; 25 000 par défaut                                                                                                        |
 | `outputStyle`                                 | `"Concise"`      | style de sortie intégré : la réponse commence par le résultat, sans préambule, narration ni récapitulatif                                                             |
@@ -70,9 +64,11 @@ Fichier : `~/.claude/settings.json`.
 | `autoUpdatesChannel`                          | `"latest"`       | canal de mise à jour, `"latest"` par défaut ; `"stable"` suit une version publiée il y a environ une semaine                                                          |
 
 Les limites de lecture de fichier et de sortie de commande, inférieures aux valeurs par défaut, réduisent la part du
-contexte consommée par chaque appel d'outil. La forme objet de la clé `attribution`, à chaînes vides, est acceptée par
-toutes les versions de Claude Code, contrairement à la valeur `false` ; la clé `includeCoAuthoredBy`, antérieure à
-`attribution`, est obsolète.
+contexte consommée par chaque appel d'outil. Une version ancienne de Claude Code refuse la valeur `false` de la clé
+`attribution` et ignore alors tout le fichier de paramètres, règles de refus comprises : mettre Claude Code à jour, y
+compris dans l'extension d'IDE, avant d'employer cette valeur, ou lui préférer la forme objet équivalente,
+`{ "commit": "", "pr": "", "sessionUrl": false }`. La clé `includeCoAuthoredBy`, antérieure à `attribution`, est
+obsolète.
 
 ## Copilot CLI
 
