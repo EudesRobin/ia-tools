@@ -51,11 +51,11 @@ modification comme faite. Ne jamais contourner l'échec d'un contrôle en suppri
   checklist [CONVENTIONS.md §6](./docs/CONVENTIONS.md#6-checklist--ajouter-un-document-normatif) est en outre déroulée.
 - **Skill, agent, hook, status line** — `python scripts/validate.py` passe et la checklist
   [CONVENTIONS.md §5](./docs/CONVENTIONS.md#5-checklist--ajouter-un-outil) est entièrement cochée ; pour une status
-  line, `python tests/test_statusline.py` passe également.
+  line, `python -m pytest tests/test_statusline.py` passe également.
 - **Script** (`scripts/*.py`, `tests/*.py`, `skills/**/*.py`, `hooks/**/*.ps1`, `statuslines/**/*.ps1`) — le script a
   été lancé en situation réelle d'utilisation et sa sortie a été lue ; tout contrôle ajouté ou modifié a d'abord été
-  observé en échec sur un cas construit pour échouer. Le test `tests/test_<script>.py`, s'il existe, passe ; pour
-  `validate.py`, `check_commit_msg.py` et `changelog.py`, ce cas est inscrit dans le test.
+  observé en échec sur un cas construit pour échouer. La suite de tests `tests/test_<script>.py`, si elle existe, passe
+  sous pytest ; pour `validate.py`, `check_commit_msg.py` et `changelog.py`, ce cas est inscrit dans cette suite.
 - **Workflow** (`.github/workflows/*.yml`) — `zizmor --offline .github/workflows` passe, et il a été constaté sur la
   *pull request* que la CI passe.
 

@@ -64,8 +64,9 @@ Verifie, avant une installation (docs/SETUP.md) ou un commit :
   - tout placeholder {NOM} d'un outil distribue est declare dans
     scripts/install.py, faute de quoi il serait installe tel quel ;
   - les tests test_*.py vivent sous tests/, jamais sous scripts/ ;
-  - chaque tests/test_*.py est lance par un step 'python tests/<nom>' de
-    .github/workflows/validate.yml, et tout test qu'il lance existe
+  - chaque tests/test_*.py est lance par un step
+    'python -m pytest tests/<nom>' de .github/workflows/validate.yml, et tout
+    test qu'il lance existe
     (docs/CONTRIBUTING.md#3-v%C3%A9rifications-m%C3%A9caniques) ;
   - les scripts Python compilent, les enregistrements du hook sont du JSON
     valide et designent un script existant, les scripts PowerShell de hooks/
@@ -158,7 +159,8 @@ TOOL_NAME_RE = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
 
 # Workflow d'integration continue qui lance chaque test (docs/CONTRIBUTING.md#3-v%C3%A9rifications-m%C3%A9caniques).
 CI_WORKFLOW = ".github/workflows/validate.yml"
-CI_TEST_RUN_RE = re.compile(r"\bpython\s+tests/(test_\w+\.py)\b")
+CI_PYTEST_RE = re.compile(r"\bpython\s+-m\s+pytest\s(.*)")
+CI_TEST_FILE_RE = re.compile(r"(?<!\S)tests/(test_\w+\.py)(?!\S)")
 
 # Enregistrements du hook local ; extensions devant etre lisibles en UTF-8.
 HOOK_REGISTRATIONS = (".claude/settings.json", ".github/hooks")
@@ -586,7 +588,7 @@ def check_scripts_and_config(errors: list[str]) -> None:
 
 def check_ci_tests(errors: list[str]) -> None:
     """Un test que l'integration continue ne lance pas ne protege rien : chaque
-    tests/test_*.py doit apparaitre dans un step 'run' du workflow, et le
+    tests/test_*.py doit etre passe a pytest par un step 'run' du workflow, et le
     workflow ne lance que des tests existants."""
     text = read(ROOT / CI_WORKFLOW)
     if text is None:
@@ -603,7 +605,8 @@ def check_ci_tests(errors: list[str]) -> None:
     for job in (jobs or {}).values():
         for step in (job or {}).get("steps") or []:
             if isinstance(step, dict) and isinstance(step.get("run"), str):
-                launched.update(CI_TEST_RUN_RE.findall(step["run"]))
+                for arguments in CI_PYTEST_RE.findall(step["run"]):
+                    launched.update(CI_TEST_FILE_RE.findall(arguments))
     present = {p.name for p in (ROOT / "tests").glob("test_*.py")}
     for name in sorted(present - launched):
         errors.append(f"tests/{name} : non lance par {CI_WORKFLOW}")
