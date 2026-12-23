@@ -80,9 +80,9 @@ livraison.
 - **GitHub CLI** authentifié, pour un projet GitHub seulement : `gh auth status`. Sans authentification, l'utilisateur
   lance lui-même `gh auth login`.
 - **Skill `pull-request`**, employée à la phase 3 : `{AGENT_DIR}/skills/pull-request/SKILL.md` doit exister et, sans
-  dépôt distant, contenir la section « 8. Merger localement ». Si elle manque, s'arrêter et indiquer comment l'installer
-  ou la mettre à jour : `python scripts/install.py apply --all --tool pull-request` depuis un clone d'ia-tools ; à
-  défaut, par la copie de son dossier sous `{AGENT_DIR}/skills/`.
+  dépôt distant, contenir la section « 8. Merger localement ». Si la skill ou cette section manque, s'arrêter et
+  indiquer comment installer la skill ou la mettre à jour : `python scripts/install.py apply --all --tool pull-request`
+  depuis un clone d'ia-tools.
 
 ## Utilisation
 

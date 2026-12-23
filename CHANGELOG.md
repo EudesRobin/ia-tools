@@ -19,9 +19,9 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 
 - Template des fichiers de paramètres : le niveau d'effort est enregistré pour Opus 5.6 et Sonnet 5.6, à `medium`, et ne
   l'est plus pour Opus 5.5 et Sonnet 5.5.
-- Template d'instructions globales : il ne contient plus de règle sur l'attribution d'IA ; cette
-  attribution est désormais retirée par le seul réglage de l'agent hôte : clé `attribution` à `false` pour Claude Code,
-  clé `includeCoAuthoredBy` à `false` pour Copilot CLI.
+- Template d'instructions globales : il ne contient plus de règle sur l'attribution d'IA ; cette attribution est
+  désormais retirée par le seul réglage de l'agent hôte : clé `attribution` à `false` pour Claude Code, clé
+  `includeCoAuthoredBy` à `false` pour Copilot CLI.
 
 ### 🐛 Corrections
 
@@ -29,6 +29,8 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
   `pr` et retire aussi le lien de la session claude.ai (ligne `Claude-Session`), que Claude Code ajoute aux commits
   d'une session cloud ou Remote Control, même quand `attribution.commit` est vide. Une version ancienne de Claude Code
   refuse cette valeur et ignore alors tout le fichier de paramètres.
+- Skill `release` : quand la skill `pull-request` manque, la copie à la main de son dossier n'est plus proposée ; cette
+  copie laissait en place les placeholders, que `scripts/install.py` remplace (#170).
 
 ## [2.6.0] - 2026-12-08
 

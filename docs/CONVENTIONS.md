@@ -98,8 +98,8 @@ Un outil n'est pas terminé tant qu'il n'est pas repérable et installable — v
 ### 1.7 Auto-suffisance des outils
 
 Un outil s'installe sans le reste du dépôt : `docs/`, `README.md` et `scripts/` ne sont jamais distribués. Un outil sans
-dépendance déclarée s'installe **isolément** : l'utilisateur peut copier `skills/clean-android-tv/` seul. Trois règles
-s'appliquent.
+dépendance déclarée s'installe **isolément** : l'option `--tool` de `scripts/install.py` permet d'installer
+`skills/clean-android-tv/` seul. Trois règles s'appliquent.
 
 - **Ne jamais référencer un chemin relatif au dépôt.** Une fois installée dans `{AGENT_DIR}/skills/<nom>/`, une skill
   n'a plus ni `docs/` ni `README.md` à côté d'elle. Ne référencer que son propre dossier ou un chemin `{AGENT_DIR}/…`.
@@ -116,11 +116,12 @@ s'appliquent.
   `{AGENT_DIR}/agents/<autre>.md`) ou par son nom (« la skill `<autre>` », « l'agent `<autre>` »). L'outil dépendant
   vérifie, dans ses prérequis, la présence de l'outil employé sous `{AGENT_DIR}` ; si l'outil employé est absent,
   l'outil dépendant s'arrête et indique comment installer l'outil employé :
-  `python scripts/install.py apply --all --tool <autre>` depuis un clone du dépôt ; à défaut, depuis une copie de son
-  dossier.
-  Toute dépendance est déclarée dans la carte de [README.md](../README.md#dépendances-entre-outils) :
-  `scripts/validate.py` compare cette carte aux références réelles entre outils, dans les deux sens, et l'option
-  `--tool` de `scripts/install.py` inclut aussi les dépendances de l'outil demandé.
+  `python scripts/install.py apply --all --tool <autre>` depuis un clone du dépôt. Ne pas proposer de copier à la main le
+  dossier ou le fichier de l'outil employé : une telle copie laisse en place les placeholders, tels que `{AGENT_DIR}`,
+  que `scripts/install.py` remplace. Toute dépendance est déclarée dans la carte de
+  [README.md](../README.md#dépendances-entre-outils) : `scripts/validate.py` compare cette carte aux références réelles
+  entre outils, dans les deux sens, et l'option `--tool` de `scripts/install.py` inclut aussi les dépendances de l'outil
+  demandé.
 
 ### 1.8 Règles dupliquées à tenir synchrones
 
@@ -412,10 +413,11 @@ Pas de front-matter. Sections attendues :
 
 - **Contrat commun aux deux agents hôtes.** Un hook destiné à Claude Code et à Copilot CLI bloque en écrivant sur la
   sortie standard l'objet JSON `{"decision": "block", "reason": "…"}` et en se terminant avec le code 0 : c'est la seule
-  forme que les deux agents reconnaissent. Le code 2, bloquant pour Claude Code, n'a pas le même effet pour Copilot CLI
-  : sur les événements `preToolUse` et `permissionRequest`, tout code non nul, 2 compris, refuse l'appel d'outil ; sur
-  les autres événements, un code non nul n'est qu'un avertissement. La racine du projet se lit dans le champ `cwd` du
-  payload, présent pour les deux agents, plutôt que dans une variable d'environnement propre à l'un d'eux.
+  forme que les deux agents reconnaissent. Le code 2, bloquant pour Claude Code, n'a pas le même effet pour
+  Copilot CLI : sur les événements `preToolUse` et `permissionRequest`, tout code non nul, 2 compris, refuse l'appel
+  d'outil ; sur les autres événements, un code non nul n'est qu'un avertissement. La racine du projet se lit dans le
+  champ `cwd` du payload, présent pour les deux agents, plutôt que dans une variable d'environnement propre à l'un
+  d'eux.
 - **Paramètres en tête de script**, pas dispersés dans le corps.
 - **Déclaration d'un hook distribué.** Tout dossier `hooks/<nom>/` est soit déclaré dans `DISTRIBUTED_HOOKS` de
   `scripts/install.py`, qui fixe son enregistrement — événement, nom d'outil intégré filtré, filtre `if` propre à Claude
@@ -594,15 +596,15 @@ commit pour le hook git `commit-msg` et pour la CI, qui lui soumet en outre le t
 modifications et en extrait la section d'une version
 ([CONTRIBUTING.md §4.2](CONTRIBUTING.md#42-journal-des-modifications)).
 
-Les tests `test_*.py` se trouvent sous `tests/`, jamais sous `scripts/`, qui ne contient que les scripts d'outillage
-décrits ci-dessus ; `scripts/validate.py` signale un test placé sous `scripts/`. Écrits avec pytest ([§7.4](#74-tests)),
-les tests couvrent les contrôles de `validate.py`, de `check_commit_msg.py` et de `changelog.py`, l'installation par
-`install.py`, l'affichage des status lines et les scripts embarqués des skills ; tout contrôle ajouté à `validate.py`, à
-`check_commit_msg.py` ou à `changelog.py` reçoit dans ces tests son cas construit pour échouer. La suite de tests du
-script embarqué d'un seul outil est inscrite, avec le dossier de cet outil, dans le job `changes` de
-`.github/workflows/validate.yml`, pour ne s'exécuter que si une PR modifie cet outil ; une suite non inscrite s'exécute
-à chaque PR ([CONTRIBUTING.md §3](CONTRIBUTING.md#3-vérifications-mécaniques)). Les règles ci-dessous s'appliquent aux
-tests comme aux scripts.
+Les suites de tests `test_*.py` se trouvent sous `tests/`, jamais sous `scripts/`, qui ne contient que les scripts
+d'outillage décrits ci-dessus ; `scripts/validate.py` signale une suite de tests placée sous `scripts/`. Écrits avec
+pytest ([§7.4](#74-tests)), les tests couvrent les contrôles de `validate.py`, de `check_commit_msg.py` et de
+`changelog.py`, l'installation par `install.py`, l'affichage des status lines et les scripts embarqués des skills ; tout
+contrôle ajouté à l'un des trois premiers scripts reçoit, dans la suite de tests de ce script, son cas construit pour
+échouer. La suite de tests du script embarqué d'un seul outil est inscrite, avec le dossier de cet outil, dans le job
+`changes` de `.github/workflows/validate.yml`, pour ne s'exécuter que si une PR modifie cet outil ; une suite non
+inscrite s'exécute à chaque PR ([CONTRIBUTING.md §3](CONTRIBUTING.md#3-vérifications-mécaniques)). Les règles ci-dessous
+s'appliquent aux tests comme aux scripts.
 
 ### 7.1 Langage et structure
 

@@ -80,11 +80,11 @@ mécanismes : le hook `validate-tool` en fin de tour d'une session ouverte dans 
 
 La CI (`.github/workflows/validate.yml`) lance en outre :
 
-- les tests `tests/test_*.py` des scripts et des status lines, répartis en jobs exécutés en parallèle ; le job
-  `validation` agrège leurs résultats : le check `CI / validation` passe si aucun job n'est en échec ni annulé. Sur une
-  PR, la suite de tests propre à un seul outil ne s'exécute que si la PR modifie le dossier de cet outil, cette suite,
-  le workflow, `pytest.ini`, `tests/conftest.py`, `tests/inprocess.py` ou `requirements-dev.txt` ; les autres tests
-  s'exécutent toujours, et l'ensemble des tests s'exécute au push sur `main` comme à la demande ;
+- les suites de tests `tests/test_*.py` des scripts et des status lines, réparties en jobs exécutés en parallèle ; le
+  job `validation` agrège leurs résultats : le check `CI / validation` passe si aucun job n'est en échec ni annulé. Sur
+  une PR, la suite de tests propre à un seul outil ne s'exécute que si la PR modifie le dossier de cet outil, cette
+  suite, le workflow, `pytest.ini`, `tests/conftest.py`, `tests/inprocess.py` ou `requirements-dev.txt` ; les autres
+  suites s'exécutent toujours, et l'ensemble des tests s'exécute au push sur `main` comme à la demande ;
 - l'analyse de sécurité des workflows par `zizmor` ;
 - sur une PR, le contrôle du message de chaque commit, de l'absence d'attribution d'IA dans le titre et la description,
   et de la présence d'une entrée dans le journal des modifications ([§4.2](#42-journal-des-modifications)) ;
