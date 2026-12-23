@@ -7,6 +7,8 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 
 ## [Non publié]
 
+## [3.0.0] - 2026-12-23
+
 ### 💥 Action requise
 
 - Status line `usage-session`, hooks `read-anchor` et `idea-save-actions` : PowerShell 7 (`pwsh`) est requis ; Windows
@@ -566,7 +568,8 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 - `scripts/validate.py`, ses tests, l'intégration continue et les hooks git `pre-commit` et `commit-msg`, pour
   contribuer au dépôt.
 
-[Non publié]: https://github.com/EudesRobin/ia-tools/compare/2.6.0...HEAD
+[Non publié]: https://github.com/EudesRobin/ia-tools/compare/3.0.0...HEAD
+[3.0.0]: https://github.com/EudesRobin/ia-tools/compare/2.6.0...3.0.0
 [2.6.0]: https://github.com/EudesRobin/ia-tools/compare/2.5.0...2.6.0
 [2.5.0]: https://github.com/EudesRobin/ia-tools/compare/2.4.0...2.5.0
 [2.4.0]: https://github.com/EudesRobin/ia-tools/compare/2.3.0...2.4.0
