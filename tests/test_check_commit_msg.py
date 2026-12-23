@@ -1,23 +1,16 @@
-#!/usr/bin/env python3
 """Tests de scripts/check_commit_msg.py : messages conformes admis, chaque
 ecart observe en echec, y compris par les modes --range (depot git temporaire) et
 --pr (variables d'environnement).
 
-Usage : python tests/test_check_commit_msg.py
-Code de sortie : 0 si tout passe, 1 sinon.
+Usage : python -m pytest tests/test_check_commit_msg.py
 """
 
 import os
 import subprocess
 import sys
-import tempfile
-import unittest
 from pathlib import Path
 
-# Variables GIT_* heritees d'un contexte git (hook, rebase --exec) : retirees, pour
-# que git agisse sur le depot temporaire du test et non sur le depot appelant.
-for _var in [v for v in os.environ if v.startswith("GIT_")]:
-    del os.environ[_var]
+import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "check_commit_msg.py"
@@ -44,18 +37,16 @@ BROKEN = [
 ]
 
 
-class TestCheckCommitMsg(unittest.TestCase):
-    def test_valid_messages(self):
-        for message in VALID:
-            with self.subTest(message=message):
-                text = "\n".join(l for l in message.splitlines() if not l.startswith("#"))
-                self.assertEqual(issues(text.strip()), [])
+class TestCheckCommitMsg:
+    @pytest.mark.parametrize("message", VALID)
+    def test_valid_messages(self, message):
+        text = "\n".join(l for l in message.splitlines() if not l.startswith("#"))
+        assert issues(text.strip()) == []
 
-    def test_broken_messages(self):
-        for name, message, expected in BROKEN:
-            with self.subTest(name):
-                found = issues(message)
-                self.assertTrue(any(expected in e for e in found), f"{name} : {found}")
+    @pytest.mark.parametrize("name, message, expected", BROKEN)
+    def test_broken_messages(self, name, message, expected):
+        found = issues(message)
+        assert any(expected in e for e in found), f"{name} : {found}"
 
 
 def run(*args: str, cwd: Path | None = None, env: dict | None = None) -> subprocess.CompletedProcess:
@@ -68,17 +59,14 @@ def run(*args: str, cwd: Path | None = None, env: dict | None = None) -> subproc
     )
 
 
-class TestRange(unittest.TestCase):
+class TestRange:
     """--range : un commit conforme passe, un commit non conforme est signale."""
 
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.d = Path(self._tmp.name)
+    @pytest.fixture(autouse=True)
+    def setup(self, tmp_path):
+        self.d = tmp_path
         self.git("init", "-q")
         self.shas = [self.commit(m) for m in ("chore: base", "fix: conforme", "Corrige sans prefixe")]
-
-    def tearDown(self):
-        self._tmp.cleanup()
 
     def git(self, *args: str) -> str:
         return subprocess.run(
@@ -92,44 +80,40 @@ class TestRange(unittest.TestCase):
 
     def test_range_valid(self):
         r = run("--range", f"{self.shas[0]}..{self.shas[1]}", cwd=self.d)
-        self.assertEqual(r.returncode, 0, r.stderr)
+        assert r.returncode == 0, r.stderr
 
     def test_range_with_issue(self):
         r = run("--range", f"{self.shas[0]}..{self.shas[2]}", cwd=self.d)
-        self.assertEqual(r.returncode, 1)
-        self.assertIn(f"{self.shas[2][:7]} : sujet sans prefixe", r.stderr)
-        self.assertNotIn(self.shas[1][:7], r.stderr)
+        assert r.returncode == 1
+        assert f"{self.shas[2][:7]} : sujet sans prefixe" in r.stderr
+        assert self.shas[1][:7] not in r.stderr
 
     def test_range_unreadable(self):
         r = run("--range", "nulle..part", cwd=self.d)
-        self.assertEqual(r.returncode, 1)
-        self.assertIn("plage illisible", r.stderr)
+        assert r.returncode == 1
+        assert "plage illisible" in r.stderr
 
 
-class TestPr(unittest.TestCase):
+class TestPr:
     """--pr : seule l'attribution d'IA est controlee, dans le titre et la description."""
 
     def test_pr_valid(self):
         r = run("--pr", env={"PR_TITLE": "docs: x", "PR_BODY": "## Contexte\n\nPDF genere par pandoc."})
-        self.assertEqual(r.returncode, 0, r.stderr)
+        assert r.returncode == 0, r.stderr
 
     def test_pr_body_attributed(self):
         r = run("--pr", env={"PR_TITLE": "docs: x", "PR_BODY": "Generated with [Claude Code](https://claude.com)"})
-        self.assertEqual(r.returncode, 1)
-        self.assertIn("description de la pull request", r.stderr)
+        assert r.returncode == 1
+        assert "description de la pull request" in r.stderr
 
     def test_pr_title_attributed(self):
         r = run("--pr", env={"PR_TITLE": "feat: x, genere par l'IA", "PR_BODY": ""})
-        self.assertEqual(r.returncode, 1)
-        self.assertIn("titre de la pull request", r.stderr)
+        assert r.returncode == 1
+        assert "titre de la pull request" in r.stderr
 
     def test_annotations(self):
         attributed = {"PR_TITLE": "docs: x", "PR_BODY": "Generated with Claude Code"}
         r = run("--pr", env=attributed)
-        self.assertNotIn("::error", r.stdout, "annotation emise hors CI")
+        assert "::error" not in r.stdout, "annotation emise hors CI"
         r = run("--pr", env={**attributed, "GITHUB_ACTIONS": "true"})
-        self.assertIn("::error title=check_commit_msg.py::description de la pull request", r.stdout)
-
-
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
+        assert "::error title=check_commit_msg.py::description de la pull request" in r.stdout

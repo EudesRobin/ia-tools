@@ -1,4 +1,8 @@
 # Dependances Python pour contribuer au depot (docs/PREREQUIS.md), lues par la CI
 # et tenues a jour par Dependabot (.github/dependabot.yml).
 pyyaml==6.0.3
+# pytest 9.2 exige pytest-xdist 3.9 : avec la 3.8, xdist_group y est ignore sans
+# avertissement, et les tests d'un meme groupe s'executent en parallele.
+pytest==9.1.1
+pytest-xdist==3.8.0
 zizmor==1.32.0

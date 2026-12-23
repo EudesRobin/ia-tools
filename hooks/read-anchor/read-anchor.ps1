@@ -20,8 +20,8 @@
     Lus aussi : cwd (chemin relatif), toolArgs (format natif de Copilot CLI).
 
     Hook distribue : il ne bloque jamais. Code 0 en toutes circonstances, erreurs
-    sur la sortie d'erreur (docs/CONVENTIONS.md#32-conventions-de-script). Compatible PowerShell 5.1
-    et 7 ; fichier en ASCII. Messages sans accents : ils transitent par la
+    sur la sortie d'erreur (docs/CONVENTIONS.md#32-conventions-de-script). PowerShell 7
+    requis ; fichier en ASCII. Messages sans accents : ils transitent par la
     console.
 #>
 param([string] $Agent = 'claude')

@@ -62,7 +62,7 @@ est tenue et cet outil l'affiche ; sinon, elle est écrite dans la réponse. Les
 - [ ] Phase 6 : poser le tag après accord, et le pousser s'il existe un dépôt distant
 - [ ] Phase 7 : vérifier la Release ou, dans un dépôt sans dépôt distant, le tag
 
-Les phases 5 et 7 sont des vérifications : chacune n'est marquée `[x]` qu'avec sa preuve nommée :
+Les phases 5 et 7 sont des vérifications ; chacune n'est marquée `[x]` qu'avec sa preuve nommée :
 `[x] Phase 5 : vérifier la branche de publication après le merge — la CI passe, <sha>` d'après `--check`,
 `[x] Phase 7 : vérifier la Release ou, dans un dépôt sans dépôt distant, le tag — Release publiée, <URL>` d'après
 `--release`. Sans dépôt distant, ces preuves deviennent `— sans CI (aucun dépôt distant), <sha>` et
@@ -80,9 +80,9 @@ livraison.
 - **GitHub CLI** authentifié, pour un projet GitHub seulement : `gh auth status`. Sans authentification, l'utilisateur
   lance lui-même `gh auth login`.
 - **Skill `pull-request`**, employée à la phase 3 : `{AGENT_DIR}/skills/pull-request/SKILL.md` doit exister et, sans
-  dépôt distant, contenir la section « 8. Merger localement ». Si elle manque, s'arrêter et indiquer comment l'installer
-  ou la mettre à jour : `python scripts/install.py apply --all --tool pull-request` depuis un clone d'ia-tools ; à
-  défaut, par la copie de son dossier sous `{AGENT_DIR}/skills/`.
+  dépôt distant, contenir la section « 8. Merger localement ». Si la skill ou cette section manque, s'arrêter et
+  indiquer comment installer la skill ou la mettre à jour : `python scripts/install.py apply --all --tool pull-request`
+  depuis un clone d'ia-tools.
 
 ## Utilisation
 
@@ -116,8 +116,8 @@ défaut.
 
 Codes de sortie : `0` état relevé ou opération faite ; `1` erreur d'usage, opération refusée ou vérification en échec,
 motif sur la sortie d'erreur ou dans la ligne `verdict` de `--check` et de `--release` ; `2` anomalie d'environnement —
-git absent, dossier hors d'un dépôt git, journal introuvable ou illisible, écriture impossible. Des dépôts distants dont
-aucun ne s'appelle `origin` sont refusés avec le code `1` : ce cas n'est pas couvert.
+git absent, dossier hors d'un dépôt git, journal introuvable ou illisible, écriture impossible. Un dépôt qui a des
+dépôts distants, mais dont aucun ne s'appelle `origin`, est refusé avec le code `1` : ce cas n'est pas couvert.
 
 ## Instructions
 

@@ -72,7 +72,7 @@ dépendances entre outils ([CONVENTIONS.md §1.7](./docs/CONVENTIONS.md#17-auto-
 | `adb` (platform-tools)                                                                        | employer la skill `clean-android-tv`                                                                         |
 | ccusage (`ccusage`), installé par npm (Node.js)                                               | employer la skill `rapport-conso`                                                                            |
 | GitHub CLI (`gh`), authentifié                                                                | employer les skills `pull-request` et `release`                                                              |
-| PowerShell 5.1 (intégré à Windows) ou 7 (`pwsh`)                                              | employer la status line `usage-session` et les hooks `read-anchor` et `idea-save-actions`                    |
+| PowerShell 7 (`pwsh`)                                                                         | employer la status line `usage-session` et les hooks `read-anchor` et `idea-save-actions`                    |
 | IDE JetBrains avec serveur MCP et plugin `idea-save-actions` ; JDK 25 pour compiler ce plugin | employer le hook `idea-save-actions`                                                                         |
 | `pyyaml` et PowerShell 7 (`pwsh`)                                                             | contribuer au dépôt : lancer `scripts/validate.py` ; employer le hook `validate-tool`                        |
 

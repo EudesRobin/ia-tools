@@ -1,21 +1,19 @@
-#!/usr/bin/env python3
 """Tests de skills/clean-android-tv/adb_tv.py, sans televiseur : un faux adb
 renvoie des sorties enregistrees. Chaque controle de check-plan et de compare
 est observe en echec sur un cas construit pour echouer (AGENTS.md, DoD des
 scripts).
 
-Usage : python tests/test_adb_tv.py
-Code de sortie : 0 si tout passe, 1 sinon.
+Usage : python -m pytest tests/test_adb_tv.py
 """
 
 import json
 import os
 import socket
-import subprocess
 import sys
-import tempfile
-import unittest
 from pathlib import Path
+
+import pytest
+from inprocess import run_script
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "skills" / "clean-android-tv" / "adb_tv.py"
@@ -122,32 +120,27 @@ def base_fixtures(**over):
     return f
 
 
-class AdbTvTest(unittest.TestCase):
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.dir = Path(self.tmp.name)
+class TestAdbTv:
+    @pytest.fixture(autouse=True)
+    def setup(self, tmp_path):
+        self.dir = tmp_path
         self.fake = self.dir / "fake_adb.py"
         self.fake.write_text(FAKE_ADB, encoding="utf-8")
         self.fixtures(base_fixtures())
-
-    def tearDown(self):
-        self.tmp.cleanup()
 
     def fixtures(self, data):
         path = self.dir / "fixtures.json"
         path.write_text(json.dumps(data), encoding="utf-8")
         self.env = {**os.environ, "FAKE_ADB_FIXTURES": str(path), "PYTHONUTF8": "1"}
 
-    def run_tv(self, *args, adb=None):
-        res = subprocess.run(
-            [sys.executable, str(SCRIPT), "--adb", str(adb or self.fake), *args],
-            capture_output=True, text=True, env=self.env, encoding="utf-8",
-        )
+    def run_tv(self, *args, adb=None, process=False):
+        res = run_script(SCRIPT, "--adb", adb or self.fake, *args, env=self.env, fakes=self.dir,
+                         process=process)
         return res.returncode, res.stdout + res.stderr
 
     def snapshot(self):
         code, out = self.run_tv("snapshot", "192.168.1.20", "--dir", str(self.dir))
-        self.assertEqual(code, 0, out)
+        assert code == 0, out
         return next(self.dir.glob("tcl-percee-tv-*.md"))
 
     def journal_with_lot(self, *rows):
@@ -158,76 +151,83 @@ class AdbTvTest(unittest.TestCase):
         journal.write_text(text, encoding="utf-8")
         return journal
 
+    def test_parity_with_real_process(self, subtests):
+        """L'execution dans le processus du test donne le resultat d'un vrai lancement."""
+        journal = str(self.snapshot())
+        for args in (("residents", "192.168.1.20", "com.tcl.tv"), ("check-plan", journal), ("inconnue",)):
+            with subtests.test(args=args):
+                assert self.run_tv(*args) == self.run_tv(*args, process=True)
+
     # ------------------------------------------------------------ snapshot
 
     def test_snapshot_writes_journal_and_compact_summary(self):
         code, out = self.run_tv("snapshot", "192.168.1.20", "--dir", str(self.dir))
-        self.assertEqual(code, 0, out)
+        assert code == 0, out
         journal = self.dir / next(self.dir.glob("tcl-percee-tv-*.md")).name
         text = journal.read_text(encoding="utf-8")
         for heading in ("## Appareil", "## État initial", "## Inventaire initial", "## Lot",
                         "## Actions", "## État final", "## Réactivation complète"):
-            self.assertIn(heading, text)
-        self.assertIn("package:com.google.android.katniss", text)
-        self.assertIn("- Adresse : 192.168.1.20:5555", text)
-        self.assertIn("/data : 79 %", out)
-        self.assertNotIn("ALERTE", out)
-        self.assertIn("statut normal", out)
-        self.assertIn("100.0 %    31.0 Mo  com.tcl.versionUpdateApp", out)
-        self.assertIn(" 42.0 %    11.0 Mo  com.google.android.katniss", out)
-        self.assertIn("  0.0 %     9.3 Mo  com.android.bluetooth", out)  # virgule decimale
-        self.assertIn("swap : 123,456K physical used for 456,789K in swap", out)
-        self.assertLess(len(out.splitlines()), 20, "synthese trop longue")
+            assert heading in text
+        assert "package:com.google.android.katniss" in text
+        assert "- Adresse : 192.168.1.20:5555" in text
+        assert "/data : 79 %" in out
+        assert "ALERTE" not in out
+        assert "statut normal" in out
+        assert "100.0 %    31.0 Mo  com.tcl.versionUpdateApp" in out
+        assert " 42.0 %    11.0 Mo  com.google.android.katniss" in out
+        assert "  0.0 %     9.3 Mo  com.android.bluetooth" in out  # virgule decimale
+        assert "swap : 123,456K physical used for 456,789K in swap" in out
+        assert len(out.splitlines()) < 20, "synthese trop longue"
 
     def test_snapshot_follows_skill_template(self):
         skill = (SCRIPT.parent / "SKILL.md").read_text(encoding="utf-8")
         block = skill.split("````markdown", 1)[1].split("````", 1)[0]
         headings = [l for l in block.splitlines() if l.startswith("## ")]
-        self.assertGreater(len(headings), 5)
+        assert len(headings) > 5
         text = self.snapshot().read_text(encoding="utf-8")
         for heading in headings:
-            self.assertIn(heading, text, "template du journal de SKILL.md non suivi")
+            assert heading in text, "template du journal de SKILL.md non suivi"
 
     def test_snapshot_alerts_on_full_storage(self):
         self.fixtures(base_fixtures(**{"shell df -h /data": "/dev/block/dm-2 5G 4.6G 0.4G 90% /data\n"}))
         code, out = self.run_tv("snapshot", "192.168.1.20", "--dir", str(self.dir))
-        self.assertEqual(code, 0, out)
-        self.assertIn("ALERTE", out)
+        assert code == 0, out
+        assert "ALERTE" in out
 
     def test_snapshot_reads_data_mounted_under_user_0(self):
         # Releve sur un Shield sous Android 11.
         self.fixtures(base_fixtures(**{"shell df -h /data":
             "Filesystem Size Used Avail Use% Mounted on\n/dev/block/mmcblk0p32 12G 3.3G 8.1G 29% /data/user/0\n"}))
         code, out = self.run_tv("snapshot", "192.168.1.20", "--dir", str(self.dir))
-        self.assertEqual(code, 0, out)
-        self.assertIn("/data : 29 %", out)
+        assert code == 0, out
+        assert "/data : 29 %" in out
 
     def test_snapshot_never_overwrites_journal(self):
         self.snapshot()
         code, out = self.run_tv("snapshot", "192.168.1.20", "--dir", str(self.dir))
-        self.assertEqual(code, 1, out)
-        self.assertIn("existe deja", out)
+        assert code == 1, out
+        assert "existe deja" in out
 
     def test_unauthorized_device_is_environment_error(self):
         self.fixtures(base_fixtures(**{"get-state": "unauthorized\n"}))
         code, out = self.run_tv("snapshot", "192.168.1.20", "--dir", str(self.dir))
-        self.assertEqual(code, 2, out)
-        self.assertIn("'unauthorized'", out)
+        assert code == 2, out
+        assert "'unauthorized'" in out
 
     def test_missing_adb_is_environment_error(self):
         code, out = self.run_tv("residents", "192.168.1.20", "x", adb=self.dir / "absent.py")
-        self.assertEqual(code, 2, out)
-        self.assertIn("adb introuvable", out)
+        assert code == 2, out
+        assert "adb introuvable" in out
 
     # ----------------------------------------------------------- residents
 
     def test_residents_one_line_per_package(self):
         code, out = self.run_tv("residents", "192.168.1.20",
                                 "com.tcl.versionUpdateApp", "com.google.android.katniss")
-        self.assertEqual(code, 0, out)
-        self.assertIn("com.tcl.versionUpdateApp : oom svc (started-services) ; ServiceRecord 1 ;"
-                      " jobs 1 ; BOOT_COMPLETED oui", out)
-        self.assertIn("com.google.android.katniss : oom prev (previous) ; ServiceRecord 0", out)
+        assert code == 0, out
+        assert ("com.tcl.versionUpdateApp : oom svc (started-services) ; ServiceRecord 1 ;"
+                      " jobs 1 ; BOOT_COMPLETED oui") in out
+        assert "com.google.android.katniss : oom prev (previous) ; ServiceRecord 0" in out
 
     # ---------------------------------------------------------- check-plan
 
@@ -235,10 +235,10 @@ class AdbTvTest(unittest.TestCase):
         journal = self.journal_with_lot(("Assistant", "com.google.android.katniss"),
                                         ("Lanceur", "com.google.android.tvlauncher"))
         code, out = self.run_tv("check-plan", str(journal))
-        self.assertEqual(code, 0, out)
-        self.assertIn("2 paquet(s) en 2 groupe(s)", out)
+        assert code == 0, out
+        assert "2 paquet(s) en 2 groupe(s)" in out
 
-    def test_check_plan_broken_cases(self):
+    def test_check_plan_broken_cases(self, subtests):
         cases = [
             ("com.tcl.tv", "paquet critique"),                    # paquets.md, paragraphe 2
             ("com.android.providers.settings", "paquet critique"),  # joker du paragraphe 1
@@ -248,42 +248,42 @@ class AdbTvTest(unittest.TestCase):
             ("com.absent.app", "absent de l'appareil"),
         ]
         for pkg, expected in cases:
-            with self.subTest(pkg=pkg):
+            with subtests.test(pkg=pkg):
                 for old in self.dir.glob("tcl-percee-tv-*"):
                     if old.is_file():
                         old.unlink()
                 journal = self.journal_with_lot(("G", pkg))
                 code, out = self.run_tv("check-plan", str(journal))
-                self.assertEqual(code, 1, out)
-                self.assertIn(expected, out)
+                assert code == 1, out
+                assert expected in out
 
     def test_check_plan_launcher_android_8_home(self):
         self.fixtures(base_fixtures(**{"shell dumpsys package preferred-activities": PREFERRED_ANDROID_8}))
         journal = self.journal_with_lot(("Lanceur", "com.google.android.tvlauncher"))
         code, out = self.run_tv("check-plan", str(journal))
-        self.assertEqual(code, 0, out)
+        assert code == 0, out
 
     def test_check_plan_launcher_still_home(self):
         self.fixtures(base_fixtures(**{"shell dumpsys package preferred-activities": ""}))
         journal = self.journal_with_lot(("Lanceur", "com.google.android.tvlauncher"))
         code, out = self.run_tv("check-plan", str(journal))
-        self.assertEqual(code, 1, out)
-        self.assertIn("accueil prefere = aucun declare", out)
+        assert code == 1, out
+        assert "accueil prefere = aucun declare" in out
 
     def test_check_plan_duplicate_package(self):
         journal = self.journal_with_lot(("A", "com.google.android.katniss"),
                                         ("B", "com.google.android.katniss"))
         code, out = self.run_tv("check-plan", str(journal))
-        self.assertEqual(code, 1, out)
-        self.assertIn("present deux fois", out)
+        assert code == 1, out
+        assert "present deux fois" in out
 
     def test_check_plan_without_lot_section(self):
         journal = self.dir / "sans-lot-2026-01-01.md"
         journal.write_text("# Intervention\n\n## Appareil\n- Adresse : 192.168.1.20\n",
                            encoding="utf-8")
         code, out = self.run_tv("check-plan", str(journal))
-        self.assertEqual(code, 1, out)
-        self.assertIn("section '## Lot' absente", out)
+        assert code == 1, out
+        assert "section '## Lot' absente" in out
 
     # ------------------------------------------------------------- compare
 
@@ -313,10 +313,10 @@ class AdbTvTest(unittest.TestCase):
         journal = self.journal_with_actions()
         self.after_intervention()
         code, out = self.run_tv("compare", str(journal))
-        self.assertEqual(code, 0, out)
-        self.assertIn("desactives : 1/1 conformes", out)
-        self.assertIn("mis a jour depuis le journal : 1 - com.spocky.projengmenu", out)
-        self.assertIn("aucun ecart", out)
+        assert code == 0, out
+        assert "desactives : 1/1 conformes" in out
+        assert "mis a jour depuis le journal : 1 - com.spocky.projengmenu" in out
+        assert "aucun ecart" in out
 
     def test_compare_uninstalled_package_is_expected(self):
         journal = self.journal_with_actions()
@@ -327,13 +327,13 @@ class AdbTvTest(unittest.TestCase):
         journal.write_text(text, encoding="utf-8")
         self.after_intervention(**{"shell pm list packages": pkgs(ENABLED[1:] + DISABLED + ["com.google.android.katniss"])})
         code, out = self.run_tv("compare", str(journal))
-        self.assertEqual(code, 0, out)
+        assert code == 0, out
         self.after_intervention()
         code, out = self.run_tv("compare", str(journal))
-        self.assertEqual(code, 1, out)
-        self.assertIn("paquet desinstalle d'apres le journal, present : android", out)
+        assert code == 1, out
+        assert "paquet desinstalle d'apres le journal, present : android" in out
 
-    def test_compare_broken_cases(self):
+    def test_compare_broken_cases(self, subtests):
         journal = self.journal_with_actions()
         cases = [
             ({"shell pm list packages -e": pkgs(ENABLED),
@@ -344,11 +344,11 @@ class AdbTvTest(unittest.TestCase):
              "paquet de l'inventaire absent de l'appareil : android"),
         ]
         for over, expected in cases:
-            with self.subTest(expected=expected):
+            with subtests.test(expected=expected):
                 self.after_intervention(**over)
                 code, out = self.run_tv("compare", str(journal))
-                self.assertEqual(code, 1, out)
-                self.assertIn(expected, out)
+                assert code == 1, out
+                assert expected in out
 
     # --------------------------------------------------------------- probe
 
@@ -363,16 +363,11 @@ class AdbTvTest(unittest.TestCase):
         try:
             open_port = server.getsockname()[1]
             code, out = self.run_tv("probe", "127.0.0.1", "--ports", f"{open_port},{closed_port}")
-            self.assertEqual(code, 0, out)
-            self.assertIn(f"127.0.0.1:{open_port} ouvert", out)
-            self.assertIn(f"127.0.0.1:{closed_port} refus", out)
+            assert code == 0, out
+            assert f"127.0.0.1:{open_port} ouvert" in out
+            assert f"127.0.0.1:{closed_port} refus" in out
             code, out = self.run_tv("probe", "127.0.0.1", "--ports", f"{closed_port}")
-            self.assertEqual(code, 1, out)
-            self.assertIn("adbd n'ecoute pas en TCP", out)
+            assert code == 1, out
+            assert "adbd n'ecoute pas en TCP" in out
         finally:
             server.close()
-
-
-if __name__ == "__main__":
-    result = unittest.main(exit=False, verbosity=1).result
-    sys.exit(0 if result.wasSuccessful() else 1)

@@ -30,18 +30,18 @@ gestionnaire de paquets de ce système.
 | Python ≥ 3.11 (PATH)   | `scripts/install.py` (installation), `scripts/validate.py` (contribution), `clean-android-tv` (`adb_tv.py`), `pull-request` (`etat_depot.py`), `release` (`journal_version.py`) | `python --version`               | `winget install Python.Python.3.14` (dernière 3.x) |
 | Git (PATH)             | clone du dépôt, `scripts/install.py` (historique des révisions), `pull-request`, `release`, hook `idea-save-actions`                                                            | `git --version`                  | `winget install Git.Git`                           |
 | GitHub CLI (`gh`)      | `pull-request` (PR, nettoyage post-merge), `release` (CI, Release)                                                                                                              | `gh --version`, `gh auth status` | `winget install GitHub.cli`                        |
-| Bibliothèques Python   | `scripts/validate.py`, `zizmor` (modification d'un workflow, CI)                                                                                                                | `pip show <nom>`                 | voir [Bibliothèques Python](#bibliothèques-python) |
+| Bibliothèques Python   | `scripts/validate.py`, tests du dépôt, `zizmor` (modification d'un workflow, CI)                                                                                                | `pip show <nom>`                 | voir [Bibliothèques Python](#bibliothèques-python) |
 | `adb` (platform-tools) | `clean-android-tv`                                                                                                                                                              | `adb version`                    | `winget install Google.PlatformTools`              |
 | ccusage (`ccusage`)    | `rapport-conso` (`rapport_conso.py`)                                                                                                                                            | `ccusage --version`              | voir [ccusage](#ccusage)                           |
-| PowerShell 7 (`pwsh`)  | hook `validate-tool` (contribution au dépôt) ; status line `usage-session`                                                                                                      | `pwsh --version`                 | `winget install Microsoft.PowerShell`              |
+| PowerShell 7 (`pwsh`)  | status line `usage-session`, hooks `read-anchor`, `idea-save-actions` et `validate-tool` (contribution au dépôt)                                                                | `pwsh --version`                 | `winget install Microsoft.PowerShell`              |
 | IDE JetBrains, JDK 25  | hook optionnel `idea-save-actions` : IDE de build 263 ou ultérieur, serveur MCP activé, plugin `idea-save-actions` ; JDK 25 pour compiler ce plugin                             | `java -version`                  | voir [IDE JetBrains](#ide-jetbrains)               |
 
 ## Procédure
 
 1. Vérifier chaque prérequis (colonne « Vérifier »). Lister ce qui manque. L'audit de `scripts/install.py` signale déjà,
-   parmi les commandes `git`, `gh`, `adb`, `ccusage`, et `pwsh` ou `powershell`, celles qui sont absentes du PATH et
-   dont dépendent les outils du dépôt qu'il examine. Il ne contrôle ni la version de Python, ni l'authentification de
-   `gh`, ni les bibliothèques Python.
+   parmi les commandes `git`, `gh`, `adb`, `ccusage` et `pwsh`, celles qui sont absentes du PATH et dont dépendent les
+   outils du dépôt qu'il examine. Il ne contrôle ni la version de Python, ni l'authentification de `gh`, ni les
+   bibliothèques Python.
 2. Demander l'accord avant toute installation. Ne jamais réinstaller un prérequis présent.
 3. Après l'installation d'un binaire (Python, Git, adb, ccusage, gh, pwsh) : rouvrir le terminal pour rafraîchir le
    PATH, puis revérifier.
@@ -73,10 +73,12 @@ pip install -r requirements-dev.txt
 Les versions sont épinglées dans [requirements-dev.txt](../requirements-dev.txt), que la CI installe à l'identique et
 que Dependabot tient à jour.
 
-| Bibliothèque | Usage                                                                                                                                                     |
-|--------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `pyyaml`     | `scripts/validate.py` — lecture stricte du front-matter. Requis pour **contribuer** à ce dépôt, pas pour utiliser les outils installés                    |
-| `zizmor`     | Analyse de sécurité des workflows de `.github/workflows/`, lancée par la CI. Requis pour **modifier un workflow**, pas pour utiliser les outils installés |
+| Bibliothèque   | Usage                                                                                                                                                     |
+|----------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `pyyaml`       | `scripts/validate.py` — lecture stricte du front-matter. Requis pour **contribuer** à ce dépôt, pas pour utiliser les outils installés                    |
+| `pytest`       | Exécution des tests de `tests/`. Requis pour **contribuer** à ce dépôt, pas pour utiliser les outils installés                                            |
+| `pytest-xdist` | Répartition des tests entre plusieurs processus, activée par `pytest.ini`. Requis avec `pytest`                                                           |
+| `zizmor`       | Analyse de sécurité des workflows de `.github/workflows/`, lancée par la CI. Requis pour **modifier un workflow**, pas pour utiliser les outils installés |
 
 ### adb (platform-tools)
 
@@ -109,11 +111,10 @@ l'utilisateur. Le commit seul, sans push ni PR, n'exige pas `gh`.
 
 ### PowerShell 7
 
-Requis par le hook [`validate-tool`](../hooks/validate-tool/HOOK.md), qui ne s'active que dans une session ouverte sur
-ce dépôt : ce prérequis ne concerne donc pas qui se contente d'utiliser les outils installés.
-
-La status line [`usage-session`](../statuslines/claude/usage-session/STATUSLINE.md) s'exécute sous PowerShell 7 ou sous
-PowerShell 5.1, intégré à Windows : `scripts/install.py` retient `pwsh` s'il est présent, sinon `powershell`.
+Requis par la status line [`usage-session`](../statuslines/claude/usage-session/STATUSLINE.md), par les hooks
+[`read-anchor`](../hooks/read-anchor/HOOK.md) et [`idea-save-actions`](../hooks/idea-save-actions/HOOK.md), et par le
+hook [`validate-tool`](../hooks/validate-tool/HOOK.md), qui ne s'active que dans une session ouverte sur ce dépôt.
+Windows PowerShell 5.1 (`powershell`), intégré à Windows, ne remplace pas PowerShell 7.
 
 ### IDE JetBrains
 

@@ -1,6 +1,5 @@
-#!/usr/bin/env python3
-"""Tests du hook hooks/idea-save-actions/idea-save-actions.ps1, sous chaque
-PowerShell present (pwsh, powershell), contre de faux serveurs MCP d'IDE : des
+"""Tests du hook hooks/idea-save-actions/idea-save-actions.ps1, sous
+PowerShell 7 (pwsh), contre de faux serveurs MCP d'IDE : des
 processus Python a l'ecoute sur un port ephemere, que le script decouvre comme
 un IDE par l'enumeration des ports de ses processus (-IdeProcessNames), et un
 depot git temporaire. Couvre : commande sans commit ignoree, IDE absent,
@@ -10,29 +9,28 @@ echec des Actions on Save, remise dans l'index des seuls fichiers entierement
 indexes, -a, -C, reponse SSE, sortie propre a chaque agent hote ; le hook ne
 bloque jamais (AGENTS.md, DoD des scripts).
 
-Usage : python tests/test_idea_save_actions.py
-Code de sortie : 0 si tout passe, 1 sinon, 2 si aucun PowerShell n'est present.
+Usage : python -m pytest tests/test_idea_save_actions.py
 """
 
 import json
-import os
-import shutil
 import subprocess
 import sys
-import tempfile
-import unittest
 from pathlib import Path
 
-# Variables GIT_* heritees d'un contexte git (hook, rebase --exec) : retirees, pour
-# que git agisse sur le depot temporaire du test et non sur le depot appelant.
-for _var in [v for v in os.environ if v.startswith("GIT_")]:
-    del os.environ[_var]
+import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "hooks" / "idea-save-actions" / "idea-save-actions.ps1"
-INTERPRETERS = [i for i in ("pwsh", "powershell") if shutil.which(i)]
-# Les faux IDE sont des processus de cet interpreteur Python.
-PROCESS_NAME = Path(sys.executable).stem
+
+# Le hook trouve les IDE par nom de processus : deux cas simultanes verraient les
+# faux serveurs l'un de l'autre. Le groupe les reunit dans un seul worker de pytest-xdist.
+pytestmark = [pytest.mark.usefixtures("pwsh"), pytest.mark.xdist_group("faux-ide")]
+
+# Les faux IDE sont des processus Python. Sous Windows, le python.exe d'un environnement
+# virtuel n'est qu'un lanceur : l'arreter n'attend pas la fin du serveur, que le test
+# suivant verrait encore. L'interpreteur de base est donc lance directement.
+PYTHON = getattr(sys, "_base_executable", sys.executable)
+PROCESS_NAME = Path(PYTHON).stem
 PLUGIN_TOOLS = ["ia_tools_find_project", "ia_tools_run_actions_on_save"]
 
 # Faux serveur, lance par chemin : config JSON en argument, port ecrit sur la
@@ -128,12 +126,15 @@ def git(cwd: Path, *args: str) -> str:
     return r.stdout
 
 
-class TestIdeaSaveActions(unittest.TestCase):
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
+# Tests executes l'un apres l'autre : le script trouve les IDE par le nom de leur
+# processus, si bien qu'un test verrait les faux serveurs d'un autre.
+
+class TestIdeaSaveActions:
+    @pytest.fixture(autouse=True)
+    def setup(self, tmp_path):
         # resolve() developpe un nom court 8.3 (RUNNER~1 sur la CI), que git
         # renvoie en nom long.
-        self.tmp = Path(self._tmp.name).resolve()
+        self.tmp = tmp_path.resolve()
         self.servers: list[subprocess.Popen] = []
         self.log = self.tmp / "calls.jsonl"
         self.server_py = self.tmp / "fake_ide.py"
@@ -147,6 +148,11 @@ class TestIdeaSaveActions(unittest.TestCase):
         git(self.repo, "add", ".")
         git(self.repo, "commit", "-q", "-m", "init")
         self.prepare_changes()
+        yield
+        for s in self.servers:
+            s.kill()
+            s.wait()
+            s.stdout.close()
 
     def prepare_changes(self) -> None:
         """Remet le depot dans son etat de depart, modifications comprises."""
@@ -158,18 +164,11 @@ class TestIdeaSaveActions(unittest.TestCase):
         (self.repo / "partial.txt").write_text("partial v3\n", encoding="utf-8")
         (self.repo / "unstaged.txt").write_text("unstaged v2\n", encoding="utf-8")
 
-    def tearDown(self):
-        for s in self.servers:
-            s.kill()
-            s.wait()
-            s.stdout.close()
-        self._tmp.cleanup()
-
     def server(self, name: str, **cfg) -> None:
         path = self.tmp / f"{name}.json"
         path.write_text(json.dumps({"name": name, "log": str(self.log), "tools": PLUGIN_TOOLS, **cfg}),
                         encoding="utf-8")
-        p = subprocess.Popen([sys.executable, str(self.server_py), str(path)],
+        p = subprocess.Popen([PYTHON, str(self.server_py), str(path)],
                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
         p.stdout.readline()  # port : le serveur ecoute
         self.servers.append(p)
@@ -179,11 +178,11 @@ class TestIdeaSaveActions(unittest.TestCase):
             return []
         return [json.loads(line) for line in self.log.read_text(encoding="utf-8").splitlines()]
 
-    def run_hook(self, interpreter: str, command: str, agent: str = "claude", cwd: Path | None = None,
+    def run_hook(self, command: str, agent: str = "claude", cwd: Path | None = None,
                  process: str = PROCESS_NAME) -> tuple[int, list[dict], str]:
         payload = {"tool_name": "Bash", "tool_input": {"command": command}, "cwd": str(cwd or self.repo)}
         r = subprocess.run(
-            [interpreter, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+            ["pwsh", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
              "-File", str(SCRIPT), "-Agent", agent, "-IdeProcessNames", process],
             input=json.dumps(payload), capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=120,
@@ -192,131 +191,107 @@ class TestIdeaSaveActions(unittest.TestCase):
         return r.returncode, out, r.stderr
 
     def note(self, out: list[dict]) -> str:
-        self.assertEqual(len(out), 1, out)
+        assert len(out) == 1, out
         ctx = out[0]["hookSpecificOutput"]
-        self.assertEqual(ctx["hookEventName"], "PreToolUse")
-        self.assertNotIn("permissionDecision", ctx)
+        assert ctx["hookEventName"] == "PreToolUse"
+        assert "permissionDecision" not in ctx
         return ctx["additionalContext"]
 
     def staged(self, name: str) -> str:
         return git(self.repo, "show", f":{name}")
 
-    def test_non_commit_command_ignored(self):
+    def test_non_commit_command_ignored(self, subtests):
         self.server("ide", base=str(self.repo))
-        for interpreter in INTERPRETERS:
-            for command in ("git status", "git log --grep commit", "echo git commit", ""):
-                with self.subTest(interpreter=interpreter, command=command):
-                    code, out, err = self.run_hook(interpreter, command)
-                    self.assertEqual((code, out), (0, []), err)
-        self.assertEqual(self.calls(), [])
+        for command in ("git status", "git log --grep commit", "echo git commit", ""):
+            with subtests.test(command=command):
+                code, out, err = self.run_hook(command)
+                assert (code, out) == (0, []), err
+        assert self.calls() == []
 
     def test_unresolved_repository_noted(self):
         self.server("ide", base=str(self.repo))
-        for interpreter in INTERPRETERS:
-            with self.subTest(interpreter):
-                code, out, err = self.run_hook(interpreter, 'git -C "$REPO" commit -m "x"')
-                self.assertEqual(code, 0, err)
-                self.assertIn("depot git introuvable", self.note(out))
-        self.assertEqual(self.calls(), [])
+        code, out, err = self.run_hook('git -C "$REPO" commit -m "x"')
+        assert code == 0, err
+        assert "depot git introuvable" in self.note(out)
+        assert self.calls() == []
 
     def test_no_ide(self):
-        for interpreter in INTERPRETERS:
-            with self.subTest(interpreter):
-                code, out, err = self.run_hook(interpreter, 'git commit -m "x"', process="ide-absent-xyz")
-                self.assertEqual(code, 0, err)
-                self.assertIn("aucun IDE JetBrains", self.note(out))
+        code, out, err = self.run_hook('git commit -m "x"', process="ide-absent-xyz")
+        assert code == 0, err
+        assert "aucun IDE JetBrains" in self.note(out)
 
     def test_servers_without_plugin_skipped(self):
         self.server("sans-plugin", base=str(self.repo), tools=["read_file"])
         self.server("autre-mcp", base=str(self.repo), server="Autre serveur")
         self.server("http", mcp=False)
-        for interpreter in INTERPRETERS:
-            with self.subTest(interpreter):
-                code, out, err = self.run_hook(interpreter, 'git commit -m "x"')
-                self.assertEqual(code, 0, err)
-                self.assertIn("aucun serveur MCP", self.note(out))
-        self.assertEqual(self.calls(), [])
+        code, out, err = self.run_hook('git commit -m "x"')
+        assert code == 0, err
+        assert "aucun serveur MCP" in self.note(out)
+        assert self.calls() == []
 
     def test_only_most_specific_project_runs(self):
         self.server("parent", base=str(self.tmp / "ws"))
         self.server("projet", base=str(self.repo), sse=True)
         self.server("ailleurs", base=str(self.tmp / "autre"))
         self.server("http", mcp=False)
-        for interpreter in INTERPRETERS:
-            with self.subTest(interpreter):
-                self.log.unlink(missing_ok=True)
-                self.prepare_changes()
-                code, out, err = self.run_hook(interpreter, f'cd x && git -C "{self.repo}" -c core.quotepath=false commit -m "a b"',
-                                               cwd=self.tmp)
-                self.assertEqual(code, 0, err)
-                runs = [c for c in self.calls() if c["tool"] == "ia_tools_run_actions_on_save"]
-                self.assertEqual([c["server"] for c in runs], ["projet"])
-                files = sorted(Path(f).name for f in runs[0]["args"]["files"])
-                self.assertEqual(files, ["full.txt", "partial.txt"])
-                finds = {c["server"] for c in self.calls() if c["tool"] == "ia_tools_find_project"}
-                self.assertEqual(finds, {"parent", "projet", "ailleurs"})
-                note = self.note(out)
-                self.assertIn("remis dans l'index : full.txt", note)
-                self.assertIn("partiellement indexes", note)
-                self.assertTrue(self.staged("full.txt").endswith("# formate\n"), "full.txt non reindexe")
-                self.assertEqual(self.staged("partial.txt"), "partial v2\n")
-                # Deuxieme passage : rien a modifier, aucune note.
-                code, out, err = self.run_hook(interpreter, 'git commit -m "x"')
-                self.assertEqual((code, out), (0, []), err)
+        self.log.unlink(missing_ok=True)
+        self.prepare_changes()
+        code, out, err = self.run_hook(f'cd x && git -C "{self.repo}" -c core.quotepath=false commit -m "a b"',
+                                       cwd=self.tmp)
+        assert code == 0, err
+        runs = [c for c in self.calls() if c["tool"] == "ia_tools_run_actions_on_save"]
+        assert [c["server"] for c in runs] == ["projet"]
+        files = sorted(Path(f).name for f in runs[0]["args"]["files"])
+        assert files == ["full.txt", "partial.txt"]
+        finds = {c["server"] for c in self.calls() if c["tool"] == "ia_tools_find_project"}
+        assert finds == {"parent", "projet", "ailleurs"}
+        note = self.note(out)
+        assert "remis dans l'index : full.txt" in note
+        assert "partiellement indexes" in note
+        assert self.staged("full.txt").endswith("# formate\n"), "full.txt non reindexe"
+        assert self.staged("partial.txt") == "partial v2\n"
+        # Deuxieme passage : rien a modifier, aucune note.
+        code, out, err = self.run_hook('git commit -m "x"')
+        assert (code, out) == (0, []), err
 
     def test_commit_all_includes_unstaged_files(self):
         self.server("projet", base=str(self.repo))
-        for interpreter in INTERPRETERS:
-            with self.subTest(interpreter):
-                self.log.unlink(missing_ok=True)
-                self.prepare_changes()
-                code, out, err = self.run_hook(interpreter, "git commit -am wip")
-                self.assertEqual(code, 0, err)
-                (run,) = [c for c in self.calls() if c["tool"] == "ia_tools_run_actions_on_save"]
-                files = sorted(Path(f).name for f in run["args"]["files"])
-                self.assertEqual(files, ["full.txt", "partial.txt", "unstaged.txt"])
+        self.log.unlink(missing_ok=True)
+        self.prepare_changes()
+        code, out, err = self.run_hook("git commit -am wip")
+        assert code == 0, err
+        (run,) = [c for c in self.calls() if c["tool"] == "ia_tools_run_actions_on_save"]
+        files = sorted(Path(f).name for f in run["args"]["files"])
+        assert files == ["full.txt", "partial.txt", "unstaged.txt"]
 
     def test_project_not_open_anywhere(self):
         self.server("ailleurs", base=str(self.tmp / "autre"))
-        for interpreter in INTERPRETERS:
-            with self.subTest(interpreter):
-                code, out, err = self.run_hook(interpreter, "git commit -m x")
-                self.assertEqual(code, 0, err)
-                self.assertIn("n'est ouvert dans aucun IDE", self.note(out))
-        self.assertEqual([c["tool"] for c in self.calls()], ["ia_tools_find_project"] * len(INTERPRETERS))
+        code, out, err = self.run_hook("git commit -m x")
+        assert code == 0, err
+        assert "n'est ouvert dans aucun IDE" in self.note(out)
+        assert [c["tool"] for c in self.calls()] == ["ia_tools_find_project"]
 
     def test_run_error_noted_and_copilot_progress(self):
         self.server("projet", base=str(self.repo), run="error")
-        for interpreter in INTERPRETERS:
-            with self.subTest(interpreter):
-                code, out, err = self.run_hook(interpreter, "git commit -m x", agent="copilot")
-                self.assertEqual(code, 0, err)
-                self.assertEqual(len(out), 1, out)
-                self.assertEqual(out[0]["type"], "progress")
-                self.assertIn("echec des Actions on Save (boom)", out[0]["message"])
-                self.assertNotIn("permissionDecision", out[0])
+        code, out, err = self.run_hook("git commit -m x", agent="copilot")
+        assert code == 0, err
+        assert len(out) == 1, out
+        assert out[0]["type"] == "progress"
+        assert "echec des Actions on Save (boom)" in out[0]["message"]
+        assert "permissionDecision" not in out[0]
 
-    def test_never_blocks(self):
+    def test_never_blocks(self, subtests):
         """Payload absent ou illisible, depot absent : code 0, aucune sortie."""
-        for interpreter in INTERPRETERS:
-            for payload in ("", "pas du json", "[]", '{"tool_input": 3}'):
-                with self.subTest(interpreter=interpreter, payload=payload):
-                    r = subprocess.run(
-                        [interpreter, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
-                         "-File", str(SCRIPT), "-Agent", "copilot"],
-                        input=payload, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                        timeout=60,
-                    )
-                    self.assertEqual(r.returncode, 0)
-                    self.assertEqual(r.stdout.strip(), "")
-            with self.subTest(interpreter=interpreter, payload="hors depot"):
-                code, out, _ = self.run_hook(interpreter, "git commit -m x", cwd=self.tmp)
-                self.assertEqual((code, out), (0, []))
-
-
-if __name__ == "__main__":
-    if not INTERPRETERS:
-        print("test_idea_save_actions : aucun PowerShell (pwsh, powershell) dans le PATH", file=sys.stderr)
-        sys.exit(2)
-    result = unittest.main(exit=False, verbosity=1).result
-    sys.exit(0 if result.wasSuccessful() else 1)
+        for payload in ("", "pas du json", "[]", '{"tool_input": 3}'):
+            with subtests.test(payload=payload):
+                r = subprocess.run(
+                    ["pwsh", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+                     "-File", str(SCRIPT), "-Agent", "copilot"],
+                    input=payload, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                    timeout=60,
+                )
+                assert r.returncode == 0
+                assert r.stdout.strip() == ""
+        with subtests.test(payload="hors depot"):
+            code, out, _ = self.run_hook("git commit -m x", cwd=self.tmp)
+            assert (code, out) == (0, [])

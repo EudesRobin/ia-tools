@@ -10,9 +10,8 @@
     Le script n'echoue jamais : toute erreur produit un affichage minimal et le
     code 0. Il n'ecrit aucun fichier.
 
-    Compatible PowerShell 5.1 et 7. Le fichier reste en ASCII : PowerShell 5.1
-    lit un script sans BOM dans l'encodage ANSI, ce qui corromprait tout
-    caractere non ASCII. Les symboles sont donc construits par leur code.
+    PowerShell 7 requis. Le fichier reste en ASCII, lu a l'identique quel que
+    soit l'encodage suppose : les symboles sont construits par leur code.
 #>
 
 # --- 1. Parametres ----------------------------------------------------------

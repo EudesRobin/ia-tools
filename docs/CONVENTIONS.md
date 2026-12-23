@@ -28,6 +28,7 @@ Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 | Terminer l'ajout d'un outil                                                         | [§5 Checklist — ajouter un outil](#5-checklist--ajouter-un-outil) — **checklist à dérouler**                            |
 | Ajouter ou reprendre un document normatif                                           | [§6 Checklist — ajouter un document normatif](#6-checklist--ajouter-un-document-normatif) — **checklist à dérouler**    |
 | Écrire un script d'outillage ou un test                                             | [§7 Scripts d'outillage et tests](#7-scripts-doutillage-du-dépôt-scripts-et-tests-tests) — **à suivre obligatoirement** |
+| Écrire un test, en limiter la durée d'exécution                                     | [§7.4 Tests](#74-tests) — **à suivre obligatoirement**                                                                  |
 | Comparer les types d'outils                                                         | [§8 Référence rapide](#8-référence-rapide)                                                                              |
 
 ## 1. Règles d'or
@@ -97,8 +98,8 @@ Un outil n'est pas terminé tant qu'il n'est pas repérable et installable — v
 ### 1.7 Auto-suffisance des outils
 
 Un outil s'installe sans le reste du dépôt : `docs/`, `README.md` et `scripts/` ne sont jamais distribués. Un outil sans
-dépendance déclarée s'installe **isolément** : l'utilisateur peut copier `skills/clean-android-tv/` seul. Trois règles
-s'appliquent.
+dépendance déclarée s'installe **isolément** : l'option `--tool` de `scripts/install.py` permet d'installer
+`skills/clean-android-tv/` seul. Trois règles s'appliquent.
 
 - **Ne jamais référencer un chemin relatif au dépôt.** Une fois installée dans `{AGENT_DIR}/skills/<nom>/`, une skill
   n'a plus ni `docs/` ni `README.md` à côté d'elle. Ne référencer que son propre dossier ou un chemin `{AGENT_DIR}/…`.
@@ -115,11 +116,12 @@ s'appliquent.
   `{AGENT_DIR}/agents/<autre>.md`) ou par son nom (« la skill `<autre>` », « l'agent `<autre>` »). L'outil dépendant
   vérifie, dans ses prérequis, la présence de l'outil employé sous `{AGENT_DIR}` ; si l'outil employé est absent,
   l'outil dépendant s'arrête et indique comment installer l'outil employé :
-  `python scripts/install.py apply --all --tool <autre>` depuis un clone du dépôt ; à défaut, depuis une copie de son
-  dossier.
-  Toute dépendance est déclarée dans la carte de [README.md](../README.md#dépendances-entre-outils) :
-  `scripts/validate.py` compare cette carte aux références réelles entre outils, dans les deux sens, et l'option
-  `--tool` de `scripts/install.py` inclut aussi les dépendances de l'outil demandé.
+  `python scripts/install.py apply --all --tool <autre>` depuis un clone du dépôt. Ne pas proposer de copier à la main le
+  dossier ou le fichier de l'outil employé : une telle copie laisse en place les placeholders, tels que `{AGENT_DIR}`,
+  que `scripts/install.py` remplace. Toute dépendance est déclarée dans la carte de
+  [README.md](../README.md#dépendances-entre-outils) : `scripts/validate.py` compare cette carte aux références réelles
+  entre outils, dans les deux sens, et l'option `--tool` de `scripts/install.py` inclut aussi les dépendances de l'outil
+  demandé.
 
 ### 1.8 Règles dupliquées à tenir synchrones
 
@@ -143,7 +145,6 @@ changement** :
 | Donnée sensible tenue hors du contexte de l'agent                                                                                                                                                                                                                                                                                                          | ce document [§1.3](#13-aucun-secret-dans-le-dépôt), [agents/audit-outil.md](../agents/audit-outil.md) et [agents/audit-github.md](../agents/audit-github.md)                                                                                                                                        |
 | Règle d'accès aux paramètres utilisateur — fichier lu par le seul script de l'outil, valeur jamais transmise à l'agent — et code de lecture de ce fichier, recopié dans le script de chaque outil qui lit un paramètre utilisateur et dans `scripts/install.py`                                                                                            | ce document [§1.11](#111-paramètres-utilisateur), [SETUP.md §8](SETUP.md#8-paramètres-utilisateur), [agents/audit-outil.md](../agents/audit-outil.md) et chaque outil qui lit un paramètre utilisateur, dans ses règles et dans son script                                                          |
 | Duplication entre outils exclue des constats, sauf dans un dépôt qui admet la dépendance entre outils                                                                                                                                                                                                                                                      | [agents/audit-outil.md](../agents/audit-outil.md) et [agents/audit-docs.md](../agents/audit-docs.md)                                                                                                                                                                                                |
-| Règle d'attribution d'IA des instructions globales, complément du réglage qui retire cette attribution dans l'agent hôte                                                                                                                                                                                                                                   | [examples/instructions-globales.md](../examples/instructions-globales.md) et [examples/fichiers-de-parametres.md](../examples/fichiers-de-parametres.md)                                                                                                                                            |
 
 La ligne relative à la lecture d'`AGENTS.md` s'explique par le chargement des instructions : chaque agent hôte lit son
 propre fichier d'entrée, et `AGENTS.md` doit être atteint depuis chacun d'eux. La ligne relative aux fichiers de
@@ -160,8 +161,8 @@ script contient son propre code de lecture, que ni les autres outils ni `scripts
 ([§1.11](#111-paramètres-utilisateur)). La consigne de transmettre l'ancre d'un lien figure dans le `HOOK.md` distribué,
 qui se suffit à lui-même, et dans le template d'instructions globales, que l'utilisateur reprend sans lire le hook. De
 même, les templates d'`examples/` se reprennent sans lecture de `docs/` : celui des instructions globales recopie la
-règle de suivi des tâches et les conventions de commit, celui des fichiers de paramètres la règle sur `settings.json`,
-et chacun énonce le lien entre la règle d'attribution d'IA et le réglage de l'agent hôte.
+règle de suivi des tâches et les conventions de commit, à l'exception de l'absence d'attribution d'IA, qu'assure le
+réglage de l'agent hôte ; celui des fichiers de paramètres recopie la règle sur `settings.json`.
 
 ### 1.9 Registre de rédaction
 
@@ -412,10 +413,11 @@ Pas de front-matter. Sections attendues :
 
 - **Contrat commun aux deux agents hôtes.** Un hook destiné à Claude Code et à Copilot CLI bloque en écrivant sur la
   sortie standard l'objet JSON `{"decision": "block", "reason": "…"}` et en se terminant avec le code 0 : c'est la seule
-  forme que les deux agents reconnaissent. Le code 2, bloquant pour Claude Code, n'a pas le même effet pour Copilot CLI
-  : sur les événements `preToolUse` et `permissionRequest`, tout code non nul, 2 compris, refuse l'appel d'outil ; sur
-  les autres événements, un code non nul n'est qu'un avertissement. La racine du projet se lit dans le champ `cwd` du
-  payload, présent pour les deux agents, plutôt que dans une variable d'environnement propre à l'un d'eux.
+  forme que les deux agents reconnaissent. Le code 2, bloquant pour Claude Code, ne l'est pour Copilot CLI que sur les
+  événements `preToolUse` et `permissionRequest`, où il refuse l'appel d'outil ; sur les autres événements, il ne bloque
+  pas l'agent. Sur `preToolUse`, tout autre code non nul refuse aussi l'appel d'outil pour Copilot CLI. La racine du
+  projet se lit dans le champ `cwd` du payload, présent pour les deux agents, plutôt que dans une variable
+  d'environnement propre à l'un d'eux.
 - **Paramètres en tête de script**, pas dispersés dans le corps.
 - **Déclaration d'un hook distribué.** Tout dossier `hooks/<nom>/` est soit déclaré dans `DISTRIBUTED_HOOKS` de
   `scripts/install.py`, qui fixe son enregistrement — événement, nom d'outil intégré filtré, filtre `if` propre à Claude
@@ -433,11 +435,12 @@ Pas de front-matter. Sections attendues :
 
 #### 3.2.3 Compatibilité PowerShell
 
-- **Distribué : PowerShell 5.1 et 7.** Le script d'un hook distribué suit les règles de compatibilité d'une status line
-  ([§3.3](#33-status-lines-statuslinesclaudenom)) : pas d'opérateur propre à PowerShell 7, fichier en ASCII.
-- **Local au dépôt : ASCII aussi.** Le script d'un hook local au dépôt, réservé à PowerShell 7, s'écrit lui aussi en
-  ASCII, commentaires compris. `scripts/validate.py` refuse tout caractère non ASCII dans un script PowerShell de
-  `hooks/` ou de `statuslines/`.
+- **PowerShell 7 seul.** Le script d'un hook ou d'une status line, distribué ou local au dépôt, s'exécute sous
+  PowerShell 7 (`pwsh`) ; Windows PowerShell 5.1 n'est pas pris en charge. Un hook distribué ne déclare pas
+  `#Requires` : le refus de s'exécuter produirait une erreur, alors qu'un tel hook ne doit jamais bloquer l'agent hôte.
+- **Fichier en ASCII**, commentaires compris : le script se lit à l'identique quel que soit l'encodage supposé. Un
+  caractère non ASCII se construit par son code (`[char]0x2502`). `scripts/validate.py` refuse tout caractère non ASCII
+  dans un script PowerShell de `hooks/` ou de `statuslines/`.
 
 ### 3.3 Status lines (`statuslines/claude/<nom>/`)
 
@@ -454,12 +457,11 @@ cible est `~/.claude/statuslines/<nom>/`.
   ([§1.7](#17-auto-suffisance-des-outils)).
 - **`statusline.ps1`** lit le payload JSON sur son entrée standard et écrit une ligne sur sa sortie standard. Il ne fait
   aucun appel au modèle.
-- **Elle n'échoue jamais.** Quand le payload est absent, illisible ou incomplet, le script produit un affichage réduit
-  et se termine avec le code 0, sans rien écrire sur la sortie d'erreur. Tout champ facultatif du payload est lu de
-  façon tolérante.
-- **Elle est sans état.** Elle n'écrit aucun fichier : elle s'exécute plusieurs fois par minute.
-- **Compatible avec PowerShell 5.1 et 7.** Pas d'opérateur propre à PowerShell 7 ; fichier en ASCII, car PowerShell 5.1
-  lit un script sans BOM dans l'encodage ANSI — un caractère non ASCII se construit par son code (`[char]0x2502`).
+- **La status line n'échoue jamais.** Quand le payload est absent, illisible ou incomplet, le script produit un affichage
+  réduit et se termine avec le code 0, sans rien écrire sur la sortie d'erreur. Tout champ facultatif du payload est lu
+  de façon tolérante.
+- **La status line est sans état.** Elle n'écrit aucun fichier : elle s'exécute plusieurs fois par minute.
+- **PowerShell 7 et fichier en ASCII**, selon les règles du [§3.2.3](#323-compatibilité-powershell).
 - **Paramètres en tête de script** ; la variable d'environnement `NO_COLOR` désactive les couleurs.
 - **Tests.** Chaque affichage est vérifié par `tests/test_statusline.py`, sur des payloads couvrant les champs absents
   ou nuls.
@@ -594,20 +596,20 @@ commit pour le hook git `commit-msg` et pour la CI, qui lui soumet en outre le t
 modifications et en extrait la section d'une version
 ([CONTRIBUTING.md §4.2](CONTRIBUTING.md#42-journal-des-modifications)).
 
-Les tests `test_*.py` se trouvent sous `tests/`, jamais sous `scripts/`, qui ne contient que les scripts d'outillage
-décrits ci-dessus ; `scripts/validate.py` signale un test placé sous `scripts/`. Écrits avec la seule bibliothèque
-standard, les tests couvrent les contrôles de `validate.py`, de `check_commit_msg.py` et de `changelog.py`,
-l'installation par `install.py`, l'affichage des status lines et les scripts embarqués des skills ; tout contrôle ajouté
-à `validate.py`, à `check_commit_msg.py` ou à `changelog.py` y reçoit son cas construit pour échouer. Le test du script
-embarqué d'un seul outil est inscrit, avec le dossier de cet outil, dans le job `changes` de
-`.github/workflows/validate.yml`, pour ne s'exécuter que si une PR modifie cet outil ; un test non inscrit s'exécute à
-chaque PR ([CONTRIBUTING.md §3](CONTRIBUTING.md#3-vérifications-mécaniques)). Les règles ci-dessous s'appliquent aux
-tests comme aux scripts.
+Les suites de tests `test_*.py` se trouvent sous `tests/`, jamais sous `scripts/`, qui ne contient que les scripts
+d'outillage décrits ci-dessus ; `scripts/validate.py` signale une suite de tests placée sous `scripts/`. Écrits avec
+pytest ([§7.4](#74-tests)), les tests couvrent les contrôles de `validate.py`, de `check_commit_msg.py` et de
+`changelog.py`, l'installation par `install.py`, l'affichage des status lines, les scripts des hooks distribués et les
+scripts embarqués des skills ; tout contrôle ajouté à l'un des trois premiers scripts reçoit, dans la suite de tests de
+ce script, son cas construit pour échouer. La suite de tests propre à un seul outil est inscrite, avec le dossier de cet
+outil, dans le job `changes` de `.github/workflows/validate.yml`, pour ne s'exécuter que si une PR modifie cet outil ;
+une suite non inscrite s'exécute à chaque PR ([CONTRIBUTING.md §3](CONTRIBUTING.md#3-vérifications-mécaniques)). Les
+règles ci-dessous s'appliquent aux tests comme aux scripts.
 
 ### 7.1 Langage et structure
 
 - **Python.** C'est le langage d'outillage du dépôt. PowerShell est réservé aux scripts de hook, où le contrat d'appel
-  l'impose, et aux scripts de status line, qui ne doivent rien exiger d'autre que PowerShell 5.1, intégré à Windows.
+  l'impose, et aux scripts de status line.
 - **Racine dérivée du fichier** : `ROOT = Path(__file__).resolve().parent.parent`. Aucun chemin local en dur
   ([§1.2](#12-aucun-chemin-local-en-dur)) ; une valeur propre à la machine est dérivée ou fournie par une option de
   ligne de commande.
@@ -626,7 +628,8 @@ tests comme aux scripts.
   verbeux encombre le contexte et cesse d'être relancé.
 - **Codes de sortie `0` / `1` / `2`** : `0` le contrôle passe, `1` le contrôle est en échec ou l'usage est erroné, `2`
   anomalie d'environnement — dépendance logicielle absente —, distincte d'un défaut du travail produit. Le code de
-  sortie donne le verdict : l'agent n'a pas à relire la sortie pour savoir s'il reste quelque chose à faire.
+  sortie donne le verdict : l'agent n'a pas à relire la sortie pour savoir s'il reste quelque chose à faire. Les tests
+  suivent les codes de sortie de pytest, où `0` signifie aussi que tout passe.
 
 ### 7.3 Dépendances et DoD
 
@@ -637,6 +640,35 @@ tests comme aux scripts.
 
 Un script qui écrit hors du dépôt n'écrase jamais un contenu qu'il ne saurait reconstituer : il le signale et laisse
 l'utilisateur trancher.
+
+### 7.4 Tests
+
+Les tests s'écrivent avec [pytest](https://docs.pytest.org/) et s'exécutent en parallèle avec
+[pytest-xdist](https://pytest-xdist.readthedocs.io/), selon la configuration de [`pytest.ini`](../pytest.ini). Une suite
+de tests est un fichier `tests/test_*.py` ; elle se lance par `python -m pytest tests/test_<nom>.py`.
+
+- **Écriture propre à pytest.** Une vérification est une instruction `assert` et la préparation d'un test, une fixture ;
+  `unittest.TestCase` n'est pas employé ; de `unittest`, seul le module `mock` l'est. Un dossier temporaire provient de
+  la fixture `tmp_path`. Ce qui sert à plusieurs suites se place dans [`tests/conftest.py`](../tests/conftest.py).
+- **Un cas, un test.** Des cas indépendants se déclarent par `pytest.mark.parametrize`, pour être répartis entre les
+  processus. La fixture `subtests` est réservée aux cas peu coûteux ou qui partagent un même état.
+- **Tests indépendants.** Un test ne dépend ni de l'ordre d'exécution ni du résultat d'un autre test. Les tests qui ne
+  peuvent pas s'exécuter en même temps portent une même marque `pytest.mark.xdist_group`, qu'un commentaire justifie.
+- **Prérequis absent : échec.** Un test dont un prérequis manque échoue avec un message explicite ; le test n'est pas
+  ignoré.
+
+Démarrer un processus coûte souvent plus cher que le contrôle qu'il exécute. Un test n'en démarre donc que lorsque le
+comportement vérifié dépend de ce démarrage.
+
+- **Script Python exécuté dans le processus du test.** La suite appelle le script au moyen de la fonction `run_script`
+  de [`tests/inprocess.py`](../tests/inprocess.py), ou importe la fonction à vérifier ; les faux exécutables Python que
+  le script lance s'exécutent eux aussi dans le processus du test (`fakes`). Chaque suite qui emploie `run_script`
+  comporte un test de parité, qui compare le résultat obtenu dans le processus du test à celui d'un lancement réel
+  (`process=True`).
+- **Résultat identique calculé une fois par processus.** Une lecture qui donne le même résultat pour tous les tests
+  d'une suite n'est effectuée qu'une fois dans chaque processus de pytest-xdist, à condition de porter sur un état
+  qu'aucun test ne modifie.
+- **Exception justifiée.** Un commentaire, dans le test, indique ce qui empêche d'appliquer l'une de ces règles.
 
 ---
 

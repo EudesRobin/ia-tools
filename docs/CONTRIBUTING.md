@@ -69,6 +69,9 @@ git config core.hooksPath .githooks
 
 ## 3. Vérifications mécaniques
 
+Les tests se lancent depuis la racine du dépôt : `python -m pytest` les exécute tous, et
+`python -m pytest tests/test_<nom>.py`, une seule suite ([CONVENTIONS.md §7.4](CONVENTIONS.md#74-tests)).
+
 La liste des contrôles de `scripts/validate.py` figure dans son docstring, qui fait autorité. Ils sont lancés par trois
 mécanismes : le hook `validate-tool` en fin de tour d'une session ouverte dans le dépôt
 ([HOOK.md](../hooks/validate-tool/HOOK.md)), le hook git `pre-commit` à chaque commit, et la CI à chaque push sur
@@ -77,10 +80,11 @@ mécanismes : le hook `validate-tool` en fin de tour d'une session ouverte dans 
 
 La CI (`.github/workflows/validate.yml`) lance en outre :
 
-- les tests `tests/test_*.py` des scripts et des status lines, répartis en jobs exécutés en parallèle, dont le job
-  `validation` agrège les résultats : le check `CI / validation` passe si aucun job n'est en échec ni annulé. Sur une
-  PR, le test d'un seul outil ne s'exécute que si la PR modifie le dossier de cet outil, ce test, le workflow ou
-  `requirements-dev.txt` ; les autres tests s'exécutent toujours, et l'ensemble des tests s'exécute au push sur `main`
+- les suites de tests `tests/test_*.py` des scripts, des hooks distribués et des status lines, réparties en jobs
+  exécutés en parallèle ; le job `validation` agrège leurs résultats : le check `CI / validation` passe si aucun job
+  n'est en échec ni annulé. Sur une PR, la suite de tests propre à un seul outil ne s'exécute que si la PR modifie le
+  dossier de cet outil, cette suite, le workflow, `pytest.ini`, `tests/conftest.py`, `tests/inprocess.py` ou
+  `requirements-dev.txt` ; les autres suites s'exécutent toujours, et l'ensemble des tests s'exécute au push sur `main`
   comme à la demande ;
 - l'analyse de sécurité des workflows par `zizmor` ;
 - sur une PR, le contrôle du message de chaque commit, de l'absence d'attribution d'IA dans le titre et la description,

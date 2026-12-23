@@ -63,9 +63,10 @@ Verifie, avant une installation (docs/SETUP.md) ou un commit :
     dossier ;
   - tout placeholder {NOM} d'un outil distribue est declare dans
     scripts/install.py, faute de quoi il serait installe tel quel ;
-  - les tests test_*.py vivent sous tests/, jamais sous scripts/ ;
-  - chaque tests/test_*.py est lance par un step 'python tests/<nom>' de
-    .github/workflows/validate.yml, et tout test qu'il lance existe
+  - les suites de tests test_*.py vivent sous tests/, jamais sous scripts/ ;
+  - chaque tests/test_*.py est lance par un step
+    'python -m pytest tests/<nom>' de .github/workflows/validate.yml, et toute
+    suite de tests qu'il lance existe
     (docs/CONTRIBUTING.md#3-v%C3%A9rifications-m%C3%A9caniques) ;
   - les scripts Python compilent, les enregistrements du hook sont du JSON
     valide et designent un script existant, les scripts PowerShell de hooks/
@@ -89,6 +90,7 @@ Code de sortie : 0 si tout passe, 1 si un controle echoue, 2 sur anomalie
 d'environnement (dependance absente), que le hook validate-tool ne bloque pas.
 """
 
+import functools
 import json
 import os
 import re
@@ -155,9 +157,10 @@ SKILL_KEYS = {"name", "description", "allowed-tools", "model"}
 AGENT_KEYS = {"name", "description", "tools", "model"}
 TOOL_NAME_RE = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
 
-# Workflow d'integration continue qui lance chaque test (docs/CONTRIBUTING.md#3-v%C3%A9rifications-m%C3%A9caniques).
+# Workflow d'integration continue qui lance chaque suite de tests (docs/CONTRIBUTING.md#3-v%C3%A9rifications-m%C3%A9caniques).
 CI_WORKFLOW = ".github/workflows/validate.yml"
-CI_TEST_RUN_RE = re.compile(r"\bpython\s+tests/(test_\w+\.py)\b")
+CI_PYTEST_RE = re.compile(r"\bpython\s+-m\s+pytest\s(.*)")
+CI_TEST_FILE_RE = re.compile(r"(?<!\S)tests/(test_\w+\.py)(?!\S)")
 
 # Enregistrements du hook local ; extensions devant etre lisibles en UTF-8.
 HOOK_REGISTRATIONS = (".claude/settings.json", ".github/hooks")
@@ -263,9 +266,11 @@ BACKLINK_RE = re.compile(
 )
 
 
+@functools.lru_cache(maxsize=None)
 def tracked_files() -> list[Path]:
     """Fichiers suivis, plus les fichiers nouveaux non ignores : un fichier cree
-    dans le tour doit etre controle avant d'etre ajoute a l'index."""
+    dans le tour doit etre controle avant d'etre ajoute a l'index. La liste, lue
+    par plusieurs controles, n'est etablie qu'une fois par execution."""
     try:
         out = subprocess.run(
             ["git", "ls-files", "--cached", "--others", "--exclude-standard"],
@@ -530,7 +535,7 @@ def check_local_keys(errors: list[str]) -> None:
 def check_scripts_and_config(errors: list[str]) -> None:
     """Syntaxe des scripts, JSON des enregistrements, scripts references."""
     for path in sorted((ROOT / "scripts").glob("test_*.py")):
-        errors.append(f"scripts/{path.name} : test hors de tests/ (docs/CONVENTIONS.md#7-scripts-doutillage-du-d%C3%A9p%C3%B4t-scripts-et-tests-tests)")
+        errors.append(f"scripts/{path.name} : suite de tests hors de tests/ (docs/CONVENTIONS.md#7-scripts-doutillage-du-d%C3%A9p%C3%B4t-scripts-et-tests-tests)")
     scripts = [*(ROOT / "scripts").glob("*.py"), *(ROOT / "tests").glob("*.py"), *(ROOT / "skills").rglob("*.py")]
     for path in sorted(scripts):
         try:
@@ -557,7 +562,7 @@ def check_scripts_and_config(errors: list[str]) -> None:
                 errors.append(f"{rel} : script de hook introuvable '{script}'")
     pwsh = shutil.which("pwsh")
     ps1 = sorted(f for d in ("hooks", "statuslines") for f in (ROOT / d).rglob("*.ps1"))
-    # PowerShell 5.1 lit un script sans BOM dans l'encodage ANSI : ASCII exige
+    # ASCII exige : le script se lit a l'identique quel que soit l'encodage suppose
     # (docs/CONVENTIONS.md#323-compatibilit%C3%A9-powershell).
     for path in ps1:
         rel = path.relative_to(ROOT).as_posix()
@@ -582,9 +587,9 @@ def check_scripts_and_config(errors: list[str]) -> None:
 
 
 def check_ci_tests(errors: list[str]) -> None:
-    """Un test que l'integration continue ne lance pas ne protege rien : chaque
-    tests/test_*.py doit apparaitre dans un step 'run' du workflow, et le
-    workflow ne lance que des tests existants."""
+    """Une suite de tests que l'integration continue ne lance pas ne protege
+    rien : chaque tests/test_*.py doit etre passe a pytest par un step 'run' du
+    workflow, et le workflow ne lance que des suites existantes."""
     text = read(ROOT / CI_WORKFLOW)
     if text is None:
         errors.append(f"{CI_WORKFLOW} manquant ou illisible")
@@ -600,7 +605,8 @@ def check_ci_tests(errors: list[str]) -> None:
     for job in (jobs or {}).values():
         for step in (job or {}).get("steps") or []:
             if isinstance(step, dict) and isinstance(step.get("run"), str):
-                launched.update(CI_TEST_RUN_RE.findall(step["run"]))
+                for arguments in CI_PYTEST_RE.findall(step["run"]):
+                    launched.update(CI_TEST_FILE_RE.findall(arguments))
     present = {p.name for p in (ROOT / "tests").glob("test_*.py")}
     for name in sorted(present - launched):
         errors.append(f"tests/{name} : non lance par {CI_WORKFLOW}")

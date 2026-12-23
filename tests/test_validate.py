@@ -1,11 +1,9 @@
-#!/usr/bin/env python3
 """Tests de scripts/validate.py : chaque controle est observe en echec sur un
 cas construit pour echouer, et le depot reel passe le validateur (AGENTS.md,
 DoD des scripts). Chaque cas opere sur une copie du depot dans un dossier
-temporaire ; les cas construits pour echouer s'executent en parallele.
+temporaire.
 
-Usage : python tests/test_validate.py
-Code de sortie : 0 si tout passe, 1 sinon.
+Usage : python -m pytest tests/test_validate.py
 """
 
 import os
@@ -14,14 +12,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import unittest
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-# Variables GIT_* heritees d'un contexte git (hook, rebase --exec) : retirees, pour
-# que git agisse sur le depot temporaire du test et non sur le depot appelant.
-for _var in [v for v in os.environ if v.startswith("GIT_")]:
-    del os.environ[_var]
+import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -100,12 +93,12 @@ CASES = [
     ("syntaxe Python", append_to("scripts/install.py", "\ndef (:\n"), "erreur de syntaxe"),
     ("syntaxe Python d'une skill", append_to("skills/clean-android-tv/adb_tv.py", "\ndef (:\n"),
      "skills/clean-android-tv/adb_tv.py:"),
-    ("syntaxe Python d'un test", append_to("tests/test_install.py", "\ndef (:\n"), "tests/test_install.py:"),
-    ("test hors de tests/", append_to("scripts/test_neuf.py", "import unittest\n"), "scripts/test_neuf.py : test hors de tests/"),
-    ("test non lance par la CI", append_to("tests/test_neuf.py", "import unittest\n"),
+    ("syntaxe Python d'une suite de tests", append_to("tests/test_install.py", "\ndef (:\n"), "tests/test_install.py:"),
+    ("suite de tests hors de tests/", append_to("scripts/test_neuf.py", "import unittest\n"), "scripts/test_neuf.py : suite de tests hors de tests/"),
+    ("suite de tests non lancee par la CI", append_to("tests/test_neuf.py", "import unittest\n"),
      "tests/test_neuf.py : non lance par .github/workflows/validate.yml"),
-    ("test lance par la CI introuvable",
-     replace_once(".github/workflows/validate.yml", "python tests/test_adb_tv.py", "python tests/test_absent.py"),
+    ("suite de tests lancee par la CI introuvable",
+     replace_once(".github/workflows/validate.yml", "pytest tests/test_adb_tv.py", "pytest tests/test_absent.py"),
      "lance tests/test_absent.py, introuvable"),
     ("JSON d'enregistrement", replace_once(".claude/settings.json", "{", "{ ,"), "JSON invalide"),
     ("script de hook introuvable", replace_once(".github/hooks/validate-tool.json", "validate-tool.ps1", "absent.ps1"), "script de hook introuvable"),
@@ -137,6 +130,9 @@ CASES = [
     ("script PowerShell non ASCII", append_to("hooks/read-anchor/read-anchor.ps1", "\n# Hook — essai\n"),
      "caractere non ASCII dans un script PowerShell"),
     ("document hors table", append_to("docs/NOUVEAU.md", "# Nouveau\n"), "non enregistre"),
+    ("test lance sans pytest par la CI",
+     replace_once(".github/workflows/validate.yml", "-m pytest tests/test_adb_tv.py", "tests/test_adb_tv.py"),
+     "tests/test_adb_tv.py : non lance par .github/workflows/validate.yml"),
     ("journal mal forme", replace_once("CHANGELOG.md", "### 🚀 Nouveautés", "### Divers"), "rubrique non prevue 'Divers'"),
     ("journal manquant", lambda d: (d / "CHANGELOG.md").unlink(), "CHANGELOG.md manquant"),
     ("fichier non UTF-8", lambda d: (d / "README.md").write_text("# Titre\n", encoding="utf-16"), "illisible en UTF-8"),
@@ -161,23 +157,15 @@ CASES = [
      "ancre introuvable 'docs/SETUP.md#nulle-part'"),
     ("dependance vers un outil inconnu", add_dependency_row("| [`setup-harness`](./skills/setup-harness/SKILL.md) | `inexistant` | x |\n"),
      "outil inconnu 'inexistant'"),
+    ("syntaxe PowerShell", append_to("hooks/validate-tool/validate-tool.ps1", "\nif ($x {\n"),
+     "erreur de syntaxe PowerShell"),
+    ("syntaxe PowerShell d'une status line",
+     append_to("statuslines/claude/usage-session/statusline.ps1", "\nif ($x {\n"),
+     "statuslines/claude/usage-session/statusline.ps1:"),
 ]
 
-# Controle saute par validate.py quand pwsh est absent : teste seulement s'il est present.
-if shutil.which("pwsh"):
-    CASES.append((
-        "syntaxe PowerShell",
-        append_to("hooks/validate-tool/validate-tool.ps1", "\nif ($x {\n"),
-        "erreur de syntaxe PowerShell",
-    ))
-    CASES.append((
-        "syntaxe PowerShell d'une status line",
-        append_to("statuslines/claude/usage-session/statusline.ps1", "\nif ($x {\n"),
-        "statuslines/claude/usage-session/statusline.ps1:",
-    ))
 
-
-class TestValidate(unittest.TestCase):
+class TestValidate:
     def run_validate(self, alteration=None, ci: bool = False, encoding: str | None = None) -> subprocess.CompletedProcess:
         # GITHUB_ACTIONS est fixe par le test, pas herite : meme resultat en local et en CI.
         env = {k: v for k, v in os.environ.items() if k != "GITHUB_ACTIONS"}
@@ -198,18 +186,15 @@ class TestValidate(unittest.TestCase):
 
     def test_real_repo_passes(self):
         r = self.run_validate()
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        assert r.returncode == 0, r.stdout + r.stderr
 
-    def test_broken_cases_fail(self):
-        # Cas independants (une copie du depot chacun) : executes en parallele,
-        # verifies dans l'ordre de CASES.
-        with ThreadPoolExecutor(max_workers=os.cpu_count()) as pool:
-            futures = [pool.submit(self.run_validate, alteration) for _, alteration, _ in CASES]
-        for (name, _, expected), future in zip(CASES, futures):
-            with self.subTest(name):
-                r = future.result()  # une alteration en echec est rapportee dans son cas
-                self.assertEqual(r.returncode, 1, f"{name} : passe encore")
-                self.assertIn(expected, r.stdout, f"{name} : message attendu absent")
+    # validate.py saute le controle de syntaxe PowerShell quand pwsh est absent.
+    @pytest.mark.usefixtures("pwsh")
+    @pytest.mark.parametrize("name, alteration, expected", CASES, ids=[name for name, _, _ in CASES])
+    def test_broken_case_fails(self, name, alteration, expected):
+        r = self.run_validate(alteration)
+        assert r.returncode == 1, f"{name} : passe encore"
+        assert expected in r.stdout, f"{name} : message attendu absent"
 
     def test_declared_dependency_passes(self):
         """Une reference a un autre outil, declaree dans la carte, est admise."""
@@ -217,13 +202,13 @@ class TestValidate(unittest.TestCase):
             append_to("skills/setup-harness/SKILL.md", "\nVoir la skill `pull-request`.\n")(d)
             add_dependency_row("| [`setup-harness`](./skills/setup-harness/SKILL.md) | `pull-request` | x |\n")(d)
         r = self.run_validate(declared)
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        assert r.returncode == 0, r.stdout + r.stderr
 
     def test_skill_model_passes(self):
         """Le champ model est admis dans le front-matter d'une skill."""
         r = self.run_validate(replace_once("skills/setup-harness/SKILL.md",
                                            "description: >-", "model: haiku\ndescription: >-"))
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        assert r.returncode == 0, r.stdout + r.stderr
 
     def test_infinitive_titles_pass(self):
         """Titre, sous-titre et en-tete de colonne a l'infinitif : forme admise,
@@ -232,7 +217,7 @@ class TestValidate(unittest.TestCase):
                                         "\n### 9. Publier une version\n\n### Outil : installer le paquet\n\n"
                                         "### Outil — comparer les versions\n\n"
                                         "| Outil | Vérifier |\n|---|---|\n| a | b |\n"))
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        assert r.returncode == 0, r.stdout + r.stderr
 
     def test_anchor_targets_pass(self):
         """Titre setext, ancre explicite, titre avec code et lien, ancre
@@ -245,7 +230,7 @@ class TestValidate(unittest.TestCase):
                       "[a](#titre-souligné-de-test) [b](#ancre-de-test) [c](#titre-anom-lien)\n")(d)
             append_to("README.md", "\n[d](docs/SETUP.md#titre-soulign%C3%A9-de-test)\n")(d)
         r = self.run_validate(targets)
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        assert r.returncode == 0, r.stdout + r.stderr
 
     def test_section_refs_pass(self):
         """Renvois admis : lien vers une ancre, § dans du code, plage dont
@@ -259,7 +244,7 @@ class TestValidate(unittest.TestCase):
                       "```\nvoir §4\n```\n")(d)
             append_to("scripts/install.py", "\n# docs/SETUP.md#5-hooks, docs/SETUP.md#2-proc%C3%A9dure-dinstallation\n")(d)
         r = self.run_validate(refs)
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        assert r.returncode == 0, r.stdout + r.stderr
 
     def test_unanchored_link_and_procedure_pass(self):
         """Un lien sans ancre vise le fichier entier ; une procedure qui contient
@@ -269,30 +254,26 @@ class TestValidate(unittest.TestCase):
             append_to("skills/pull-request/conventions-defaut.md",
                       "\n## Suivi de progression — impératif\n\n**Tâches**\n- [ ] Phase 1\n" + "\nLigne.\n" * 100)(d)
         r = self.run_validate(plain)
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        assert r.returncode == 0, r.stdout + r.stderr
 
     def test_output_encoding(self):
         """Sur une sortie qui ne sait pas coder un caractere de l'ecart (console
         cp1252), l'ecart est affiche, et non masque par une trace Python."""
         r = self.run_validate(replace_once("CHANGELOG.md", "### 🚀 Nouveautés", "### 🧪 Divers"), encoding="cp1252")
-        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
-        self.assertNotIn("Traceback", r.stderr)
-        self.assertIn("rubrique non prevue", r.stdout)
+        assert r.returncode == 1, r.stdout + r.stderr
+        assert "Traceback" not in r.stderr
+        assert "rubrique non prevue" in r.stdout
 
     def test_annotations(self):
         """En CI, chaque ecart est emis en annotation rattachee a son fichier et a sa ligne."""
         dead_link = append_to("README.md", "\n[x](./absent.md)\n")
         r = self.run_validate(dead_link)
-        self.assertNotIn("::error", r.stdout, "annotation emise hors CI")
+        assert "::error" not in r.stdout, "annotation emise hors CI"
         r = self.run_validate(dead_link, ci=True)
         expected_line = len((ROOT / "README.md").read_text(encoding="utf-8").splitlines()) + 2
-        self.assertIn(
-            f"::error file=README.md,line={expected_line},title=validate.py::README.md:{expected_line} : lien relatif mort",
-            r.stdout,
+        assert (
+            f"::error file=README.md,line={expected_line},title=validate.py::README.md:{expected_line} : lien relatif mort"
+            in r.stdout
         )
         r = self.run_validate(append_to("scripts/install.py", "\ndef (:\n"), ci=True)
-        self.assertRegex(r.stdout, r"::error file=scripts/install\.py,line=\d+,title=validate\.py::")
-
-
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
+        assert re.search(r"::error file=scripts/install\.py,line=\d+,title=validate\.py::", r.stdout)
