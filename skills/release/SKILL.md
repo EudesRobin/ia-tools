@@ -62,7 +62,7 @@ est tenue et cet outil l'affiche ; sinon, elle est écrite dans la réponse. Les
 - [ ] Phase 6 : poser le tag après accord, et le pousser s'il existe un dépôt distant
 - [ ] Phase 7 : vérifier la Release ou, dans un dépôt sans dépôt distant, le tag
 
-Les phases 5 et 7 sont des vérifications : chacune n'est marquée `[x]` qu'avec sa preuve nommée :
+Les phases 5 et 7 sont des vérifications ; chacune n'est marquée `[x]` qu'avec sa preuve nommée :
 `[x] Phase 5 : vérifier la branche de publication après le merge — la CI passe, <sha>` d'après `--check`,
 `[x] Phase 7 : vérifier la Release ou, dans un dépôt sans dépôt distant, le tag — Release publiée, <URL>` d'après
 `--release`. Sans dépôt distant, ces preuves deviennent `— sans CI (aucun dépôt distant), <sha>` et
@@ -116,8 +116,8 @@ défaut.
 
 Codes de sortie : `0` état relevé ou opération faite ; `1` erreur d'usage, opération refusée ou vérification en échec,
 motif sur la sortie d'erreur ou dans la ligne `verdict` de `--check` et de `--release` ; `2` anomalie d'environnement —
-git absent, dossier hors d'un dépôt git, journal introuvable ou illisible, écriture impossible. Des dépôts distants dont
-aucun ne s'appelle `origin` sont refusés avec le code `1` : ce cas n'est pas couvert.
+git absent, dossier hors d'un dépôt git, journal introuvable ou illisible, écriture impossible. Un dépôt qui a des
+dépôts distants, mais dont aucun ne s'appelle `origin`, est refusé avec le code `1` : ce cas n'est pas couvert.
 
 ## Instructions
 

@@ -413,11 +413,11 @@ Pas de front-matter. Sections attendues :
 
 - **Contrat commun aux deux agents hôtes.** Un hook destiné à Claude Code et à Copilot CLI bloque en écrivant sur la
   sortie standard l'objet JSON `{"decision": "block", "reason": "…"}` et en se terminant avec le code 0 : c'est la seule
-  forme que les deux agents reconnaissent. Le code 2, bloquant pour Claude Code, n'a pas le même effet pour
-  Copilot CLI : sur les événements `preToolUse` et `permissionRequest`, tout code non nul, 2 compris, refuse l'appel
-  d'outil ; sur les autres événements, un code non nul n'est qu'un avertissement. La racine du projet se lit dans le
-  champ `cwd` du payload, présent pour les deux agents, plutôt que dans une variable d'environnement propre à l'un
-  d'eux.
+  forme que les deux agents reconnaissent. Le code 2, bloquant pour Claude Code, ne l'est pour Copilot CLI que sur les
+  événements `preToolUse` et `permissionRequest`, où il refuse l'appel d'outil ; sur les autres événements, il ne bloque
+  pas l'agent. Sur `preToolUse`, tout autre code non nul refuse aussi l'appel d'outil pour Copilot CLI. La racine du
+  projet se lit dans le champ `cwd` du payload, présent pour les deux agents, plutôt que dans une variable
+  d'environnement propre à l'un d'eux.
 - **Paramètres en tête de script**, pas dispersés dans le corps.
 - **Déclaration d'un hook distribué.** Tout dossier `hooks/<nom>/` est soit déclaré dans `DISTRIBUTED_HOOKS` de
   `scripts/install.py`, qui fixe son enregistrement — événement, nom d'outil intégré filtré, filtre `if` propre à Claude
@@ -457,10 +457,10 @@ cible est `~/.claude/statuslines/<nom>/`.
   ([§1.7](#17-auto-suffisance-des-outils)).
 - **`statusline.ps1`** lit le payload JSON sur son entrée standard et écrit une ligne sur sa sortie standard. Il ne fait
   aucun appel au modèle.
-- **Elle n'échoue jamais.** Quand le payload est absent, illisible ou incomplet, le script produit un affichage réduit
-  et se termine avec le code 0, sans rien écrire sur la sortie d'erreur. Tout champ facultatif du payload est lu de
-  façon tolérante.
-- **Elle est sans état.** Elle n'écrit aucun fichier : elle s'exécute plusieurs fois par minute.
+- **La status line n'échoue jamais.** Quand le payload est absent, illisible ou incomplet, le script produit un affichage
+  réduit et se termine avec le code 0, sans rien écrire sur la sortie d'erreur. Tout champ facultatif du payload est lu
+  de façon tolérante.
+- **La status line est sans état.** Elle n'écrit aucun fichier : elle s'exécute plusieurs fois par minute.
 - **PowerShell 7 et fichier en ASCII**, selon les règles du [§3.2.3](#323-compatibilité-powershell).
 - **Paramètres en tête de script** ; la variable d'environnement `NO_COLOR` désactive les couleurs.
 - **Tests.** Chaque affichage est vérifié par `tests/test_statusline.py`, sur des payloads couvrant les champs absents
@@ -599,12 +599,12 @@ modifications et en extrait la section d'une version
 Les suites de tests `test_*.py` se trouvent sous `tests/`, jamais sous `scripts/`, qui ne contient que les scripts
 d'outillage décrits ci-dessus ; `scripts/validate.py` signale une suite de tests placée sous `scripts/`. Écrits avec
 pytest ([§7.4](#74-tests)), les tests couvrent les contrôles de `validate.py`, de `check_commit_msg.py` et de
-`changelog.py`, l'installation par `install.py`, l'affichage des status lines et les scripts embarqués des skills ; tout
-contrôle ajouté à l'un des trois premiers scripts reçoit, dans la suite de tests de ce script, son cas construit pour
-échouer. La suite de tests du script embarqué d'un seul outil est inscrite, avec le dossier de cet outil, dans le job
-`changes` de `.github/workflows/validate.yml`, pour ne s'exécuter que si une PR modifie cet outil ; une suite non
-inscrite s'exécute à chaque PR ([CONTRIBUTING.md §3](CONTRIBUTING.md#3-vérifications-mécaniques)). Les règles ci-dessous
-s'appliquent aux tests comme aux scripts.
+`changelog.py`, l'installation par `install.py`, l'affichage des status lines, les scripts des hooks distribués et les
+scripts embarqués des skills ; tout contrôle ajouté à l'un des trois premiers scripts reçoit, dans la suite de tests de
+ce script, son cas construit pour échouer. La suite de tests propre à un seul outil est inscrite, avec le dossier de cet
+outil, dans le job `changes` de `.github/workflows/validate.yml`, pour ne s'exécuter que si une PR modifie cet outil ;
+une suite non inscrite s'exécute à chaque PR ([CONTRIBUTING.md §3](CONTRIBUTING.md#3-vérifications-mécaniques)). Les
+règles ci-dessous s'appliquent aux tests comme aux scripts.
 
 ### 7.1 Langage et structure
 
@@ -648,8 +648,8 @@ Les tests s'écrivent avec [pytest](https://docs.pytest.org/) et s'exécutent en
 de tests est un fichier `tests/test_*.py` ; elle se lance par `python -m pytest tests/test_<nom>.py`.
 
 - **Écriture propre à pytest.** Une vérification est une instruction `assert` et la préparation d'un test, une fixture ;
-  `unittest.TestCase` n'est pas employé ; seul `unittest.mock` l'est. Un dossier temporaire provient de la fixture
-  `tmp_path`. Ce qui sert à plusieurs suites se place dans [`tests/conftest.py`](../tests/conftest.py).
+  `unittest.TestCase` n'est pas employé ; de `unittest`, seul le module `mock` l'est. Un dossier temporaire provient de
+  la fixture `tmp_path`. Ce qui sert à plusieurs suites se place dans [`tests/conftest.py`](../tests/conftest.py).
 - **Un cas, un test.** Des cas indépendants se déclarent par `pytest.mark.parametrize`, pour être répartis entre les
   processus. La fixture `subtests` est réservée aux cas peu coûteux ou qui partagent un même état.
 - **Tests indépendants.** Un test ne dépend ni de l'ordre d'exécution ni du résultat d'un autre test. Les tests qui ne
