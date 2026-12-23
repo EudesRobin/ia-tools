@@ -781,6 +781,23 @@ class TestStatusLine(unittest.TestCase):
         saved = (Path(r["sauvegarde"]) / "settings.json").read_text(encoding="utf-8")
         self.assertEqual(saved, changed)
 
+    def test_windows_powershell_key_replaced(self):
+        """Cle qui emploie powershell : signalee, remplacee sur identifiant confirme seulement."""
+        script = f"{self.target.as_posix()}/{SCRIPT}"
+        for interpreter in ("powershell", "powershell.exe", "C:\\Windows\\System32\\powershell.exe",
+                            '"C:/Program Files/x/powershell.exe"'):
+            with self.subTest(interpreter):
+                old = {"statusLine": {"type": "command", "command": f'{interpreter} -NoProfile -File "{script}"'}}
+                self.settings.write_text(json.dumps(old), encoding="utf-8")
+                self.assertEqual(self.key_action()["etat"], "perimee")
+        self.assertIn("cle qui emploie powershell", run_text("claude", self.target).stdout)
+        run_install("claude", self.target, "apply", "--all")
+        self.assertEqual(json.loads(self.settings.read_text(encoding="utf-8"))["statusLine"], old["statusLine"])
+        run_install("claude", self.target, "apply", "--confirm", self.key_action()["id"])
+        command = json.loads(self.settings.read_text(encoding="utf-8"))["statusLine"]["command"]
+        self.assertTrue(command.startswith("pwsh "), command)
+        self.assertEqual(self.key_actions(), [])
+
     def test_unreadable_settings_offers_no_action(self):
         self.settings.write_text("{ pas du json", encoding="utf-8")
         self.assertEqual(self.key_actions(), [])
@@ -811,7 +828,7 @@ PREREQ_README = (
     "# Depot\n\n## Prérequis\n\n| Prérequis | Usage |\n|---|---|\n"
     "| Python ≥ 3.10 | la skill `a` |\n"
     "| Git (`git`) | les skills `a` et `b` |\n"
-    "| PowerShell 5.1 ou 7 (`pwsh`) | la status line `c` |\n"
+    "| PowerShell 7 (`pwsh`) | la status line `c` |\n"
     "\n## Suite\n\n| `adb` | la skill `z` |\n"
 )
 
@@ -865,12 +882,14 @@ class TestPrerequisites(unittest.TestCase):
         report = self.missing("claude", "--tool", "clean-android-tv")
         self.assertEqual(report["prerequis_absents"], {"adb": ["clean-android-tv"]})
 
-    def test_present_or_substitute_command_not_reported(self):
+    def test_present_command_not_reported(self):
         provide(self.bin, "adb")
         provide(self.bin, "powershell")
         absent = self.missing("claude")["prerequis_absents"]
         self.assertNotIn("adb", absent)
-        self.assertNotIn("pwsh", absent)
+        self.assertIn("pwsh", absent, "Windows PowerShell tient lieu de PowerShell 7")
+        provide(self.bin, "pwsh")
+        self.assertNotIn("pwsh", self.missing("claude")["prerequis_absents"])
 
     def test_summary_names_missing_prerequisites(self):
         r = run_with_path(self.bin, "--agent", "claude", "--target", str(self.target),

@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Tests des status lines de statuslines/claude/ : chaque script recoit un
-payload JSON sur son entree standard, sous chaque PowerShell present (pwsh,
-powershell), et sa sortie est comparee a l'affichage attendu (AGENTS.md, DoD
-des scripts).
+payload JSON sur son entree standard, sous PowerShell 7 (pwsh), et sa sortie est
+comparee a l'affichage attendu (AGENTS.md, DoD des scripts).
 
 Usage : python tests/test_statusline.py
-Code de sortie : 0 si tout passe, 1 sinon, 2 si aucun PowerShell n'est present.
+Code de sortie : 0 si tout passe, 1 sinon, 2 si PowerShell 7 (pwsh) est absent.
 """
 
 import json
@@ -15,12 +14,12 @@ import shutil
 import subprocess
 import sys
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 USAGE_SESSION = ROOT / "statuslines" / "claude" / "usage-session" / "statusline.ps1"
 SEP = " │ "
-INTERPRETERS = [i for i in ("pwsh", "powershell") if shutil.which(i)]
 
 
 def context_window(pct, tokens, size=200000):
@@ -105,70 +104,69 @@ CASES = [
 ]
 
 
-def run(
-    interpreter: str, stdin_text: str, colors: bool = False, columns: str | None = None
-) -> subprocess.CompletedProcess:
+def run(stdin_text: str, colors: bool = False, columns: str | None = None) -> subprocess.CompletedProcess:
     env = {k: v for k, v in os.environ.items() if k not in ("NO_COLOR", "COLUMNS")}
     if not colors:
         env["NO_COLOR"] = "1"
     if columns is not None:
         env["COLUMNS"] = columns
     return subprocess.run(
-        [interpreter, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+        ["pwsh", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
          "-File", str(USAGE_SESSION)],
         input=stdin_text.encode("utf-8"), capture_output=True, env=env, timeout=60,
     )
 
 
+def run_all(calls: list[tuple]) -> list[subprocess.CompletedProcess]:
+    """Resultats de run pour ces arguments, executes en parallele, dans l'ordre."""
+    with ThreadPoolExecutor(max_workers=os.cpu_count()) as pool:
+        return list(pool.map(lambda call: run(*call), calls))
+
+
 class TestUsageSession(unittest.TestCase):
     def test_displays(self):
-        for interpreter in INTERPRETERS:
-            for name, payload, expected in CASES:
-                with self.subTest(interpreter=interpreter, case=name):
-                    r = run(interpreter, json.dumps(payload))
-                    self.assertEqual(r.returncode, 0, r.stderr.decode("utf-8", "replace"))
-                    self.assertEqual(r.stdout.decode("utf-8").strip(), expected)
-                    self.assertEqual(r.stderr, b"")
+        results = run_all([(json.dumps(payload),) for _, payload, _ in CASES])
+        for (name, _, expected), r in zip(CASES, results):
+            with self.subTest(case=name):
+                self.assertEqual(r.returncode, 0, r.stderr.decode("utf-8", "replace"))
+                self.assertEqual(r.stdout.decode("utf-8").strip(), expected)
+                self.assertEqual(r.stderr, b"")
 
     def test_unreadable_payload(self):
-        for interpreter in INTERPRETERS:
-            with self.subTest(interpreter=interpreter):
-                r = run(interpreter, "pas du JSON")
-                self.assertEqual(r.returncode, 0)
-                self.assertEqual(r.stdout.strip(), b"")
-                self.assertEqual(r.stderr, b"")
+        r = run("pas du JSON")
+        self.assertEqual(r.returncode, 0)
+        self.assertEqual(r.stdout.strip(), b"")
+        self.assertEqual(r.stderr, b"")
 
     def test_right_alignment(self):
         # Largeur visible hors sequences ANSI ; marge de 7 colonnes a droite.
         name, payload, expected = CASES[0]
-        for interpreter in INTERPRETERS:
-            for columns, colors, empty in (
-                ("120", False, 120 - len(expected) - 7),
-                ("120", True, 120 - len(expected) - 7),
-                ("40", False, 0),
-                ("abc", False, 0),
-            ):
-                with self.subTest(interpreter=interpreter, columns=columns, colors=colors):
-                    r = run(interpreter, json.dumps(payload), colors, columns)
-                    output = r.stdout.decode("utf-8").rstrip("\r\n")
-                    if empty:
-                        # Prefixe invisible qui protege les blancs de tete.
-                        self.assertTrue(output.startswith("\x1b[0m"), repr(output[:10]))
-                        output = output.removeprefix("\x1b[0m")
-                    self.assertEqual(len(output) - len(output.lstrip(" ")), empty)
-                    visible = re.sub(r"\x1b\[[0-9;]*m", "", output.lstrip(" "))
-                    self.assertEqual(visible, expected)
+        cases = (
+            ("120", False, 120 - len(expected) - 7),
+            ("120", True, 120 - len(expected) - 7),
+            ("40", False, 0),
+            ("abc", False, 0),
+        )
+        results = run_all([(json.dumps(payload), colors, columns) for columns, colors, _ in cases])
+        for (columns, colors, empty), r in zip(cases, results):
+            with self.subTest(columns=columns, colors=colors):
+                output = r.stdout.decode("utf-8").rstrip("\r\n")
+                if empty:
+                    # Prefixe invisible qui protege les blancs de tete.
+                    self.assertTrue(output.startswith("\x1b[0m"), repr(output[:10]))
+                    output = output.removeprefix("\x1b[0m")
+                self.assertEqual(len(output) - len(output.lstrip(" ")), empty)
+                visible = re.sub(r"\x1b\[[0-9;]*m", "", output.lstrip(" "))
+                self.assertEqual(visible, expected)
 
     def test_color_by_threshold(self):
         payload = json.dumps({**OPUS, "context_window": context_window(85, 170000)})
-        for interpreter in INTERPRETERS:
-            with self.subTest(interpreter=interpreter):
-                r = run(interpreter, payload, colors=True)
-                self.assertIn("\x1b[31m85%\x1b[0m", r.stdout.decode("utf-8"))
+        r = run(payload, colors=True)
+        self.assertIn("\x1b[31m85%\x1b[0m", r.stdout.decode("utf-8"))
 
 
 if __name__ == "__main__":
-    if not INTERPRETERS:
-        print("test_statusline.py : ni pwsh ni powershell dans le PATH", file=sys.stderr)
+    if not shutil.which("pwsh"):
+        print("test_statusline.py : PowerShell 7 (pwsh) absent du PATH", file=sys.stderr)
         sys.exit(2)
     sys.exit(0 if unittest.main(verbosity=2, exit=False).result.wasSuccessful() else 1)

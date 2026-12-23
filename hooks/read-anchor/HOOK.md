@@ -123,7 +123,7 @@ le fichier dédié de version `1` sous l'événement `PreToolUse`, a la forme su
 
 ### Interpréteur et chemin du script
 
-Pour Claude Code, l'interpréteur est `pwsh` s'il est présent, sinon `powershell`, et le chemin s'écrit avec des slashs
+Pour Claude Code, l'interpréteur est `pwsh` (PowerShell 7) et le chemin s'écrit avec des slashs
 (`C:/chemin/vers/read-anchor.ps1`) : Claude Code passe la commande à Git Bash quand Git Bash est installé, et Git Bash
 traite l'antislash comme un caractère d'échappement ; Windows accepte le slash comme séparateur. Pour Copilot CLI, qui
 lance ses hooks par PowerShell, la clé `powershell` suffit à lancer le script dans la session PowerShell de l'agent
@@ -150,6 +150,5 @@ forme de la sortie.
   `Read`, une seule réécriture s'applique, sans garantie sur celle qui est retenue.
 - **Message d'erreur sans accents.** Les documents, les chemins et les ancres sont traités en UTF-8, accents compris. Le
   seul message du script, écrit sur la sortie d'erreur quand une exception survient
-  (`read-anchor : <cause> ; lecture laissee intacte.`), est sans accents : le script est écrit en ASCII, car PowerShell
-  5.1 lit un script sans BOM selon la page de codes ANSI du système (Windows-1252 sur un Windows en français), ce qui
-  altère les accents d'un fichier UTF-8.
+  (`read-anchor : <cause> ; lecture laissee intacte.`), est sans accents : le script est écrit en ASCII, pour être lu à
+  l'identique quel que soit l'encodage supposé.

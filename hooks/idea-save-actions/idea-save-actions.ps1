@@ -22,7 +22,7 @@
 
     Hook distribue : il ne bloque jamais. Code 0 en toutes circonstances, aucune
     decision d'autorisation, erreurs sur la sortie d'erreur (CONVENTIONS.md
-    section 3.2). Compatible PowerShell 5.1 et 7 ; fichier en ASCII. Messages
+    section 3.2). PowerShell 7 requis ; fichier en ASCII. Messages
     sans accents : ils transitent par la console.
 #>
 param(

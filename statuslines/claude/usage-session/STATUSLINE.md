@@ -68,9 +68,9 @@ existante désigne un autre script.
 
 - Le chemin s'écrit avec des slashs `/` : Claude Code passe la commande à Git Bash quand Git Bash est installé, et Git
   Bash traite l'antislash `\` comme un caractère d'échappement.
-- `pwsh` peut être remplacé par `powershell` (PowerShell 5.1, intégré à Windows).
-- `-ExecutionPolicy Bypass` est nécessaire sous PowerShell 5.1, dont la stratégie d'exécution par défaut refuse les
-  scripts. Ce paramètre ne s'applique qu'au processus lancé par la commande.
+- PowerShell 7 (`pwsh`) est requis ; Windows PowerShell 5.1 (`powershell`) n'est pas pris en charge.
+- `-ExecutionPolicy Bypass` fait admettre le script quelle que soit la stratégie d'exécution du poste. Ce paramètre ne
+  s'applique qu'au processus lancé par la commande.
 
 La status line apparaît au rafraîchissement suivant, sans redémarrage.
 
@@ -101,5 +101,5 @@ Paramètres en tête de `statusline.ps1` :
   à la ligne. Après un redimensionnement du terminal, l'alignement n'est recalculé qu'au rafraîchissement suivant.
 - **Une limite de dépense fixée par une passerelle** (`rate_limits.spend_limit`) n'est pas affichée : la session est
   alors traitée comme une session en facturation API.
-- **`statusline.ps1` reste en ASCII.** PowerShell 5.1 lit un script sans BOM dans l'encodage ANSI : tout caractère non
-  ASCII de `statusline.ps1` se construit donc par son code, comme le séparateur.
+- **`statusline.ps1` reste en ASCII.** Il est ainsi lu à l'identique quel que soit l'encodage supposé ; tout caractère
+  non ASCII s'y construit par son code, comme le séparateur.
