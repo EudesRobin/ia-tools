@@ -63,10 +63,10 @@ Verifie, avant une installation (docs/SETUP.md) ou un commit :
     dossier ;
   - tout placeholder {NOM} d'un outil distribue est declare dans
     scripts/install.py, faute de quoi il serait installe tel quel ;
-  - les tests test_*.py vivent sous tests/, jamais sous scripts/ ;
+  - les suites de tests test_*.py vivent sous tests/, jamais sous scripts/ ;
   - chaque tests/test_*.py est lance par un step
-    'python -m pytest tests/<nom>' de .github/workflows/validate.yml, et tout
-    test qu'il lance existe
+    'python -m pytest tests/<nom>' de .github/workflows/validate.yml, et toute
+    suite de tests qu'il lance existe
     (docs/CONTRIBUTING.md#3-v%C3%A9rifications-m%C3%A9caniques) ;
   - les scripts Python compilent, les enregistrements du hook sont du JSON
     valide et designent un script existant, les scripts PowerShell de hooks/
@@ -157,7 +157,7 @@ SKILL_KEYS = {"name", "description", "allowed-tools", "model"}
 AGENT_KEYS = {"name", "description", "tools", "model"}
 TOOL_NAME_RE = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
 
-# Workflow d'integration continue qui lance chaque test (docs/CONTRIBUTING.md#3-v%C3%A9rifications-m%C3%A9caniques).
+# Workflow d'integration continue qui lance chaque suite de tests (docs/CONTRIBUTING.md#3-v%C3%A9rifications-m%C3%A9caniques).
 CI_WORKFLOW = ".github/workflows/validate.yml"
 CI_PYTEST_RE = re.compile(r"\bpython\s+-m\s+pytest\s(.*)")
 CI_TEST_FILE_RE = re.compile(r"(?<!\S)tests/(test_\w+\.py)(?!\S)")
@@ -535,7 +535,7 @@ def check_local_keys(errors: list[str]) -> None:
 def check_scripts_and_config(errors: list[str]) -> None:
     """Syntaxe des scripts, JSON des enregistrements, scripts references."""
     for path in sorted((ROOT / "scripts").glob("test_*.py")):
-        errors.append(f"scripts/{path.name} : test hors de tests/ (docs/CONVENTIONS.md#7-scripts-doutillage-du-d%C3%A9p%C3%B4t-scripts-et-tests-tests)")
+        errors.append(f"scripts/{path.name} : suite de tests hors de tests/ (docs/CONVENTIONS.md#7-scripts-doutillage-du-d%C3%A9p%C3%B4t-scripts-et-tests-tests)")
     scripts = [*(ROOT / "scripts").glob("*.py"), *(ROOT / "tests").glob("*.py"), *(ROOT / "skills").rglob("*.py")]
     for path in sorted(scripts):
         try:
@@ -587,9 +587,9 @@ def check_scripts_and_config(errors: list[str]) -> None:
 
 
 def check_ci_tests(errors: list[str]) -> None:
-    """Un test que l'integration continue ne lance pas ne protege rien : chaque
-    tests/test_*.py doit etre passe a pytest par un step 'run' du workflow, et le
-    workflow ne lance que des tests existants."""
+    """Une suite de tests que l'integration continue ne lance pas ne protege
+    rien : chaque tests/test_*.py doit etre passe a pytest par un step 'run' du
+    workflow, et le workflow ne lance que des suites existantes."""
     text = read(ROOT / CI_WORKFLOW)
     if text is None:
         errors.append(f"{CI_WORKFLOW} manquant ou illisible")

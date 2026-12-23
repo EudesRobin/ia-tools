@@ -32,6 +32,11 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 - Skill `release` : quand la skill `pull-request` manque, la copie à la main de son dossier n'est plus proposée ; cette
   copie laissait en place les placeholders, que `scripts/install.py` remplace (#170).
 
+### 🧹 Maintenance
+
+- Skill `release` : la phrase sur le refus d'un dépôt dont aucun dépôt distant ne s'appelle `origin` indique que le refus
+  porte sur le dépôt, et non sur ses dépôts distants ; une phrase qui comportait deux deux-points est reprise (#175).
+
 ## [2.6.0] - 2026-12-08
 
 ### 🔄 Modifications

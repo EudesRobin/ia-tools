@@ -11,11 +11,11 @@
 # avant le merge, et son execution a deja controle le code merge. Le push sur
 # main reste : la release lit l'integration continue du commit tague.
 #
-# Les tests s'executent en jobs paralleles ; le job validation agrege leurs
-# resultats. Sur une pull request, le test d'un seul outil ne s'execute que si
-# la pull request modifie cet outil, ce test, ce workflow, pytest.ini,
-# tests/conftest.py, tests/inprocess.py ou requirements-dev.txt (job
-# changements) ; au push et a la demande, tous s'executent
+# Les suites de tests s'executent en jobs paralleles ; le job validation agrege
+# leurs resultats. Sur une pull request, la suite de tests d'un seul outil ne
+# s'execute que si la pull request modifie cet outil, cette suite, ce workflow,
+# pytest.ini, tests/conftest.py, tests/inprocess.py ou requirements-dev.txt (job
+# changements) ; au push et a la demande, toutes s'executent
 # (docs/CONTRIBUTING.md#3-v%C3%A9rifications-m%C3%A9caniques).
 name: CI
 
@@ -35,8 +35,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Tests d'un seul outil a executer : un indicateur par test, et outils si
-  # l'un d'eux au moins est vrai.
+  # Suites de tests d'un seul outil a executer : un indicateur par suite, et
+  # outils si l'un d'eux au moins est vrai.
   changes:
     name: changements
     runs-on: ubuntu-latest
