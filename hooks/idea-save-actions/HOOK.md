@@ -67,8 +67,8 @@ détient des modifications non écrites sur le disque : les y écrire écraserai
 ### Hors périmètre
 
 - **Il ne bloque jamais.** Code de sortie 0 en toutes circonstances, aucune décision d'autorisation ; une erreur est
-  écrite sur la sortie d'erreur et le commit suit son cours. Copilot CLI refuse l'outil quand un hook `PreToolUse` sort
-  avec un code non nul : le hook n'en produit jamais.
+  écrite sur la sortie d'erreur et le commit suit son cours. Copilot CLI refuse l'appel de l'outil intégré quand un
+  hook `PreToolUse` se termine avec un code non nul : le hook n'en produit jamais.
 - **Il ne choisit jamais un projet par défaut.** Un serveur MCP dont aucun projet ouvert ne contient le dépôt n'est pas
   sollicité, même s'il est le seul joignable.
 - **Il ne joint aucun serveur distant** : les requêtes visent `127.0.0.1`.
@@ -98,7 +98,7 @@ Les sources du plugin se trouvent dans le dossier `ide-plugins/idea-save-actions
 ```
 
 La compilation télécharge la plateforme IntelliJ ; l'option `-PplatformLocalPath=<dossier d'installation de l'IDE>`
-compile contre un IDE déjà installé, sans ce téléchargement. L'archive produite,
+permet de compiler avec un IDE déjà installé, sans ce téléchargement. L'archive produite,
 `build/distributions/idea-save-actions-<version>.zip`, s'installe dans l'IDE par *Settings › Plugins › ⚙ › Install
 Plugin from Disk…*. Le plugin ajoute au serveur MCP les outils `ia_tools_find_project` et
 `ia_tools_run_actions_on_save`.
@@ -171,7 +171,7 @@ etc.). Le paramètre `-Agent`, `claude` ou `copilot`, est fixé par l'enregistre
 - **La commande est analysée sans être exécutée.** Un `cd` placé dans un sous-shell, comme dans
   `(cd dossier && git commit)`, n'est pas suivi : le hook retient alors le dépôt du dossier courant. Dans un chemin de
   `git add`, le caractère `*` ne désigne que les fichiers du dossier même, et non ceux de ses sous-dossiers.
-- **Copilot CLI n'ajoute pas de contexte sur `PreToolUse`.** La note y est une ligne de progression, affichée à
+- **Copilot CLI n'ajoute pas de contexte sous `PreToolUse`.** La note y est une ligne de progression, affichée à
   l'utilisateur mais non transmise au modèle.
 - **Le filtre `if` de Claude Code est indicatif.** Il retient toute commande git qui contient le mot `commit`, comme
   `git log --grep commit`, et une commande qu'il ne sait pas découper déclenche le hook quelle que soit la règle
