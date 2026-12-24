@@ -6,13 +6,15 @@ depot git temporaire. Couvre : commande sans commit ignoree, IDE absent,
 serveur sans les outils du plugin ou sans MCP ecarte, choix du seul serveur
 dont le projet contient le depot, le plus specifique, depot ouvert nulle part,
 echec des Actions on Save, remise dans l'index des seuls fichiers entierement
-indexes, -a, -C, reponse SSE, sortie propre a chaque agent hote ; le hook ne
+indexes, -a, -C, changements de dossier de la commande, chemins Git Bash
+(/c/...), git add de la meme commande, reponse SSE, sortie propre a chaque agent hote ; le hook ne
 bloque jamais (AGENTS.md, DoD des scripts).
 
 Usage : python -m pytest tests/test_idea_save_actions.py
 """
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -215,6 +217,134 @@ class TestIdeaSaveActions:
         assert "depot git introuvable" in self.note(out)
         assert self.calls() == []
 
+    def outside(self) -> Path:
+        """Dossier hors de tout depot."""
+        path = self.tmp / "hors-depot"
+        path.mkdir(exist_ok=True)
+        return path
+
+    def bash_path(self, path: Path) -> str:
+        """Chemin tel que l'ecrit Git Bash : /c/... pour C:/..."""
+        drive, rest = os.path.splitdrive(path.as_posix())
+        return f"/{drive[0].lower()}{rest}" if drive else rest
+
+    def runs(self) -> list[dict]:
+        return [c["args"] for c in self.calls() if c["tool"] == "ia_tools_run_actions_on_save"]
+
+    def test_directory_change_followed(self, subtests):
+        self.server("projet", base=str(self.repo))
+        repo, ws = self.repo.as_posix(), self.repo.parent.as_posix()
+        commands = [
+            f'cd "{repo}" && git commit -m x',
+            f"cd {repo}; git commit -m x",
+            f"cd {repo}\ngit commit -m x",
+            f"cd {ws} && cd repo && git commit -m x",
+            f"cd {ws} && git -C repo commit -m x",
+            f"pushd {repo} && git commit -m x",
+            f"cd $INCONNU; cd {repo}; git commit -m x",
+            f'cd {repo} && echo "a; cd /absent" && git commit -m x',
+            f"cd {repo}\n# avant l'envoi\ngit commit -m x",
+            f"cd {repo}\ncat > m <<'EOF'\nl'objet\ncd /absent\nEOF\ngit commit -F m",
+            f"cd {repo} && git commit -m \"$(cat <<'EOF'\nfix: l'objet\n\ntexte; suite\nEOF\n)\"",
+            f"Set-Location -LiteralPath '{self.repo}'; git commit -m x",
+            f'cd "{self.repo}{os.sep}"; git commit -m "x"',
+            f'cd {repo} && cd "$(git rev-parse --show-toplevel)" && git commit -m x',
+        ]
+        for command in commands:
+            with subtests.test(command=command):
+                self.prepare_changes()
+                self.log.unlink(missing_ok=True)
+                code, out, err = self.run_hook(command, cwd=self.outside())
+                assert code == 0, err
+                assert "remis dans l'index : full.txt" in self.note(out)
+                assert self.staged("full.txt").endswith("# formate\n")
+
+    @pytest.mark.skipif(sys.platform != "win32", reason="chemins de Git Bash, propres a Windows")
+    def test_git_bash_path_resolved(self, subtests):
+        self.server("projet", base=str(self.repo))
+        repo = self.bash_path(self.repo)
+        for command in (f"cd {repo} && git commit -m x", f'cd "{repo}"; git commit -m x',
+                        f"git -C {repo} commit -m x", f"cd {repo.upper()[:2]}{repo[2:]} && git commit -m x"):
+            with subtests.test(command=command):
+                self.prepare_changes()
+                code, out, err = self.run_hook(command, cwd=self.outside())
+                assert code == 0, err
+                assert "remis dans l'index : full.txt" in self.note(out)
+                assert self.staged("full.txt").endswith("# formate\n")
+
+    @pytest.mark.skipif(sys.platform != "win32", reason="chemins de Git Bash, propres a Windows")
+    def test_git_bash_path_of_add_resolved(self):
+        self.server("projet", base=str(self.repo))
+        (self.repo / "new.txt").write_text("v1\n", encoding="utf-8")
+        code, out, err = self.run_hook(f"git add {self.bash_path(self.repo / 'new.txt')} && git commit -m x")
+        assert code == 0, err
+        (run,) = self.runs()
+        assert "new.txt" in [Path(f).name for f in run["files"]]
+
+    def test_other_repository_of_cwd_untouched(self, subtests):
+        """Le depot du dossier courant n'est jamais traite a la place de celui du commit."""
+        other = self.tmp / "ws" / "autre"
+        other.mkdir()
+        git(other, "init", "-q")
+        self.server("projet", base=str(self.tmp / "ws"))
+        for command in (f"cd {other.as_posix()} && git commit -m x", 'cd "$REPO" && git commit -m x',
+                        'cd "$REPO" && cd .. && git commit -m x', "cd - && git commit -m x",
+                        "cd absent && git commit -m x"):
+            with subtests.test(command=command):
+                code, out, err = self.run_hook(command)
+                assert code == 0, err
+                if "autre" in command:
+                    assert out == []
+                else:
+                    assert "depot git introuvable" in self.note(out)
+                assert self.calls() == []
+                assert self.staged("full.txt") == "full v2\n"
+
+    def test_files_of_preceding_add_included(self, subtests):
+        self.server("projet", base=str(self.repo))
+        every = ["full.txt", "new.txt", "partial.txt", "sub/deep.txt", "unstaged.txt"]
+        cases = {
+            "git add . && git commit -m x": every,
+            "git add -A; git commit -m x": every,
+            "git add -u && git commit -m x": ["full.txt", "partial.txt", "unstaged.txt"],
+            "git add new.txt && git commit -m x": ["full.txt", "new.txt", "partial.txt"],
+            "git add *.txt && git commit -m x": ["full.txt", "new.txt", "partial.txt", "unstaged.txt"],
+            "cd sub && git add . && git commit -m x": ["full.txt", "partial.txt", "sub/deep.txt"],
+            "git add -n . && git commit -m x": ["full.txt", "partial.txt"],
+        }
+        for command, expected in cases.items():
+            with subtests.test(command=command):
+                self.prepare_changes()
+                (self.repo / ".gitignore").write_text("ignored.txt\n.gitignore\n", encoding="utf-8")
+                (self.repo / "sub").mkdir(exist_ok=True)
+                for name in ("new.txt", "sub/deep.txt", "ignored.txt"):
+                    (self.repo / name).write_text("v1\n", encoding="utf-8")
+                self.log.unlink(missing_ok=True)
+                code, out, err = self.run_hook(command)
+                assert code == 0, err
+                (run,) = self.runs()
+                files = sorted(Path(f).relative_to(self.repo).as_posix() for f in run["files"])
+                assert files == expected
+                note = self.note(out)
+                # Un fichier que la commande indexe elle-meme n'est pas annonce comme laisse en l'etat.
+                assert ("partiellement indexes" in note) == ("partial.txt" not in expected or
+                                                             command.split()[2] in ("new.txt", "-n") or
+                                                             command.startswith("cd sub"))
+
+    def test_unresolved_add_noted(self, subtests):
+        self.server("projet", base=str(self.repo))
+        for command in ('git add "$F" && git commit -m x', "git add -p && git commit -m x"):
+            with subtests.test(command=command):
+                self.prepare_changes()
+                code, out, err = self.run_hook(command)
+                assert code == 0, err
+                assert "git add" in self.note(out)
+        with subtests.test("rien d'autre dans l'index"):
+            git(self.repo, "reset", "-q", "--hard")
+            code, out, err = self.run_hook('git add "$F" && git commit -m x')
+            assert code == 0, err
+            assert "git add" in self.note(out)
+
     def test_no_ide(self):
         code, out, err = self.run_hook('git commit -m "x"', process="ide-absent-xyz")
         assert code == 0, err
@@ -281,7 +411,7 @@ class TestIdeaSaveActions:
         assert "permissionDecision" not in out[0]
 
     def test_never_blocks(self, subtests):
-        """Payload absent ou illisible, depot absent : code 0, aucune sortie."""
+        """Payload absent ou illisible : code 0, aucune sortie. Depot absent : code 0 et note."""
         for payload in ("", "pas du json", "[]", '{"tool_input": 3}'):
             with subtests.test(payload=payload):
                 r = subprocess.run(
@@ -294,4 +424,5 @@ class TestIdeaSaveActions:
                 assert r.stdout.strip() == ""
         with subtests.test(payload="hors depot"):
             code, out, _ = self.run_hook("git commit -m x", cwd=self.tmp)
-            assert (code, out) == (0, [])
+            assert code == 0
+            assert "depot git introuvable" in self.note(out)

@@ -7,6 +7,16 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 
 ## [Non publié]
 
+### 🐛 Corrections
+
+- Hook `idea-save-actions` : les *Actions on Save* s'appliquent désormais quand la commande change de dossier avant le
+  commit (`cd <dossier> && git commit`), y compris par un chemin de Git Bash (`/c/dossier`), également reconnu après
+  `git -C`. Auparavant, le hook ignorait ce changement de dossier et pouvait traiter les fichiers d'un autre dépôt.
+- Hook `idea-save-actions` : les fichiers qu'indexe un `git add` placé avant le commit dans la même commande sont
+  désormais traités.
+- Hook `idea-save-actions` : une note signale tout commit pour lequel aucun dépôt git n'est trouvé ; le hook se
+  terminait jusqu'ici sans rien signaler dans la plupart des cas.
+
 ## [3.0.0] - 2026-12-23
 
 ### 💥 Action requise
@@ -36,7 +46,8 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 
 ### 🧹 Maintenance
 
-- Skill `release` : la phrase sur le refus d'un dépôt dont aucun dépôt distant ne s'appelle `origin` indique que le refus
+- Skill `release` : la phrase sur le refus d'un dépôt dont aucun dépôt distant ne s'appelle `origin` indique que le
+  refus
   porte sur le dépôt, et non sur ses dépôts distants ; une phrase qui comportait deux deux-points est reprise (#175).
 
 ## [2.6.0] - 2026-12-08
