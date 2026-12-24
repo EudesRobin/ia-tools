@@ -37,6 +37,8 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 
 ### 🧹 Maintenance
 
+- Skills `clean-android-tv`, `pull-request`, `release` et `setup-harness`, agents `audit-docs`, `audit-github`,
+  `audit-outil` et `relecture-fr` : consigne de suivi de progression reformulée, sans changement de comportement (#188).
 - DoD (`AGENTS.md`) : il couvre désormais les plugins d'IDE et exige l'entrée du journal ainsi que, pour un document
   Markdown, la réussite de `scripts/validate.py`.
 - `scripts/changelog.py` : une PR qui modifie `ide-plugins/` doit comporter une entrée du journal.
