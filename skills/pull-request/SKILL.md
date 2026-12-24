@@ -66,8 +66,8 @@ Cas d'usage et suivi :
 Pour la livraison complète, ouvrir la liste ci-dessous avant toute action, puis la réafficher en entier à chaque
 changement d'état. Les marqueurs sont `[ ]` non commencée, `[~]` en cours, `[x]` terminée et `[-]` abandonnée ; une
 phase abandonnée s'accompagne d'une raison courte sur la même ligne. Plusieurs phases ne sont marquées `[~]` en même
-temps que si elles sont réellement menées en parallèle. Quand la session expose un outil de liste de tâches, la liste y
-est tenue et cet outil l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se valent.
+temps que si elles sont réellement menées en parallèle. Quand la session expose un outil de liste de tâches, créer la
+liste et la mettre à jour avec cet outil, qui l'affiche ; sinon, l'écrire dans la réponse. Les deux formes se valent.
 
 **Tâches**
 
