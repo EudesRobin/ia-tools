@@ -168,19 +168,19 @@ d'environnement ne compte pas comme un échec — et qu'aucun conflit ni échec 
 
 ### Rôle de la session
 
-1. **Lancer l'audit et montrer son résumé tel quel.** Une demande qui ne précise ni le périmètre ni les agents hôtes («
-   mets à jour mes outils ») prend les valeurs par défaut du script.
-2. **Recueillir l'accord de l'utilisateur** sur `apply --all`, ou sur les seuls identifiants qu'il retient. Une demande
-   qui prescrit déjà `apply --all` vaut accord. Un hook optionnel n'est installé que si l'utilisateur le demande
-   explicitement, par son identifiant. Le résumé nomme chaque fichier en conflit, dont la version locale sera
-   sauvegardée, puis remplacée, chaque fichier qui sera sauvegardé, puis supprimé, et chaque fichier d'enregistrement de
-   hook qui sera sauvegardé, puis complété.
-3. **Lancer `apply`** — `--all`, ou `--confirm` avec les identifiants retenus —, sans relancer l'audit : `apply` le
-   refait lui-même.
-4. **Récapituler**, par agent hôte, en reprenant le résumé affiché par `apply`.
+L'agent conduit l'installation en trois temps, décrits dans
+[AGENTS.md](../AGENTS.md#arrêt--installation-ou-mise-à-jour-des-outils-locaux) : audit, accord de l'utilisateur, puis
+`apply`. Les points suivants précisent cette procédure :
 
-Un audit dont le code de sortie vaut `0` et qui n'affiche aucune action clôt la procédure : il n'y a rien à confirmer ni
-à écrire.
+- **Périmètre par défaut.** Une demande qui ne précise ni le périmètre ni les agents hôtes (« mets à jour mes outils »)
+  prend les valeurs par défaut du script.
+- **Conflits et suppressions.** Le résumé nomme chaque fichier en conflit, dont la version locale sera sauvegardée, puis
+  remplacée, chaque fichier qui sera sauvegardé, puis supprimé, et chaque fichier d'enregistrement de hook qui sera
+  sauvegardé, puis complété.
+- **Audit unique.** `apply` refait lui-même l'audit : ne pas relancer l'audit avant l'écriture.
+- **Récapitulatif.** Une fois `apply` terminé, récapituler par agent hôte, en reprenant le résumé qu'affiche `apply`.
+- **Aucune action.** Un audit dont le code de sortie vaut `0` et qui n'affiche aucune action clôt la procédure : il n'y
+  a rien à confirmer ni à écrire.
 
 ## 3. Skills
 

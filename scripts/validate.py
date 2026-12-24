@@ -63,6 +63,9 @@ Verifie, avant une installation (docs/SETUP.md) ou un commit :
     dossier ;
   - tout placeholder {NOM} d'un outil distribue est declare dans
     scripts/install.py, faute de quoi il serait installe tel quel ;
+  - toute cle de parametre utilisateur declaree dans un document d'outil est
+    prefixee du nom de cet outil
+    (docs/CONVENTIONS.md#111-param%C3%A8tres-utilisateur) ;
   - les suites de tests test_*.py vivent sous tests/, jamais sous scripts/ ;
   - chaque tests/test_*.py est lance par un step
     'python -m pytest tests/<nom>' de .github/workflows/validate.yml, et toute
@@ -1097,9 +1100,10 @@ def check_doc_map(errors: list[str]) -> None:
         errors.append(f"{DOCS_DIR}/{DOC_MAP} : illisible en UTF-8")
         return
 
-    # Documents enregistres : cibles relatives de la table qui pointent dans docs/.
+    # Documents enregistres : cibles relatives des lignes de la table, prose exclue.
+    table = "\n".join(line for line in map_text.splitlines() if line.startswith("|"))
     registered: set[Path] = set()
-    for target in markdown_links(map_text):
+    for target in markdown_links(table):
         if EXTERNAL_LINK_RE.match(target):
             continue
         link_path = target.split("#", 1)[0]
@@ -1112,7 +1116,7 @@ def check_doc_map(errors: list[str]) -> None:
         if doc.name == DOC_MAP:
             continue
         if doc.resolve() not in registered:
-            errors.append(f"{rel} : non enregistre dans {DOCS_DIR}/{DOC_MAP}")
+            errors.append(f"{rel} : non enregistre dans la table de {DOCS_DIR}/{DOC_MAP}")
         text = read(doc)
         if text is None:
             errors.append(f"{rel} : illisible en UTF-8")

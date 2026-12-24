@@ -178,6 +178,12 @@ class TestRequireEntry:
         head = self.commit({"scripts/install.py": "x\n"}, "fix: x")
         assert self.run_check(head).returncode == 1
 
+    def test_ide_plugin_without_entry(self):
+        head = self.commit({"ide-plugins/x/build.gradle.kts": "x\n"}, "fix: x")
+        r = self.run_check(head)
+        assert r.returncode == 1, r.stderr
+        assert "ide-plugins/x/build.gradle.kts" in r.stderr
+
     def test_tool_with_entry(self):
         head = self.commit({"skills/x/SKILL.md": "x\n", "CHANGELOG.md": "x\n"}, "feat: x")
         r = self.run_check(head)

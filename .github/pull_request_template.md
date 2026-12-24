@@ -16,8 +16,8 @@
 - [ ] Outil modifié installé par `scripts/install.py` dans chaque agent hôte concerné, puis essayé en situation réelle
   avant le commit
 - [ ] Passages modifiés relus par l'agent `relecture-fr`, écarts corrigés
-- [ ] Entrée ajoutée au journal des modifications (modification de `skills/`, `agents/`, `hooks/`, `statuslines/` ou
-  `scripts/install.py`)
+- [ ] Entrée ajoutée au journal des modifications (modification de `skills/`, `agents/`, `hooks/`, `statuslines/`,
+  `ide-plugins/` ou `scripts/install.py`)
 - [ ] `zizmor --offline .github/workflows` passe (workflow modifié)
 
 Essais validés :
