@@ -2,7 +2,7 @@
 
 Les règles à suivre pour livrer une modification de ce dépôt : activation des hooks git, commits et *pull requests*
 (PR), contrôles automatiques, publication d'une version. La définition de « terminé » figure dans
-[AGENTS.md](../AGENTS.md), section « Definition of Done — boucle de vérification ».
+[AGENTS.md](../AGENTS.md#definition-of-done--boucle-de-vérification).
 
 Enregistré dans la table de routage : [DOC_MAP.md](DOC_MAP.md).
 
@@ -61,8 +61,8 @@ git config core.hooksPath .githooks
   et les formulaires d'issue de `.github/ISSUE_TEMPLATE/` suivent, comme les documents, le registre
   ([CONVENTIONS.md §1.9](CONVENTIONS.md#19-registre-de-rédaction)) et le vocabulaire
   ([VOCABULARY.md](VOCABULARY.md#sommaire)).
-- **Journal des modifications.** Une PR qui modifie un outil ou `scripts/install.py` ajoute une entrée au journal des
-  modifications ([§4.2](#42-journal-des-modifications)).
+- **Journal des modifications.** Une PR qui modifie un outil, un plugin d'IDE ou `scripts/install.py` ajoute une entrée
+  au journal des modifications ([§4.2](#42-journal-des-modifications)).
 - **Outil testable localement.** Une skill, un agent, un hook ou une status line modifiés sont installés par
   `scripts/install.py` ([SETUP.md §2](SETUP.md#2-procédure-dinstallation)) puis validés par l'utilisateur **avant** tout
   commit et tout push.
@@ -113,8 +113,8 @@ Ces exigences s'appliquent délibérément.
 
 ## 4. Publier une version
 
-Une version est un **tag** git annoté, posé sur un commit de la branche de publication `main`, et une
-**Release** GitHub associée à ce tag. Le numéro de version figure dans le tag et dans le journal des modifications,
+Une version est un **tag** git annoté, posé sur un commit de la branche de publication `main`, et une **Release** GitHub
+associée à ce tag. Le numéro de version figure dans le tag et dans le journal des modifications,
 [CHANGELOG.md](../CHANGELOG.md), dont la section consacrée à cette version fournit les notes de la Release. La skill
 `release`, si elle est installée, mène la procédure du [§4.3](#43-procédure).
 
@@ -151,8 +151,8 @@ jamais. Les entrées sont rédigées pour qui installe les outils, sous les rubr
 | `### 📝 Documentation`  | texte destiné au seul lecteur humain                                                      | `docs`                               |
 | `### 🧹 Maintenance`    | CI, tests, scripts du dépôt, reformulation sans changement de comportement, entretien     | `build`, `test`, `chore`, `refactor` |
 
-- **Entrée obligatoire.** Une PR qui modifie `skills/`, `agents/`, `hooks/`, `statuslines/` ou `scripts/install.py`
-  ajoute une entrée sous `[Non publié]`. Aucune exemption n'est admise.
+- **Entrée obligatoire.** Une PR qui modifie `skills/`, `agents/`, `hooks/`, `statuslines/`, `ide-plugins/` ou
+  `scripts/install.py` ajoute une entrée sous `[Non publié]`. Aucune exemption n'est admise.
 - **Classement d'une modification d'outil.** Les instructions d'une skill ou d'un agent sont exécutées par l'agent
   hôte : leur modification se classe d'après son effet sur l'agent hôte, jamais sous `📝 Documentation`. Une capacité ou
   un comportement nouveaux relèvent de `🚀 Nouveautés` ou de `🔄 Modifications` ; la correction d'une erreur ou d'une

@@ -43,8 +43,8 @@ obtenu, corriger les défauts relevés, puis relancer le contrôle jusqu'à ce q
 Tant qu'une condition n'est pas remplie, ne pas passer à une autre tâche, ne pas proposer de commit, ne pas annoncer la
 modification comme faite. Ne jamais contourner l'échec d'un contrôle en supprimant ou en affaiblissant ce contrôle.
 
-- **Document Markdown** — chaque lien relatif ajouté ou modifié mène à une cible existante ; le registre
-  ([CONVENTIONS.md §1.9](./docs/CONVENTIONS.md#19-registre-de-rédaction)) et le vocabulaire
+- **Document Markdown** — `python scripts/validate.py` passe ; chaque lien relatif ajouté ou modifié mène à une cible
+  existante ; le registre ([CONVENTIONS.md §1.9](./docs/CONVENTIONS.md#19-registre-de-rédaction)) et le vocabulaire
   ([VOCABULARY.md](./docs/VOCABULARY.md#sommaire)) sont respectés ; le document a été relu par l'agent `relecture-fr` ;
   les écarts signalés dans les passages modifiés ont été corrigés ; la suite à donner aux écarts hors périmètre a été
   proposée à l'utilisateur selon la consigne qui clôt le rapport de l'agent. Pour un nouveau fichier sous `docs/`, la
@@ -56,8 +56,14 @@ modification comme faite. Ne jamais contourner l'échec d'un contrôle en suppri
   été lancé en situation réelle d'utilisation et sa sortie a été lue ; tout contrôle ajouté ou modifié a d'abord été
   observé en échec sur un cas construit pour échouer. La suite de tests `tests/test_<script>.py`, si elle existe, passe
   sous pytest ; pour `validate.py`, `check_commit_msg.py` et `changelog.py`, ce cas est inscrit dans cette suite.
+- **Plugin d'IDE** (`ide-plugins/<nom>/`) — `./gradlew buildPlugin`, lancé dans le dossier du plugin, réussit ;
+  l'archive produite a été installée dans l'IDE et le hook du même nom, essayé en situation réelle avec ce plugin.
 - **Workflow** (`.github/workflows/*.yml`) — `zizmor --offline .github/workflows` passe, et il a été constaté sur la
   *pull request* que la CI passe.
+
+Quel que soit le type de fichier, toute modification de `skills/`, `agents/`, `hooks/`, `statuslines/`, `ide-plugins/`
+ou `scripts/install.py` a en outre son entrée sous `[Non publié]` dans le journal des modifications
+([CONTRIBUTING.md §4.2](./docs/CONTRIBUTING.md#42-journal-des-modifications)).
 
 [CONTRIBUTING.md §3](./docs/CONTRIBUTING.md#3-vérifications-mécaniques) précise ce que contrôlent le validateur, les
 hooks git et la CI, et ce qu'aucun mécanisme ne contrôle.

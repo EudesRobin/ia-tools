@@ -32,6 +32,16 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 ### 📝 Documentation
 
 - `HOOK.md` du hook `idea-save-actions` : formulations ambiguës corrigées (#184).
+- `SETUP.md` et `hooks/README.md` : les règles sur la conduite de l'installation par l'agent et sur la déclaration d'un
+  hook n'y sont plus répétées ; un renvoi mène au document qui les fixe.
+
+### 🧹 Maintenance
+
+- DoD (`AGENTS.md`) : il couvre désormais les plugins d'IDE et exige l'entrée du journal ainsi que, pour un document
+  Markdown, la réussite de `scripts/validate.py`.
+- `scripts/changelog.py` : une PR qui modifie `ide-plugins/` doit comporter une entrée du journal.
+- `scripts/validate.py` : un document de `docs/` doit figurer dans la table de `DOC_MAP.md` ; un lien placé dans la
+  prose de ce fichier ne suffit plus.
 
 ## [3.0.0] - 2026-12-23
 

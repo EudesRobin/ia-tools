@@ -7,8 +7,8 @@ Trois modes :
   --version X.Y.Z          affiche la section de cette version (notes de la
                            Release GitHub), lignes coupees recollees ;
   --require-entry BASE..HEAD refuse une plage qui modifie skills/, agents/,
-                           hooks/, statuslines/ ou scripts/install.py sans
-                           modifier CHANGELOG.md
+                           hooks/, statuslines/, ide-plugins/ ou
+                           scripts/install.py sans modifier CHANGELOG.md
                            (integration continue, sur une pull request).
 
 Structure controlee : premiere section '## [Non publie]', sans date ; puis des
@@ -57,7 +57,7 @@ BLOCK_START_RE = re.compile(r"^(?:[-*+] |\d+[.)] |#|>|\||```|~~~)")
 FENCE_RE = re.compile(r"^\s*(?:```|~~~)")
 
 # Chemins dont la modification exige une entree du journal.
-WATCHED_PATHS = ("skills/", "agents/", "hooks/", "statuslines/", "scripts/install.py")
+WATCHED_PATHS = ("skills/", "agents/", "hooks/", "statuslines/", "ide-plugins/", "scripts/install.py")
 
 
 def parse_sections(text: str) -> list[dict]:

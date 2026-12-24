@@ -61,6 +61,18 @@ def add_dependency_row(row: str):
     return f
 
 
+def unregister_doc(name: str):
+    """Retire un document de la table de docs/DOC_MAP.md et ne le cite plus que
+    dans la prose de ce fichier."""
+    def f(d: Path) -> None:
+        p = d / "docs" / "DOC_MAP.md"
+        lines = p.read_text(encoding="utf-8").splitlines()
+        kept = [line for line in lines if not (line.startswith("|") and f"]({name}" in line)]
+        assert len(kept) < len(lines), f"{name} absent de la table de DOC_MAP.md"
+        p.write_text("\n".join([*kept, "", f"Voir [{name}]({name}).", ""]), encoding="utf-8")
+    return f
+
+
 # (nom, alteration, fragment attendu dans la sortie)
 
 CASES = [
@@ -72,6 +84,8 @@ CASES = [
      append_to("docs/SETUP.md", "\nPas un titre\n\n---\n\n[x](#pas-un-titre)\n"), "ancre interne introuvable"),
     ("ancre d'un element de liste pris pour un titre",
      append_to("docs/SETUP.md", "\n- Pas un titre\n---\n\n[x](#--pas-un-titre)\n"), "ancre interne introuvable"),
+    ("document cite dans DOC_MAP.md hors de la table", unregister_doc("PREREQUIS.md"),
+     "docs/PREREQUIS.md : non enregistre dans la table de docs/DOC_MAP.md"),
     ("lien relatif mort", append_to("README.md", "\n[x](./absent.md)\n"), "lien relatif mort"),
     ("lien de reference mort", append_to("README.md", "\n[r]: ./absent.md\n"), "lien relatif mort"),
     ("lien de skill hors de son dossier", append_to("skills/setup-harness/SKILL.md", "\n[x](../../docs/SETUP.md)\n"), "hors du dossier de l'outil"),
