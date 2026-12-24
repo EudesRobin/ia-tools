@@ -168,9 +168,9 @@ d'environnement ne compte pas comme un échec — et qu'aucun conflit ni échec 
 
 ### Rôle de la session
 
-La session suit les trois temps que fixe
-[AGENTS.md](../AGENTS.md#arrêt--installation-ou-mise-à-jour-des-outils-locaux) : audit, accord de l'utilisateur,
-`apply`. Les points suivants les complètent :
+L'agent conduit l'installation en trois temps, décrits dans
+[AGENTS.md](../AGENTS.md#arrêt--installation-ou-mise-à-jour-des-outils-locaux) : audit, accord de l'utilisateur, puis
+`apply`. Les points suivants précisent cette procédure :
 
 - **Périmètre par défaut.** Une demande qui ne précise ni le périmètre ni les agents hôtes (« mets à jour mes outils »)
   prend les valeurs par défaut du script.
