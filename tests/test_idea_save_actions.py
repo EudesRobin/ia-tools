@@ -6,7 +6,7 @@ depot git temporaire. Couvre : commande sans commit ignoree, IDE absent,
 serveur sans les outils du plugin ou sans MCP ecarte, choix du seul serveur
 dont le projet contient le depot, le plus specifique, depot ouvert nulle part,
 echec des Actions on Save, remise dans l'index des seuls fichiers entierement
-indexes, -a, -C, changements de dossier de la commande, chemins Git Bash
+indexes, -a, -C, --git-dir, --work-tree, sous-shells, GIT_DIR, changements de dossier de la commande, chemins Git Bash
 (/c/...), git add de la meme commande, reponse SSE, sortie propre a chaque agent hote ; le hook ne
 bloque jamais (AGENTS.md, DoD des scripts).
 
@@ -181,8 +181,8 @@ class TestIdeaSaveActions:
         return [json.loads(line) for line in self.log.read_text(encoding="utf-8").splitlines()]
 
     def run_hook(self, command: str, agent: str = "claude", cwd: Path | None = None,
-                 process: str = PROCESS_NAME) -> tuple[int, list[dict], str]:
-        payload = {"tool_name": "Bash", "tool_input": {"command": command}, "cwd": str(cwd or self.repo)}
+                 process: str = PROCESS_NAME, tool: str = "Bash") -> tuple[int, list[dict], str]:
+        payload = {"tool_name": tool, "tool_input": {"command": command}, "cwd": str(cwd or self.repo)}
         r = subprocess.run(
             ["pwsh", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
              "-File", str(SCRIPT), "-Agent", agent, "-IdeProcessNames", process],
@@ -303,6 +303,110 @@ class TestIdeaSaveActions:
                     assert "depot git introuvable" in self.note(out)
                 assert self.calls() == []
                 assert self.staged("full.txt") == "full v2\n"
+
+    def test_repository_options_followed(self, subtests):
+        """--git-dir et --work-tree designent le depot, chemins relatifs au dossier atteint par les -C."""
+        spaced = self.tmp / "ws" / "avec espace"
+        self.repo.rename(spaced)
+        self.repo = spaced
+        self.server("projet", base=str(spaced))
+        repo, ws = spaced.as_posix(), spaced.parent.as_posix()
+        both = f'--git-dir="{repo}/.git" --work-tree="{repo}"'
+        cases = {
+            f"git {both} commit -m x": self.outside(),
+            f'git --git-dir "{repo}/.git" --work-tree "{repo}" commit -m x': self.outside(),
+            f"git \"--git-dir={repo}/.git\" '--work-tree={repo}' commit -m x": self.outside(),
+            f"cd {ws} && git --git-dir='avec espace/.git' --work-tree='avec espace' commit -m x": self.outside(),
+            f'git --git-dir=.git --work-tree=. -C "{repo}" commit -m x': self.outside(),
+            f'cd "{repo}" && git --git-dir=.git commit -m x': self.outside(),
+            f'git --work-tree "{repo}" commit -m x': spaced,
+            f'git -C "{repo}" --namespace n --attr-source HEAD --config-env a.b=PATH commit -m x': self.outside(),
+            f'git {both} add unstaged.txt && git {both} commit -m x': self.outside(),
+            f'git {both} commit -m x unstaged.txt': self.outside(),
+        }
+        for command, cwd in cases.items():
+            with subtests.test(command=command):
+                self.prepare_changes()
+                self.log.unlink(missing_ok=True)
+                code, out, err = self.run_hook(command, cwd=cwd)
+                assert code == 0, err
+                assert "remis dans l'index : full.txt" in self.note(out)
+                assert self.staged("full.txt").endswith("# formate\n")
+                (run,) = self.runs()
+                files = {Path(f).name for f in run["files"]}
+                assert ("unstaged.txt" in files) == ("unstaged.txt" in command)
+
+    def test_repository_options_never_use_another_repository(self, subtests):
+        """Depot des options inconnu, ou --git-dir seul hors de son worktree : note, rien n'est traite."""
+        other = self.tmp / "ws" / "autre"
+        other.mkdir()
+        git(other, "init", "-q")
+        (other / "full.txt").write_text("full v2\n", encoding="utf-8")
+        (self.repo / "sub").mkdir()
+        self.server("projet", base=str(self.tmp / "ws"))
+        repo = self.repo.as_posix()
+        cases = [
+            ("git --git-dir /absent/.git commit -m x", self.repo, "depot git introuvable"),
+            ("git --git-dir=/absent/.git commit -m x", self.repo, "depot git introuvable"),
+            ("git --work-tree /absent commit -m x", self.repo, "depot git introuvable"),
+            ('git --git-dir="$D/.git" commit -m x', self.repo, "depot git introuvable"),
+            ('git --work-tree "$D" commit -m x', self.repo, "depot git introuvable"),
+            (f"git --git-dir={repo}/.git commit -m x", other, "--work-tree"),
+            (f"git --git-dir={repo}/.git commit -m x", self.outside(), "--work-tree"),
+            ("git --git-dir=../.git commit -m x", self.repo / "sub", "--work-tree"),
+        ]
+        for command, cwd, expected in cases:
+            with subtests.test(command=command, cwd=cwd.name):
+                code, out, err = self.run_hook(command, cwd=cwd)
+                assert code == 0, err
+                assert expected in self.note(out)
+                assert self.calls() == []
+                assert (other / "full.txt").read_text(encoding="utf-8") == "full v2\n"
+
+    def test_subshell_and_environment_followed(self, subtests):
+        """Sous-shell, bloc, GIT_DIR et GIT_WORK_TREE designent le depot du commit."""
+        self.server("projet", base=str(self.repo))
+        repo, out_dir = self.repo.as_posix(), self.outside()
+        env = f'GIT_DIR="{repo}/.git" GIT_WORK_TREE={repo}'
+        for command, cwd, tool in (
+            (f"(cd {repo} && git commit -m x)", out_dir, "Bash"),
+            (f"(cd {repo}; (git commit -m 'a)') > log)", out_dir, "Bash"),
+            (f"(cd {out_dir.as_posix()} && ls); git commit -m x", self.repo, "Bash"),
+            (f"(cd {out_dir.as_posix()} && echo $(date)) && git commit -m x", self.repo, "Bash"),
+            (f"{{ cd {repo}; git commit -m x; }}", out_dir, "Bash"),
+            (f"(cd {repo}); git commit -m x", out_dir, "PowerShell"),
+            (f"{env} git commit -m x", out_dir, "Bash"),
+            (f"export {env}; git commit -m x", out_dir, "Bash"),
+            (f"export GIT_DIR=/absent; unset GIT_DIR; git -C {repo} commit -m x", out_dir, "Bash"),
+            (f"GIT_DIR=/absent git --git-dir={repo}/.git --work-tree={repo} commit -m x", out_dir, "Bash"),
+            (f"$env:GIT_DIR = '{repo}/.git'; $env:GIT_WORK_TREE='{repo}'; git commit -m x", out_dir, "PowerShell"),
+        ):
+            with subtests.test(command=command):
+                self.prepare_changes()
+                code, out, err = self.run_hook(command, cwd=cwd, tool=tool)
+                assert code == 0, err
+                assert "remis dans l'index : full.txt" in self.note(out)
+                assert self.staged("full.txt").endswith("# formate\n")
+
+    def test_unfollowed_directory_change_noted(self, subtests):
+        """Un dossier ou un depot non deduit de la commande n'est jamais remplace par le dossier courant."""
+        self.server("projet", base=str(self.repo))
+        for command, expected in (
+            ("(cd /absent && git commit -m x)", "depot git introuvable"),
+            ("if true; then cd /absent; fi; git commit -m x", "depot git introuvable"),
+            ("if (Test-Path /absent) { cd /absent }; git commit -m x", "depot git introuvable"),
+            ("x=$(cd /absent; git commit -m x)", "depot git introuvable"),
+            ("GIT_DIR=/absent/.git git commit -m x", "depot git introuvable"),
+            ('GIT_DIR="$D" git commit -m x', "depot git introuvable"),
+            ("export GIT_WORK_TREE=/absent && git commit -m x", "depot git introuvable"),
+            ("cd sub && GIT_DIR=../.git git commit -m x", "--work-tree"),
+        ):
+            with subtests.test(command=command):
+                (self.repo / "sub").mkdir(exist_ok=True)
+                code, out, err = self.run_hook(command)
+                assert code == 0, err
+                assert expected in self.note(out)
+                assert self.calls() == []
 
     def test_files_of_preceding_add_included(self, subtests):
         self.server("projet", base=str(self.repo))

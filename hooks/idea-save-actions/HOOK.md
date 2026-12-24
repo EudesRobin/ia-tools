@@ -2,12 +2,13 @@
 
 Applique les *Actions on Save* d'un IDE JetBrains aux fichiers d'un commit git lancé par l'agent, sous Claude Code comme
 sous Copilot CLI. Il se déclenche sur l'événement **`PreToolUse`** des outils d'exécution de commandes, `Bash` et
-`PowerShell`, quand la commande appelle `git commit`, avec ou sans options globales de git (`-C`, `-c`).
+`PowerShell`, quand la commande appelle `git commit`, avec ou sans options globales de git (`-C`, `-c`, `--git-dir`,
+`--work-tree`, etc.).
 
 Sans ce hook, un fichier écrit par l'agent part dans le commit sans les *Actions on Save* que l'IDE applique à un
-enregistrement explicite : mise en forme du code, optimisation des imports, réarrangement du code, etc. Avec lui, l'IDE
-qui a le projet ouvert applique, avant le commit, toutes les *Actions on Save* activées dans ce projet, quelles qu'elles
-soient.
+enregistrement explicite : mise en forme du code, optimisation des imports, réarrangement du code, etc. Avec le hook,
+l'IDE qui a le projet ouvert applique, avant le commit, toutes les *Actions on Save* activées dans ce projet, quelles
+qu'elles soient.
 
 Ce hook est **optionnel** : il requiert un IDE JetBrains et le plugin `idea-save-actions`, et ne s'installe que sur
 demande explicite.
@@ -24,11 +25,14 @@ demande explicite.
 ## Fonctionnement
 
 - Reçoit la commande avant son exécution et y cherche un appel `git … commit`, y compris dans une commande composée
-  (`&&`, `;`, `|`) et après les options globales de git (`-C <dossier>`, `-c <clé>=<valeur>`). Toute autre commande est
-  laissée intacte, sans sortie.
+  (`&&`, `;`, `|`) et après les options globales de git (`-C <dossier>`, `-c <clé>=<valeur>`, `--git-dir <dossier>`,
+  etc.). Toute autre commande est laissée intacte, sans sortie.
 - Détermine le dépôt à partir du dossier `cwd` du payload, puis de chaque changement de dossier qui précède le commit
-  dans la commande (`cd`, `pushd`, `Set-Location` et leurs alias), puis de chaque `-C`. Sous Windows, un chemin de Git
-  Bash (`/c/dossier`) est converti en chemin Windows (`C:\dossier`).
+  dans la commande (`cd`, `pushd`, `Set-Location` et leurs alias), y compris dans un sous-shell
+  (`(cd dossier && git commit)`), puis de chaque `-C`, et enfin de `--git-dir` et de `--work-tree`, que leur valeur
+  suive un `=` ou occupe le mot suivant. Les variables `GIT_DIR` et `GIT_WORK_TREE`, définies dans la commande devant
+  `git`, par `export` ou par `$env:`, équivalent à ces deux options ; les options l'emportent sur les variables. Sous
+  Windows, un chemin de Git Bash (`/c/dossier`) est converti en chemin Windows (`C:\dossier`).
 - Détermine les fichiers du commit : les fichiers indexés, ajoutés ou modifiés, auxquels s'ajoutent les fichiers
   suivis modifiés hors de l'index quand la commande comporte `-a` ou `--all`, ceux des chemins qu'elle nomme, et ceux
   qu'un `git add` placé avant le commit dans la même commande va indexer. Les fichiers supprimés sont ignorés.
@@ -36,13 +40,13 @@ demande explicite.
   [Installation](#installation)), **sans supposer de port** :
     1. il liste les processus des IDE JetBrains en cours d'exécution, puis les ports TCP sur lesquels ils écoutent ;
     2. il ouvre une session MCP (*Streamable HTTP*, chemin `/stream`) sur chacun de ces ports et ne retient que les
-       serveurs MCP qui exposent les deux outils du plugin ; un port d'une autre nature échoue à la poignée de main et
-       est écarté ;
+       serveurs MCP qui exposent les deux outils du plugin ; la poignée de main échoue sur un port d'une autre nature,
+       qui est alors écarté ;
     3. il demande à chaque serveur retenu, par l'outil `ia_tools_find_project`, si le dépôt appartient à un projet
        ouvert dans cette instance de l'IDE, et retient le projet le plus spécifique, c'est-à-dire celui dont le dossier
        de base est le plus profond ; chaque appel transmet aussi la racine du dépôt dans le paramètre `projectPath` : le
-       serveur MCP l'exige quand plusieurs projets sont ouverts, et refuse l'appel quand ce chemin n'appartient à aucun
-       de ces projets ;
+       serveur MCP exige ce paramètre quand plusieurs projets sont ouverts, et refuse l'appel quand ce chemin
+       n'appartient à aucun de ces projets ;
     4. il demande au **seul** serveur dont le projet a été retenu, par l'outil `ia_tools_run_actions_on_save`,
        d'appliquer les *Actions on Save* aux fichiers du commit, puis d'écrire ces fichiers sur le disque. Aucun autre
        serveur ne reçoit cette demande.
@@ -50,11 +54,12 @@ demande explicite.
   leur version mise en forme. Un fichier partiellement indexé, qui comporte aussi une modification hors de l'index,
   est laissé en l'état et signalé. Un fichier visé par un `git add` de la commande n'est pas remis dans l'index par le
   hook : la commande, exécutée ensuite, indexe elle-même la version mise en forme.
-- Ajoute à la session une **note**, sans jamais bloquer le commit, quand aucun dépôt git n'est trouvé dans le dossier
-  du commit, quand les fichiers d'un `git add` ne peuvent être déterminés, quand aucun IDE ne tourne, quand aucun
-  serveur MCP n'expose les outils du plugin, quand le dépôt n'est ouvert dans aucun IDE joignable, quand les *Actions
-  on Save* échouent, ou pour indiquer les fichiers modifiés et remis dans l'index. Le paramètre `-Agent`, fixé par
-  l'enregistrement, choisit la forme de la note :
+- Ajoute à la session une **note**, sans jamais bloquer le commit, quand aucun dépôt git n'est trouvé dans le dossier du
+  commit ou d'après ses options, quand `--git-dir` est employé sans `--work-tree` hors de la racine du worktree, quand
+  les fichiers d'un `git add` ne peuvent être déterminés, quand aucun IDE ne tourne, quand aucun serveur MCP n'expose
+  les outils du plugin, quand le dépôt n'est ouvert dans aucun IDE joignable, quand les *Actions on Save* échouent, ou
+  quand des fichiers ont été modifiés et remis dans l'index ; la note énumère alors ces fichiers. Le paramètre `-Agent`,
+  fixé par l'enregistrement, choisit la forme de la note :
 
   | Agent hôte  | `-Agent`  | Commande lue dans le payload           | Note de session                                                                        |
   |-------------|-----------|----------------------------------------|----------------------------------------------------------------------------------------|
@@ -66,8 +71,8 @@ détient des modifications non écrites sur le disque : les y écrire écraserai
 
 ### Hors périmètre
 
-- **Il ne bloque jamais.** Code de sortie 0 en toutes circonstances, aucune décision d'autorisation ; une erreur est
-  écrite sur la sortie d'erreur et le commit suit son cours. Copilot CLI refuse l'appel de l'outil intégré quand un
+- **Le hook ne bloque jamais.** Code de sortie 0 en toutes circonstances, aucune décision d'autorisation ; une erreur
+  est écrite sur la sortie d'erreur et le commit suit son cours. Copilot CLI refuse l'appel de l'outil intégré quand un
   hook `PreToolUse` se termine avec un code non nul : le hook n'en produit jamais.
 - **Il ne choisit jamais un projet par défaut.** Un serveur MCP dont aucun projet ouvert ne contient le dépôt n'est pas
   sollicité, même s'il est le seul joignable.
@@ -76,14 +81,18 @@ détient des modifications non écrites sur le disque : les y écrire écraserai
   script.
 - **Il ne développe pas les variables ni les substitutions du shell**, à l'exception de `~`, de `$HOME` et de
   `"$(git rev-parse --show-toplevel)"`. Quand le dossier du commit dépend d'une autre variable ou substitution
-  (`cd "$REPO"`, `git -C "$REPO" commit`), ou de l'historique du shell (`cd -`, `popd`), la note le signale et les
-  *Actions on Save* ne sont pas appliquées : le hook ne se rabat jamais sur le dépôt du dossier courant. Il en va de
+  (`cd "$REPO"`, `git -C "$REPO" commit`, `git --git-dir="$REPO/.git" commit`), de l'historique du shell (`cd -`,
+  `popd`), ou d'un changement de dossier placé dans une structure de contrôle (`if`, `for`, etc.), la note le signale et
+  les *Actions on Save* ne sont pas appliquées : le hook ne se rabat jamais sur le dépôt du dossier courant. Il en va de
   même des fichiers d'un `git add` dont un chemin dépend du shell, ou d'un `git add` interactif (`-p`, `-i`).
+- **Il ne traite pas un commit lancé avec `--git-dir`, mais sans `--work-tree`, hors de la racine du worktree.** Git
+  prend alors le dossier courant pour worktree, alors que les fichiers de l'index se trouvent ailleurs. La note le
+  signale et recommande de préciser `--work-tree` ou d'employer `-C`.
 
 ## Installation
 
-Le hook s'installe en trois temps, pour chaque agent hôte : le plugin dans l'IDE, la copie du script, puis
-l'enregistrement du hook.
+Le hook s'installe en trois temps, pour chaque agent hôte : l'installation du plugin dans l'IDE, la copie du script,
+puis l'enregistrement du hook.
 
 ### Plugin de l'IDE
 
@@ -168,9 +177,9 @@ etc.). Le paramètre `-Agent`, `claude` ou `copilot`, est fixé par l'enregistre
 
 - **Les ports sont lus sur le système.** Sous Windows, par `Get-NetTCPConnection` ; ailleurs, par `lsof`, à défaut par
   `ss`. Sans aucune de ces commandes, aucun IDE n'est trouvé et la note le signale.
-- **La commande est analysée sans être exécutée.** Un `cd` placé dans un sous-shell, comme dans
-  `(cd dossier && git commit)`, n'est pas suivi : le hook retient alors le dépôt du dossier courant. Dans un chemin de
-  `git add`, le caractère `*` ne désigne que les fichiers du dossier même, et non ceux de ses sous-dossiers.
+- **La commande est analysée sans être exécutée.** Un commit placé dans une structure de contrôle, comme dans
+  `if …; then git commit; fi`, n'est pas détecté. Dans un chemin de `git add`, le caractère `*` ne désigne que les
+  fichiers du dossier même, et non ceux de ses sous-dossiers.
 - **Copilot CLI n'ajoute pas de contexte sous `PreToolUse`.** La note y est une ligne de progression, affichée à
   l'utilisateur mais non transmise au modèle.
 - **Le filtre `if` de Claude Code est indicatif.** Il retient toute commande git qui contient le mot `commit`, comme

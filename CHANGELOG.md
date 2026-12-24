@@ -20,6 +20,18 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
   autre que `-C` précède `commit` (`git -c <clé>=<valeur> commit`) et quand la commande appelle `git.exe`. Relancer
   `python scripts/install.py`, puis la commande `apply` qu'indique son résumé, pour mettre à jour l'enregistrement du
   hook (#182).
+- Hook `idea-save-actions` : un commit lancé avec `--git-dir` ou `--work-tree` est désormais détecté, que la valeur de
+  l'option suive un `=` ou occupe le mot suivant, et son dépôt est déterminé d'après ces options. Auparavant, le hook ne
+  détectait pas ce commit, ou ignorait l'option et pouvait traiter les fichiers du dépôt du dossier courant. Une note
+  signale `--git-dir` employé sans `--work-tree` hors de la racine du worktree (#185).
+- Hook `idea-save-actions` : les variables `GIT_DIR` et `GIT_WORK_TREE` définies dans la commande sont désormais prises
+  en compte, de même qu'un changement de dossier dans un sous-shell (`(cd <dossier> && git commit)`). Un changement de
+  dossier placé dans une structure de contrôle donne lieu à une note. Dans ces cas, le hook pouvait jusqu'ici traiter
+  les fichiers du dépôt du dossier courant.
+
+### 📝 Documentation
+
+- `HOOK.md` du hook `idea-save-actions` : formulations ambiguës corrigées (#184).
 
 ## [3.0.0] - 2026-12-23
 
