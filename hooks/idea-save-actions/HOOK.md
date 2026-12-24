@@ -2,7 +2,7 @@
 
 Applique les *Actions on Save* d'un IDE JetBrains aux fichiers d'un commit git lancé par l'agent, sous Claude Code comme
 sous Copilot CLI. Il se déclenche sur l'événement **`PreToolUse`** des outils d'exécution de commandes, `Bash` et
-`PowerShell`, quand la commande appelle `git commit` ou `git -C <dossier> commit`.
+`PowerShell`, quand la commande appelle `git commit`, avec ou sans options globales de git (`-C`, `-c`).
 
 Sans ce hook, un fichier écrit par l'agent part dans le commit sans les *Actions on Save* que l'IDE applique à un
 enregistrement explicite : mise en forme du code, optimisation des imports, réarrangement du code, etc. Avec lui, l'IDE
@@ -119,7 +119,7 @@ Code a la forme suivante, avec un hook par filtre `if` :
   "hooks": [
     {
       "type": "command",
-      "if": "Bash(git commit*)",
+      "if": "Bash(git *commit*)",
       "command": "pwsh -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"<chemin absolu du script, avec des slashs>\" -Agent claude",
       "timeout": 60
     }
@@ -127,9 +127,10 @@ Code a la forme suivante, avec un hook par filtre `if` :
 }
 ```
 
-Les quatre filtres `if` sont `Bash(git commit*)`, `Bash(git -C * commit*)`, `PowerShell(git commit*)` et
-`PowerShell(git -C * commit*)` : le filtre `if` n'admet qu'une règle, qui ne nomme qu'un outil. Pour Copilot CLI,
-l'entrée attendue, placée dans le fichier dédié de version `1` sous l'événement `PreToolUse`, a la forme suivante :
+Les trois filtres `if` sont `Bash(git *commit*)`, `Bash(git.exe *commit*)` et `PowerShell(git *commit*)` : le filtre
+`if` n'admet qu'une règle, qui ne nomme qu'un outil intégré. Pour `PowerShell`, la règle `git *commit*` couvre aussi
+`git.exe` ; une règle propre à `git.exe` déclencherait le hook deux fois. Pour Copilot CLI, l'entrée attendue, placée
+dans le fichier dédié de version `1` sous l'événement `PreToolUse`, a la forme suivante :
 
 ```json
 {
@@ -172,8 +173,10 @@ etc.). Le paramètre `-Agent`, `claude` ou `copilot`, est fixé par l'enregistre
   `git add`, le caractère `*` ne désigne que les fichiers du dossier même, et non ceux de ses sous-dossiers.
 - **Copilot CLI n'ajoute pas de contexte sur `PreToolUse`.** La note y est une ligne de progression, affichée à
   l'utilisateur mais non transmise au modèle.
-- **Le filtre `if` de Claude Code est indicatif.** Une commande qu'il ne sait pas découper déclenche le hook quel que
-  soit le filtre ; le script vérifie alors lui-même la présence de `git commit` et se termine aussitôt sinon.
+- **Le filtre `if` de Claude Code est indicatif.** Il retient toute commande git qui contient le mot `commit`, comme
+  `git log --grep commit`, et une commande qu'il ne sait pas découper déclenche le hook quelle que soit la règle
+  déclarée. Le script vérifie donc lui-même la présence d'un appel `git commit` et, à défaut, se termine aussitôt, sans
+  sortie.
 - **Le plugin s'appuie sur une API interne de la plateforme** : le gestionnaire des *Actions on Save*
   (`ActionsOnSaveManager`), celui qu'emploie l'IDE à chaque enregistrement explicite. Une version future de la
   plateforme peut exiger une mise à jour du plugin.

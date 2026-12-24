@@ -204,7 +204,7 @@ class TestIdeaSaveActions:
 
     def test_non_commit_command_ignored(self, subtests):
         self.server("ide", base=str(self.repo))
-        for command in ("git status", "git log --grep commit", "echo git commit", ""):
+        for command in ("git status", "git log --grep commit", "git add commit.md", "echo git commit", ""):
             with subtests.test(command=command):
                 code, out, err = self.run_hook(command)
                 assert (code, out) == (0, []), err
@@ -240,6 +240,10 @@ class TestIdeaSaveActions:
             f"cd {repo}\ngit commit -m x",
             f"cd {ws} && cd repo && git commit -m x",
             f"cd {ws} && git -C repo commit -m x",
+            f"git -c core.quotepath=false -C {repo} commit -m x",
+            f"cd {repo} && git -c core.quotepath=false commit -m x",
+            f"cd {repo} && git --no-pager commit -m x",
+            f"cd {repo} && git.exe commit -m x",
             f"pushd {repo} && git commit -m x",
             f"cd $INCONNU; cd {repo}; git commit -m x",
             f'cd {repo} && echo "a; cd /absent" && git commit -m x',

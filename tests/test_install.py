@@ -647,8 +647,8 @@ class TestOptionalHook:
         assert entry["matcher"] == "Bash|PowerShell"
         if agent == "claude":
             assert [h["if"] for h in entry["hooks"]] == [
-                        "Bash(git commit*)", "Bash(git -C * commit*)",
-                        "PowerShell(git commit*)", "PowerShell(git -C * commit*)"]
+                        "Bash(git *commit*)", "Bash(git.exe *commit*)",
+                        "PowerShell(git *commit*)"]
             assert all("-Agent claude" in h["command"] for h in entry["hooks"])
         else:
             script = (target / OPTIONAL_SCRIPT).resolve()
