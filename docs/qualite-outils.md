@@ -167,8 +167,8 @@ Le protocole occupe une **section dédiée**, intitulée « Suivi de progression
 d'être découverte au milieu des étapes. Elle comporte, dans cet ordre : la déclaration du nombre de phases, les
 marqueurs et l'obligation de réaffichage, le suivi applicable, la liste `**Tâches**`, puis la phase de vérification et
 ce à quoi elle s'adosse. Le paragraphe d'ouverture reprend ce template impératif. Seuls s'y adaptent la désignation de
-la tâche et le nombre de phases (« Cet audit se déroule en sept phases »), le titre de la section qui les décrit («
-Procédure » pour un agent, « Instructions » pour une skill), la phrase sur la session dans un agent, comme indiqué
+la tâche et le nombre de phases (« Cet audit se déroule en sept phases »), le titre de la section qui décrit ces phases
+(« Procédure » pour un agent, « Instructions » pour une skill), la phrase sur la session dans un agent, comme indiqué
 ci-dessous, et, pour un outil à plusieurs cas d'usage, l'énoncé des cas qui demandent le suivi, avec la liste à ouvrir
 pour chacun ; une précision sur le déroulement des phases peut compléter la première phrase du template :
 
