@@ -16,6 +16,10 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
   désormais traités.
 - Hook `idea-save-actions` : une note signale tout commit pour lequel aucun dépôt git n'est trouvé ; le hook se
   terminait jusqu'ici sans rien signaler dans la plupart des cas.
+- Hook `idea-save-actions` : sous Claude Code, le hook se déclenche désormais aussi quand une option globale de git
+  autre que `-C` précède `commit` (`git -c <clé>=<valeur> commit`) et quand la commande appelle `git.exe`. Relancer
+  `python scripts/install.py`, puis la commande `apply` qu'indique son résumé, pour mettre à jour l'enregistrement du
+  hook (#182).
 
 ## [3.0.0] - 2026-12-23
 
