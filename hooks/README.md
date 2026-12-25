@@ -35,10 +35,9 @@ Copilot CLI admet aussi une clé `hooks` dans son fichier de paramètres `~/.cop
 d'enregistrement dédié laisse ce fichier intact. Un fichier d'enregistrement déjà présent n'est pas écrasé non plus :
 n'y merger que les entrées de hook concernées.
 
-L'enregistrement est déclaré dans `DISTRIBUTED_HOOKS` de `scripts/install.py`, qui le merge ainsi ; un hook local au
-dépôt est inscrit dans `LOCAL_SOURCES`. La clé `optional` y déclare un hook qui ne s'installe que sur demande explicite.
-Un composant qui ne s'installe pas sous `{AGENT_DIR}`, comme le plugin d'IDE d'un hook, se place sous
-`ide-plugins/<nom>/`, hors des dossiers distribués ; le `HOOK.md` en décrit la compilation et l'installation.
+La déclaration du hook dans `scripts/install.py` — le script qui en merge l'enregistrement —, le caractère optionnel du
+hook et l'emplacement d'un composant installé hors de `{AGENT_DIR}` sont régis par
+[CONVENTIONS.md §3.2.2](../docs/CONVENTIONS.md#322-contrat-dappel-et-déclaration).
 
 Structure du `HOOK.md`, comportement du script et contrat commun aux deux agents hôtes :
 [docs/CONVENTIONS.md §3](../docs/CONVENTIONS.md#3-hooks-hooksnomhookmd--script-et-status-lines). Installation et

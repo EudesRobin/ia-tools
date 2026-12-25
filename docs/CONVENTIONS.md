@@ -116,9 +116,9 @@ dépendance déclarée s'installe **isolément** : l'option `--tool` de `scripts
   `{AGENT_DIR}/agents/<autre>.md`) ou par son nom (« la skill `<autre>` », « l'agent `<autre>` »). L'outil dépendant
   vérifie, dans ses prérequis, la présence de l'outil employé sous `{AGENT_DIR}` ; si l'outil employé est absent,
   l'outil dépendant s'arrête et indique comment installer l'outil employé :
-  `python scripts/install.py apply --all --tool <autre>` depuis un clone du dépôt. Ne pas proposer de copier à la main le
-  dossier ou le fichier de l'outil employé : une telle copie laisse en place les placeholders, tels que `{AGENT_DIR}`,
-  que `scripts/install.py` remplace. Toute dépendance est déclarée dans la carte de
+  `python scripts/install.py apply --all --tool <autre>` depuis un clone du dépôt. Ne pas proposer de copier à la main
+  le dossier ou le fichier de l'outil employé : une telle copie laisse en place les placeholders, tels que
+  `{AGENT_DIR}`, que `scripts/install.py` remplace. Toute dépendance est déclarée dans la carte de
   [README.md](../README.md#dépendances-entre-outils) : `scripts/validate.py` compare cette carte aux références réelles
   entre outils, dans les deux sens, et l'option `--tool` de `scripts/install.py` inclut aussi les dépendances de l'outil
   demandé.
@@ -457,9 +457,9 @@ cible est `~/.claude/statuslines/<nom>/`.
   ([§1.7](#17-auto-suffisance-des-outils)).
 - **`statusline.ps1`** lit le payload JSON sur son entrée standard et écrit une ligne sur sa sortie standard. Il ne fait
   aucun appel au modèle.
-- **La status line n'échoue jamais.** Quand le payload est absent, illisible ou incomplet, le script produit un affichage
-  réduit et se termine avec le code 0, sans rien écrire sur la sortie d'erreur. Tout champ facultatif du payload est lu
-  de façon tolérante.
+- **La status line n'échoue jamais.** Quand le payload est absent, illisible ou incomplet, le script produit un
+  affichage réduit et se termine avec le code 0, sans rien écrire sur la sortie d'erreur. Tout champ facultatif du
+  payload est lu de façon tolérante.
 - **La status line est sans état.** Elle n'écrit aucun fichier : elle s'exécute plusieurs fois par minute.
 - **PowerShell 7 et fichier en ASCII**, selon les règles du [§3.2.3](#323-compatibilité-powershell).
 - **Paramètres en tête de script** ; la variable d'environnement `NO_COLOR` désactive les couleurs.
@@ -555,6 +555,8 @@ Un outil n'est pas terminé tant que tout ceci n'est pas fait :
 - [ ] **Protocole de suivi de progression** appliqué si la procédure compte trois étapes ou plus — en-tête `**Tâches**`
   et marqueurs `[ ]` `[~]` `[x]` `[-]`, contrôlés par `scripts/validate.py` — ou son omission délibérément assumée
   ([qualite-outils.md §5](qualite-outils.md#5-procédures-et-suivi-de-progression)).
+- [ ] **Journal des modifications** — une entrée figure sous `[Non publié]`
+  ([CONTRIBUTING.md §4.2](CONTRIBUTING.md#42-journal-des-modifications)).
 - [ ] **`python scripts/validate.py` passe.**
 
 ## 6. Checklist — ajouter un document normatif
@@ -634,9 +636,8 @@ règles ci-dessous s'appliquent aux tests comme aux scripts.
 ### 7.3 Dépendances et DoD
 
 - **Aucune dépendance logicielle nouvelle** sans l'inscrire dans [PREREQUIS.md](PREREQUIS.md).
-- **DoD** : le script doit avoir été **lancé en situation réelle d'utilisation**, et tout contrôle ajouté ou modifié
-  doit avoir été **observé en échec** au moins une fois sur un cas construit pour échouer ([AGENTS.md](../AGENTS.md),
-  section « Definition of Done — boucle de vérification »).
+- **DoD** : les conditions à remplir avant de tenir un script pour terminé figurent dans
+  [AGENTS.md](../AGENTS.md#definition-of-done--boucle-de-vérification).
 
 Un script qui écrit hors du dépôt n'écrase jamais un contenu qu'il ne saurait reconstituer : il le signale et laisse
 l'utilisateur trancher.

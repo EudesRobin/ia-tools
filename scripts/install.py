@@ -168,8 +168,12 @@ DISTRIBUTED_HOOKS = {
         "event": "PreToolUse",
         "matcher": "Bash|PowerShell",
         "if": [
-            "Bash(git commit*)", "Bash(git -C * commit*)",
-            "PowerShell(git commit*)", "PowerShell(git -C * commit*)",
+            # Un seul filtre par outil : une commande avec $(), des backticks ou
+            # $VAR peut satisfaire tous les filtres a la fois, et le hook se
+            # declencherait une fois par filtre. Sous Bash, git* sans espace
+            # couvre git.exe ; sous PowerShell, git le couvre deja.
+            "Bash(git*commit*)",
+            "PowerShell(git *commit*)",
         ],
         "timeout": 60,
         "optional": True,

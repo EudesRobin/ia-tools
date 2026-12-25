@@ -7,6 +7,49 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 
 ## [Non publié]
 
+## [3.0.1] - 2026-12-25
+
+### 🐛 Corrections
+
+- Hook `idea-save-actions` : les *Actions on Save* s'appliquent désormais quand la commande change de dossier avant le
+  commit (`cd <dossier> && git commit`), y compris par un chemin de Git Bash (`/c/dossier`), également reconnu après
+  `git -C`. Auparavant, le hook ignorait ce changement de dossier et pouvait traiter les fichiers d'un autre dépôt.
+- Hook `idea-save-actions` : les fichiers qu'indexe un `git add` placé avant le commit dans la même commande sont
+  désormais traités.
+- Hook `idea-save-actions` : une note signale tout commit pour lequel aucun dépôt git n'est trouvé ; le hook se
+  terminait jusqu'ici sans rien signaler dans la plupart des cas.
+- Hook `idea-save-actions` : sous Claude Code, le hook se déclenche désormais aussi quand une option globale de git
+  autre que `-C` précède `commit` (`git -c <clé>=<valeur> commit`) et quand la commande appelle `git.exe`. Relancer
+  `python scripts/install.py`, puis la commande `apply` qu'indique son résumé, pour mettre à jour l'enregistrement du
+  hook (#182).
+- Hook `idea-save-actions` : un commit lancé avec `--git-dir` ou `--work-tree` est désormais détecté, que la valeur de
+  l'option suive un `=` ou occupe le mot suivant, et son dépôt est déterminé d'après ces options. Auparavant, le hook ne
+  détectait pas ce commit, ou ignorait l'option et pouvait traiter les fichiers du dépôt du dossier courant. Une note
+  signale `--git-dir` employé sans `--work-tree` hors de la racine du worktree (#185).
+- Hook `idea-save-actions` : les variables `GIT_DIR` et `GIT_WORK_TREE` définies dans la commande sont désormais prises
+  en compte, de même qu'un changement de dossier dans un sous-shell (`(cd <dossier> && git commit)`). Un changement de
+  dossier placé dans une structure de contrôle donne lieu à une note. Dans ces cas, le hook pouvait jusqu'ici traiter
+  les fichiers du dépôt du dossier courant.
+- Hook `idea-save-actions` : sous Claude Code, le hook ne se déclenche plus deux fois pour une même commande Bash qui
+  contient `$()`, des backticks ou une variable. Relancer `python scripts/install.py`, puis la commande `apply`
+  qu'indique son résumé, pour mettre à jour l'enregistrement du hook.
+
+### 📝 Documentation
+
+- `HOOK.md` du hook `idea-save-actions` : formulations ambiguës corrigées (#184).
+- `SETUP.md` et `hooks/README.md` : les règles sur la conduite de l'installation par l'agent et sur la déclaration d'un
+  hook n'y sont plus répétées ; un renvoi mène au document qui les fixe.
+
+### 🧹 Maintenance
+
+- Skills `clean-android-tv`, `pull-request`, `release` et `setup-harness`, agents `audit-docs`, `audit-github`,
+  `audit-outil` et `relecture-fr` : consigne de suivi de progression reformulée, sans changement de comportement (#188).
+- DoD (`AGENTS.md`) : il couvre désormais les plugins d'IDE et exige l'entrée du journal ainsi que, pour un document
+  Markdown, la réussite de `scripts/validate.py`.
+- `scripts/changelog.py` : une PR qui modifie `ide-plugins/` doit comporter une entrée du journal.
+- `scripts/validate.py` : un document de `docs/` doit figurer dans la table de `DOC_MAP.md` ; un lien placé dans la
+  prose de ce fichier ne suffit plus.
+
 ## [3.0.0] - 2026-12-23
 
 ### 💥 Action requise
@@ -36,7 +79,8 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 
 ### 🧹 Maintenance
 
-- Skill `release` : la phrase sur le refus d'un dépôt dont aucun dépôt distant ne s'appelle `origin` indique que le refus
+- Skill `release` : la phrase sur le refus d'un dépôt dont aucun dépôt distant ne s'appelle `origin` indique que le
+  refus
   porte sur le dépôt, et non sur ses dépôts distants ; une phrase qui comportait deux deux-points est reprise (#175).
 
 ## [2.6.0] - 2026-12-08
@@ -568,7 +612,8 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 - `scripts/validate.py`, ses tests, l'intégration continue et les hooks git `pre-commit` et `commit-msg`, pour
   contribuer au dépôt.
 
-[Non publié]: https://github.com/EudesRobin/ia-tools/compare/3.0.0...HEAD
+[Non publié]: https://github.com/EudesRobin/ia-tools/compare/3.0.1...HEAD
+[3.0.1]: https://github.com/EudesRobin/ia-tools/compare/3.0.0...3.0.1
 [3.0.0]: https://github.com/EudesRobin/ia-tools/compare/2.6.0...3.0.0
 [2.6.0]: https://github.com/EudesRobin/ia-tools/compare/2.5.0...2.6.0
 [2.5.0]: https://github.com/EudesRobin/ia-tools/compare/2.4.0...2.5.0

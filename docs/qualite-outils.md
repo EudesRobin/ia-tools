@@ -147,11 +147,11 @@ une vérification que l'agent risque d'omettre, prescrit ce qui suit.
 
 ### 5.3 Deux suivis et champ d'application
 
-**Les deux suivis.** Quand la session expose son propre outil de liste de tâches, la liste y est tenue et l'outil de
-liste de tâches l'affiche ; le bloc Markdown ne s'écrit pas en double à côté. Quand la session n'expose aucun outil de
-liste de tâches, le bloc s'écrit dans la réponse. Les deux suivis satisfont le protocole **à égalité** : aucun n'est un
-repli ni un échec, et un outil ne prescrit pas d'en préférer un. Un outil qui nomme le suivi applicable le déduit de ce
-que la session expose réellement, et non d'une hypothèse sur la session.
+**Les deux suivis.** Quand la session expose son propre outil de liste de tâches, l'agent crée la liste et la met à jour
+avec cet outil, qui l'affiche ; le bloc Markdown ne s'écrit pas en double à côté. Quand la session n'expose aucun outil
+de liste de tâches, le bloc s'écrit dans la réponse. Les deux suivis satisfont le protocole **à égalité** : aucun n'est
+un repli ni un échec, et un outil ne prescrit pas d'en préférer un. Un outil qui nomme le suivi applicable le déduit de
+ce que la session expose réellement, et non d'une hypothèse sur la session.
 
 **Champ d'application.** Le suivi s'impose dès que le travail compte trois étapes distinctes ou plus, touche plusieurs
 fichiers ou modules, ou se déroule en phases. En deçà — une modification en une seule étape, une commande unique, une
@@ -167,7 +167,7 @@ Le protocole occupe une **section dédiée**, intitulée « Suivi de progression
 d'être découverte au milieu des étapes. Elle comporte, dans cet ordre : la déclaration du nombre de phases, les
 marqueurs et l'obligation de réaffichage, le suivi applicable, la liste `**Tâches**`, puis la phase de vérification et
 ce à quoi elle s'adosse. Le paragraphe d'ouverture reprend ce template impératif. Seuls s'y adaptent la désignation de
-la tâche et le nombre de phases (« Cet audit se déroule en sept phases »), le titre de la section qui les décrit
+la tâche et le nombre de phases (« Cet audit se déroule en sept phases »), le titre de la section qui décrit ces phases
 (« Procédure » pour un agent, « Instructions » pour une skill), la phrase sur la session dans un agent, comme indiqué
 ci-dessous, et, pour un outil à plusieurs cas d'usage, l'énoncé des cas qui demandent le suivi, avec la liste à ouvrir
 pour chacun ; une précision sur le déroulement des phases peut compléter la première phrase du template :
@@ -179,13 +179,14 @@ chaque changement d'état. Les marqueurs sont `[ ]` non commencée, `[~]` en
 cours, `[x]` terminée et `[-]` abandonnée ; une phase abandonnée s'accompagne
 d'une raison courte sur la même ligne. Plusieurs phases ne sont marquées `[~]`
 en même temps que si elles sont réellement menées en parallèle. Quand la session
-expose un outil de liste de tâches, la liste y est tenue et cet outil
-l'affiche ; sinon, elle est écrite dans la réponse. Les deux formes se valent.
+expose un outil de liste de tâches, créer la liste et la mettre à jour avec cet
+outil, qui l'affiche ; sinon, l'écrire dans la réponse. Les deux formes se
+valent.
 ```
 
 Dans un agent dont le champ `tools` déclare l'outil de liste de tâches, la phrase sur la session est remplacée par
-celle-ci : « Cet agent déclare un outil de liste de tâches dans son champ `tools` : quand la session le lui accorde, la
-liste y est tenue et cet outil l'affiche ; sinon, elle est écrite dans la réponse. »
+celle-ci : « Cet agent déclare un outil de liste de tâches dans son champ `tools` : quand la session le lui accorde,
+créer la liste et la mettre à jour avec cet outil, qui l'affiche ; sinon, l'écrire dans la réponse. »
 
 ### 5.5 Rédaction du suivi dans l'outil
 

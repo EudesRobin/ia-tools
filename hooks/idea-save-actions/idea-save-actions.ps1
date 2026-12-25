@@ -18,7 +18,8 @@
                   hookSpecificOutput.additionalContext et systemMessage ;
       - copilot : lit tool_input.command ou toolArgs ; note de session sur une
                   ligne de progression {"type":"progress","message":...}.
-    Lu aussi : cwd (dossier de la commande).
+    Lu aussi : cwd (dossier de depart de la commande, dont les cd et les
+    options -C, --git-dir et --work-tree sont suivis).
 
     Hook distribue : il ne bloque jamais. Code 0 en toutes circonstances, aucune
     decision d'autorisation, erreurs sur la sortie d'erreur (CONVENTIONS.md
@@ -60,16 +61,28 @@ function Get-Field($obj, [string] $name) {
 
 # Decoupe une ligne de commande en mots : espaces hors guillemets, guillemets
 # simples et doubles retires. Entre guillemets doubles, seul \" est un
-# echappement : les antislashs d'un chemin Windows sont conserves.
+# echappement, sauf dans un chemin Windows ("C:\dossier\") : les antislashs
+# d'un chemin sont conserves. Une partie entre guillemets peut suivre le debut
+# d'un mot (--git-dir="C:\mon dossier\.git").
 function Split-Words([string] $text) {
     $words = New-Object System.Collections.ArrayList
-    foreach ($m in [regex]::Matches($text, '"((?:[^"\\]|\\.)*)"|''([^'']*)''|(\S+)')) {
+    $quoted = '"([A-Za-z]:\\[^"]*|(?:[^"\\]|\\.)*)"|''([^'']*)'''
+    $mixed = '[^\s"''](?:[^\s"'']|"[A-Za-z]:\\[^"]*"|"(?:[^"\\]|\\.)*"|''[^'']*'')*(?=\s|$)'
+    foreach ($m in [regex]::Matches($text, "$quoted|($mixed|\S+)")) {
         if ($m.Groups[1].Success) { [void] $words.Add($m.Groups[1].Value.Replace('\"', '"')) }
         elseif ($m.Groups[2].Success) { [void] $words.Add($m.Groups[2].Value) }
-        else { [void] $words.Add($m.Groups[3].Value) }
+        else {
+            [void] $words.Add([regex]::Replace($m.Groups[3].Value, $quoted, {
+                param($q) $q.Groups[1].Value.Replace('\"', '"') + $q.Groups[2].Value
+            }))
+        }
     }
     return , @($words.ToArray())
 }
+
+# Options globales de git suivies d'une valeur dans le mot suivant, hors -C,
+# --git-dir et --work-tree, qui designent le depot.
+$GlobalValueOptions = @('-c', '--namespace', '--config-env', '--attr-source')
 
 # Options de git commit suivies d'une valeur dans le mot suivant.
 $CommitValueOptions = @(
@@ -78,21 +91,178 @@ $CommitValueOptions = @(
     '--cleanup', '--trailer', '--pathspec-from-file'
 )
 
-# Premier appel 'git ... commit' de la commande : @{ Dirs; All; Paths }, ou
-# $null. Dirs : valeurs successives de -C ; All : -a ou --all ; Paths :
-# chemins nommes apres les options.
-function Find-Commit([string] $command) {
-    foreach ($segment in [regex]::Split($command, '&&|\|\||;|\||\r?\n')) {
-        $w = Split-Words $segment
+# Commandes simples d'une ligne de commande. Les separateurs places entre
+# guillemets n'en sont pas ; le corps d'un heredoc, d'une here-string PowerShell
+# et une ligne de commentaire, ou une apostrophe est frequente, sont retires.
+function Split-Commands([string] $command) {
+    $text = [regex]::Replace($command, '<<-?[ \t]*([''"]?)(\w+)\1([^\r\n]*)\r?\n(?:[\s\S]*?\r?\n)??[ \t]*\2(?=[\s);]|$)', '$3')
+    $text = [regex]::Replace($text, '@([''"])[ \t]*\r?\n[\s\S]*?\r?\n\1@', "''")
+    $text = [regex]::Replace($text, '(?m)^[ \t]*#.*$', '')
+    $pattern = '(?:"[A-Za-z]:\\[^"]*"|"(?:[^"\\]|\\.)*"|''[^'']*''|&(?!&)|[^&|;\r\n])+'
+    return , @([regex]::Matches($text, $pattern) | ForEach-Object { $_.Value })
+}
+
+# Parentheses d'une commande simple, hors guillemets : @{ Open; Text; Close;
+# Inner; Substitution }. Open : parentheses ouvertes devant la commande ; Text :
+# commande sans elles, sans accolade de bloc, arretee a la premiere parenthese qui
+# ferme un sous-shell ; Close : parentheses de ce type ; Inner : parentheses
+# ouvertes dans la commande et non refermees, dont un $( si Substitution.
+function Read-Nesting([string] $segment) {
+    $prefix = [regex]::Match($segment, '^\s*(?:&\s*)?(?:[({]\s*)+').Value
+    $text = $segment.Substring($prefix.Length)
+    $opened = New-Object System.Collections.Stack
+    $close = 0
+    $cut = $text.Length
+    foreach ($m in [regex]::Matches($text, '"[A-Za-z]:\\[^"]*"|"(?:[^"\\]|\\.)*"|''[^'']*''|\$?\(|\)')) {
+        if ($m.Value.EndsWith('(')) { $opened.Push($m.Value) }
+        elseif ($m.Value -eq ')') {
+            if ($opened.Count -gt 0) { [void] $opened.Pop(); continue }
+            if ($close -eq 0) { $cut = $m.Index }
+            $close++
+        }
+    }
+    return @{
+        Open = $prefix.Split('(').Count - 1; Text = $text.Substring(0, $cut) -replace '\s\}\s*$', ''
+        Close = $close; Inner = $opened.Count; Substitution = $opened.Contains('$(')
+    }
+}
+
+# Chemin de Git Bash (/c/dossier) rendu sous sa forme Windows (C:\dossier), que
+# seule comprend un programme natif lance hors de Git Bash.
+function Convert-BashPath([string] $path) {
+    if ($IsWindows -and $path -match '^/([A-Za-z])(?:/(.*))?$') {
+        return $Matches[1].ToUpperInvariant() + ':\' + ([string] $Matches[2]).Replace('/', '\')
+    }
+    return $path
+}
+
+# Dossier atteint depuis $dir par cd ou -C, ou $null quand il ne se deduit pas de
+# la commande : variable ou substitution du shell, cd -, chemin relatif a un
+# dossier lui-meme inconnu. Le dossier courant n'est jamais suppose a sa place.
+function Resolve-Dir($dir, [string] $target) {
+    if ($target -eq '$(git rev-parse --show-toplevel)') {
+        if (-not $dir) { return $null }
+        $top = Invoke-Git $dir @('rev-parse', '--show-toplevel')
+        if ($top.Code -ne 0) { return $null }
+        return $top.Out.Trim()
+    }
+    $path = $target -replace '^(~|\$HOME|\$\{HOME\})(?=[\\/]|$)', $HOME.Replace('$', '$$')
+    if ($path -eq '-' -or $path -match '[$`]') { return $null }
+    $path = Convert-BashPath $path
+    if ([IO.Path]::IsPathRooted($path)) { return $path }
+    if (-not $dir) { return $null }
+    return (Join-Path $dir $path)
+}
+
+# Appel 'git add' : @{ Dir; Options; Paths; All; Update; Force; Unresolved }, ou $null
+# quand il n'indexe aucun contenu. $i : indice du mot qui suit 'add'.
+function Read-Add($dir, [string[]] $options, [string[]] $w, [int] $i) {
+    $add = @{ Dir = $dir; Options = $options; Paths = @(); All = $false; Update = $false; Force = $false; Unresolved = (-not $dir) }
+    $afterDashes = $false
+    for (; $i -lt $w.Count; $i++) {
+        $a = $w[$i]
+        if ($afterDashes -or -not $a.StartsWith('-')) {
+            # Redirection : fin des chemins.
+            if (-not $afterDashes -and $a -match '^\d*[<>]') { break }
+            if ($a -match '[$`]') { $add.Unresolved = $true } else { $add.Paths += Convert-BashPath $a }
+        } elseif ($a -eq '--') { $afterDashes = $true }
+        elseif ($a -cmatch '^(--dry-run|--intent-to-add|-[A-Za-z]*[nN][A-Za-z]*)$') { return $null }
+        elseif ($a -cmatch '^(--patch|--interactive|--edit|--pathspec-from-file.*|-[A-Za-z]*[pie][A-Za-z]*)$') { $add.Unresolved = $true }
+        elseif ($a -cmatch '^(--all|-[A-Za-z]*A[A-Za-z]*)$') { $add.All = $true }
+        elseif ($a -cmatch '^(--update|-[A-Za-z]*u[A-Za-z]*)$') { $add.Update = $true }
+        elseif ($a -cmatch '^(--force|-[A-Za-z]*f[A-Za-z]*)$') { $add.Force = $true }
+    }
+    return $add
+}
+
+# Premier appel 'git ... commit' de la commande : @{ Dir; Options; All; Paths; Adds },
+# ou $null. Dir : dossier du commit, $null s'il est inconnu, deduit de $dir, des
+# changements de dossier qui precedent et des -C ; Options : --git-dir et
+# --work-tree, ou GIT_DIR et GIT_WORK_TREE, en chemins absolus ; All : -a ou --all ; Paths : chemins nommes
+# apres les options ; Adds : appels 'git add' qui precedent.
+# $subshells : les parentheses isolent le dossier courant, ce que PowerShell ne
+# fait pas.
+function Find-Commit([string] $command, $dir, [bool] $subshells) {
+    $cdCommands = @('cd', 'chdir', 'pushd', 'Set-Location', 'sl', 'Push-Location')
+    $repoVariables = @{ GIT_DIR = '--git-dir'; GIT_WORK_TREE = '--work-tree' }
+    $adds = @()
+    $exported = @{}
+    $scopes = New-Object System.Collections.Stack
+    $closing = 0
+    foreach ($segment in (Split-Commands $command)) {
+        # Sous-shells refermes par la commande precedente.
+        for (; $closing -gt 0; $closing--) {
+            if ($scopes.Count -eq 0) { continue }
+            $scope = $scopes.Pop()
+            if ($subshells) { $dir = $scope.Dir; $exported = $scope.Exported }
+        }
+        $nesting = Read-Nesting $segment
+        $closing = $nesting.Close
+        for ($n = $nesting.Open + $nesting.Inner; $n -gt 0; $n--) {
+            $scopes.Push(@{ Dir = $dir; Exported = $exported.Clone() })
+        }
+        # Le debut d'une substitution sur plusieurs commandes n'est pas analyse.
+        if ($nesting.Substitution) { $dir = $null }
+        $w = Split-Words $nesting.Text
+        $repoPaths = $exported.Clone()
         $i = 0
-        while ($i -lt $w.Count -and ($w[$i] -match '^[A-Za-z_][A-Za-z0-9_]*=' -or $w[$i] -eq '&')) { $i++ }
-        if ($i -ge $w.Count -or $w[$i] -notmatch '(^|[\\/])git(\.exe)?$') { continue }
-        $i++
-        $dirs = @()
-        while ($i -lt $w.Count -and $w[$i].StartsWith('-')) {
-            if ($w[$i] -ceq '-C' -and $i + 1 -lt $w.Count) { $dirs += $w[$i + 1]; $i += 2; continue }
-            if ($w[$i] -ceq '-c' -and $i + 1 -lt $w.Count) { $i += 2; continue }
+        while ($i -lt $w.Count -and ($w[$i] -match '^[A-Za-z_][A-Za-z0-9_]*=' -or $w[$i] -eq '&')) {
+            if ($w[$i] -cmatch '^(GIT_DIR|GIT_WORK_TREE)=(.*)$') { $repoPaths[$repoVariables[$Matches[1]]] = $Matches[2] }
             $i++
+        }
+        if ($i -ge $w.Count) { continue }
+        # Variables conservees pour les commandes suivantes.
+        if (($w -join ' ') -match '^\$env:(GIT_DIR|GIT_WORK_TREE) ?= ?(.*)$') {
+            $exported[$repoVariables[$Matches[1]]] = $Matches[2]
+            continue
+        }
+        if (@('export', 'unset', 'Remove-Item') -contains $w[$i]) {
+            foreach ($a in $w) {
+                if ($a -cmatch '^(GIT_DIR|GIT_WORK_TREE)=(.*)$') { $exported[$repoVariables[$Matches[1]]] = $Matches[2] }
+                elseif ($w[$i] -ne 'export' -and $a -match '^(?:Env:[\\/]?)?(GIT_DIR|GIT_WORK_TREE)$') { $exported.Remove($repoVariables[$Matches[1]]) }
+            }
+            continue
+        }
+        # Changement de dossier dans une structure de controle ou une fonction :
+        # rien ne dit s'il aura lieu.
+        if ($w[$i] -match '^(if|then|else|elif|elseif|while|until|for|foreach|do|try|catch|finally|function)\b|\(\)$') {
+            if (@($w | Where-Object { $cdCommands -contains $_.TrimStart('(', '{') }).Count -gt 0) { $dir = $null }
+            continue
+        }
+        if ($cdCommands -contains $w[$i]) {
+            $targets = @($w | Select-Object -Skip ($i + 1) | Where-Object { $_ -eq '-' -or -not $_.StartsWith('-') })
+            $target = if ($targets.Count -gt 0) { $targets[0] } else { '~' }
+            $dir = Resolve-Dir $dir $target
+            continue
+        }
+        if (@('popd', 'Pop-Location') -contains $w[$i]) { $dir = $null; continue }
+        if ($w[$i] -notmatch '(^|[\\/])git(\.exe)?$') { continue }
+        $i++
+        $gitDir = $dir
+        while ($i -lt $w.Count -and $w[$i].StartsWith('-')) {
+            if ($w[$i] -ceq '-C' -and $i + 1 -lt $w.Count) { $gitDir = Resolve-Dir $gitDir $w[$i + 1]; $i += 2; continue }
+            if ($w[$i] -cmatch '^(--git-dir|--work-tree)(?:=(.*))?$') {
+                $name = $Matches[1]
+                if ($Matches.ContainsKey(2)) { $repoPaths[$name] = $Matches[2] }
+                elseif ($i + 1 -lt $w.Count) { $i++; $repoPaths[$name] = $w[$i] }
+                $i++
+                continue
+            }
+            if ($GlobalValueOptions -ccontains $w[$i]) { $i++ }
+            $i++
+        }
+        # Comme git, chemins relatifs au dossier atteint par tous les -C, quel que
+        # soit l'ordre des options.
+        $options = @()
+        foreach ($name in $repoPaths.Keys) {
+            $path = if ($gitDir) { Resolve-Dir $gitDir $repoPaths[$name] } else { $null }
+            if (-not $path) { $gitDir = $null; break }
+            $options += "$name=$path"
+        }
+        if ($i -lt $w.Count -and $w[$i] -eq 'add') {
+            $add = Read-Add $gitDir $options $w ($i + 1)
+            if ($null -ne $add) { $adds += $add }
+            continue
         }
         if ($i -ge $w.Count -or $w[$i] -ne 'commit') { continue }
         $i++
@@ -118,7 +288,7 @@ function Find-Commit([string] $command) {
             if ($a.StartsWith('-')) { continue }
             $paths += $a
         }
-        return @{ Dirs = $dirs; All = $all; Paths = $paths }
+        return @{ Dir = $gitDir; Options = $options; All = $all; Paths = $paths; Adds = $adds }
     }
     return $null
 }
@@ -151,6 +321,53 @@ function Invoke-Git([string] $dir, [string[]] $arguments) {
 # Chemins relatifs, separes par NUL (option -z), d'une sortie de git.
 function Split-Z([string] $out) {
     return @($out.Split([char]0) | Where-Object { $_ -ne '' })
+}
+
+# Depot d'une commande git lancee dans $dir avec les options --git-dir et
+# --work-tree de $options : @{ Root; GitDir }, ou $null.
+function Get-Repository([string] $dir, [string[]] $options) {
+    $r = Invoke-Git $dir ($options + @('rev-parse', '--show-toplevel', '--absolute-git-dir'))
+    if ($r.Code -ne 0) { return $null }
+    $lines = @($r.Out.Trim() -split '\r?\n')
+    # git accepte un --work-tree absent, ou aucune autre commande n'aboutirait.
+    if (-not (Test-Path -LiteralPath $lines[0] -PathType Container)) { return $null }
+    return @{ Root = $lines[0]; GitDir = $lines[1] }
+}
+
+function Test-SameRepository($a, $b) {
+    return $null -ne $a -and $null -ne $b -and
+        (Get-Key $a.Root) -eq (Get-Key $b.Root) -and (Get-Key $a.GitDir) -eq (Get-Key $b.GitDir)
+}
+
+# Avec --git-dir sans --work-tree, git prend le dossier courant pour worktree
+# (hors core.worktree), meme s'il appartient a un autre depot : vrai quand
+# les fichiers de l'index ne sont donc pas ceux de ce dossier.
+function Test-ForeignWorkTree([string] $dir, [string[]] $options, [hashtable] $repo) {
+    if ($options.Count -ne 1 -or -not $options[0].StartsWith('--git-dir=')) { return $false }
+    if ((Get-Key $repo.Root) -ne (Get-Key $dir)) { return $false }
+    $found = Get-Repository $dir @()
+    if ($null -eq $found) { return (Split-Path $repo.GitDir -Leaf) -eq '.git' }
+    return -not (Test-SameRepository $found $repo)
+}
+
+# Fichiers, relatifs a la racine, qu'un appel 'git add' du depot $repo indexera ;
+# $repoArgs : options qui designent ce depot.
+# --glob-pathspecs : comme dans le shell, * ne franchit pas un dossier.
+function Get-AddedFiles([hashtable] $add, [hashtable] $repo, [string[]] $repoArgs) {
+    if (-not (Test-SameRepository (Get-Repository $add.Dir $add.Options) $repo)) { return @() }
+    $root = $repo.Root
+    $from = $add.Dir
+    if ($add.Paths.Count -eq 0) {
+        if (-not ($add.All -or $add.Update)) { return @() }
+        $from = $root
+    }
+    $list = $repoArgs + @('--glob-pathspecs', 'ls-files', '-z', '--full-name', '-m')
+    if (-not $add.Update) {
+        $list += '-o'
+        if (-not $add.Force) { $list += '--exclude-standard' }
+    }
+    return @(Split-Z (Invoke-Git $from ($list + @('--') + $add.Paths)).Out |
+        Where-Object { Test-Path -LiteralPath (Join-Path $root $_) -PathType Leaf })
 }
 
 function Get-Key([string] $path) {
@@ -332,30 +549,34 @@ try {
     if ($toolArgs -is [string]) { $toolArgs = $toolArgs | ConvertFrom-Json }
     $command = [string] (Get-Field $toolArgs 'command')
     if (-not $command) { exit 0 }
-    $commit = Find-Commit $command
+    $cwd = [string] (Get-Field $payload 'cwd')
+    if (-not $cwd) { $cwd = (Get-Location).Path }
+    $commit = Find-Commit $command (Convert-BashPath $cwd) ((Get-Field $payload 'tool_name') -ne 'PowerShell')
     if ($null -eq $commit) { exit 0 }
 
-    # Dossier du depot : cwd, puis chaque -C, relatif au precedent.
-    $dir = [string] (Get-Field $payload 'cwd')
-    if (-not $dir) { $dir = (Get-Location).Path }
-    foreach ($d in $commit.Dirs) {
-        if ([IO.Path]::IsPathRooted($d)) { $dir = $d } else { $dir = Join-Path $dir $d }
-    }
-    $top = Invoke-Git $dir @('rev-parse', '--show-toplevel')
-    if ($top.Code -ne 0) {
-        # Hors d'un depot, git signale lui-meme l'erreur. Un dossier introuvable
-        # tel qu'ecrit est le plus souvent une variable du shell, que le hook ne
-        # developpe pas : le commit peut alors aboutir, sans Actions on Save.
-        if (-not (Test-Path -LiteralPath $dir)) {
-            Write-Note "commit detecte, mais depot git introuvable depuis $dir ; Actions on Save non appliquees, commit poursuivi."
-        }
+    $dir = $commit.Dir
+    if (-not $dir) {
+        Write-Note 'commit detecte, mais depot git introuvable : son dossier depend du shell (variable, substitution, cd -, popd, structure de controle) ; Actions on Save non appliquees, commit poursuivi.'
         exit 0
     }
-    $root = $top.Out.Trim()
+    $repo = Get-Repository $dir $commit.Options
+    if ($null -eq $repo) {
+        $from = (@($dir) + $commit.Options) -join ' '
+        Write-Note "commit detecte, mais depot git introuvable depuis $from ; Actions on Save non appliquees, commit poursuivi."
+        exit 0
+    }
+    if (Test-ForeignWorkTree $dir $commit.Options $repo) {
+        Write-Note "commit detecte, mais --git-dir (ou GIT_DIR) est employe sans --work-tree (ou GIT_WORK_TREE) hors de la racine de son worktree ($dir) ; Actions on Save non appliquees, commit poursuivi. Preciser --work-tree, ou employer -C."
+        exit 0
+    }
+    $root = $repo.Root
+    # Depot designe par des options : elles accompagnent chaque appel de git.
+    $repoArgs = @()
+    if ($commit.Options.Count -gt 0) { $repoArgs = @("--git-dir=$($repo.GitDir)", "--work-tree=$root") }
 
     # Fichiers du commit : indexes, et modifies hors index si -a ou chemins nommes.
-    $staged = @(Split-Z (Invoke-Git $root @('diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z')).Out)
-    $unstagedArgs = @('diff', '--name-only', '--diff-filter=ACMR', '-z')
+    $staged = @(Split-Z (Invoke-Git $root ($repoArgs + @('diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z'))).Out)
+    $unstagedArgs = $repoArgs + @('diff', '--name-only', '--diff-filter=ACMR', '-z')
     $unstaged = @(Split-Z (Invoke-Git $root $unstagedArgs).Out)
     $selected = @($staged)
     if ($commit.All) {
@@ -364,6 +585,20 @@ try {
         # Chemins nommes relatifs au dossier de la commande ; sortie relative a la racine.
         $selected += Split-Z (Invoke-Git $dir ($unstagedArgs + @('--') + $commit.Paths)).Out
     }
+    # Le hook s'execute avant la commande : les fichiers de ses git add ne sont pas
+    # encore indexes. Elle les indexera elle-meme, mis en forme.
+    $addedKeys = @{}
+    $addNote = ''
+    foreach ($add in $commit.Adds) {
+        if ($add.Unresolved) {
+            $addNote = 'fichiers d''un git add interactif ou dependant du shell non determines, Actions on Save non appliquees a ces fichiers'
+            continue
+        }
+        foreach ($f in @(Get-AddedFiles $add $repo $repoArgs)) {
+            $selected += $f
+            $addedKeys[(Get-Key $f)] = $true
+        }
+    }
     $unstagedKeys = @{}
     foreach ($f in $unstaged) { $unstagedKeys[(Get-Key $f)] = $true }
     $files = [ordered]@{}
@@ -371,7 +606,10 @@ try {
         $k = Get-Key $rel
         if (-not $files.Contains($k)) { $files[$k] = $rel }
     }
-    if ($files.Count -eq 0) { exit 0 }
+    if ($files.Count -eq 0) {
+        if ($addNote) { Write-Note "$addNote ; commit poursuivi." }
+        exit 0
+    }
     $absolute = @($files.Values | ForEach-Object { [IO.Path]::GetFullPath((Join-Path $root $_)) })
 
     # Decouverte des serveurs MCP qui hebergent le plugin.
@@ -435,11 +673,11 @@ try {
         $abs = Get-Key ([IO.Path]::GetFullPath((Join-Path $root $rel)))
         if (-not $modifiedKeys.ContainsKey($abs)) { continue }
         $isStaged = @($staged | Where-Object { (Get-Key $_) -eq (Get-Key $rel) }).Count -gt 0
-        if (-not $isStaged) { continue }
+        if (-not $isStaged -or $addedKeys.ContainsKey((Get-Key $rel))) { continue }
         if ($unstagedKeys.ContainsKey((Get-Key $rel))) { $partial += $rel } else { $restage += $rel }
     }
     if ($restage.Count -gt 0) {
-        [void] (Invoke-Git $root (@('add', '--') + $restage))
+        [void] (Invoke-Git $root ($repoArgs + @('add', '--') + $restage))
     }
     $notes = @()
     if ($modifiedKeys.Count -gt 0) {
@@ -449,6 +687,7 @@ try {
     if ($partial.Count -gt 0) {
         $notes += "partiellement indexes, laisses en l'etat (modification hors index) : $($partial -join ', ')"
     }
+    if ($addNote) { $notes += $addNote }
     if ($tie) { $notes += 'plusieurs IDE ont ce depot ouvert ; le premier trouve a ete retenu' }
     if ($notes.Count -gt 0) { Write-Note (($notes -join ' ; ') + '.') }
     exit 0
