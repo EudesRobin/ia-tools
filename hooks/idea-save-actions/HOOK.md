@@ -128,7 +128,7 @@ Code a la forme suivante, avec un hook par filtre `if` :
   "hooks": [
     {
       "type": "command",
-      "if": "Bash(git *commit*)",
+      "if": "Bash(git*commit*)",
       "command": "pwsh -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"<chemin absolu du script, avec des slashs>\" -Agent claude",
       "timeout": 60
     }
@@ -136,10 +136,13 @@ Code a la forme suivante, avec un hook par filtre `if` :
 }
 ```
 
-Les trois filtres `if` sont `Bash(git *commit*)`, `Bash(git.exe *commit*)` et `PowerShell(git *commit*)` : le filtre
-`if` n'admet qu'une règle, qui ne nomme qu'un outil intégré. Pour `PowerShell`, la règle `git *commit*` couvre aussi
-`git.exe` ; une règle propre à `git.exe` déclencherait le hook deux fois. Pour Copilot CLI, l'entrée attendue, placée
-dans le fichier dédié de version `1` sous l'événement `PreToolUse`, a la forme suivante :
+Les deux filtres `if` sont `Bash(git*commit*)` et `PowerShell(git *commit*)` : le filtre `if` n'admet qu'une règle, qui
+ne nomme qu'un outil intégré. Chaque règle couvre aussi `git.exe` ; pour `Bash`, c'est l'absence d'espace après `git`
+qui le permet. Ne pas ajouter de règle propre à `git.exe` : une commande qui contient `$()`, des backticks ou `$VAR`
+peut satisfaire à la fois la règle ajoutée et celle qui nomme déjà le même outil, et le hook se déclencherait deux fois.
+
+Pour Copilot CLI, l'entrée attendue, placée dans le fichier dédié de version `1` sous l'événement `PreToolUse`, a la
+forme suivante :
 
 ```json
 {
@@ -183,9 +186,9 @@ etc.). Le paramètre `-Agent`, `claude` ou `copilot`, est fixé par l'enregistre
 - **Copilot CLI n'ajoute pas de contexte sous `PreToolUse`.** La note y est une ligne de progression, affichée à
   l'utilisateur mais non transmise au modèle.
 - **Le filtre `if` de Claude Code est indicatif.** Il retient toute commande git qui contient le mot `commit`, comme
-  `git log --grep commit`, et une commande qu'il ne sait pas découper déclenche le hook quelle que soit la règle
-  déclarée. Le script vérifie donc lui-même la présence d'un appel `git commit` et, à défaut, se termine aussitôt, sans
-  sortie.
+  `git log --grep commit`. Il peut aussi retenir une commande sans rapport avec git, quand elle contient `$()`, des
+  backticks ou `$VAR`, ou quand Claude Code ne sait pas la découper. Le script vérifie donc lui-même la présence d'un
+  appel `git commit` et, à défaut, se termine aussitôt, sans sortie.
 - **Le plugin s'appuie sur une API interne de la plateforme** : le gestionnaire des *Actions on Save*
   (`ActionsOnSaveManager`), celui qu'emploie l'IDE à chaque enregistrement explicite. Une version future de la
   plateforme peut exiger une mise à jour du plugin.

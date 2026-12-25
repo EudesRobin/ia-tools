@@ -28,6 +28,9 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
   en compte, de même qu'un changement de dossier dans un sous-shell (`(cd <dossier> && git commit)`). Un changement de
   dossier placé dans une structure de contrôle donne lieu à une note. Dans ces cas, le hook pouvait jusqu'ici traiter
   les fichiers du dépôt du dossier courant.
+- Hook `idea-save-actions` : sous Claude Code, le hook ne se déclenche plus deux fois pour une même commande Bash qui
+  contient `$()`, des backticks ou une variable. Relancer `python scripts/install.py`, puis la commande `apply`
+  qu'indique son résumé, pour mettre à jour l'enregistrement du hook.
 
 ### 📝 Documentation
 
