@@ -12,7 +12,8 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 - `scripts/install.py` enregistre la version des outils installés dans `version-ia-tools.json`, à côté du fichier de
   paramètres utilisateur, après chaque installation complète des outils pour un agent hôte
   ([SETUP.md](docs/SETUP.md#rapport-du-script)). Une installation existante est enregistrée au prochain `apply --all`
-  sans `--tool`, `--scope` ni `--target`.
+  sans `--tool`, `--scope` ni `--target`. La clé `additional_unpublished_changes` y vaut `true` quand les outils
+  installés comportent aussi des changements pas encore publiés.
 
 ### 🧹 Maintenance
 
