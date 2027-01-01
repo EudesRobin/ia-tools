@@ -26,6 +26,7 @@ import sys
 import unittest.mock
 from pathlib import Path
 
+import inprocess
 import pytest
 from inprocess import run_script
 
@@ -60,11 +61,15 @@ OPTIONAL_SCRIPT = f"{OPTIONAL_DIR}{OPTIONAL}.ps1"
 
 @pytest.fixture(scope="module", autouse=True)
 def config(tmp_path_factory):
-    """Fichier de parametres utilisateur des tests (IA_TOOLS_CONFIG) : jamais le
-    fichier reel de l'utilisateur. Il est initialise une fois, pour que les audits
-    des autres classes n'aient aucune cle a proposer."""
+    """Dossier personnel et fichier de parametres utilisateur des tests
+    (IA_TOOLS_CONFIG) : jamais ceux de l'utilisateur, ou 'apply' sans --target
+    ecrirait les outils et la version installee. Le fichier est initialise une
+    fois, pour que les audits des autres classes n'aient aucune cle a
+    proposer."""
     tmp = tmp_path_factory.mktemp("config")
     with pytest.MonkeyPatch.context() as patch:
+        for name in ("HOME", "USERPROFILE"):
+            patch.setenv(name, str(tmp / "home"))
         patch.setenv("IA_TOOLS_CONFIG", str(tmp / "local-config.json"))
         install("--agent", "claude", "--target", tmp / "claude", "apply", "--all")
         yield
@@ -942,3 +947,168 @@ class TestLocalConfig:
 
     def test_keys_of_unexamined_tool_ignored(self):
         assert self.params_actions("--tool", "clean-android-tv") == []
+
+
+CHANGELOG_TEXT = """# Journal
+
+## [Non publié]
+{unreleased}
+## [9.8.7] - 2026-01-02
+
+### 🐛 Corrections
+
+- Correction.
+
+## [9.8.6] - 2026-01-01
+"""
+PUBLISHED = {"version": "9.8.7", "published": True}
+
+
+class TestInstalledVersion:
+    """Version installee, enregistree par 'apply' apres une installation
+    complete seulement. Sans --target : le dossier personnel est temporaire."""
+
+    @pytest.fixture(autouse=True)
+    def setup(self, tmp_path, monkeypatch):
+        self.tmp = tmp_path
+        self.home = tmp_path / "home"
+        for name in ("HOME", "USERPROFILE"):
+            monkeypatch.setenv(name, str(self.home))
+        self.config = tmp_path / "config" / "local-config.json"
+        self.config.parent.mkdir()
+        monkeypatch.setenv("IA_TOOLS_CONFIG", str(self.config))
+        self.version = self.config.parent / "version-ia-tools.json"
+        self.changelog = tmp_path / "CHANGELOG.md"
+        self.write_changelog()
+        self.module = inprocess._load(INSTALL_SCRIPT)
+        monkeypatch.setattr(self.module, "CHANGELOG_FILE", self.changelog, raising=False)
+
+    def write_changelog(self, unreleased: str = "") -> None:
+        self.changelog.write_text(CHANGELOG_TEXT.format(unreleased=unreleased), encoding="utf-8")
+
+    def run(self, *options: str, code: int = 0) -> dict:
+        r = install("--json", *options)
+        assert r.returncode == code, r.stdout + r.stderr
+        return json.loads(r.stdout)
+
+    def recorded(self) -> dict:
+        return json.loads(self.version.read_text(encoding="utf-8"))
+
+    def test_full_install_writes_both_hosts(self):
+        report = self.run("apply", "--all")
+        assert self.recorded() == {"claude": PUBLISHED, "copilot": PUBLISHED}
+        assert [report["agents"][a]["version_enregistree"] for a in AGENTS] == [PUBLISHED, PUBLISHED]
+
+    def test_default_folder(self, monkeypatch):
+        """Sans IA_TOOLS_CONFIG, le fichier va dans ~/ia-tools-config, cree au besoin."""
+        monkeypatch.delenv("IA_TOOLS_CONFIG")
+        self.run("--agent", "claude", "apply", "--all")
+        path = self.home / "ia-tools-config" / "version-ia-tools.json"
+        assert json.loads(path.read_text(encoding="utf-8")) == {"claude": PUBLISHED}
+
+    def test_pending_optional_and_statusline_do_not_block(self):
+        report = self.run("--agent", "claude", "apply", "--all")
+        assert any(a["type"] == "statusline" for a in report["actions"])
+        assert any(a["type"] == "outil" and a["optionnel"] for a in report["actions"])
+        assert self.recorded() == {"claude": PUBLISHED}
+
+    @pytest.mark.parametrize("options", (
+        ("--tool", "clean-android-tv"),
+        ("--scope", "skills,agents,hooks,statusline"),
+        ("--target", "cible"),
+    ))
+    def test_restricted_install_keeps_previous(self, options):
+        previous = b'{"claude": {"version": "1.0.0", "published": true}}'
+        self.version.write_bytes(previous)
+        if options[0] == "--target":
+            options = ("--target", str(self.tmp / "cible"))
+        report = self.run("--agent", "claude", *options, "apply", "--all")
+        assert self.version.read_bytes() == previous
+        assert report["agents"]["claude"]["version_enregistree"] is None
+
+    def test_partial_confirm_writes_nothing(self):
+        actions = self.run("--agent", "claude")["actions"]
+        ident = next(a["id"] for a in actions if a["type"] == "outil" and not a["optionnel"])
+        report = self.run("--agent", "claude", "apply", "--confirm", ident)
+        assert report["agents"]["claude"]["ecrits"]
+        assert not self.version.exists()
+
+    def test_audit_writes_nothing(self):
+        self.run("--agent", "claude", "apply", "--all")
+        self.version.unlink()
+        self.run("--agent", "claude")
+        assert not self.version.exists()
+
+    def test_other_host_kept_and_config_untouched(self):
+        other = {"version": "1.0.0", "published": False}
+        self.version.write_text(json.dumps({"copilot": other}), encoding="utf-8")
+        content = b'{\r\n"a.b":   "valeur"}'
+        self.config.write_bytes(content)
+        self.run("--agent", "claude", "--tool", "clean-android-tv", "apply", "--all")
+        # Installation complete : --confirm de toutes les actions hors --all,
+        # sans l'initialisation des parametres, qui ecrit local-config.json.
+        ids = [a["id"] for a in self.run("--agent", "claude")["actions"]
+               if a["type"] in ("outil", "hook") and not a["optionnel"]]
+        self.run("--agent", "claude", "apply", "--confirm", ",".join(ids))
+        assert self.recorded() == {"claude": PUBLISHED, "copilot": other}
+        assert self.config.read_bytes() == content
+
+    def test_rerun_with_nothing_to_do(self):
+        self.run("--agent", "claude", "apply", "--all")
+        self.version.unlink()
+        report = self.run("--agent", "claude", "apply", "--all")
+        assert report["agents"]["claude"]["ecrits"] == []
+        assert self.recorded() == {"claude": PUBLISHED}
+
+    @pytest.mark.parametrize("unreleased, published", (
+        ("\n\n", True),
+        ("\n### 🚀 Nouveautés\n\n- Ajout.\n\n", False),
+    ))
+    def test_unreleased_section_and_text_output(self, unreleased, published):
+        self.write_changelog(unreleased)
+        r = install("--agent", "claude", "apply", "--all")
+        assert r.returncode == 0, r.stdout + r.stderr
+        line = "version enregistree : 9.8.7" + ("" if published else " (avec des changements non publies)")
+        assert line in r.stdout.splitlines(), r.stdout
+        assert self.recorded() == {"claude": {"version": "9.8.7", "published": published}}
+
+    @pytest.mark.parametrize("content", (b"{pas du json", b"[]", b"\xff\xfe\x00"))
+    def test_unreadable_file_rewritten(self, content):
+        self.version.write_bytes(content)
+        self.run("--agent", "claude", "apply", "--all")
+        assert self.recorded() == {"claude": PUBLISHED}
+
+    def test_write_impossible(self):
+        self.version.mkdir()
+        report = self.run("--agent", "claude", "apply", "--all", code=1)
+        assert report["agents"]["claude"]["version_enregistree"] is None
+        assert any("version-ia-tools.json" in e for e in report["agents"]["claude"]["echecs"])
+        assert list(self.config.parent.glob("*.tmp")) == []
+
+    def test_version_not_found(self):
+        self.changelog.write_text("## [Non publié]\n", encoding="utf-8")
+        r = install("--agent", "claude", "apply", "--all")
+        assert r.returncode == 1, r.stdout
+        assert "version introuvable dans CHANGELOG.md" in r.stdout
+        assert "divergente : version introuvable" not in r.stdout
+        assert not self.version.exists()
+
+    def test_failing_host_keeps_previous(self):
+        """Un echec chez un agent hote n'empeche pas d'enregistrer l'autre."""
+        (self.home / ".claude" / EDITED).mkdir(parents=True)
+        self.run("apply", "--all", code=1)
+        assert self.recorded() == {"copilot": PUBLISHED}
+
+    def test_unreadable_hook_registration(self):
+        """settings.json illisible : aucune action restante, mais hook non enregistre."""
+        settings = self.home / ".claude" / "settings.json"
+        settings.parent.mkdir(parents=True)
+        settings.write_bytes(b"{pas du json")
+        self.run("--agent", "claude", "apply", "--all")
+        assert not self.version.exists()
+
+    def test_config_initialisation_failure(self, monkeypatch):
+        self.config.write_bytes(b"{}")
+        monkeypatch.setattr(self.module, "init_local_config", lambda keys, missing: None)
+        self.run("--agent", "claude", "apply", "--all", code=1)
+        assert not self.version.exists()
