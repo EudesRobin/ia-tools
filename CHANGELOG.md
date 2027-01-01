@@ -14,6 +14,10 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
   ([SETUP.md](docs/SETUP.md#rapport-du-script)). Une installation existante est enregistrée au prochain `apply --all`
   sans `--tool`, `--scope` ni `--target`.
 
+### 🧹 Maintenance
+
+- `scripts/install.py` : commentaires alignés sur le vocabulaire du dépôt.
+
 ## [3.0.1] - 2026-12-25
 
 ### 🐛 Corrections

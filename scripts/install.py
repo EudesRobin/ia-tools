@@ -34,7 +34,7 @@ refuse tout identifiant perime, sans qu'aucun etat soit stocke. 'apply' refait
 l'audit avant et apres ses ecritures. Aucune sortie ne cite le contenu d'un
 fichier.
 
-Un outil (une skill, un agent et ses documents) s'ecrit d'un bloc chez un agent
+Un outil (une skill, un agent et ses documents) s'ecrit d'un bloc pour un agent
 hote. Chaque agent hote est traite separement.
 
 Le rapport donne l'etat de chaque outil, celui du plus en retard de ses
@@ -63,7 +63,7 @@ hook validate-tool, ne sont jamais distribuees.
 
 Un hook distribue optionnel (cle optional de DISTRIBUTED_HOOKS) ne s'installe
 que sur demande explicite : tant que ni ses fichiers ni son enregistrement ne
-sont presents chez un agent hote, l'audit le signale dans une section a part,
+sont presents sous un agent hote, l'audit le signale dans une section a part,
 a l'etat optionnel, qui n'est pas une anomalie ; --all l'ignore, sauf s'il est
 nomme par --tool, et 'apply --confirm <id>' l'installe et l'enregistre. Une
 fois installe, il est examine et mis a jour comme tout autre outil.
@@ -518,7 +518,7 @@ def write_version(agents: list[str]) -> dict | None:
 
 def complete_install(agent: str, r: dict, remaining: list[dict]) -> bool:
     """Vrai si l'etat examine apres 'apply' est celui d'une installation
-    complete chez cet agent hote, les echecs d'ecriture mis a part. Un
+    complete pour cet agent hote, les echecs d'ecriture mis a part. Un
     enregistrement de hook illisible ne produit aucune action : il est teste a
     part."""
     if r["classes"]["illisible"]:
@@ -532,7 +532,7 @@ def complete_install(agent: str, r: dict, remaining: list[dict]) -> bool:
 
 
 def record_version(reports: dict[str, dict], after: dict[str, dict], remaining: list[dict]) -> None:
-    """Enregistre la version chez les agents hotes dont l'installation est
+    """Enregistre la version pour les agents hotes dont l'installation est
     complete et sans echec ; un echec s'ajoute a ceux de ces agents."""
     done = [
         agent for agent, r in reports.items()
@@ -866,7 +866,7 @@ def optional_hooks() -> set[str]:
 
 
 def mark_optional(r: dict) -> None:
-    """Passe a l'etat optionnel chaque hook optionnel absent chez cet agent
+    """Passe a l'etat optionnel chaque hook optionnel absent pour cet agent
     hote : aucun de ses fichiers installe, aucun enregistrement present."""
     registered = {h["outil"] for h in r["hooks"] if h["etat"] != "absent"}
     r["optionnels"] = sorted(
@@ -957,7 +957,7 @@ def statusline_state(agent: str, scopes: list[str], target_root: Path, tools: se
 
 
 def hook_fragment(agent: str, name: str, target_root: Path) -> dict:
-    """Entree d'enregistrement attendue pour ce hook chez cet agent hote : groupe
+    """Entree d'enregistrement attendue pour ce hook et cet agent hote : groupe
     a matcher pour Claude Code, entree a plat pour Copilot CLI, dont la seule
     cle powershell lance le script, par son chemin natif, dans la session
     PowerShell de l'agent hote."""
@@ -1322,7 +1322,7 @@ def register_hook(r: dict, action: dict, stamp: str) -> bool:
 
 def apply_agent(agent: str, r: dict, actions: list[dict], chosen: set[str],
                 write_all: bool, stamp: str, named: set[str]) -> None:
-    """Ecrit, chez un agent hote, les outils confirmes, et supprime leurs
+    """Ecrit, pour un agent hote, les outils confirmes, et supprime leurs
     fichiers en local seul et les fichiers des outils retires. La version
     locale d'un conflit ou d'un fichier supprime est d'abord sauvegardee ; une
     sauvegarde impossible laisse le fichier installe intact et compte comme un
