@@ -7,6 +7,17 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 
 ## [Non publié]
 
+### 🚀 Nouveautés
+
+- `scripts/install.py` enregistre la version des outils installés dans `version-ia-tools.json`, à côté du fichier de
+  paramètres utilisateur, après chaque installation complète des outils pour un agent hôte
+  ([SETUP.md](docs/SETUP.md#rapport-du-script)). Une installation existante est enregistrée au prochain `apply --all`
+  sans `--tool`, `--scope` ni `--target`.
+
+### 🧹 Maintenance
+
+- `scripts/install.py` : commentaires alignés sur le vocabulaire du dépôt.
+
 ## [3.0.1] - 2026-12-25
 
 ### 🐛 Corrections

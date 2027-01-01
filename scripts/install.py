@@ -34,7 +34,7 @@ refuse tout identifiant perime, sans qu'aucun etat soit stocke. 'apply' refait
 l'audit avant et apres ses ecritures. Aucune sortie ne cite le contenu d'un
 fichier.
 
-Un outil (une skill, un agent et ses documents) s'ecrit d'un bloc chez un agent
+Un outil (une skill, un agent et ses documents) s'ecrit d'un bloc pour un agent
 hote. Chaque agent hote est traite separement.
 
 Le rapport donne l'etat de chaque outil, celui du plus en retard de ses
@@ -63,7 +63,7 @@ hook validate-tool, ne sont jamais distribuees.
 
 Un hook distribue optionnel (cle optional de DISTRIBUTED_HOOKS) ne s'installe
 que sur demande explicite : tant que ni ses fichiers ni son enregistrement ne
-sont presents chez un agent hote, l'audit le signale dans une section a part,
+sont presents sous un agent hote, l'audit le signale dans une section a part,
 a l'etat optionnel, qui n'est pas une anomalie ; --all l'ignore, sauf s'il est
 nomme par --tool, et 'apply --confirm <id>' l'installe et l'enregistre. Une
 fois installe, il est examine et mis a jour comme tout autre outil.
@@ -93,6 +93,14 @@ statuslines/<agent hote>/<nom>/ s'installe sous {AGENT_DIR}/statuslines/<nom>/.
 Seul Claude Code en a aujourd'hui (SCOPE_AGENTS) : le perimetre statusline
 n'est examine pour aucun autre agent hote.
 
+Apres une installation complete pour un agent hote - 'apply' sans --tool,
+--scope ni --target, sans echec, sans fichier ni enregistrement de hook
+illisible, et sans outil ni hook non optionnel restant a traiter -, la version
+des outils est enregistree dans VERSION_FILE, a cote du fichier de parametres
+utilisateur, sous une cle par agent hote : version, derniere version publiee dans
+CHANGELOG.md, et published, faux quand la section [Non publie] contient des
+changements. Sinon la valeur precedente reste. 'audit' n'ecrit rien.
+
 Les messages sont volontairement sans accents : ce script s'affiche dans une
 console PowerShell, dont l'encodage par defaut corrompt les caracteres accentues
 (voir docs/PREREQUIS.md#encodage-de-la-console).
@@ -103,11 +111,12 @@ Usage : python scripts/install.py [audit] [--agent ...] [--scope ...]
                                   [options de l'audit]
 Code de sortie : 0 si la validation n'est pas en echec (une validation
 impossible en raison d'une anomalie d'environnement ne compte pas comme un
-echec) et qu'aucun conflit ni echec d'ecriture ne reste chez aucun agent hote,
-1 sinon.
+echec) et qu'aucun conflit ni echec d'ecriture ne reste pour aucun agent hote,
+1 sinon ; une version introuvable ou impossible a enregistrer est un echec.
 """
 
 import argparse
+import contextlib
 import hashlib
 import json
 import os
@@ -203,6 +212,14 @@ LOCAL_CONFIG_DEFAULT = "~/ia-tools-config/local-config.json"
 LOCAL_KEYS_HEADING = "## Paramètres utilisateur"
 LOCAL_KEY_RE = re.compile(r"`([a-z0-9][a-z0-9-]*)\.([a-z0-9_]+)`")
 LOCAL_TEMPLATE = "<a renseigner : {}>"
+
+# Version installee (docs/SETUP.md#2-proc%C3%A9dure-dinstallation) : fichier place a cote
+# du fichier de parametres utilisateur, que d'autres programmes peuvent lire.
+VERSION_FILE = "version-ia-tools.json"
+CHANGELOG_FILE = ROOT / "CHANGELOG.md"
+UNRELEASED_HEADING = "## [Non publié]"
+RELEASE_RE = re.compile(r"## \[(\d+\.\d+\.\d+)\]")
+NO_VERSION = "version introuvable dans CHANGELOG.md, version installee non enregistree"
 
 # Perimetres reserves a certains agents hotes ; les autres les ignorent.
 # scripts/validate.py n'admet sous statuslines/ que les dossiers declares ici.
@@ -450,6 +467,88 @@ def init_local_config(keys: dict[str, tuple[str, str]], missing: list[str]) -> l
     if after is None or any(after.get(k) != v for k, v in before.items()):
         return None
     return added if all(k in after for k in added) else None
+
+
+def version_path() -> Path:
+    return local_config_path().parent / VERSION_FILE
+
+
+def depot_version() -> dict | None:
+    """Version des outils du depot, d'apres CHANGELOG.md : derniere version
+    publiee, et published faux si la section [Non publie] n'est pas vide. None
+    si le journal est illisible ou sans version."""
+    try:
+        text = CHANGELOG_FILE.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError):
+        return None
+    published, unreleased = True, False
+    for line in text.splitlines():
+        release = RELEASE_RE.match(line)
+        if release:
+            return {"version": release.group(1), "published": published}
+        if line.startswith("## "):
+            unreleased = line.strip() == UNRELEASED_HEADING
+        elif unreleased and line.strip():
+            published = False
+    return None
+
+
+def write_version(agents: list[str]) -> dict | None:
+    """Remplace la cle de ces agents hotes dans le fichier de version, sans
+    toucher aux autres, puis relit le fichier : valeur ecrite, ou None si la
+    version est introuvable ou l'ecriture impossible ou divergente. Un fichier
+    illisible est reecrit."""
+    entry = depot_version()
+    if entry is None:
+        return None
+    path = version_path()
+    data = read_local_config(path)[0] or {}
+    data.update({agent: entry for agent in agents})
+    tmp = path.with_name(path.name + ".tmp")
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        tmp.replace(path)
+    except OSError:
+        with contextlib.suppress(OSError):
+            tmp.unlink(missing_ok=True)
+        return None
+    return entry if read_local_config(path)[0] == data else None
+
+
+def complete_install(agent: str, r: dict, remaining: list[dict]) -> bool:
+    """Vrai si l'etat examine apres 'apply' est celui d'une installation
+    complete pour cet agent hote, les echecs d'ecriture mis a part. Un
+    enregistrement de hook illisible ne produit aucune action : il est teste a
+    part."""
+    if r["classes"]["illisible"]:
+        return False
+    if any(h["etat"] == "illisible" and h["outil"] not in r["optionnels"] for h in r["hooks"]):
+        return False
+    return not any(
+        a["agent"] == agent and a["type"] in ("outil", "hook") and not a["optionnel"]
+        for a in remaining
+    )
+
+
+def record_version(reports: dict[str, dict], after: dict[str, dict], remaining: list[dict]) -> None:
+    """Enregistre la version pour les agents hotes dont l'installation est
+    complete et sans echec ; un echec s'ajoute a ceux de ces agents."""
+    done = [
+        agent for agent, r in reports.items()
+        if not r["echecs"] and complete_install(agent, after[agent], remaining)
+    ]
+    if not done:
+        return
+    entry = write_version(done)
+    for agent in done:
+        if entry:
+            reports[agent]["version_enregistree"] = entry
+        else:
+            reports[agent]["echecs"].append(
+                NO_VERSION if depot_version() is None
+                else f"{version_path()} (version installee)"
+            )
 
 
 def git_history() -> bool:
@@ -767,7 +866,7 @@ def optional_hooks() -> set[str]:
 
 
 def mark_optional(r: dict) -> None:
-    """Passe a l'etat optionnel chaque hook optionnel absent chez cet agent
+    """Passe a l'etat optionnel chaque hook optionnel absent pour cet agent
     hote : aucun de ses fichiers installe, aucun enregistrement present."""
     registered = {h["outil"] for h in r["hooks"] if h["etat"] != "absent"}
     r["optionnels"] = sorted(
@@ -858,7 +957,7 @@ def statusline_state(agent: str, scopes: list[str], target_root: Path, tools: se
 
 
 def hook_fragment(agent: str, name: str, target_root: Path) -> dict:
-    """Entree d'enregistrement attendue pour ce hook chez cet agent hote : groupe
+    """Entree d'enregistrement attendue pour ce hook et cet agent hote : groupe
     a matcher pour Claude Code, entree a plat pour Copilot CLI, dont la seule
     cle powershell lance le script, par son chemin natif, dans la session
     PowerShell de l'agent hote."""
@@ -1070,6 +1169,7 @@ def examine(agent: str, args: argparse.Namespace, scopes: list[str]) -> dict:
         "statusline": statusline_state(agent, scopes, target_root, wanted),
         "per_file": per_file,
         "optionnels": [],
+        "version_enregistree": None,
     }
     mark_optional(report)
     return report
@@ -1222,7 +1322,7 @@ def register_hook(r: dict, action: dict, stamp: str) -> bool:
 
 def apply_agent(agent: str, r: dict, actions: list[dict], chosen: set[str],
                 write_all: bool, stamp: str, named: set[str]) -> None:
-    """Ecrit, chez un agent hote, les outils confirmes, et supprime leurs
+    """Ecrit, pour un agent hote, les outils confirmes, et supprime leurs
     fichiers en local seul et les fichiers des outils retires. La version
     locale d'un conflit ou d'un fichier supprime est d'abord sauvegardee ; une
     sauvegarde impossible laisse le fichier installe intact et compte comme un
@@ -1384,7 +1484,10 @@ def print_summary(reports: dict[str, dict], actions: list[dict], args: argparse.
     notes = []
     for agent, r in reports.items():
         notes += [f"{agent} : illisible : {s}" for s in r["classes"]["illisible"]]
-        notes += [f"{agent} : ecriture impossible ou divergente : {s}" for s in r["echecs"]]
+        notes += [
+            f"{agent} : {s}" if s == NO_VERSION else f"{agent} : ecriture impossible ou divergente : {s}"
+            for s in r["echecs"]
+        ]
         notes += [
             f"{agent} : outil retire du depot, modifie localement, laisse en place : {name}"
             for name in r["retires_modifies"]
@@ -1530,6 +1633,9 @@ def main() -> int:
         remaining = build_actions(after)
         for agent, r in after.items():
             r["echecs"] = reports[agent]["echecs"]
+        # Installation complete seulement : ni restriction, ni echec.
+        if args.tool is None and args.scope is None and args.target is None and not params_failed:
+            record_version(reports, after, remaining)
 
     failures = sum(len(r["echecs"]) for r in reports.values())
     conflicts = sum(len(a["editions"]) for a in remaining if a["type"] == "outil")
@@ -1545,6 +1651,7 @@ def main() -> int:
             "cible", "outils", "classes", "local_seul", "retires", "retires_modifies",
             "outils_bloques", "ecrits", "supprimes", "echecs", "resolus", "sauvegarde",
             "statusline", "cle_enregistree", "hooks", "hooks_enregistres", "optionnels",
+            "version_enregistree",
         )
         print(
             json.dumps(
@@ -1587,6 +1694,15 @@ def main() -> int:
                 line += f" ; cle statusLine enregistree : {r['cle_enregistree']}"
             if r["sauvegarde"]:
                 line += f" ; sauvegarde : {r['sauvegarde']}"
+            print(line)
+        recorded = {a: r["version_enregistree"] for a, r in reports.items() if r["version_enregistree"]}
+        if recorded:
+            entry = next(iter(recorded.values()))
+            line = f"version enregistree : {entry['version']}"
+            if not entry["published"]:
+                line += " (avec des changements non publies)"
+            if len(recorded) < len(reports):
+                line += f" pour {', '.join(recorded)}"
             print(line)
         if params_added:
             print(f"parametres utilisateur : {len(params_added)} cle(s) ajoutee(s) avec une valeur provisoire "

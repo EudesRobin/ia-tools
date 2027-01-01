@@ -161,10 +161,27 @@ l'historique git du dépôt ([PREREQUIS.md](PREREQUIS.md#git)) ; `--tool` n'exam
 - **Écritures vérifiées.** Chaque fichier écrit par `apply` est relu et comparé à la version du dépôt, placeholders
   substitués. Une écriture impossible, ou un fichier relu qui diffère, classe l'outil en `echec`, sans interrompre le
   traitement des autres outils. `apply` refait ensuite l'audit et affiche ce qui reste.
+- **Version installée.** Après une installation complète pour un agent hôte, `apply` enregistre la version des outils
+  dans `version-ia-tools.json`, que d'autres programmes peuvent lire ; ce fichier est placé à côté du fichier de
+  paramètres utilisateur ([§8](#8-paramètres-utilisateur)) :
+
+  ```json
+  {"claude": {"version": "3.0.1", "published": true}, "copilot": {"version": "3.0.0", "published": true}}
+  ```
+
+  `version` reprend la version publiée la plus récente de [CHANGELOG.md](../CHANGELOG.md) ; `published` vaut `false`
+  quand la section `[Non publié]` de ce journal contient des changements. Une installation est complète quand `apply`
+  est lancé sans `--tool`, `--scope` ni `--target`, ne rencontre aucun échec, ni aucun fichier ou enregistrement de hook
+  illisible, et ne laisse aucun outil ni hook non optionnel à traiter : un outil optionnel non installé et la clé
+  `statusLine` en attente n'empêchent pas l'enregistrement. Sinon, la valeur précédente, qui désigne la dernière
+  installation complète, est conservée ; `audit` n'écrit rien. Une version introuvable dans le journal, ou une écriture
+  impossible, compte parmi les échecs. La sortie texte affiche la version enregistrée ; avec `--json`, la clé
+  `version_enregistree` de chaque agent hôte contient l'objet écrit, ou `null`.
 
 Code de sortie : `0` si la validation n'est pas en échec — une validation impossible en raison d'une anomalie
-d'environnement ne compte pas comme un échec — et qu'aucun conflit ni échec d'écriture ne reste pour aucun agent hôte,
-`1` sinon. Un prérequis absent ou un historique git indisponible n'influe pas sur ce code.
+d'environnement ne compte pas comme un échec — et qu'aucun conflit ni échec d'écriture ou d'enregistrement de la version
+ne reste pour aucun agent hôte, `1` sinon. Un prérequis absent ou un historique git indisponible n'influe pas sur ce
+code.
 
 ### Rôle de la session
 
