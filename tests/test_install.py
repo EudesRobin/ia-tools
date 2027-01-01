@@ -961,7 +961,7 @@ CHANGELOG_TEXT = """# Journal
 
 ## [9.8.6] - 2026-01-01
 """
-PUBLISHED = {"version": "9.8.7", "published": True}
+PUBLISHED = {"version": "9.8.7", "additional_unpublished_changes": False}
 
 
 class TestInstalledVersion:
@@ -1018,7 +1018,7 @@ class TestInstalledVersion:
         ("--target", "cible"),
     ))
     def test_restricted_install_keeps_previous(self, options):
-        previous = b'{"claude": {"version": "1.0.0", "published": true}}'
+        previous = b'{"claude": {"version": "1.0.0", "additional_unpublished_changes": false}}'
         self.version.write_bytes(previous)
         if options[0] == "--target":
             options = ("--target", str(self.tmp / "cible"))
@@ -1040,7 +1040,7 @@ class TestInstalledVersion:
         assert not self.version.exists()
 
     def test_other_host_kept_and_config_untouched(self):
-        other = {"version": "1.0.0", "published": False}
+        other = {"version": "1.0.0", "additional_unpublished_changes": True}
         self.version.write_text(json.dumps({"copilot": other}), encoding="utf-8")
         content = b'{\r\n"a.b":   "valeur"}'
         self.config.write_bytes(content)
@@ -1060,17 +1060,17 @@ class TestInstalledVersion:
         assert report["agents"]["claude"]["ecrits"] == []
         assert self.recorded() == {"claude": PUBLISHED}
 
-    @pytest.mark.parametrize("unreleased, published", (
-        ("\n\n", True),
-        ("\n### 🚀 Nouveautés\n\n- Ajout.\n\n", False),
+    @pytest.mark.parametrize("unreleased, unpublished", (
+        ("\n\n", False),
+        ("\n### 🚀 Nouveautés\n\n- Ajout.\n\n", True),
     ))
-    def test_unreleased_section_and_text_output(self, unreleased, published):
+    def test_unreleased_section_and_text_output(self, unreleased, unpublished):
         self.write_changelog(unreleased)
         r = install("--agent", "claude", "apply", "--all")
         assert r.returncode == 0, r.stdout + r.stderr
-        line = "version enregistree : 9.8.7" + ("" if published else " (avec des changements non publies)")
+        line = "version enregistree : 9.8.7" + (" (avec des changements non publies)" if unpublished else "")
         assert line in r.stdout.splitlines(), r.stdout
-        assert self.recorded() == {"claude": {"version": "9.8.7", "published": published}}
+        assert self.recorded() == {"claude": {"version": "9.8.7", "additional_unpublished_changes": unpublished}}
 
     @pytest.mark.parametrize("content", (b"{pas du json", b"[]", b"\xff\xfe\x00"))
     def test_unreadable_file_rewritten(self, content):
