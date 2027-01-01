@@ -7,6 +7,8 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 
 ## [Non publié]
 
+## [3.1.0] - 2027-01-01
+
 ### 🚀 Nouveautés
 
 - `scripts/install.py` enregistre la version des outils installés dans `version-ia-tools.json`, à côté du fichier de
@@ -624,7 +626,8 @@ préfixes de commit ; la numérotation des versions et la liste des rubriques so
 - `scripts/validate.py`, ses tests, l'intégration continue et les hooks git `pre-commit` et `commit-msg`, pour
   contribuer au dépôt.
 
-[Non publié]: https://github.com/EudesRobin/ia-tools/compare/3.0.1...HEAD
+[Non publié]: https://github.com/EudesRobin/ia-tools/compare/3.1.0...HEAD
+[3.1.0]: https://github.com/EudesRobin/ia-tools/compare/3.0.1...3.1.0
 [3.0.1]: https://github.com/EudesRobin/ia-tools/compare/3.0.0...3.0.1
 [3.0.0]: https://github.com/EudesRobin/ia-tools/compare/2.6.0...3.0.0
 [2.6.0]: https://github.com/EudesRobin/ia-tools/compare/2.5.0...2.6.0
