@@ -98,8 +98,9 @@ Apres une installation complete pour un agent hote - 'apply' sans --tool,
 illisible, et sans outil ni hook non optionnel restant a traiter -, la version
 des outils est enregistree dans VERSION_FILE, a cote du fichier de parametres
 utilisateur, sous une cle par agent hote : version, derniere version publiee dans
-CHANGELOG.md, et published, faux quand la section [Non publie] contient des
-changements. Sinon la valeur precedente reste. 'audit' n'ecrit rien.
+CHANGELOG.md, et additional_unpublished_changes, vrai quand la section
+[Non publie] contient des changements, installes en plus de cette version. Sinon
+la valeur precedente reste. 'audit' n'ecrit rien.
 
 Les messages sont volontairement sans accents : ce script s'affiche dans une
 console PowerShell, dont l'encodage par defaut corrompt les caracteres accentues
@@ -475,21 +476,21 @@ def version_path() -> Path:
 
 def depot_version() -> dict | None:
     """Version des outils du depot, d'apres CHANGELOG.md : derniere version
-    publiee, et published faux si la section [Non publie] n'est pas vide. None
-    si le journal est illisible ou sans version."""
+    publiee, et additional_unpublished_changes vrai si la section [Non publie]
+    n'est pas vide. None si le journal est illisible ou sans version."""
     try:
         text = CHANGELOG_FILE.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeDecodeError):
         return None
-    published, unreleased = True, False
+    unpublished, unreleased = False, False
     for line in text.splitlines():
         release = RELEASE_RE.match(line)
         if release:
-            return {"version": release.group(1), "published": published}
+            return {"version": release.group(1), "additional_unpublished_changes": unpublished}
         if line.startswith("## "):
             unreleased = line.strip() == UNRELEASED_HEADING
         elif unreleased and line.strip():
-            published = False
+            unpublished = True
     return None
 
 
@@ -1699,7 +1700,7 @@ def main() -> int:
         if recorded:
             entry = next(iter(recorded.values()))
             line = f"version enregistree : {entry['version']}"
-            if not entry["published"]:
+            if entry["additional_unpublished_changes"]:
                 line += " (avec des changements non publies)"
             if len(recorded) < len(reports):
                 line += f" pour {', '.join(recorded)}"

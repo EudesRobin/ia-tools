@@ -166,17 +166,21 @@ l'historique git du dépôt ([PREREQUIS.md](PREREQUIS.md#git)) ; `--tool` n'exam
   paramètres utilisateur ([§8](#8-paramètres-utilisateur)) :
 
   ```json
-  {"claude": {"version": "3.0.1", "published": true}, "copilot": {"version": "3.0.0", "published": true}}
+  {
+    "claude": {"version": "3.0.1", "additional_unpublished_changes": false},
+    "copilot": {"version": "3.0.0", "additional_unpublished_changes": false}
+  }
   ```
 
-  `version` reprend la version publiée la plus récente de [CHANGELOG.md](../CHANGELOG.md) ; `published` vaut `false`
-  quand la section `[Non publié]` de ce journal contient des changements. Une installation est complète quand `apply`
-  est lancé sans `--tool`, `--scope` ni `--target`, ne rencontre aucun échec, ni aucun fichier ou enregistrement de hook
-  illisible, et ne laisse aucun outil ni hook non optionnel à traiter : un outil optionnel non installé et la clé
-  `statusLine` en attente n'empêchent pas l'enregistrement. Sinon, la valeur précédente, qui désigne la dernière
-  installation complète, est conservée ; `audit` n'écrit rien. Une version introuvable dans le journal, ou une écriture
-  impossible, compte parmi les échecs. La sortie texte affiche la version enregistrée ; avec `--json`, la clé
-  `version_enregistree` de chaque agent hôte contient l'objet écrit, ou `null`.
+  `version` reprend la version publiée la plus récente de [CHANGELOG.md](../CHANGELOG.md) ;
+  `additional_unpublished_changes` vaut `true` quand la section `[Non publié]` de ce journal contient des changements,
+  installés en plus de cette version. Une installation est complète quand `apply` est lancé sans `--tool`, `--scope` ni
+  `--target`, ne rencontre aucun échec, ni aucun fichier ou enregistrement de hook illisible, et ne laisse aucun outil
+  ni hook non optionnel à traiter : un outil optionnel non installé et la clé `statusLine` en attente n'empêchent pas
+  l'enregistrement. Sinon, la valeur précédente, qui désigne la dernière installation complète, est conservée ; `audit`
+  n'écrit rien. Une version introuvable dans le journal, ou une écriture impossible, compte parmi les échecs. La sortie
+  texte affiche la version enregistrée ; avec `--json`, la clé `version_enregistree` de chaque agent hôte contient
+  l'objet écrit, ou `null`.
 
 Code de sortie : `0` si la validation n'est pas en échec — une validation impossible en raison d'une anomalie
 d'environnement ne compte pas comme un échec — et qu'aucun conflit ni échec d'écriture ou d'enregistrement de la version
